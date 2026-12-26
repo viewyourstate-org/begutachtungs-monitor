@@ -3,8 +3,7 @@ import { GAP_LEAD_DE } from '../shared/utils/gaps'
 import { PAUSE_LINES_404_DE, pauseLineFor } from '../app/utils/pauseLines'
 
 /**
- * The pause line of the plain 404 (`docs/decisions/ui.md`, „A pause line stands
- * on the plain 404 and says nothing about a draft"): which line a path gets,
+ * The pause line of the plain 404 (`pauseLines.ts`): which line a path gets,
  * and the rule that keeps a line from being read as information.
  */
 describe('the line a path gets', () => {

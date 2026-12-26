@@ -38,9 +38,6 @@ act. How to change one: skill `detail-pages`.
   hides the link „mehr" under its ellipsis. Where the page has no summary
   section, the link names the document it opens: `/quellen` promises that
   every text on a draft's page says where it comes from.
-- **A long heading is set one step smaller, never cut, and never replaced by
-  a short name of our own** (maintainer; `DraftHeader`). A fold hides
-  information, and the source gives no such name.
 - **Five stations, a vertical list at every width** (`SpineRail`): side by
   side, the German station names break in mid-word. A new fact extends a row's
   fact line and adds no row („The five stations stay five",
@@ -115,23 +112,9 @@ act. How to change one: skill `detail-pages`.
 
 ### Comparisons and checks
 
-- **Every § of a comparison folds, can be marked „Gelesen" and has its own
-  address** (maintainer; `DiffUnitFold`, `app/utils/readMarks.ts`,
-  `app/utils/unitAnchors.ts`). Two controls for two questions: the header
-  folds the § for this visit, „Gelesen" closes it and is kept in the
-  reader's browser, so closing a § that is of no concern never claims it was
-  read. For the same reason the folds are not remembered. The mark belongs
-  to the text both sides show: other words, and the § is unread again. A
-  closed § keeps the pills of its change and its check, and find-in-page
-  still reaches its text.
 - **A marked change is also spoken** (`DiffText`), through CSS generated
   content, never a hidden span, which would land in copied law text and in
   the page search.
-- **A check `/zahlen` counts is recognisable where a draft's page shows it**
-  (maintainer; `CountedCheck`): `/zahlen`'s question as the row's name, the
-  fact in `/zahlen`'s words from the same constants (`CHECK_DE`), last a
-  closed fold „Maßstab" with the yardstick and the link to the section. No
-  badge, no icon, no hue.
 
 ## Gaps, notes and help texts
 
@@ -270,11 +253,6 @@ act. How to change one: skill `detail-pages`.
   sets the only measure; no paragraph, note, gap sentence or list inside it
   gets a `max-w-*` of its own, because a narrower text leaves a ragged band
   and reads as a layout fault. Boxes that are not text may be capped.
-- **A chapter head and each § of a comparison carry a `#` link to
-  themselves** (maintainer; `AnchorLink`, `SectionHeading`), beside the
-  heading and not in it, so the section's name stays clean. It shows on
-  hover and keyboard focus, on a touch screen always: visible at rest it was
-  too dominant, and a lighter grey would break the contrast. An h3 has none.
 
 ### Links and dots
 
@@ -312,15 +290,6 @@ act. How to change one: skill `detail-pages`.
   about one object, never for a list of objects. One exemption, on
   `/zahlen`: the Vorlagen left out of „Nach Ministerium", where what stands
   of each is the reason, not the Vorlage.
-- **A comparison of law is a table whose rows open** (maintainer;
-  `RechtslageTable`). A cell is one word, a number or a mark; conditions,
-  wording and sources stand in the opened row. „Nicht geregelt" is a dotted
-  ring, never an empty circle, which beside a full „alle" reads as „nobody".
-  The Bund's „Wer Stellung nehmen kann: alle" takes the outline of „Praxis":
-  it rests on a practice Parliament describes, not on a text. What holds for
-  every row stands once at the sheet's foot; what the table leaves out
-  stands under the sheet. The open row stands in the address, so it can be
-  sent and opens without JavaScript.
 - **Figures are drawn only with the chart components, and a page passes
   data, never a class** (maintainer; `app/components/chart/`,
   `app/utils/chart.ts`, `DataSection` for the order of a chapter). A new
@@ -344,12 +313,6 @@ act. How to change one: skill `detail-pages`.
 
 ### Names and words
 
-- **The page says „Ministerium", never „Ressort", and „Anweisung", never
-  „Anordnung"** (maintainer; CLAUDE.md, „Words"). One thing, one word: two
-  words make a reader ask whether they differ. The compound is
-  „Änderungsanweisung"; the legal term „Novellierungsanordnung" stays out of
-  reader copy. The harness's reason strings keep their words, because no page
-  prints them.
 - **A page's search title may differ from its name**
   (`PAGE_SEARCH_TITLE_DE`, `WEGE_PAGE.searchTitle`). The `<title>` and the
   link preview say in a reader's words what the page answers, with the
@@ -358,11 +321,6 @@ act. How to change one: skill `detail-pages`.
 - **One heading named in running text stands in „…"; two or more stand as a
   list** (maintainer): joined by commas they read as one sentence with
   capitals in its middle.
-- **A mail link's words are the address** (maintainer;
-  `tests/mailLinks.test.ts`), never „E-Mail" or a label: without a mail
-  program a click does nothing and says nothing, and a written address works
-  by hand. What the mail should hold is said on the page. The address is
-  configuration (`useContact`), and the server sends no mail.
 
 ## Around the pages
 
@@ -382,29 +340,6 @@ act. How to change one: skill `detail-pages`.
   read as one of three stacked rows of tabs, and the two lists share no
   columns, filters or feeds. A single page leads back to its level's list,
   where its siblings stand, not to the level's page.
-- **Every page invites people to work with the project, in the footer**
-  (maintainer; `AppFooter`, `COOPERATION_DE`): a heading, one sentence and
-  the address. Rows of links there would be read as doors into lawmaking. It
-  names no price and promises nothing. The footer has the header's white
-  surface; a dark one, or a dark header, outweighs the draft and borrows the
-  look of a state portal.
-- **A missing page keeps the site around it; a failure stands alone**
-  (maintainer; `app/error.vue`): a 404, a 410 and a refusal give a reader
-  who followed an old link ways on; a failure depends on nothing but itself,
-  since the layout may be what failed.
-- **A pause line stands on the plain 404 and says nothing about a draft**
-  (maintainer; `app/utils/pauseLines.ts`). It is the one exception to „no
-  decoration that carries no information" and stays in one place: not on a
-  410, a refusal or a failure, which say something about an item.
-- **A workshop is announced in one line under the header, and the line runs
-  by itself** from the days in one record (`shared/utils/workshop.ts`). It
-  cannot be closed, because remembering that would store something in the
-  browser. Nobody registers (maintainer). The room is a button on
-  `/workshop`, never a redirect, which would connect a reader's device to
-  the video service for opening a page of this site, against `/datenschutz`.
-  It is a reserved room with a moderation link of its own: in an ordinary
-  Jitsi room the first to enter moderates. A new provider is named on
-  `/datenschutz#workshops`.
 
 ## Feedback to the monitor
 
@@ -419,38 +354,3 @@ runs: skill `feedback-round`.
   for one, because a reader who expects an answer was misled. It renders
   only where a copy switched it on (`runtimeConfig.public.siteFeedback`): an
   inbox is a promise to read it.
-- **One fixed button, neutral, with words** (maintainer;
-  `SiteFeedbackButton`): never blue, a link to `/feedback` without
-  JavaScript. It never covers the keyboard focus or a page's last line (WCAG
-  2.4.11), and on a short screen it stands at the page's end. The form opens
-  in the browser's own `<dialog>`, with no focus trap of ours or of a
-  library. The focus lands on the heading: on a phone a focused field brings
-  the keyboard over „Senden". The typed text is never written to the
-  browser's storage.
-- **What became of a concern is one of three answers, and a changed answer
-  replaces the old one** (maintainer; `shared/utils/siteFeedbackData.ts`).
-  „Umgesetzt" is never written on a concern: it follows from a change in
-  `site-changes.json` that names it. „Vorgemerkt" carries no sentence, except
-  one that says what the site already offers, never an open question or a
-  promise: a required sentence made the round invent open questions nobody had
-  decided. „Derzeit nicht geplant" always has its reason, because the page
-  promises „was nicht, und warum". The three are tabs in words, without
-  colour, all in view on a phone too, so standstill is as visible as change.
-- **„Was sich geändert hat": what a reader would notice, one entry per
-  shipped branch at most** (maintainer; `shared/data/site-changes.json`;
-  what earns an entry and how it is written: skill `ship`). A branch that
-  does what a concern asked gets one even for a fix, or the concern could
-  never become „Umgesetzt"; a source that is not read for the time being
-  gets none. „Änderung", never „Verbesserung": something removed is a change
-  too, and the better word would be our verdict on our own work.
-
-## Rejected alternatives
-
-Of `/feedback` and its form; the others stand at their rules above.
-
-- **„3 Mal eingebracht" on the fold** (maintainer). „Eingebracht" is the
-  formal step in Parliament and makes the form look like a way to file
-  something with the state. The word is „eingegangen".
-- **Days, earlier answers or an owed round on the page** (maintainer). The
-  rounds are monthly, git keeps the old answers, and the month of the last
-  round shows how current the list is without a promise.

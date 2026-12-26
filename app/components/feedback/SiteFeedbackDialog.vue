@@ -3,18 +3,18 @@
  * The dialog „Feedback zum Monitor" opens in (30.11.2026), from the button
  * at the foot of every page or from „Fehler melden" in a credit line.
  *
- * THE BROWSER'S OWN <dialog>, with `showModal()`: it makes the page behind
- * inert, keeps the focus inside, closes on Esc and puts the focus back.
- * No focus-trap library and no Nuxt UI modal, which would bring a second
- * way to do what the element does. The focus is also put back by hand on
- * close: Safari does not focus a button on click, so the browser's own
+ * THE BROWSER'S OWN <dialog> (maintainer), with `showModal()`: it makes the
+ * page behind inert, keeps the focus inside, closes on Esc and puts the focus
+ * back. No focus-trap library and no Nuxt UI modal, which would bring a
+ * second way to do what the element does. The focus is also put back by hand
+ * on close: Safari does not focus a button on click, so the browser's own
  * return would land on the page, not on „Fehler melden".
  *
- * THE FOCUS GOES TO THE HEADING, not to the field: on a phone a focused
- * field brings up the keyboard over the dialog's lower half, where
+ * THE FOCUS GOES TO THE HEADING (maintainer), not to the field: on a phone a
+ * focused field brings up the keyboard over the dialog's lower half, where
  * „Senden" and what sending does stand, and a screen reader starts at the
- * dialog's name. (Until 01.12.2026 a notice also stood between heading
- * and field that had to be read first; it now stands under „Senden".)
+ * dialog's name. (Until 01.12.2026 a notice also stood between heading and
+ * field that had to be read first; it now stands under „Senden".)
  *
  * THE FORM STAYS MOUNTED once the dialog was first opened (01.12.2026); a
  * closed <dialog> shows nothing. Mounted only while open, a send that the

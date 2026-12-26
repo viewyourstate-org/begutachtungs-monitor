@@ -3,14 +3,14 @@
  * „Feedback zum Monitor", the button at the bottom right of every page
  * (30.11.2026). It opens the dialog (`SiteFeedbackDialog`).
  *
- * NEUTRAL, NEVER BLUE. On this site a blue button is a door into
- * lawmaking; this one is a note to the monitor. Since 01.12.2026 it is the
- * site's neutral outline button (`UButton`, as „Suchen" and „Senden"):
- * until then a white pill, the only pill-shaped button on the site, and
- * the maintainer asked for one button shape. It keeps the popover's
- * `shadow-sm`, the only shadow the site gives a thing that floats over the
- * page, and in forced colours a border, because the button's ring is a
- * box shadow and vanishes there.
+ * ONE FIXED BUTTON, WITH WORDS, NEUTRAL, NEVER BLUE (maintainer). On this
+ * site a blue button is a door into lawmaking; this one is a note to the
+ * monitor. Since 01.12.2026 it is the site's neutral outline button
+ * (`UButton`, as „Suchen" and „Senden"): until then a white pill, the only
+ * pill-shaped button on the site, and the maintainer asked for one button
+ * shape. It keeps the popover's `shadow-sm`, the only shadow the site gives a
+ * thing that floats over the page, and in forced colours a border, because
+ * the button's ring is a box shadow and vanishes there.
  *
  * A SPEECH BUBBLE BEFORE THE WORDS (01.12.2026, maintainer; until then no
  * icon): the button floats outside any context and says only „Feedback" on

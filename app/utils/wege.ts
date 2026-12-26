@@ -77,10 +77,8 @@ import { EU_RAIL_DE } from './euRail'
  * in the header's order (`SITE_LEVELS`), each level read from its
  * jurisdiction (`WEGE_LEVEL_JURISDICTION`).
  *
- * The country's id is its code as a path segment would carry it (`/at`, the
- * plan's step 6, set aside on 09.12.2026), taken from the configured Member
- * State
- * (`EU_MEMBER_STATE_ECI`, „AT"), never written here.
+ * The country's id is its code in small letters, taken from the configured
+ * Member State (`EU_MEMBER_STATE_ECI`, „AT"), never written here.
  */
 export const WEGE_STATE = EU_MEMBER_STATE_ECI.toLowerCase() as Lowercase<typeof EU_MEMBER_STATE_ECI>
 export type WegeJurisdiction = typeof WEGE_STATE | 'eu'
@@ -804,9 +802,9 @@ export interface WegSection {
  * maintainer: „same starting points grouped"). A law from a draft that
  * went through the Begutachtung, a law without one, what may follow any
  * law, the Verordnung, the Vertrag. The heading says the start once and
- * each row only how it goes on (`Weg.short`); the first column, „Entwurf",
- * splits the law rows the same way. The order of the rows is this one, not
- * `WEGE`'s; every row of a level stands in exactly one subgroup
+ * each row only how it goes on (`Weg.short`), and no word calls one route the
+ * usual one; the first column, „Entwurf", splits the law rows the same way.
+ * The order of the rows is this one, not `WEGE`'s; every row of a level stands in exactly one subgroup
  * (`tests/wege.test.ts`).
  */
 export const WEG_SECTIONS: Record<WegLevel, readonly WegSection[]> = {
@@ -1460,11 +1458,13 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
  * Bund's Anliegen stand under „Bund". The monitor follows none of them, so
  * no rail and no list stand behind the table: the columns are the stations
  * the Landtage's law gives both kinds, the Bund's Anliegen columns without
- * „Erste Lesung", which no Landtag holds for them. Every cell is the law's,
- * read in RIS's consolidated Landesrecht on 11.12.2026 (the Geschäfts-
- * ordnungen of the eight Landtage and the Volksrechte laws), cited at its
- * row. Where to take part: a blue mark only where a Land's law opens it,
- * outlined where only some do.
+ * „Erste Lesung", which no Landtag holds for them. A table of its own, because
+ * a petition passes none of a draft's stations; the Volksbegehren is a row of
+ * that table too, as a way to a law, and the two rows are linked, as at the
+ * Bund. Every cell is the law's, read in RIS's consolidated Landesrecht on
+ * 11.12.2026 (the Geschäftsordnungen of the eight Landtage and the
+ * Volksrechte laws), cited at its row. Where to take part: a blue mark only
+ * where a Land's law opens it, outlined where only some do.
  */
 const LAENDER_ANLIEGEN_STATIONS: WegMatrixStation[] = [
   { id: 'eingebracht', label: 'Eingebracht', href: null },

@@ -14,7 +14,8 @@
  * which it is not. It is a state, like „noch keine Regierungsvorlage", and
  * takes none.
  *
- * WHY THE STATUS STANDS AS A TAB IN WORDS. No colour, no icon, no
+ * WHY THE STATUS STANDS AS A TAB IN WORDS (maintainer). All three in view, on
+ * a phone too, so standstill is as visible as change. No colour, no icon, no
  * badge: a green „Umgesetzt" would read as praise and a grey „Derzeit
  * nicht geplant" as a verdict on the reader who asked. The tab states
  * the fact, and the concern's `reason`, where it carries one, says the
@@ -39,8 +40,9 @@
  * monthly, and the month is all a reader needs: a card names the month its
  * answer was given in, the state line the month a round is for. A changed
  * answer replaces the old one and the page shows only the current one; the
- * repository's history keeps what stood. What went and why:
- * `docs/decisions/ui.md`, „Rejected alternatives".
+ * repository's history keeps what stood. Nor does the page say that a round
+ * is owed: the month of the last one shows how current the list is, without a
+ * promise.
  */
 import { SITE_FEEDBACK_KEEP_DAYS } from '#shared/utils/siteFeedback'
 import type { SiteFeedbackMonthId, SiteFeedbackStatus } from '#shared/utils/siteFeedbackData'

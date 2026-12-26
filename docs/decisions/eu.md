@@ -85,19 +85,8 @@ the traps in the Cellar's record: `cellarDossier.ts`, `app/utils/euRail.ts`.
 
 Its stand, which no flag of the Cellar gives alone: `euProposalStandOf`.
 
-- **Where an initiative holds several proposals, each has a block of its
-  own** under „Vorschlag" (maintainer; `EuRailSection.groups`): its frame,
-  its feedback list and its short door card, and a door is named by its COM
-  number. With the rows of two in one frame a reader could not tell which
-  was whose. Two proposals closing on one day share one card, under the
-  later one's list.
-
 ## The European Citizens' Initiative
 
-- **The European Citizens' Initiative is an object of its own, with a rail
-  of its own** (maintainer; `eciRegister.ts`, `euBuergerinitiative.ts`). No
-  field of the register joins an initiative to a legal act, so it is no
-  station of an act and its page links none.
 - **No threshold.** The register never says how many supporters a Member
   State needs or whether that is reached; the page says so once. Computing
   it from the regulation's annex was rejected: a second source with its own
@@ -105,9 +94,6 @@ Its stand, which no flag of the Cellar gives alone: `euProposalStandOf`.
 
 ## The lists
 
-- **„EU-Recht in Österreich" keeps `/eu-recht`, apart from `/eu/vorhaben`
-  and `/eu/anliegen`** (maintainer). It counts drafts of the Bund and the
-  Länder, so it belongs to no one level.
 - **What is open at the Commission and at the register opens by its last day,
   soonest first, never by a count:** beside something still open, a count
   ranks where it is worth writing or signing. The Commission's windows show no

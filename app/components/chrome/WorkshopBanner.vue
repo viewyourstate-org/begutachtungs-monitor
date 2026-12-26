@@ -6,7 +6,7 @@
  *
  * No button to close it: remembering that a reader closed it would mean
  * storing something in their browser, and the site keeps nothing there but
- * the „Gelesen" marks (`docs/decisions/ui.md`). So it stays one quiet line:
+ * the „Gelesen" marks (`app/utils/readMarks.ts`). So it stays one quiet line:
  * the page's own surface, and blue only on the link.
  */
 import { isAtOrBelow } from '#shared/utils/levelPaths'

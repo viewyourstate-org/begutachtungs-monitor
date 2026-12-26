@@ -5,8 +5,10 @@
  *
  * STRUCTURE FIRST, THEN WHAT STANDS IN IT (maintainer, 24.12.2026). A line
  * begins with what the document should be in, with a box: „RIS‑Format". It
- * has a tick or it has none, so no word „Ziel" is needed. Then the entries,
- * each with a box. What it is in today says the opened line, under „Heute".
+ * has a tick or it has none, so no word „Ziel" is needed. In a list of tasks
+ * („Fertig, wenn …"), tried first, the structure was lost. The documents
+ * stand here and in the proposal, never a third time. Then the entries, each
+ * with a box. What it is in today says the opened line, under „Heute".
  *
  * WHEN A BOX IS TICKED (`docs/research/vision-datenstruktur.md`, section 6):
  *  1. the structure, when the document can be fetched in the named format;
@@ -30,10 +32,13 @@
  * texts say that. The same holds for the entry on data.gv.at. The Gesetzblatt
  * has the box because it shows that.
  *
- * THE ANSWERS TO THE STELLUNGNAHMEN ARE NO FORMAT but come with every Vorlage
- * anew, so their box is ticked by the last five Vorlagen, held against four
- * points of the proposal, and until then says in how many of the last ten an
- * answer stands (`VISION_ANTWORTEN`).
+ * THE ANSWERS TO THE STELLUNGNAHMEN ARE NO FORMAT (maintainer) but come with
+ * every Vorlage anew, so their box is ticked by the last five Vorlagen, held
+ * against four points of the proposal, and until then says in how many of the
+ * last ten an answer stands (`VISION_ANTWORTEN`). Stellungnahmen are counted,
+ * not Anregungen, and whether a reason is good the monitor does not judge
+ * (`visionDatenstruktur.ts`). „Ergebnis der Begutachtung", the section that
+ * sums up, is a box of its own.
  *
  * WHAT IT TAKES IS SAID PER OPEN BOX, for the one who would do it: three
  * readers looked for what they could do alone, and one sentence per line
@@ -651,13 +656,16 @@ export interface VisionListengruppe {
 }
 
 /**
- * What a filled field, a link, a sentence or one entry settles, and nothing
- * else (25.12.2026). First what is entered at its final place, the
- * Gesetzblatt, the register and data.gv.at. Then keeping what is online,
- * since what is deleted never comes back. Then what moves into the RIS with
- * its document. By our own reading of `braucht`; no body has told us its
- * hours. A line here is one thing to do, so an entry and the licence in it
- * are marked together.
+ * What is easiest to do (maintainer): what a filled field, a link, a sentence
+ * or one entry settles, and nothing else. First what is entered at its final
+ * place, the Gesetzblatt, the register and data.gv.at. Then keeping what is
+ * online, since what is deleted never comes back. Then what moves into the
+ * RIS with its document. By our own reading of `braucht`; no body has told us
+ * its hours. A line here is one thing to do, so an entry and the licence in
+ * it are marked together. Not here: the answers to the Stellungnahmen, since
+ * a blue ground would call answering each one easy, and the Stellungnahmen's
+ * licence, for which each person who wrote one has to be asked. On the page
+ * it is „am einfachsten umzusetzen", never „am wichtigsten".
  */
 const ANFANG: readonly (readonly string[])[] = [
   ['gesetzblatt.eu'],

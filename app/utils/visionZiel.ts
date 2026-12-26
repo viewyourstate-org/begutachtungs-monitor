@@ -20,6 +20,11 @@ const { accounts } = BEDINGUNGEN
 /* Wem es nützt                                                        */
 /* ------------------------------------------------------------------ */
 
+/**
+ * WHAT A GROUP GAINS HAS TO COME FROM THE DATA STRUCTURE (maintainer): no
+ * longer Frist, since data makes none longer, no product a company could
+ * build, and no words with a quarrel in them.
+ */
 export const VISION_NUTZEN_DE = {
   heading: 'Eine gemeinsame Datenstruktur nützt allen',
   lead: 'Sich abzustimmen wird einfach, wenn alle zehn dieselben Angaben in derselben Ordnung veröffentlichen, als Daten, die Programme direkt abrufen können. Das ist mit einer gemeinsamen Datenstruktur gemeint.',
@@ -113,6 +118,13 @@ export const VISION_EINWAENDE_DE = {
         'Heute setzen andere den Weg eines Gesetzes aus vielen Websites zusammen: Medien, Forschung, Werkzeuge wie dieser Monitor. In der gemeinsamen Datenstruktur zeigt jede Stelle ihren Weg selbst, auch was sie gut macht.',
       ],
     },
+    /*
+     * Answered by what there is to do (maintainer). We have no figure for the
+     * whole and say so; the one figure there is official (data.gv.at).
+     * Rejected: „weniger, als man denkt", which nothing proves, and that AI
+     * makes programming faster: no study we found shows a whole project getting
+     * cheaper by the same measure, and the sentence made readers doubt the rest.
+     */
     {
       frage: 'Was kostet das?',
       kurz: 'Eine Zahl für das Ganze kennen wir nicht. Das meiste sind Einträge oder neue Felder in Programmen, die es schon gibt.',

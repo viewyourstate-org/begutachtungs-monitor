@@ -5,13 +5,16 @@
  * Landtagsevidenz). Such an entry has no row and no page, so each place that
  * shows the Land's rows or counts them names it: a list and its feed by
  * title and Frist, the choice „Land" and the homepage in short, the
- * calendar in an event at its Frist. Worded with the maintainer,
- * 23.12.2026.
+ * calendar in an event at its Frist, and no sentence there says that none is
+ * open. Decided and worded with the maintainer.
  *
  * „Nicht im Monitor", not „Nicht veröffentlicht": that the monitor carries a
  * Tirol draft under its Landtag number is a rule of ours, for every such
  * entry, and the number may well stand in the Landtagsevidenz, which the
  * monitor does not read.
+ *
+ * Rejected: a provisional page under title and Fassung. Its address would
+ * change once the number comes, and the draft would stand twice in the feed.
  */
 import type { LandCode, LandEntryWithoutNumber, LandSourceState } from '../types'
 import { formatDateDe, formatNumberDe, fristEndedDe } from './format'

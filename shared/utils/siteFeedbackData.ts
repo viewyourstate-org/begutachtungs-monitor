@@ -80,7 +80,7 @@ export interface SiteFeedbackEntriesFile {
  * - `offen` („Vorgemerkt"): read and on the list; nothing decided yet, so
  *   as a rule it carries no `reason` (02.12.2026, the maintainer).
  * - `nicht-geplant` („Derzeit nicht geplant"): decided against for now,
- *   and `reason` says why.
+ *   and `reason` always says why: the page promises „was nicht, und warum".
  *
  * `offen` and `nicht-geplant` are the living part: each round goes through
  * them again, and either may change. `geplant` went on 01.12.2026: it was

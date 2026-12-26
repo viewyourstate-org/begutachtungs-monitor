@@ -1,9 +1,11 @@
 /**
  * Which § of the Bund's Textgegenüberstellung the page may show without
  * reservation (21.11.2026): only where its new text is confirmed word for
- * word. Otherwise it carries a mark — never is it withheld on this table's
- * word alone (the maintainer's decision of 21.11.2026: the annex is the
- * ministry's document, and the word-for-word checks have false alarms).
+ * word. The maintainer decided the whole table; a session does not move a line
+ * of it without asking. Otherwise it carries a mark — never is it withheld on
+ * this table's word alone (the maintainer's decision of 21.11.2026: the annex
+ * is the ministry's document, and the word-for-word checks have false
+ * alarms).
  *
  * PURE MODULE — relative imports only, so vitest runs it directly. Applied
  * AFTER `verifyAnnex`: the gate's verdicts and counts stay what they are, so

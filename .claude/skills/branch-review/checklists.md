@@ -180,10 +180,9 @@ part" for any change a reader sees.
   Is a yardstick one an official body set, both sides counted, the fact in
   the yardstick's words? Does a list sort by outcome, a ranking order
   actors, a word judge, a colour alarm, or a figure read as an effect?
-- **Words** (CLAUDE.md, „Words"; ui.md, „The page says „Ministerium",
-  never „Ressort", …"; `shared/utils/siteFeedback.ts`, „WHY THE WORD"): our own
-  German text uses the house words; quoted sources, their regexes, API
-  parameters and English comments keep theirs.
+- **Words** (CLAUDE.md, „Words"; `shared/utils/siteFeedback.ts`, „WHY THE
+  WORD"): our own German text uses the house words; quoted sources, their
+  regexes, API parameters and English comments keep theirs.
 - **Accessibility** (ui.md, „Design and accessibility"; WCAG 2.2 AA):
   semantics, keyboard and visible focus, labels, heading order, text
   alternatives, the decided target size, nothing by colour alone. Contrast

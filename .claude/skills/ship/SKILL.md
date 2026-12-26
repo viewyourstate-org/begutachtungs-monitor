@@ -145,9 +145,10 @@ message names it to the maintainer with the mistake it prevents.
 ## 4a. The change entry
 
 `/feedback` lists under „Was sich geändert hat" what changed on the
-monitor (`shared/data/site-changes.json`; the rule: `docs/decisions/ui.md`,
-„Was sich geändert hat"). Before every merge into `main`, decide from the
-branch's diff and commits (`git log main..<branch>`,
+monitor (`shared/data/site-changes.json`). It is „Änderung", never
+„Verbesserung" (maintainer): something removed is a change too, and the
+better word would be our verdict on our own work. Before every merge into
+`main`, decide from the branch's diff and commits (`git log main..<branch>`,
 `git diff main...<branch> --stat`) whether the branch earns an entry, and if
 it does, write it **before `branch-review` runs**, so the review reads its
 wording.

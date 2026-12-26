@@ -317,7 +317,7 @@ const MEMOS = 'https://github.com/viewyourstate-org/begutachtungs-monitor/blob/m
 
 export const VISION_VORSCHLAG_DE = {
   heading: 'Unser Vorschlag für die gemeinsame Datenstruktur',
-  /** What it rests on, before what it is (maintainer, 25.12.2026): without it a proposal of ours read like an idea and not like what we found. */
+  /** What it rests on, before what it is (maintainer, 25.12.2026): without it a proposal of ours read like an idea and not like what we found. It says what was looked at and what came of it, never how much work it was and never „Stand der Technik". Seven states have fixed steps for an answer, not nine: two are known from second hand. */
   recherche: {
     lead: 'Er ist das Ergebnis unserer Recherche. Nachgesehen haben wir:',
     liste: [

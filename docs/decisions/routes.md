@@ -62,25 +62,7 @@ section („Einschätzung") says what is left and what each waits for.
 
 ## The page `/wege`
 
-- **A blue mark is a promise that one can take part**
-  (`app/utils/wegeMarks.ts`, `WegCell`).
-  - A station is an ink dot, grey where it is passed only in some cases; a
-    dash means never. A way to take part is a blue square, outlined where it
-    opens only in some cases (maintainer).
-  - A cell stays grey where the law is not read far enough to say who may take
-    part, and where only an invited circle may: the Bund's
-    Ausschussbegutachtung (§ 40 GOG-NR).
 - **One page of ways, in the header's order** (maintainer; `SITE_LEVELS`,
   `WEGE_PAGE`): EU, Bund, Länder. A page per jurisdiction was tried: it split
   the header's one „Wege" in two and turned the step from a directive to its
   Umsetzung into a jump between pages.
-- **Rows stand under where a text starts** (maintainer; `WEG_SECTIONS`): a
-  ministry's draft, no draft, any law. No word calls one route the usual one.
-  A committee motion's page leads to „als Ausschussantrag" only where the
-  motion carries a ministry's draft, and to the overview where it carries part
-  of one (`wegFor`): any other row would claim there was no draft.
-- **The Länder have Anliegen too** (maintainer; `LAENDER_ANLIEGEN_MATRIX`): a
-  second table with the petition to the Landtag and the Volksbegehren, both
-  not followed. They do not join the table above them, because a petition
-  passes none of a draft's stations. The Volksbegehren alone is a row there
-  too, as a way to a law, and the two rows are linked, as at the Bund.

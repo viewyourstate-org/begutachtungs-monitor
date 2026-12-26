@@ -3,13 +3,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 /**
- * A `mailto:` link shows the address it opens (24.12.2026, maintainer;
- * `docs/decisions/ui.md`, „A mail link's words are the address").
+ * A `mailto:` link shows the address it opens, never „E-Mail" or a label
+ * (maintainer). What the mail should hold is said on the page; the address is
+ * configuration (`useContact`), and the server sends no mail.
  *
  * What such a link does is up to the reader's machine: without a mail
  * program behind it a click does nothing and says nothing. Written out, the
- * address still works by hand. The rule stood in the decisions since
- * 17.11.2026 for one component, and three links were written past it.
+ * address still works by hand. As a rule in the docs alone it was written
+ * past three times.
  *
  * A source scan over whole templates, not a house rule: those read line by
  * line, and most of these links run over several.

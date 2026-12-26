@@ -75,7 +75,12 @@ const DAFUER: Readonly<Record<string, string>> = {
   'vorlage.antwort': `${ENTSCHLIESSUNG} Die Tabelle geht weiter: Sie nennt auch, was nicht übernommen wurde.`,
 }
 
-/** By document and entry, `struktur` for a line's first box; and by the line for what is done once for all ten. */
+/**
+ * By document and entry, `struktur` for a line's first box; and by the line for
+ * what is done once for all ten. A day in a pattern is „[Tag]", or a made-up one
+ * ends up in somebody's letter, and no private person is named in one, not even
+ * in the sentence that sums up a wish (maintainer).
+ */
 export const VISION_MUSTER: Readonly<Record<string, Muster>> = {
   'entwurf.struktur': `${liefern('einem Entwurf')} Vorbereiten lässt sich schon jetzt ein Musterdokument für Entwürfe, in dem jeder Paragraph und die Frist eigens gekennzeichnet sind.`,
   'entwurf.beginn': 'In der Liste der Entwürfe und beim Entwurf selbst steht „Begutachtung von [Tag] bis [Tag]“ statt nur „bis [Tag]“. Als Beginn gilt der Tag, an dem der Entwurf zur Begutachtung versandt wurde.',

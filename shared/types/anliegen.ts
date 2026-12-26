@@ -428,6 +428,9 @@ export interface AnliegenRow {
    *  - `'unread'`: not known — the record did not arrive within the budget,
    *    or it names a predecessor whose link cannot be read. Said, never
    *    counted as either.
+   * A carried item is a row of its new period, and the list says so
+   * (maintainer). A span of the reader's own counts only what arrived in it: a
+   * carried item is left out there and named instead.
    */
   carriedFrom: AnliegenCarriedFrom
   /**

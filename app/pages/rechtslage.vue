@@ -249,7 +249,7 @@ const VOLKSRECHTE_WIDTHS: Partial<Record<VolksrechteColumn, string>> = {
           <LinkRow class="mt-3" :links="volksrechteRowLinks(row)" />
         </template>
       </RechtslageTable>
-      <!-- Below the sheet, not in its foot (`docs/decisions/ui.md`, „A comparison of law is a table whose rows open"). -->
+      <!-- Below the sheet, not in its foot: the foot says what holds for every row, and this is what the table leaves out (maintainer). -->
       <GapNote kind="outOfScope" as="p" class="text-sm">
         {{ VOLKSRECHTE_DE.notFollowed.text }}<NuxtLink :to="VOLKSRECHTE_DE.notFollowed.link.to" class="link-inline">{{ VOLKSRECHTE_DE.notFollowed.link.text }}</NuxtLink>{{ VOLKSRECHTE_DE.notFollowed.after }}
       </GapNote>

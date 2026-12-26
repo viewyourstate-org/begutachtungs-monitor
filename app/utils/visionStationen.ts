@@ -2,8 +2,10 @@
  * What the vision's second part shows of the ten who make laws, station by
  * station (`/vision/luecken`, 24.12.2026): how many have a station in the
  * common data structure, and how many answer each question a reader has
- * there. It took the place of a table of publishers by stations, whose cells
- * summed four to six answers up to one grey mark (`docs/decisions/vision.md`).
+ * there. It asks for the reader; the third part answers for the publisher
+ * (maintainer). Rejected: a table of publishers by stations, with or without
+ * links in the cells: each summed four to six answers up to one mark, and
+ * nearly all were grey.
  *
  * EVERY ANSWER IS A BOX OF THE CHECKLIST (`visionHaekchen.ts`), state and
  * words, so the two parts cannot contradict each other, and a name leads to

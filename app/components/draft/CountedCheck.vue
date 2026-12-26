@@ -6,8 +6,9 @@
  * a line of who read it where that applies, a fold of passages where there
  * are any), then a CLOSED „Maßstab" fold in the same place every time,
  * holding the yardstick and the way to the section that counts it
- * (`YardstickFrame` `compact`). Recognised by the question and the fold
- * alone: no badge, no icon, no hue.
+ * (`YardstickFrame` `compact`). Question and fact are in `/zahlen`'s own
+ * words, from the same constants (`CHECK_DE`). Recognised by the question
+ * and the fold alone: no badge, no icon, no hue.
  *
  * Generic: question, fact, yardstick and link come in; nothing here knows
  * which check it is. `question` is optional because a `FactList` row

@@ -812,7 +812,10 @@ const leadColumn = computed(() =>
              Ministerialentwürfe and Verordnungsentwürfe. Five tabs
              do not fit a phone, so below `sm` they are a select. Gone where
              the period cannot answer the question: the slot
-             itself goes, so the box draws no empty tab row. -->
+             itself goes, so the box draws no empty tab row. The list itself
+             points to no other tab (maintainer): a line „118 weitere unter
+             „Parlament“ →" was tried and removed, since the strip names the
+             tab right above the rows and the count cost a second request. -->
       <template v-if="!chainUnlinkedPeriod" #tabs>
         <ListTabs
           v-model="stationTab"

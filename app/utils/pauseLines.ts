@@ -1,9 +1,11 @@
 /**
  * The pause line (23.11.2026): one sentence, a little funny, that reminds
  * the reader of a break. It stands in one place, on the plain 404 of the
- * error page, as the sentence under the title „Seite nicht gefunden". The
- * rule: `docs/decisions/ui.md`, „A pause line stands on the plain 404 and says
- * nothing about a draft".
+ * error page, as the sentence under the title „Seite nicht gefunden".
+ *
+ * It is the one exception to „no decoration that carries no information"
+ * (maintainer) and stays in that one place: not on a 410, a refusal or a
+ * failure, which say something about an item.
  *
  * The line is chosen by the page's path, which server and browser share: a
  * date differs between the two around midnight, a random number always.

@@ -30,8 +30,7 @@
  *
  * NO DAY, AND ONLY THE CURRENT ANSWER. The rounds are monthly, and the
  * month is all a reader needs. When an answer changes, the new one replaces
- * it; the repository's history keeps what stood. What the card showed
- * before and why it went: `docs/decisions/ui.md`, „Rejected alternatives".
+ * it; the repository's history keeps what stood (`siteFeedbackPage.ts`).
  *
  * An `umgesetzt` answer comes from the change that named the concern
  * (22.12.2026): its sentence, its page and its month are the change's,

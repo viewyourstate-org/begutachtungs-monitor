@@ -292,8 +292,9 @@ const contact = useContact()
          nothing is given for it. 25.11.2026: the Verein runs the monitor,
          but it has no account yet, so the recipient is still a private
          person and the paragraph says „nicht an den Verein". The Impressum's
-         „Beteiligungsverhältnisse" and `/datenschutz#donations` say the
-         same; change the three together. -->
+         „Beteiligungsverhältnisse" says both, the costs too;
+         `/datenschutz#donations` says to whom a donation goes. Change the
+         three together. -->
     <ProseSection id="support" heading="Unterstützen">
       <p>
         Der Monitor ist werbefrei und ohne Bezahlschranke. Betrieben wird er

@@ -64,21 +64,9 @@ Petitionen an den Bundesrat. What an entry holds, and the other areas:
   of outcomes. One colour for every closed state and no list ordered by state
   (`ANLIEGEN_SORTS`) follow from `framing.md`, „Lists sort by participation,
   never by outcome".
-- **A carried item is a row of its new period, and the list says so**
-  (maintainer; `AnliegenRow.carriedFrom`). Parliament files it under a new
-  number and dates its arrival to the period's first day. A span of the
-  reader's own counts only what arrived in it, so a carried item is left out
-  there and named instead. Where the record did not arrive, the line says
-  that it could not be read whether the item was carried.
 
 ## Taking part
 
-- **A 0 from before Parliament recorded a count is no count** (maintainer;
-  `ANLIEGEN_COUNT_FIRST_GP`, `anliegenCountState`): Unterstützungen from GP
-  XXIV, Stellungnahmen from GP XXII. Before that a 0 says that nothing was
-  recorded, not that nobody took part, so the page says „Nicht
-  veröffentlicht" with the reason; a count above 0 always stands. A Petition
-  an den Bundesrat is judged by the period it arrived in.
 - **A Volksbegehren's 0 Stellungnahmen before 01.08.2021 is „nicht
   möglich"** (maintainer; `predatesFiling`), by the Vorlagen' rule
   (`parliament.md`, „Before 01.08.2021 no Stellungnahme was possible"),
@@ -140,20 +128,6 @@ Petitionen an den Bundesrat. What an entry holds, and the other areas:
   Parliament's licence names the lists and Geschichtsseiten, not the
   documents; and the text ends in the Erstunterzeichner's name. To be taken
   up with the question to the Parlamentsdirektion below.
-
-## The page
-
-- **A gap is a row of its step's frame** (maintainer; `ui.md`, „On a detail
-  page, a gap is a row of its step's frame"; `anliegenSectionGaps`), in the
-  section it qualifies, never in a chapter of its own. Why a committee took
-  note or reported as it did is „Nicht im Monitor", never „Nicht
-  veröffentlicht": its report may give a reason, and the monitor does not look
-  for one. What became of an Anliegen after the Nationalrat or the Bundesrat
-  is „Nicht veröffentlicht": no source links a later law to it.
-- **The topic „Parlament und Demokratie" is left out everywhere**
-  (maintainer; `anliegenOwnTopics`). Parliament gives it to every Anliegen,
-  so it names the kind of item, not its subject. An item that carries it
-  alone has no topic.
 
 ## Licence
 

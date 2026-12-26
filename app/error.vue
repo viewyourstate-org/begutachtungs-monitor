@@ -1,4 +1,10 @@
 <script setup lang="ts">
+/**
+ * A MISSING PAGE KEEPS THE SITE AROUND IT; A FAILURE STANDS ALONE
+ * (maintainer). A 404, a 410 and a refusal give a reader who followed an old
+ * link ways on. A failure depends on nothing but itself, since the layout may
+ * be what failed.
+ */
 import type { NuxtError } from '#app'
 import { de } from '@nuxt/ui/locale'
 import { SITE_NAME } from '#shared/utils/siteName'

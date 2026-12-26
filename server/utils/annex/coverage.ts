@@ -163,7 +163,9 @@ export const MIN_UNCHANGED_MISSING = 3
  * filed under the wrong §. Not a reason to withhold: the rule rejected above
  * (11.09.2026) would have taken 43 §§ off the page, nearly all of them sound.
  * Since a § can carry a mark, such a row costs it „nicht bestätigt"
- * (`annexMark.ts`), and headings are lifted out of the rows before this runs.
+ * (`annexMark.ts`; maintainer), and headings are lifted out of the rows before
+ * this runs. A foreign sentence inside a changed row can still stay under the
+ * left check's 95 %; the page says so.
  */
 export function unchangedRowsNotStanding(rows: readonly ComparisonRow[], standing: string): ComparisonRow[] {
   return rows.filter((row) => {

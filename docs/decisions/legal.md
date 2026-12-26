@@ -265,8 +265,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     representation is not repeated: the register carries it in full.
   - The maintainer pays the running costs privately for now, and while the
     Verein has no bank account donations go to him as a private person.
-    `/impressum#shares`, `/ueber#support` and `/datenschutz#donations` say
-    that in the same words; the three change together.
+    `/impressum#shares` and `/ueber#support` say both,
+    `/datenschutz#donations` says where a donation goes; the three change
+    together.
 - **The monitor's own texts are CC BY 4.0** (maintainer;
   `/quellen#eigene-texte`): explanations, method texts, the descriptions of
   the routes and of the Rechtslage zu Begutachtung und Volksrechten, the

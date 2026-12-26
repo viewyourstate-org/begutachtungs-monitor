@@ -57,18 +57,6 @@ How a reader works: its header in `server/utils/laender/`. All areas:
 - **A Land's running list is empty only where the page shows no trace of an
   entry.** A Frist or a draft's link on it with no draft read throws, else
   the page would claim „no draft in Begutachtung" without proof.
-- **An entry a Land's list names without the number a draft is carried under
-  is named beside the Land's rows, not read as a failure** (maintainer;
-  `LandSourceState.withoutNumber`, `shared/utils/landWithoutNumber.ts`; so
-  far only Tirol's list). As a failure, one such entry took the whole Land
-  offline. It has no row and no page, and is named by title and Frist wherever
-  the Land's rows or count stand; no sentence there says that none is open.
-  - „Nicht im Monitor", not „Nicht veröffentlicht": carrying a draft under
-    its number is our rule, and the number may well exist.
-  - Under a filter the Land's list cannot answer (a station, „Setzt EU-Recht
-    um") the entry is named with „nicht bekannt", never dropped.
-  - Rejected: a provisional page under title and Fassung, whose address would
-    change once the number comes, with the draft twice in the feed.
 
 ## From the draft to the Landesgesetzblatt
 
@@ -111,10 +99,6 @@ How a reader works: its header in `server/utils/laender/`. All areas:
   annex does. What is withheld is counted with its reason. Noise of the
   extraction is answered in the Land's reader, never by loosening a threshold
   (`landTguService.ts`, `landTguGuard.ts`).
-- **A division heading at the start of a §'s new text is shown without a
-  Vermerk, though nothing holds it** (maintainer;
-  `LawDiffUnit.leadingDivision`). The draft's reader leaves quoted division
-  headings out, and the § was withheld for its heading alone.
 
 ## Reading a Land's PDFs
 
@@ -150,34 +134,19 @@ Its Textgegenüberstellung: `landTguKaernten.ts`, `landTguKaerntenWording.ts`.
 
 ### Niederösterreich
 
-- **Read: the drafts, only while their Begutachtung runs,** since the Land
-  keeps no archive. Its Impressum demands a written permission without
-  exception; the reading goes on while the request is open (maintainer; the
-  terms of that exception: `foundations.md`).
+Its drafts are read by an exception, and only while their Begutachtung runs:
+`foundations.md` („One exception: …").
 
 ### Oberösterreich
 
 Its committee's report carries the law text: `LAND_COMMITTEE_TEXT` in
 `shared/utils/laender.ts`.
 
-### Salzburg
-
-- **Not read:** the register of motions (`/lpi` on the same host), until the
-  maintainer has decided.
-
 ### Steiermark
 
 Its way through the Landtag, by a join of the monitor's own:
-`stmkLandtag.ts`, `stmkPastStore.ts`.
-
-- **A pure miss is a state of our search, no gap** (maintainer): „Keine
-  gefunden." with how the monitor searches, without a lead word
-  (`STMK_CHAIN_GAP_DE`). A read not in yet is „Gerade nicht abrufbar", a join
-  that decides nothing „Nicht lesbar".
-- **The law texts of Vorlage and Beschluss are Word documents** (maintainer;
-  `text/docxText.ts`). Only the body is read: the properties name the
-  authors. A document whose paragraphs Word numbers itself is refused whole,
-  because without its „1." an instruction pairs with the wrong one.
+`stmkLandtag.ts`, `stmkPastStore.ts`. Its law texts are Word documents:
+`text/docxText.ts`.
 
 ### Tirol
 

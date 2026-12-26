@@ -37,10 +37,6 @@ the other areas: `docs/decisions.md`.
 - **`/wege` and `/vision` stay two pages.** `/wege` is the lookup of every
   route, `/vision` an argument sent on its own. As one page, a goal would
   stand in the header's „Wege", where everything else is a statement of fact.
-- **One data structure is drawn as ten that look alike, never as a middle**
-  (maintainer; `VisionAufbau`). Ten joined to one box read as if everything
-  were run centrally. The proof is the RIS: the Bund runs it, and each Land
-  decides what stands in its own Gesetzblatt.
 - **No order by figures, and comparing is fine** (maintainer). The ten stand
   in the order of `LAND_CODES`, the Bund first. A line says how many of its
   boxes are ticked, and nothing sums up a publisher. That the page may read
@@ -48,15 +44,6 @@ the other areas: `docs/decisions.md`.
   in the choice (a Land that moves to the RIS and leaves fields empty would
   lose ticks while it gains), and a teaser on the homepage of how far each
   Land is, which would need a score.
-- **What a group gains has to come from the data structure** (maintainer;
-  `VISION_NUTZEN_DE`): no longer Frist, since data makes none longer, no
-  product a company could build, and no words with a quarrel in them.
-- **What it costs is answered by what there is to do** (maintainer). We have
-  no figure for the whole and say so; the one figure there is official
-  (data.gv.at). Rejected: „weniger, als man denkt", which nothing proves, and
-  that AI makes programming faster. No study we found shows a whole project
-  getting cheaper by the same measure, and the sentence made readers doubt the
-  rest.
 - **Data protection and copyright are no worry about a data structure**
   (maintainer), so they have no question there: who may be named and what may
   be used again is asked of every published Stellungnahme, with one structure
@@ -85,14 +72,6 @@ the other areas: `docs/decisions.md`.
   allenfalls" sounded as if nothing might be published.
 - **On licences the words say what stands where, never what is allowed:** a
   legal reading belongs to `/quellen`.
-- **The answers to the Stellungnahmen are counted, by a rule of their own**
-  (maintainer; `VISION_ANTWORTEN`). They come with every Vorlage, so the box
-  is ticked when the last five Vorlagen with Stellungnahmen meet the
-  proposal's four points, each checked without a judgement. What is counted
-  are Stellungnahmen, not Anregungen: how many wishes one holds is an
-  interpretation. Whether each got its answer and whether a reason is good the
-  monitor does not judge, and the page says so. „Ergebnis der Begutachtung",
-  the section that sums up, is a box of its own.
 - **A tick or a remark comes by e-mail, with a public address as proof**
   (maintainer; `VisionMitmachen`). A box changes when we have seen it there
   ourselves, whoever wrote, and who wrote is not shown. No form: it would need
@@ -102,13 +81,6 @@ the other areas: `docs/decisions.md`.
 
 ## The second part (`/vision/luecken`)
 
-- **It asks for the reader, question by question; the third part answers for
-  the publisher** (maintainer; `visionStationen.ts`). Every answer is a box of
-  the checklist, state and words, and a name leads to that line, so the parts
-  cannot contradict each other. A line is only what at least one of the ten
-  leaves open. Rejected: a table of publishers by stations, with or without
-  links in the cells. Each cell summed up four to six answers, and nearly all
-  were grey.
 - **Each of the seven questions says whether there is a standard for it
   already** (maintainer; `VISION_FRAGE_DE`), whose it is in plain words before
   its name, since a column of names lost a layperson. It is the argument for
@@ -122,23 +94,6 @@ the other areas: `docs/decisions.md`.
   address and sees what is left. Rejected: showing it at the example of one
   Land, in which a second could not find itself. Without a choice the sheet
   asks whose list; opened with the Bund's, its ticks were taken for all ten's.
-- **A line is a document: the structure first, then what stands in it**
-  (maintainer). The structure is what the whole page asks for, and in a list
-  of tasks („Fertig, wenn …") it was lost. The documents stand here and in the
-  proposal, never a third time, as in a table of the end state.
-- **What brings the most stands before the lists** (maintainer;
-  `visionBrocken.ts`). It orders work and never publishers: what takes an
-  agreement, then what each can do alone, both by how many boxes a thing would
-  fill. The two that turn programs away are named only as the ones who can
-  change that. No bar and no word on how much work a thing is, because nobody
-  has measured it.
-- **What is easiest to do stands on blue, its box empty** (maintainer;
-  `ANFANG`). Three things at most for each one responsible, and only what a
-  sentence, a field, a link or one entry settles. So the answers to the
-  Stellungnahmen are not marked, since a blue ground would call answering each
-  one easy, nor is their licence, for which each person who writes one has to
-  be asked. The order is our own reading, and no body has told us its hours. It
-  is „am einfachsten umzusetzen", never „am wichtigsten".
 - **What a box waits for stands at the box** (maintainer; `visionWartetAuf`).
   A dashed frame waits for a solution for all ten. It is no fourth state:
   every count and the memo take it as an empty box. The words say that each
@@ -183,10 +138,6 @@ the other areas: `docs/decisions.md`.
   good part of the laws begin with one, often without an Entwurf. Only motions
   that carry a law's text count. The members who moved it are no box: we name
   none of them.
-- **It opens with what it rests on** (maintainer; `recherche`): what was looked
-  at and what came of it, never how much work it was and never „Stand der
-  Technik". Seven states have fixed steps for an answer, not nine: two are
-  known from second hand.
 
 ## Words fixed on purpose
 
@@ -217,28 +168,10 @@ the other areas: `docs/decisions.md`.
   the page had said what the trouble is. Every answer leads to the common
   structure too, because ten complete lists are still ten. No body's address
   is printed: those of the nineteen are not checked.
-- **Our offer to talk names no date and no series** (maintainer;
-  `gespraech`): one is proposed once several bodies have written. The proposal
-  is called a starting point there, since a talk about a finished paper would
-  be none.
 - **No page gives orders to an assistant.** A good one treats a page's text as
   content, because that is how fraud works. So the person copies a prompt in
   their own voice (maintainer; `visionAssistentText`, `visionPrompt.ts`): one
   for all, and one at every box without a tick.
-- **A prompt is written for the person who has to check it** (maintainer): whole
-  sentences, each technical term explained in it, none of the page's own words
-  like „Kästchen", and all we know of the box, for an assistant that cannot
-  open the page. It says where it comes from, as of when, and that nobody
-  decided the proposal. „Prompt ansehen" stands beside „Prompt kopieren"
-  everywhere, and what is shown is drawn from what is copied
-  (`promptText.ts`).
-- **No prompt forbids a website** (maintainer; `VISION_PROMPT_REGELN`). What we
-  do not ask is our rule for a program that comes again and again, not a rule
-  for a reader's one look, and a ban read as if nobody should check us. The
-  rules, the same in every prompt, ask for the address of whatever is looked
-  up and forbid made-up addresses and figures. A day in a pattern is „[Tag]",
-  or a made-up one ends up in somebody's letter. No private person is named,
-  not even in the sentence that sums up a wish.
 
 ## What the monitor does not read is ours to close
 

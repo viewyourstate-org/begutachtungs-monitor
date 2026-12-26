@@ -53,7 +53,9 @@ export const VISION_MITMACHEN_DE = {
   /**
    * Our offer to talk, with a row of its own on the third part (maintainer,
    * 25.12.2026). It stood under the proposal, where it was easily missed, and
-   * the call to act led up there. `link` leads to the proposal.
+   * the call to act led up there. `link` leads to the proposal, a starting
+   * point: a talk about a finished paper would be none. No date and no series:
+   * one is proposed once several bodies have written.
    */
   gespraech: {
     label: 'Gemeinsam über die Datenstruktur reden',
@@ -99,8 +101,9 @@ export const VISION_PROMPT_ZIEL = 'In Österreich soll man den Weg jedes Gesetze
  * What holds in every request, the general one here and the ones at the
  * boxes (`visionPrompt.ts`), in the same words: whoever checks a second one
  * has read them. It forbids no website (maintainer, 25.12.2026): what we do
- * not ask ourselves is our rule, not our reader's, and a ban read as if nobody
- * should look beyond the monitor. It asks for the address instead.
+ * not ask ourselves is our rule for a program that comes again and again, not
+ * our reader's, and a ban read as if nobody should look beyond the monitor. It
+ * asks for the address instead.
  */
 export const VISION_PROMPT_REGELN = [
   'Erfinde nichts, vor allem keine Adressen, Zahlen, Fristen oder Zuständigkeiten. Sag dazu, wenn du etwas nur vermutest.',

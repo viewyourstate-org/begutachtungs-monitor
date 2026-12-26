@@ -97,15 +97,13 @@ const searchCurrent = computed(() => isAtOrBelow(route.path, SEARCH.to))
              both, three names stood in the header, and the highlighted motto
              drew the eye before the new one.
              The motto (19.11.2026) says what the name does not: the site is
-             about taking part, not only watching. It also carries the name a
-             move of the site would give it (ViewYourState; set aside on
-             09.12.2026), so that name would arrive as something readers
-             already know. It is English on a German page, so `lang` tells a
-             screen reader how to speak it (WCAG 3.1.2).
-             Either line stands inside the link, so one target covers both
-             lines: the link's name is its visible text plus a hidden „zur
-             Startseite" (an `aria-label` would leave the second line out of
-             the name, WCAG 2.5.3). -->
+             about taking part, not only watching. It also carries the name of
+             the Verein that runs the site (ViewYourState). It is English on a
+             German page, so `lang` tells a screen reader how to speak it
+             (WCAG 3.1.2). Either line stands inside the link, so one target
+             covers both lines: the link's name is its visible text plus a
+             hidden „zur Startseite" (an `aria-label` would leave the second
+             line out of the name, WCAG 2.5.3). -->
         <NuxtLink
           to="/"
           :aria-current="route.path === '/' ? 'page' : undefined"

@@ -5,14 +5,14 @@
  * PDF is read (`pagesOfBytes` in `laender/texts/read.ts`), so the Land's
  * comparison gets the same lines from either.
  *
- * WHAT IS READ: `word/document.xml` alone — the body. Headers and footers
- * („1 von 4"), footnotes and the document's properties (its authors) are
- * other parts of the package and are never opened. Each paragraph (`w:p`)
- * is one line, a table cell's paragraphs too; a line break inside a
- * paragraph (`w:br`, `w:cr`) starts a line. A tab is a space: the
+ * WHAT IS READ (maintainer): `word/document.xml` alone — the body. Headers
+ * and footers („1 von 4"), footnotes and the document's properties (its
+ * authors) are other parts of the package and are never opened. Each
+ * paragraph (`w:p`) is one line, a table cell's paragraphs too; a line break
+ * inside a paragraph (`w:br`, `w:cr`) starts a line. A tab is a space: the
  * Landtag's documents set „20.⇥Öffentlichkeit" and „„c)⇥unregelmäßige", and
- * the reader wants „20. Öffentlichkeit". A non-breaking hyphen is „-", a
- * soft one nothing.
+ * the reader wants „20. Öffentlichkeit". A non-breaking hyphen is „-", a soft
+ * one nothing.
  *
  * WHAT IS NOT: text Word does not print — a tracked deletion (`w:del`,
  * `w:moveFrom`, whose words stand in `w:delText`), hidden text

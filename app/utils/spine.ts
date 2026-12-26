@@ -852,7 +852,8 @@ function decidedStandDe(e: EnactmentInfo, today: string): string {
  * (Art. 50 B-VG; the Verlauf's stage reads „Genehmigung"); its Kundmachung
  * follows the ratification, which no date of Parliament's bounds — 42 of
  * the 87 promulgated treaties of GP XXVII took more than 120 days, up to
- * 2,023 (`pnpm corpus:staatsvertraege`). So a missing one is „ausstehend"
+ * 2,023 (`pnpm corpus:staatsvertraege`). So a treaty never gets the 120-day
+ * „nicht kundgemacht" (maintainer): a missing one is „ausstehend"
  * while the period runs and, after it, a statement about our search only.
  * ------------------------------------------------------------------ */
 

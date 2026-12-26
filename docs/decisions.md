@@ -18,7 +18,8 @@ doubt, none is.
    - it is a trap in someone else's system that more than one place in the
      code has to know.
 2. **The code cannot carry it.** What concerns one file stands in that file's
-   comment, and in a test where a test can hold it.
+   comment, and in a test where a test can hold it. „(maintainer)" in a
+   comment binds as it does here: nobody changes it without asking.
 3. **The mistake can be named.** One sentence says what a future session would
    do wrong without the entry.
 

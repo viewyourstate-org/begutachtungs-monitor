@@ -27,10 +27,9 @@ recurs in `docs/routines.md`. What an entry holds, and the other areas:
 - **A successor must be able to take over on one domain and one small
   server,** without the maintainer and without an organisation behind it.
   That is the reason for the ceiling of €100 a year: no recurring paid
-  service beyond those two, and one domain for all countries (a country is a
-  path segment). Anything that needs a bill of its own, as a synthesis of
-  statement texts would, is a layer the core runs without; the ceiling binds
-  the core.
+  service beyond those two. Anything that needs a bill of its own, as a
+  synthesis of statement texts would, is a layer the core runs without; the
+  ceiling binds the core.
 - **Hosting only with EU-owned providers,** not in the EU regions of US
   hyperscalers (CLOUD Act). The npm registry at build time is the one
   documented compromise.
@@ -173,9 +172,6 @@ Land is read from: the head of its file in `server/utils/laender/`.
     the identifiers in feeds and calendars (`FEED_UID_DOMAIN`), the
     robots.txt token beside the new one, the server's units and folders, and
     the repository on GitHub.
-- **The move to `viewyourstate.org/at` is set aside** (maintainer,
-  09.12.2026). It was meant for one application serving several countries,
-  and no second country is planned.
 
 ## Caches and memory
 

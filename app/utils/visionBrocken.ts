@@ -8,7 +8,9 @@
  * IT ORDERS WORK, NEVER PUBLISHERS (`docs/decisions/framing.md`, „One place
  * states a goal"): no row says who has how many. In two groups, because that is what
  * a reader has to know first: what takes an agreement, and what each can do on
- * its own. Within a group by how many boxes it would fill.
+ * its own. Within a group by how many boxes it would fill. The two that turn
+ * programs away are named only as the ones who can change that. No bar and no
+ * word on how much work a thing is: nobody has measured it (maintainer).
  *
  * THE FIGURES ARE COUNTED, the words are ours; `tests/vision.test.ts` holds
  * the order against the figures, and that no box is counted twice.

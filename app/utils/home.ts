@@ -112,13 +112,13 @@ export const HOME_TILES: readonly HomeTile[] = SITE_LEVELS.map((id) => {
  * What the monitor aims at, a door of its own under the tiles (maintainer,
  * 23.12.2026): a vision for lawmaking in the whole country is found from
  * the homepage, not only behind „Daten". Not a fourth tile, because the
- * tiles are the levels and say what is open there now. Which Länder have
- * committed to it can stand here once one has, in public and with a date
- * (`docs/decisions/lists.md`); until then nothing is said about it.
+ * tiles are the levels and say what is open there now. A Land that has
+ * committed to it in public, with a date, can be named here; until then nothing
+ * is said about it. No tally of how far the Länder are: it would rank them.
  */
 const VISION_PAGE = DATEN_PAGES.find((p) => p.title === DATEN_TITLE_DE.vision)!
 export const HOME_VISION: HomeLink & { note: string } = { label: VISION_PAGE.title, href: VISION_PAGE.path, note: HOME_DE.vision }
-/** Hidden for now (maintainer, 24.12.2026): the page is shown to people by its address first. `true` puts the door back. */
+/** Hidden for now (maintainer, 24.12.2026): the page is shown to people by its address first. `true` puts the door back, and its entry under „Was sich geändert hat" comes with it. */
 export const HOME_VISION_SHOWN: boolean = false
 
 /**

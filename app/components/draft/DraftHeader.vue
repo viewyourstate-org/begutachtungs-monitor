@@ -37,6 +37,7 @@ const displayTitle = computed(() => keepDashWithPrecedingWord(props.title))
  * Measured that day: RIS records median 50, p90 171, at most 635, 29 of
  * 225 over 150 — a Verordnung without a Kurztitel, whose heading is the
  * whole title; a Ministerialentwurf's heading at most 209, one of 168 over.
+ * No short name of ours stands in its place: the source gives none.
  * Nothing is cut: a cut at three lines with „Ganzen Titel lesen" was built
  * and rejected the same day (it hid information), and so was putting the
  * long title under it into that fold. Accepted: a long heading is then

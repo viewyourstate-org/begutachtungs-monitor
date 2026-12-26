@@ -53,12 +53,6 @@ traps: `docs/api-exploration.md`.
   Stellungnahmen (`docs/api-exploration.md`, „List 101"), so „Stellungnahme
   möglich" stands only on the item's own flag. An item whose record did not
   answer is counted and said, never dropped, and no zero is stated meanwhile.
-- **A citation carries a prefix only where it is true and established:** RV,
-  IA, AB for a committee's motion (`shared/utils/citations.ts`). A Bundesrat
-  motion is cited by its bare Beilage number („452 BlgNR 25. GP"): the BGBl
-  and RIS file it under „RV", and copying that would name the government as its
-  author. An Anliegen is cited by its kind's word and number, a Volksbegehren
-  in the lawyers' form „Volksbegehren 98 BlgNR 28. GP" (maintainer).
 - **§ 23b GOG-NR covers more than Vorlagen and less than everything.** It
   names Regierungsvorlagen, Anträge of members and of committees, the
   Bundesrat's Gesetzesanträge and Volksbegehren (Abs. 1), Petitionen and
@@ -71,31 +65,9 @@ traps: `docs/api-exploration.md`.
   on every item of a period that ended before that day, and in GP XXVII only
   where the item's flag says „9 Begutachtung erst ab 1.8.2021". For a
   Volksbegehren only a count of 0 reads so.
-- **An Initiativantrag's row counts its Stellungnahmen from one read per
-  period** (maintainer; `antragStatementCounts.ts`). Only the number is kept:
-  the rows name private persons. A period above `ANTRAG_STATEMENTS_CAP` is not
-  read and the list says so once; a failed read gives no number, never a 0.
-  „Meiste Stellungnahmen" ranks two groups, never one order across both: the
-  drafts by their Begutachtung, then Vorlagen and Anträge by their
-  Stellungnahmen to the Nationalrat. The two numbers say different things, and
-  the group's heading says which it is; the number itself reads
-  „Stellungnahmen" only (`compareRowsByStatements`).
-- **A treaty's Kundmachung: RIS's key first, Parliament's link as fallback**
-  (maintainer; `resolveTreatyBgbl`). Parliament's link can be wrong: 1041 d.B.
-  XXVII links an unrelated law. No title join. A treaty never gets the 120-day
-  „nicht kundgemacht" claim: its Kundmachung follows the ratification, which
-  no date of Parliament's bounds, and 42 of 87 of GP XXVII took longer. A
-  missing one is „ausstehend" while the period runs, afterwards „im RIS bisher
-  nicht verzeichnet", a statement about our search.
 - **A speaker in a debate is named only where Parliament's cell is exactly one
   link to a member's page** (`/person/<n>`; `debates.ts`). Any other cell
   gives the Klub and no name.
-- **An article shows the heading of its section about the item** (maintainer;
-  `articleSections.ts`). An article that covers several items is titled after
-  the first, which reads like a wrong join. The heading stands under the
-  title, never in its place, since it can be a sub-heading. Only the heading
-  is kept of the article's page; one that comes late or not at all leaves the
-  title alone.
 
 ## Open questions
 

@@ -4,7 +4,7 @@
  * left its column empty (`unasked`): its count stood on its own page only,
  * and one request per Antrag was too many for a list of a thousand.
  *
- * ONE READ PER PERIOD: list 142 with `BEZUG_ITYP: ['A']`, every
+ * ONE READ PER PERIOD (maintainer): list 142 with `BEZUG_ITYP: ['A']`, every
  * Stellungnahme on any Antrag of the period, counted by its parent's
  * number (`BEZUG_INR`, column 8). Measured 15.12.2026: GP XXVIII holds 799
  * such rows, two requests (the sizing answer, then the whole list);
@@ -20,7 +20,8 @@
  * the read is refused before it is cached, as every whole-list read is
  * (`foundations.md`, „Every whole-list read is checked against the
  * `count`"): the read and its checks are the Stellungnahmen's own
- * (`readWholeList142`), glitch retry included.
+ * (`readWholeList142`), glitch retry included. A failed read gives no number,
+ * never a 0.
  */
 import { asNumber, asString } from './rowCells'
 import { BEZUG_GP_COLUMN, BEZUG_INR_COLUMN, BEZUG_ITYP_COLUMN } from './list142'

@@ -32,17 +32,18 @@
  *   - „Am Monitor mitwirken" with the address: the invitation to work with
  *     the project, on every page, because the people it is for arrive on a
  *     draft's page from a feed or a search and never see the start page
- *     (maintainer, 17.11.2026). A heading, one sentence of asks and the
- *     address, no link to a longer text: rows under every page would stand
- *     beside the doors into lawmaking and be read as one of them. Until
- *     11.12.2026 it was one line, „Am Monitor mitwirken: eine Funktion …",
- *     and that lead in bold before a colon is the grammar of a gap sentence
- *     (`GapNote`), so it read as one more note under the last section. It is
- *     also the contact line („Kontakt: …" stood in the colophon until
- *     17.11.2026): the project's addressees should not have to go to the
- *     Impressum first. „Am Monitor", not a bare „Mitmachen": on this site
- *     that word means taking part in lawmaking. No header label for it: a
- *     sixth does not fit at 320 px (`AppHeader`);
+ *     (maintainer, 17.11.2026). It names no price and promises nothing.
+ *     A heading, one sentence of asks and the address, no link to a longer
+ *     text: rows under every page would stand beside the doors into lawmaking
+ *     and be read as one of them. Until 11.12.2026 it was one line, „Am
+ *     Monitor mitwirken: eine Funktion …", and that lead in bold before a
+ *     colon is the grammar of a gap sentence (`GapNote`), so it read as one
+ *     more note under the last section. It is also the contact line
+ *     („Kontakt: …" stood in the colophon until 17.11.2026): the project's
+ *     addressees should not have to go to the Impressum first. „Am Monitor",
+ *     not a bare „Mitmachen": on this site that word means taking part in
+ *     lawmaking. No header label for it: a sixth does not fit at 320 px
+ *     (`AppHeader`);
  *   - „Projekt unterstützen" — a pointer to /ueber, not a donate button:
  *     the ask, its channels and the no-deductibility caveat stand together
  *     there; the footer carries the pointer, not the pitch;

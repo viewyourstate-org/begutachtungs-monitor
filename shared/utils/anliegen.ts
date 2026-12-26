@@ -105,7 +105,8 @@ export const VOLKSBEGEHREN_FIRST_GP = 'XXII'
 export const ANLIEGEN_FIRST_LIST_GP = 'XX'
 
 /**
- * The first period in which Parliament records each count of an Anliegen
+ * A 0 from before Parliament recorded a count is no count (maintainer).
+ * The first period in which it records each count of an Anliegen
  * (measured 12.12.2026 over the list's records): no Petition or
  * Bürgerinitiative before GP XXIV has an electronic Unterstützung (0 of
  * 407 in XX–XXIII; the first is dated 26.02.2010, in XXIV), and none

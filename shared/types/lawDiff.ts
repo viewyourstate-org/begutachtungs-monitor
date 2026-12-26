@@ -325,7 +325,8 @@ export interface LawDiffUnit {
    * changes, printed at the start of `toText` (`tguUnits`, 03.12.2026). The
    * draft check reads its words as no text of the § (`landTguGuard.ts`),
    * as the Bund's annex reads a division heading over a §: the draft's
-   * reader leaves quoted division headings out, so no wording holds them.
+   * reader leaves quoted division headings out, so no wording holds them. It is
+   * shown without a Vermerk (maintainer).
    */
   leadingDivision?: string
   /**

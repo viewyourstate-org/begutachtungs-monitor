@@ -64,10 +64,6 @@ and the search answer. How a list loads and words its notes:
   (maintainer; `parseStations`). No control can produce two, so no link may.
   That is why „Stellung nehmen" on `/bund` has one list per Parliament tab
   (`parlamentTabPreview`).
-- **The list itself points to no other tab** (maintainer). A line „118 weitere
-  unter „Parlament" →" was tried and removed: the strip names the other tab
-  right above the rows, no other filter points past its own choice, and the
-  count cost a second request.
 - **A station's tab orders its closed rows by the day they reached it**
   (maintainer; `compareRowsAtStation`, `rowStationDay`), the day the „Neu"
   mark reads. A row its source does not date there keeps its place by the
@@ -164,10 +160,6 @@ and the search answer. How a list loads and words its notes:
   set takes exactly the Anträge recorded with it, no part of it and none with
   further Klubs. Anträge whose Betreff names no Klub have an option of their
   own.
-- **„Offene Anträge" on `/bund` names no government and selects by none**
-  (maintainer; `openMotionsPreview`): it holds every open Initiativantrag and
-  every open committee's motion (`framing.md`, „A Klub is named where the
-  source names it").
 - **On the Länder's lists „Klubs" goes by the route RIS names or by the motion
   a law came as** (maintainer; `LAND_ROUTE_IN_RIS`, `landLawFacetsOf`). Laws
   for which neither is known stand under no kind and are counted in one „Nicht
@@ -247,11 +239,6 @@ and the search answer. How a list loads and words its notes:
   level they named each level twice on a page some 9,000 px tall on a phone,
   as one grid they read as a list of links, and the first row per level pulled
   the click to one draft instead of the level's lists.
-- **The homepage's door to `/vision` is hidden for now** (maintainer;
-  `HOME_VISION_SHOWN`): the page is public and is shown to people by its
-  address first. Its entry under „Was sich geändert hat" comes with the door.
-  The door carries no tally of how far the Länder are, which would rank them;
-  a Land that has committed to the goal in public can be named there.
 - **A preview shows the first rows of the list its link opens, by that list's
   own steps** (`app/utils/levelPages.ts`), and says „keine" only when no
   source is missing. „Zuletzt Gesetz geworden" on `/bund` is every new law,

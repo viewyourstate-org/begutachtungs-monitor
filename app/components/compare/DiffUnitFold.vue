@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * One § of a text comparison with its two controls (19.12.2026), the same
+ * One § of a text comparison with its two controls (maintainer), the same
  * at the § comparison (`LawDiffSection`), the Textgegenüberstellung
  * (`TextComparisonSection`) and a Land's (`LandLawDiffSection`): one
  * component, so the three stay identical. Modelled on a GitHub review:
@@ -17,7 +17,8 @@
  *     a read § starts closed, and opening it keeps the mark.
  *
  * Two controls, because closing a § that does not concern the reader must
- * not claim it was read. „Zitieren" stands between them, in the place it
+ * not claim it was read; for the same reason only the tick is remembered,
+ * never a fold. „Zitieren" stands between them, in the place it
  * had at the row's right edge.
  *
  * NOT a <details>/<summary>, the disclosure idiom everywhere else on these

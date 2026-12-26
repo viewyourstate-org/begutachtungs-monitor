@@ -49,7 +49,8 @@ export function anliegenCitationDe(kind: AnliegenKind, citation: string, gp: str
  * GP" — the kind, the number of the Beilage, the period in Arabic numerals.
  * Parliament writes „525 d.B. XXVIII. GP"; a footnote in a brief or a
  * Stellungnahme writes this, and this is what gets typed wrong by hand.
- * Null where the citation is no „<n> d.B." or the period no numeral.
+ * Null where the citation is no „<n> d.B." or the period no numeral. A prefix
+ * stands only where it is true and established (maintainer).
  */
 export function blgNrDe(kind: 'RV' | 'ErläutRV' | 'AB' | 'Volksbegehren', citation: string, gp: string): string | null {
   const nr = /^(\d+)\s*d\.\s*B\.?$/.exec(citation.trim())?.[1]

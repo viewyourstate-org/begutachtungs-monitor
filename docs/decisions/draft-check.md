@@ -47,16 +47,3 @@ decided it; a session does not move a line of it without asking.
   (maintainer). The page never says whose error it is: two documents may
   differ, or our check may be wrong. That is the Bund's annex alone: a Land's §
   the check objects to is withheld (`laender/landTguGuard.ts`).
-- **The oracle's confirmation lifts an objection only where it names no
-  wording of the draft the column lacks** (maintainer;
-  `OBJECTION_OVER_CONFIRMATION = 'missing'`). The oracle holds the column by
-  containment and cannot see what is missing from it.
-- **An objection about struck text alone stands whatever the oracle says**
-  (maintainer). In every injected lost sentence read by hand the check was
-  right and the oracle's confirmation wrong. The price is a mark too many on
-  some sound §§.
-- **An unchanged row of the annex is held against RIS, and a hit costs a
-  mark, never the §** (maintainer; `unchangedRowsNotStanding`): a false alarm
-  then costs a pill, not a sound §. It covers only §§ that show a change. A
-  foreign sentence inside a changed row can stay under the left check's 95 %;
-  the page says so.

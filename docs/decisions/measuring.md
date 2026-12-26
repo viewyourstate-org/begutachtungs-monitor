@@ -72,7 +72,3 @@ round: skill `harness-round`.
   since the bare figure for the comma reads as „commas almost never go missing".
   Each share at the top says what it is not or what remains: read bare, a share
   reads as „error-free" or „drafts pass unchanged".
-- **A figure measured where the rules were tuned says what that means for a
-  reader:** on future laws the share can be lower. The cause stands under „Was
-  die Zahlen nicht sagen", not at the figure (maintainer): there no reader
-  could decode it.

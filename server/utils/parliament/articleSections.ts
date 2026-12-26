@@ -1,5 +1,5 @@
 /**
- * The heading of an article's section about this item (22.12.2026).
+ * The heading of an article's section about this item (maintainer).
  *
  * WHY. 43 % of the Parlamentskorrespondenz's articles cover several items,
  * and the title names the first of them (`correspondence.ts`). On XXVII

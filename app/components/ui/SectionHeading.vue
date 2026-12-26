@@ -18,6 +18,7 @@
  * `id` is the heading's id, `anchor` the section's — the one the link
  * targets, since the section carries the `scroll-mt-6`. Only for a section
  * that has an id; a heading without one stays a plain `section-heading`.
+ * An h3 has none (maintainer).
  *
  * `items-baseline-last`: a wrapped heading ends on its last line, and the
  * `#` stands on that line's baseline, not beside the first.

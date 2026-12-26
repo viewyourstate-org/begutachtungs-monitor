@@ -38,7 +38,8 @@ export interface TreatyBgbl {
  * keys the Vereinbarung to I Nr. 193/2021. Where RIS has none, the link
  * stands (510 d.B. XXVI ⇒ III Nr. 128/2019, a record RIS keys to no
  * Vorlage). The disagreement itself is not shown. One function for the
- * page, the station map and the list, so they cannot say two numbers.
+ * page, the station map and the list, so they cannot say two numbers. No join
+ * by title.
  *
  * `ris` null means RIS ANSWERED with no record. A caller whose lookup did
  * not answer (past its budget, a Jahrgang unread) does not call this: it
