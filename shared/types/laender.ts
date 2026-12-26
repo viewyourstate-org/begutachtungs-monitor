@@ -100,7 +100,13 @@ export interface LandConsultation {
   fromArchive?: true
   /** Where the draft is read: the Land's own page, or its first document. */
   url: string
-  /** Every document the list names for this draft, the main text first. */
+  /**
+   * Every document the list names for this draft, the main text first.
+   * Without those whose address holds another draft's file today
+   * (`LandDraftDetail.documentsReplaced`): there the first document may be
+   * the Erläuterungen, so the draft is taken by its title
+   * (`draftDocument`), never as `documents[0]`.
+   */
   documents: LandDocument[]
   /** PLACEHOLDER until the request decides it (`withLandActiveOn`). */
   active: boolean
@@ -276,7 +282,8 @@ export interface LaenderResponse {
   /**
    * In period mode: per Land, the drafts it publishes that no period can
    * hold — no start, no Frist, no Regierungsvorlage to place them by
-   * (Kärnten's archive, 24.10.2026). The list says how many are missing.
+   * (Kärnten's archive, 24.10.2026; Oberösterreich's Verordnungen of 2017
+   * and 2018, 26.12.2026). The list says how many are missing.
    */
   undated?: Partial<Record<LandCode, number>>
   /** In period mode: whether the EU map could be read — as `DraftsResponse.euAvailable`. Absent otherwise. */
@@ -503,6 +510,12 @@ export interface LandDraftDetail {
   documentsReplaced?: string[]
   /** What the Land remarks under the draft, in its words (Oberösterreich: „… wurde nicht realisiert."). */
   landNote?: string
+  /**
+   * The Land also publishes a revised version of the draft (Oberösterreich,
+   * 26.12.2026): `beside` the first one, both among `documents`; `alone`,
+   * where the version of the Begutachtung is not there any more.
+   */
+  revision?: 'beside' | 'alone'
   /** How long the Land keeps the draft online, where it says (Wien: a year). */
   retentionNote: string | null
   /** The Land's list the draft stands on, for the credit line. */

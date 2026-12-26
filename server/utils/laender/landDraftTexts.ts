@@ -18,6 +18,7 @@
  * (`land-eu-recht-3`, `land-bundesrecht-2`).
  */
 import type { LandCode, LandExplanationsResponse } from '#shared/types'
+import { landReplaced } from '#shared/utils/landReplaced'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { storageKeyOf } from '../cache/key'
 import type { LandEuInput } from '../eu/landEuReading'
@@ -79,7 +80,7 @@ async function read(land: LandCode, detail: LandDraftRecord): Promise<LandDraftT
       documents: detail.draft.documents.map((d) => ({ title: d.title, url: safeExternalUrl(d.url) ?? d.url })),
       pages: r.pages,
       explanations: { available: erl.available, general: erl.general, particular: erl.particular, url: erl.document?.url ?? null },
-      draft: { url: r.draftUrl, pages: draftPages },
+      draft: { url: r.draftUrl, pages: draftPages, ...(landReplaced(detail).draft ? { replaced: true as const } : {}) },
     },
   }
 }

@@ -7,9 +7,10 @@
  *
  * Pure: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { LandConsultation, LandDocument, LandDraftDetail, LandEnacted, LandStage } from '#shared/types'
+import type { LandConsultation, LandDocument, LandDraftDetail, LandDraftKind, LandEnacted, LandStage } from '#shared/types'
 import { formatDateDe } from '#shared/utils/format'
 import type { GapKind } from '#shared/utils/gaps'
+import { DOCUMENT_REPLACED_DE, landReplaced } from '#shared/utils/landReplaced'
 
 /** A facts frame's row; the page fills the value of a row without `text` (`FactList`). */
 export interface LandFactRow {
@@ -80,8 +81,13 @@ export const LAND_GAP_ROWS_DE = {
   lgblNotCompared: (landName: string) => `der Vergleich mit dem Entwurf. Den Aufbau der Landesgesetzblätter aus dem Land ${landName} liest der Monitor noch nicht verlässlich genug.`,
   lgblDayNotInRis: 'der Tag der Kundmachung. Der Monitor liest ihn im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
   lgblTextNotInRis: 'der Vergleich mit dem Entwurf. Den Text eines Landesgesetzblatts liest der Monitor im Rechtsinformationssystem, und dort steht dieses nicht.',
-  documentReplaced: 'unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.',
+  documentReplaced: DOCUMENT_REPLACED_DE,
   note: 'Hinweis des Landes',
+  /** A revised version of the draft (`LandDraftDetail.revision`). When the Land revised it is not said: nothing proves it. */
+  revised: 'Überarbeitete Version',
+  revisedNotCompared: 'der Vergleich mit dem ersten Entwurf. Das Land hat beide Fassungen veröffentlicht, sie stehen unter den Dokumenten.',
+  draft: 'Entwurf',
+  revisedAlone: 'die Fassung, die in Begutachtung war. Das Land führt in seinem Archiv nur die überarbeitete Version.',
   tguNotFound: 'der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht.',
   statementsNotPublished: 'die Stellungnahmen zu diesem Entwurf.',
   /**
@@ -94,7 +100,7 @@ export const LAND_GAP_ROWS_DE = {
 } as const
 const DE = LAND_GAP_ROWS_DE
 
-const FOUND_ONCE_CHANGED_DE = 'Wurde dasselbe Gesetz kurz hintereinander zweimal geändert, kann die Zuordnung die frühere Änderung treffen.'
+const FOUND_ONCE_CHANGED_DE = (kind: LandDraftKind | undefined) => `Wurde ${kind === 'verordnung' ? 'dieselbe Verordnung' : 'dasselbe Gesetz'} kurz hintereinander zweimal geändert, kann die Zuordnung die frühere Änderung treffen.`
 /**
  * Whose finding a Landesgesetzblatt is that the title search found and no
  * text confirmed, and why the Land does not say it itself: it names
@@ -102,10 +108,10 @@ const FOUND_ONCE_CHANGED_DE = 'Wurde dasselbe Gesetz kurz hintereinander zweimal
  * one under its drafts, and none under this one (`LAND_NAMES_LGBL`); or it
  * records nothing after the Begutachtung.
  */
-export function landLgblFoundDe(kundmachung: Pick<LandStage, 'named'>, landNamesIt: boolean): string {
+export function landLgblFoundDe(kundmachung: Pick<LandStage, 'named'>, landNamesIt: boolean, kind: LandDraftKind | undefined): string {
   if (kundmachung.named) return `Vom Monitor im Rechtsinformationssystem gefunden. Das Land nennt beim Entwurf ${kundmachung.named}, dessen Titel aber weniger gut zu diesem Entwurf passt.`
-  if (landNamesIt) return `Vom Monitor über den Titel im Rechtsinformationssystem gefunden – das Land nennt beim Entwurf keine Kundmachung. ${FOUND_ONCE_CHANGED_DE}`
-  return `Vom Monitor über den Titel im Rechtsinformationssystem gefunden – das Land selbst ordnet seine Entwürfe keiner Kundmachung zu. ${FOUND_ONCE_CHANGED_DE}`
+  if (landNamesIt) return `Vom Monitor über den Titel im Rechtsinformationssystem gefunden – das Land nennt beim Entwurf keine Kundmachung. ${FOUND_ONCE_CHANGED_DE(kind)}`
+  return `Vom Monitor über den Titel im Rechtsinformationssystem gefunden – das Land selbst ordnet seine Entwürfe keiner Kundmachung zu. ${FOUND_ONCE_CHANGED_DE(kind)}`
 }
 
 /**
@@ -151,20 +157,25 @@ export function landFristGapRows(
   return [frist(DE.noStartNorFristListed(!!d.placedAt))]
 }
 
-/** What the Land itself adds to a draft (`LandDraftDetail.landNote`), in its words: a row after the Frist's. */
-export function landNoteRows(detail: Pick<LandDraftDetail, 'landNote'>): LandGapRow[] {
-  return detail.landNote ? [{ key: 'hinweis', title: DE.note, text: detail.landNote }] : []
+/** What the Land adds to a draft, as rows after the Frist's: a revised version beside the first (`revision`), and its remark in its own words (`landNote`). */
+export function landNoteRows(detail: Pick<LandDraftDetail, 'landNote' | 'revision'>): LandGapRow[] {
+  return [
+    ...(detail.revision === 'beside' ? [{ key: 'ueberarbeitet', title: DE.revised, gap: { kind: 'outOfScope' as const, text: DE.revisedNotCompared } }] : []),
+    ...(detail.landNote ? [{ key: 'hinweis', title: DE.note, text: detail.landNote }] : []),
+  ]
 }
 
 /**
- * The documents another draft's file has taken the place of
- * (`LandDraftDetail.documentsReplaced`), one row each beside the list; the
- * Erläuterungen say it in their own section (`readLandExplanations`).
+ * What the list of documents lacks, one row each beside it: a document
+ * another draft's file has taken the place of (`landReplaced`, which leaves
+ * the Erläuterungen to their own section where none are left), and the
+ * version of the Begutachtung where the Land keeps a revised one alone.
  */
-export function landReplacedRows(detail: Pick<LandDraftDetail, 'documentsReplaced'>): (LandGapRow & { gap: LandGap })[] {
-  return (detail.documentsReplaced ?? [])
-    .filter((title) => !/erläuter/i.test(title))
-    .map((title, i) => ({ key: `ersetzt-${i}`, title, gap: { kind: 'notPublished', text: DE.documentReplaced } }))
+export function landDocumentGapRows(detail: Parameters<typeof landReplaced>[0] & Pick<LandDraftDetail, 'revision'>): (LandGapRow & { gap: LandGap })[] {
+  return [
+    ...(detail.revision === 'alone' ? [{ key: 'erste-fassung', title: DE.draft, gap: { kind: 'notPublished' as const, text: DE.revisedAlone } }] : []),
+    ...landReplaced(detail).rows.map((title, i) => ({ key: `ersetzt-${i}`, title, gap: { kind: 'notPublished' as const, text: DE.documentReplaced } })),
+  ]
 }
 
 /**

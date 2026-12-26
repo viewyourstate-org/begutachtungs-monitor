@@ -5,11 +5,11 @@ import { wegFor, wegHref } from '~/utils/wege'
 import { originTokens, withOrigin } from '~/utils/origin'
 import type { DraftDocument, LandCode, LandDraftDetail } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
-import { LAND_HOST, LAND_NAME, LAND_PUBLICATION_NOTE, landDraftPath, landPublisherDe, landShortTitle } from '#shared/utils/laender'
+import { LAND_HOST, LAND_NAME, landDraftPath, landPublicationNote, landPublisherDe, landShortTitle } from '#shared/utils/laender'
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe, todayIso } from '#shared/utils/format'
-import { LAND_GAP_ROWS_DE, landFristElsewhere, landFristElsewhereRows, landFristGapRows, landNoteRows, landReplacedRows, landTguDocument, type LandGap } from '~/utils/landDraftFacts'
+import { LAND_GAP_ROWS_DE, landFristElsewhere, landFristElsewhereRows, landDocumentGapRows, landFristGapRows, landNoteRows, landTguDocument, type LandGap, type LandGapRow } from '~/utils/landDraftFacts'
 import { sourceClosedOf } from '~/utils/notFollowed'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { fristFact, fristStateDe } from '~/utils/deadlines'
@@ -102,10 +102,7 @@ watch(canonicalPath, () => {
 })
 
 const landName = computed(() => LAND_NAME[props.land])
-/* Tirol's Verordnungen live in the IFG-Informationsregister, not in the Landtag's records — and so do their Stellungnahmen. */
-const publicationNote = computed(() => (props.land === 't' && draft.value?.kind === 'verordnung'
-  ? 'Das Land veröffentlicht die Stellungnahmen im Informationsregister beim Entwurf.'
-  : LAND_PUBLICATION_NOTE[props.land]))
+const publicationNote = computed(() => landPublicationNote(props.land, draft.value?.kind))
 const draft = computed(() => data.value?.draft ?? null)
 /* The Land's own summary as the blocks of „Worum geht es?": one entry a paragraph, several a list. */
 const summaryBlocks = computed(() => landSummaryBlocks(data.value?.summary))
@@ -151,12 +148,12 @@ const DOCUMENTS_ELSEWHERE_ROW: Fact[] = [{ key: 'veroeffentlicht', title: 'Verö
 const FRIST_ELSEWHERE_DE = { before: 'auf der ', link: 'Seite des Landtags' } as const
 const WEEKS_DE: Record<number, string> = { 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs', 8: 'acht' }
 
-/* A document whose address holds another draft's file today, as a row whose value is that gap (`landReplacedRows`). */
-const replacedRows = computed(() => (data.value ? landReplacedRows(data.value) : []))
+/* What the list of documents lacks, as rows whose value is that gap (`landDocumentGapRows`). */
+const documentGapRows = computed(() => (data.value ? landDocumentGapRows(data.value) : []))
 const documents = computed<DraftDocument[]>(() =>
   (draft.value?.documents ?? []).map((d) => ({ title: d.title, formats: [{ type: 'pdf', url: d.url }] })))
 
-const fristFacts = computed<Fact[]>(() => {
+const fristFacts = computed<(Fact & Pick<LandGapRow, 'gap'>)[]>(() => {
   const d = draft.value
   return data.value && d?.deadline ? [fristFact(d.startedAt, d.deadline), ...landNoteRows(data.value)] : []
 })
@@ -170,13 +167,20 @@ const fristGapRows = computed(() => {
   const rows = data.value ? landFristGapRows(data.value.draft) : null
   return rows && [...rows, ...landNoteRows(data.value!)]
 })
-/* The rows of it whose value is the gap, for their slots. */
-const fristGaps = computed(() => (fristGapRows.value ?? []).flatMap((r) => (r.gap ? [{ key: r.key, gap: r.gap as LandGap }] : [])))
+/* The rows of either frame whose value is a gap, for their slots. */
+const gapsOf = (rows: readonly Pick<LandGapRow, 'key' | 'gap'>[]) => rows.flatMap((r) => (r.gap ? [{ key: r.key, gap: r.gap as LandGap }] : []))
+const fristFactGaps = computed(() => gapsOf(fristFacts.value))
+const fristGaps = computed(() => gapsOf(fristGapRows.value ?? []))
+/* Where the Frist and the remark were read: the draft's own page. Oberösterreich's Verordnungsentwürfe have none,
+   their `url` is the PDF, and both stand on the Land's list or its archive's page of a year (`listUrl`). */
+const fristSource = computed(() => (props.land === 'ooe' && draft.value?.kind === 'verordnung'
+  ? { href: data.value!.listUrl, label: 'Liste des Landes' }
+  : { href: draft.value?.url ?? '', label: 'Entwurf beim Land' }))
 /* Its credit line only beside a fact the Land gives, as under the other frames; a frame of gaps alone has no source to name. */
 const fristGapSourced = computed(() => (fristGapRows.value ?? []).some((r) => !r.gap))
 
 const stationList = computed(() =>
-  draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons, data.value?.statementBundles ?? 0, data.value?.chainGap ?? null, data.value?.enacted ?? null) : [])
+  draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons, data.value?.statementBundles ?? 0, data.value?.chainGap ?? null, data.value?.enacted ?? null, data.value?.landNote ? `#${SECTION_ID.begutachtung}` : null) : [])
 /* Where the bar's comparison links land: the Landtag's is the committee's
    (Oberösterreich) or the way to the Kundmachung (Salzburg). */
 const comparisonAnchors = computed(() => ({
@@ -408,8 +412,8 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
             </template>
           </FactList>
           <template v-else>
-            <FactList v-if="replacedRows.length" :facts="replacedRows" class="mb-3">
-              <template v-for="r in replacedRows" :key="r.key" #[`value-${r.key}`]>
+            <FactList v-if="documentGapRows.length" :facts="documentGapRows" class="mb-3">
+              <template v-for="r in documentGapRows" :key="r.key" #[`value-${r.key}`]>
                 <GapNote :kind="r.gap.kind" :text="r.gap.text" />
               </template>
             </FactList>
@@ -433,6 +437,9 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
              yardstick of its own (`docs/decisions/framing.md`). -->
         <div v-if="fristFacts.length">
           <FactList :facts="fristFacts">
+            <template v-for="r in fristFactGaps" :key="r.key" #[`value-${r.key}`]>
+              <GapNote :kind="r.gap.kind" :text="r.gap.text" />
+            </template>
             <!-- A Frist the monitor reckoned from the Land's cover letter
                  (Kärnten's Verordnungen, `ktnVoLetter`): measured against the
                  drafts where page and letter both speak, it can be off by two
@@ -451,7 +458,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
                median is under a Ministerialentwurf's bar. -->
           <SectionCredits :sources="[]" :marked="false" :own="detail.draft.deadlineFrom ? 'Berechnung' : undefined">
             <span>Quelle: Land {{ landName }}</span>
-            <ExternalLink :href="detail.draft.url" class="link-muted">Entwurf beim Land</ExternalLink>
+            <ExternalLink :href="fristSource.href" class="link-muted">{{ fristSource.label }}</ExternalLink>
           </SectionCredits>
         </div>
         <!-- Steiermark (`fristElsewhere`): the Frist stands on the
@@ -493,7 +500,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
           <!-- The credit line its siblings have, where it shows a fact the Land gives. -->
           <SectionCredits v-if="fristGapSourced" :sources="[]" :marked="false">
             <span>Quelle: Land {{ landName }}</span>
-            <ExternalLink :href="detail.draft.url" class="link-muted">Entwurf beim Land</ExternalLink>
+            <ExternalLink :href="fristSource.href" class="link-muted">{{ fristSource.label }}</ExternalLink>
           </SectionCredits>
         </div>
 

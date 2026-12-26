@@ -25,6 +25,7 @@ import { DERIVED_ANALYSIS_TTL_S } from '../cache/ttl'
 import { landDraftCacheKey, readLandDraftTexts } from '../laender/landDraftTexts'
 import { NOT_A_DRAFT } from '../laender/texts/read'
 import type { LandDraftRecord } from '../laender/texts/stations'
+import { DRAFT_TEXT_REPLACED } from '../eu/landEuReading'
 import { ausfuehrungDocumentsOf, readAusfuehrung } from './ausfuehrung'
 import { bgblActFor } from './bgblActService'
 import type { LandAusfuehrungFact } from './bundLandStore'
@@ -42,7 +43,11 @@ export async function assembleLandAusfuehrung(land: LandCode, detail: LandDraftR
     if (doc?.url && !sources.some((s) => s.url === doc.url && s.label === label)) sources.push({ label, url: doc.url })
   }
   return {
-    value: { findings: found.map(({ sentence: _sentence, ...rest }) => rest), sources },
+    value: {
+      findings: found.map(({ sentence: _sentence, ...rest }) => rest),
+      sources,
+      ...(!found.length && texts.input.draft.replaced ? { gap: DRAFT_TEXT_REPLACED } : {}),
+    },
     complete: texts.complete,
   }
 }
@@ -83,5 +88,5 @@ export async function viewOfFact(fact: LandAusfuehrungFact, hasPage: (key: strin
       risUrl: act?.page ?? null,
     }
   }))
-  return { findings, sources: fact.sources }
+  return { findings, sources: fact.sources, ...(fact.gap ? { gap: fact.gap } : {}) }
 }

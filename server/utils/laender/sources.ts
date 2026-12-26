@@ -533,6 +533,7 @@ const oberoesterreich: LandReader = {
         draft: withLandActiveOn([found.draft])[0]!,
         ...(found.replaced.length ? { documentsReplaced: found.replaced } : {}),
         ...(found.note ? { landNote: found.note } : {}),
+        ...(found.revision ? { revision: found.revision } : {}),
         statements: found.statements.length ? found.statements : null,
         statementsUrl: found.statements.length ? found.page : null,
         statementsGap: null,

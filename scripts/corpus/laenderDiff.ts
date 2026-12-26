@@ -60,6 +60,7 @@ for (const d of picks) {
   const number = d.id.slice(4)
   try {
     const detail = await (await fetch(`${BASE}/api/laender/ooe/${number}`)).json()
+    // The oracle holds Gesetze alone: a Verordnung can come without its Entwurf (`documentsReplaced`), and `documents[0]` would be another paper.
     const doc = detail.draft.documents.find((x: { title: string }) => /Begutachtungsentwurf/i.test(x.title)) ?? detail.draft.documents[0]
     const rvUrl = (detail.procedure ?? []).find((x: { station?: string }) => x.station === 'rv')?.url as string | undefined
     const rvUnits = async () => (rvUrl ? landDraftUnits(await pdfPages(await cached(rvUrl))) : null)

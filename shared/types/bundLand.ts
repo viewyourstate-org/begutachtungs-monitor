@@ -41,6 +41,8 @@ export interface LandBundesrechtResponse {
   findings: BundesrechtFinding[]
   /** The Land's documents the finding was read from, for the credit line. */
   sources: TraceLink[]
+  /** Why no finding is no answer: the draft's own text is not there to read (`DRAFT_TEXT_REPLACED`). Absent where it was read. */
+  gap?: string
 }
 
 /** The Grundsatzgesetz's own side, as its page shows it. */

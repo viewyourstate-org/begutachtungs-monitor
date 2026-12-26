@@ -22,6 +22,7 @@
 import { gapDe } from '#shared/utils/gaps'
 import type { LandCode, LandDraftDetail, LandExplanationsResponse } from '#shared/types'
 import { LAND_NAME } from '#shared/utils/laender'
+import { DOCUMENT_REPLACED_DE, landReplaced } from '#shared/utils/landReplaced'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { addressOf } from '../diff/lawDiff'
 import { landDraftUnits } from './landLawDiff'
@@ -146,7 +147,9 @@ export async function readLandExplanations(
   const pages = new Map<string, string[]>()
   const docs = detail.draft.documents
   const own = draftExplanationsDocument(docs)
-  const candidates = draftCandidates(docs)
+  const gone = landReplaced(detail)
+  // Where the draft's own text is gone, no other document stands in for it.
+  const candidates = gone.draft ? [] : draftCandidates(docs)
   const draft = candidates[0] ?? null
   let draftUrl = draft ? safeExternalUrl(draft.url) : null
   const doc = own ?? draft
@@ -156,9 +159,7 @@ export async function readLandExplanations(
   // where the documents stand at a place the monitor may not read, that place (`documentsElsewhere`, Tirol);
   // where the address the Land gives for them holds another draft's today, that (`documentsReplaced`, Oberösterreich).
   const elsewhere = detail.documentsElsewhere
-  const replaced = !own && detail.documentsReplaced?.some((title) => /erläuter/i.test(title))
-    ? gapDe('notPublished', 'die Erläuterungen zu diesem Entwurf. Unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.')
-    : null
+  const replaced = gone.explanations ? gapDe('notPublished', `die Erläuterungen zu diesem Entwurf; ${DOCUMENT_REPLACED_DE}`) : null
   const reason = elsewhere
     ? gapDe('outOfScope', `Die Dokumente dieses Entwurfs stehen ${elsewhere.before}${elsewhere.label}${elsewhere.after}`)
     : replaced ?? gapDe('unreadable', 'Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Erläuterungen.')
@@ -188,6 +189,8 @@ export async function readLandExplanations(
   // Burgenland files draft and Erläuterungen as one „Entwurf und Erläuterungen": its own, and the draft's too.
   const inDraft = (own && !isDraftWithExplanations(own.title)) || draftUrl !== url ? null : ofDraft(read.pages)
   if (inDraft && candidates.length === 1 && notADraft(inDraft)) return done(unavailable(NOT_A_DRAFT, publisher, { label: doc.title, url }))
+  // Filed as a document of their own that is gone: the Land's gap, and no failed search in the draft (no document named under it).
+  if (replaced) return done(unavailable(replaced, publisher), draftFailed)
   const parse = parseLandExplanations(read.pages, read.bold, { vorblatt: VORBLATT_AS_GENERAL.has(land) })
 
   // The draft's instructions, for entries that name only Ziffern — none from a draft that is none.
@@ -209,7 +212,7 @@ export async function readLandExplanations(
   const unreadable = vorlageOnly
     ? 'Im Entwurf fand der Monitor keine Erläuterungen, die er lesen kann. Unter den Dokumenten zu diesem Entwurf stehen Erläuterungen nur zur Regierungsvorlage.'
     : 'In den Dokumenten des Landes fand der Monitor keine Erläuterungen, die er lesen kann.'
-  if (!parse) return done(unavailable(replaced ?? gapDe('unreadable', unreadable), publisher, document), draftFailed)
+  if (!parse) return done(unavailable(gapDe('unreadable', unreadable), publisher, document), draftFailed)
   const ofText = draftRead && !(candidates.length === 1 && notADraft(draftRead)) ? draftRead : null
 
   const particular = explainedParagraphs(parse, ofText?.units ?? null, detail.draft.title, ofText?.text ?? null)

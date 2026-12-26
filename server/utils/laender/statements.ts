@@ -5,9 +5,10 @@
  *
  * A private person is counted, never named (`classifySubmitter`), and a Land
  * tells who wrote a Stellungnahme in more places than its label: in the
- * file's name (Kärnten, Burgenland, Vorarlberg) and in the title a reader
- * would list as a document's (Steiermark, Tirol). `docs/decisions/legal.md`,
- * „A withheld name is withheld everywhere".
+ * file's name (Kärnten, Burgenland, Vorarlberg; the archive of
+ * Oberösterreich's Verordnungen names its files in words too) and in the
+ * title a reader would list as a document's (Steiermark, Tirol).
+ * `docs/decisions/legal.md`, „A withheld name is withheld everywhere".
  *
  * Deliberately free of Nitro globals: the parsers' tests and the scripts run
  * it in plain Node.
@@ -23,6 +24,20 @@ import { classifySubmitter } from '../parliament/privacy'
  * 26.12.2026). „Stellungnahmefrist" is none.
  */
 export const STATEMENT_WORD_RE = /(?<!\p{L})(?:Stel+\p{L}*(?:nahm|ahm|nam)\p{L}{0,3}|St\p{L}?el+ung\p{L}{2,6})(?!\p{L})/iu
+
+/**
+ * An expert's opinion on the draft that the Land files with it, as
+ * Oberösterreich does under its Regionalprogramm of 2017 (ooe-v194074): the
+ * link ids run unbroken from the Entwurf through it to the last study, so it
+ * was set with the draft and is no answer from the Begutachtung. Only the
+ * bare label, which names nobody.
+ */
+const FILED_WITH_DRAFT_RE = /^Fachliche Stellungnahme$/i
+
+/** Whether a document's label is a Stellungnahme's: counted, and never listed under that label. */
+export function statementLabel(label: string): boolean {
+  return STATEMENT_WORD_RE.test(label) && !FILED_WITH_DRAFT_RE.test(label.trim())
+}
 
 /** What a label may say in front of the word and still open with it. */
 const LEAD_RE = /^(?:(?:ergänzende|gemeinsame|weitere|neue)\s)?$/i

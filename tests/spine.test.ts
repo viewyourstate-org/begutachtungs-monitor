@@ -712,6 +712,20 @@ describe('landStations — a Land\'s draft', () => {
     expect(landStations(land({ land: 'ooe' }))[2]!.source?.href).toMatch(/Bundesland=Ober%C3%B6sterreich$/)
   })
 
+  it('says why a draft without a date is not searched, and not where the date stands elsewhere', () => {
+    const lead = (o: Partial<LandConsultation>) => landStations(land({ startedAt: null, deadline: null, ...o }))[2]!.source?.lead
+    expect(lead({})).toBe('das Land nennt kein Datum, und unsere Suche braucht eines –')
+    expect([lead({ fristUnknown: 'outOfScope' }), lead({ fristGap: 'outOfScope' }), lead({ placedAt: '2026-03-01' }), lead({ startedAt: '2026-01-05' })]).toEqual([null, null, null, null])
+  })
+
+  it('leads a miss to the Land\'s remark where the draft has one, and only a miss', () => {
+    const row = (o: Partial<LandConsultation>) => landStations(land(o), null, null, [], 0, null, null, '#begutachtung')[2]!
+    expect(row({ lgblSearch: 'nicht-gefunden' })).toMatchObject({ state: 'current', facts: ['keine Kundmachung gefunden'], followUp: { links: [{ href: '#begutachtung', label: 'Hinweis des Landes zum Entwurf →' }] } })
+    expect(row({ lgblSearch: 'nicht-gefunden' }).source).toBeUndefined()
+    expect(row({ stage: stage({ station: 'bgbl', via: 'suche', detail: 'LGBl. Nr. 1/2026' }) }).followUp).toBeUndefined()
+    expect(landStations(land({ lgblSearch: 'nicht-gefunden' }))[2]!.source?.label).toBe('im RIS nachsehen')
+  })
+
   it('keeps the last row plainly ahead while the Frist runs, without a link', () => {
     const list = landStations(land({ active: true }))
     expect(list[1]!.state).toBe('current')

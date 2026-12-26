@@ -317,12 +317,15 @@ describe('the draft\'s own Erläuterungen, never the Vorlage\'s (20.11.2026)', (
   })
 
   it('says that the address of the Erläuterungen holds another draft\'s document, where it does (Oberösterreich)', async () => {
-    const said = 'Nicht veröffentlicht: die Erläuterungen zu diesem Entwurf. Unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.'
+    const said = 'Nicht veröffentlicht: die Erläuterungen zu diesem Entwurf; unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.'
     const read = (documents: ReturnType<typeof doc>[], documentsReplaced: string[]) => readLandExplanations('ooe', { draft: { title: 'Verordnung über ein Beispiel', documents }, documentsReplaced }, async () => new Uint8Array(), async () => ['Verordnung über ein Beispiel', '§ 1 Beispiel'])
-    expect((await read([doc('Entwurf', 'entwurf')], ['Erläuterungen'])).response.unavailableReason).toBe(said)
+    // The Land's gap, not a search that failed in the draft: no document named under it. The draft is read all the same, for the facts drawn from it.
+    const { response, pages } = await read([doc('Entwurf', 'entwurf')], ['Erläuterungen'])
+    expect([response.unavailableReason, response.document, pages.size]).toEqual([said, null, 1])
     expect((await read([], ['Entwurf', 'Erläuterungen'])).response.unavailableReason).toBe(said)
-    // Another document replaced says nothing about them.
+    // Another document replaced says nothing about them, and no other document stands in for the draft that is gone.
     expect((await read([], ['Entwurf'])).response.unavailableReason).toMatch(/^Nicht lesbar: Unter den Dokumenten/)
+    expect((await read([doc('Fachgutachten', 'gutachten')], ['Entwurf'])).draftUrl).toBeNull()
   })
 
   it('keeps the sentence of the Land\'s documents where no Vorlage\'s are listed', async () => {

@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { LAND_NAMES_LGBL } from '../shared/utils/laender'
-import { landFristElsewhere, landFristElsewhereRows, landFristGapRows, landLgblFoundDe, landNoteRows, landReplacedRows, landTguDocument, landVorlageGap } from '../app/utils/landDraftFacts'
+import { landFristElsewhere, landFristElsewhereRows, landDocumentGapRows, landFristGapRows, landLgblFoundDe, landNoteRows, landTguDocument, landVorlageGap } from '../app/utils/landDraftFacts'
 
 describe('landFristElsewhere — Steiermark’s Frist on the Landtag’s page', () => {
   const draft = (over: Record<string, unknown>) => ({ deadline: null, startedAt: '2026-11-20', ...over }) as Parameters<typeof landFristElsewhere>[0]
@@ -90,26 +90,42 @@ describe('landFristGapRows — no Frist the Land names: the gap in the Frist’s
   })
 })
 
-describe('landNoteRows, landReplacedRows — what the Land adds, and what its address no longer holds (Oberösterreich)', () => {
+describe('landNoteRows, landDocumentGapRows — what the Land adds, and what the documents lack (Oberösterreich)', () => {
   it('prints the Land’s remark in its words, and no row without one', () => {
     expect(landNoteRows({ landNote: 'Das Naturschutzgebiet wurde nicht realisiert.' })).toEqual([{ key: 'hinweis', title: 'Hinweis des Landes', text: 'Das Naturschutzgebiet wurde nicht realisiert.' }])
     expect(landNoteRows({})).toEqual([])
   })
 
-  it('names each replaced document by its title but the Erläuterungen, which have a section of their own', () => {
-    expect(landReplacedRows({ documentsReplaced: ['Entwurf', 'Erläuterungen'] })).toEqual([
-      { key: 'ersetzt-0', title: 'Entwurf', gap: { kind: 'notPublished', text: 'unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.' } },
-    ])
-    expect(landReplacedRows({})).toEqual([])
+  const listed = (...titles: string[]) => ({ draft: { documents: titles.map((title) => ({ title })) } })
+
+  it('names each replaced document by its title; the Erläuterungen only where their section says nothing, because others are left', () => {
+    const gone = { kind: 'notPublished', text: 'unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.' }
+    expect(landDocumentGapRows({ ...listed('Plan'), documentsReplaced: ['Entwurf', 'Erläuterungen'] })).toEqual([{ key: 'ersetzt-0', title: 'Entwurf', gap: gone }])
+    expect(landDocumentGapRows({ ...listed('Entwurf', 'Erläuterungen (überarbeitete Version)'), documentsReplaced: ['Erläuterungen'] })).toEqual([{ key: 'ersetzt-0', title: 'Erläuterungen', gap: gone }])
+    expect(landDocumentGapRows(listed('Entwurf'))).toEqual([])
+  })
+
+  it('says of a revised version that it is not compared, and of one alone that the first is not published', () => {
+    expect(landNoteRows({ revision: 'beside' })).toEqual([{ key: 'ueberarbeitet', title: 'Überarbeitete Version', gap: { kind: 'outOfScope', text: 'der Vergleich mit dem ersten Entwurf. Das Land hat beide Fassungen veröffentlicht, sie stehen unter den Dokumenten.' } }])
+    expect(landNoteRows({ revision: 'alone' })).toEqual([])
+    expect(landDocumentGapRows({ ...listed('Entwurf (überarbeitete Version)'), revision: 'alone' })).toEqual([{ key: 'erste-fassung', title: 'Entwurf', gap: { kind: 'notPublished', text: 'die Fassung, die in Begutachtung war. Das Land führt in seinem Archiv nur die überarbeitete Version.' } }])
+    expect(landDocumentGapRows({ ...listed('Entwurf', 'Entwurf (überarbeitete Version)'), revision: 'beside' })).toEqual([])
   })
 })
 
 describe('landLgblFoundDe — why the Land does not name the Landesgesetzblatt itself', () => {
-  const found = (land: 'ooe' | 'sbg') => landLgblFoundDe({}, LAND_NAMES_LGBL.includes(land))
+  const found = (land: 'ooe' | 'sbg', kind: 'gesetz' | 'verordnung' = 'gesetz') => landLgblFoundDe({}, LAND_NAMES_LGBL.includes(land), kind)
 
   it('never says of Oberösterreich, which names it under its laws, that it assigns none', () => {
     expect(found('ooe')).toContain('das Land nennt beim Entwurf keine Kundmachung.')
     expect(found('sbg')).toContain('das Land selbst ordnet seine Entwürfe keiner Kundmachung zu.')
+  })
+
+  it('names the thing changed twice by its kind, in every Land', () => {
+    for (const land of ['ooe', 'sbg'] as const) {
+      expect(found(land)).toContain('Wurde dasselbe Gesetz kurz hintereinander zweimal geändert')
+      expect(found(land, 'verordnung')).toContain('Wurde dieselbe Verordnung kurz hintereinander zweimal geändert')
+    }
   })
 })
 

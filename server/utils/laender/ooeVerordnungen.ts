@@ -19,13 +19,13 @@
  * already in use, and the old draft's link then opens the new one's text
  * (`ooeVerordnungDrafts`).
  */
-import type { LandConsultation, LandDocument, LandStatement } from '#shared/types'
+import type { LandConsultation, LandDocument, LandDraftDetail, LandStatement } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { LandEntryError, LandSourceError } from './gate'
 import { lgblWords } from './lgblSearch'
 import { OOE_SITE, ooeDayIn, ooeFristOf, ooeText } from './oberoesterreich'
-import { STATEMENT_WORD_RE, landStatement, namedSubmitter, submitterOfLabel } from './statements'
+import { landStatement, namedSubmitter, statementLabel, submitterOfLabel } from './statements'
 import { SAME_TITLE_JACCARD, titleJaccard } from './vorlageMatch'
 
 export const OOE_VERORDNUNGEN = `${OOE_SITE}35986.htm`
@@ -36,7 +36,7 @@ const FIRST_YEAR = 2017
 export const OOE_VERORDNUNG_ID_RE = /^v(\d{1,9})$/
 
 interface OoeFile extends LandDocument {
-  /** The CMS's link id: rises with every upload, so it says which of two files at one address is the later. */
+  /** The CMS's link id: rises with every entry the Land sets, so it says which of two entries at one address came later. */
   linkId: number
 }
 
@@ -56,9 +56,11 @@ export interface OoeVerordnungEntry {
 export interface OoeVerordnung {
   draft: LandConsultation
   note: string | null
-  /** The documents whose address holds another draft's file today, by title. */
+  /** The documents whose address holds another draft's file today, by title; a Stellungnahme's title never. */
   replaced: string[]
-  /** The Stellungnahmen the Land files among the documents; one draft of 148 has one (26.12.2026). */
+  /** A revised version among the documents (`LandDraftDetail.revision`). */
+  revision: LandDraftDetail['revision'] | null
+  /** The Stellungnahmen the Land files among the documents; none of its 148 drafts had one on 26.12.2026. */
   statements: LandStatement[]
   page: string
 }
@@ -101,10 +103,13 @@ function itemsOf(html: string): ListItem[] {
   return top
 }
 
+/** The Land's remark opens so. */
+const NOTE_RE = /^Hinweis:\s*/
 /** „Hinweis: Überarbeitete Version der nachstehend angeführten Verordnung": of the entry right after it. */
 const REVISES_NEXT_RE = /^Überarbeitete Version der nachstehend angeführten Verordnung/
 /** „… der Verordnung, die bis zum 10. Mai 2022 in Begutachtung war.": of a draft the page does not list. */
 const REVISES_UNTIL_RE = /^Überarbeitete Version der Verordnung, die bis zum .+ in Begutachtung war/
+const DRAFT_DE = 'Entwurf'
 const REVISED_DE = ' (überarbeitete Version)'
 
 /**
@@ -123,14 +128,16 @@ function entriesOf(html: string, page: string, archived: boolean): OoeVerordnung
   /** Revised versions of the entry that comes next. */
   let revisions: ListItem[] = []
   const files = (item: ListItem, suffix = ''): OoeFile[] => [
-    { title: `Entwurf${suffix}`, url: item.url, linkId: item.linkId },
+    { title: `${DRAFT_DE}${suffix}`, url: item.url, linkId: item.linkId },
     ...item.nested.map((n) => ({ title: `${n.title}${suffix}`, url: n.url, linkId: n.linkId })),
   ]
   const add = (item: ListItem, revised: ListItem[] = []) => {
     const rest = item.grey.replace(/Begutachtungsfrist:\s*\d{1,2}\.\s*[\p{L}]+\s+\d{4}/u, '').trim()
     // Two entries give their short title here, in the brackets the others close their title with.
     const short = /^\([^)]+\)$/.exec(rest)?.[0]
-    const note = short ? null : rest.replace(/^Hinweis:\s*/, '') || null
+    const note = NOTE_RE.test(rest) ? rest.replace(NOTE_RE, '') || null : null
+    // Printed as the Land's words, so only what the Land opens as its remark: anything else may name a person. Said by its entry alone.
+    if (rest && !short && !note) console.warn(`[laender] ooe Verordnungseintrag ${item.linkId}: Text neben der Frist, der kein Hinweis ist, nicht übernommen`)
     const isRevision = note !== null && REVISES_UNTIL_RE.test(note)
     const own = files(item, isRevision ? REVISED_DE : '')
     const urls = new Set(own.map((f) => f.url))
@@ -145,7 +152,7 @@ function entriesOf(html: string, page: string, archived: boolean): OoeVerordnung
     })
   }
   for (const item of items) {
-    if (!item.frist && REVISES_NEXT_RE.test(item.grey.replace(/^Hinweis:\s*/, ''))) {
+    if (!item.frist && REVISES_NEXT_RE.test(item.grey.replace(NOTE_RE, ''))) {
       revisions.push(item)
       continue
     }
@@ -204,30 +211,40 @@ const OF_ONE_DRAFT_RE = /^Entwurf\b|erläuter/i
  * The entries as drafts, one per link id, the running list's first.
  *
  * AN OVERWRITTEN FILE. Where drafts with different Fristen link one address
- * as their Entwurf or their Erläuterungen, the file is the latest upload's:
+ * as their Entwurf or their Erläuterungen, the file is the latest entry's:
  * read on 26.12.2026, „Verordnungsentwurf.pdf" held the draft for Amesschlag
  * (2026) and was still linked under the Fischlhamerau's of 2024. The others
  * lose the document (`replaced`), so that no page, no comparison and no
  * reading of EU law takes another draft's text for theirs. Drafts with the
- * same Frist share a file on purpose. An address overwritten by a draft no
- * list shows any more cannot be seen here.
+ * same Frist share a file on purpose; two without one say nothing of the
+ * kind. Two things cannot be seen here: an address overwritten by a draft no
+ * list shows any more, and an old entry the Land changed in place, whose
+ * file is then younger than its link id (ooe-v276206).
  */
 export function ooeVerordnungDrafts(entries: readonly OoeVerordnungEntry[]): OoeVerordnung[] {
   const seen = new Set<number>()
   const drafts = entries.filter((e) => !seen.has(e.linkId) && !!seen.add(e.linkId))
-  const latest = new Map<string, { linkId: number; deadline: string | null }>()
+  // A Stellungnahme is counted, never a document under its title: that may name who wrote it.
+  const isStatement = (f: OoeFile) => statementLabel(f.title)
+  const ofOneDraft = (f: OoeFile) => OF_ONE_DRAFT_RE.test(f.title) && !isStatement(f)
+  const latest = new Map<string, { linkId: number; of: OoeVerordnungEntry }>()
   for (const e of drafts) {
     for (const f of e.files) {
       const held = latest.get(f.url)
-      if (OF_ONE_DRAFT_RE.test(f.title) && (!held || f.linkId > held.linkId)) latest.set(f.url, { linkId: f.linkId, deadline: e.deadline })
+      if (ofOneDraft(f) && (!held || f.linkId > held.linkId)) latest.set(f.url, { linkId: f.linkId, of: e })
     }
   }
   return drafts.map((e) => {
-    const isReplaced = (f: OoeFile) => OF_ONE_DRAFT_RE.test(f.title) && latest.get(f.url)!.linkId !== f.linkId && latest.get(f.url)!.deadline !== e.deadline
-    // A Stellungnahme is counted, never a document under its title: that may name who wrote it.
-    const statements = e.files.filter((f) => STATEMENT_WORD_RE.test(f.title))
-    const documents = e.files.filter((f) => !isReplaced(f) && !statements.includes(f)).map(({ title, url }) => ({ title, url }))
+    const isReplaced = (f: OoeFile) => {
+      if (!ofOneDraft(f)) return false
+      const holder = latest.get(f.url)!.of
+      return holder !== e && (e.deadline === null || holder.deadline !== e.deadline)
+    }
+    const statements = e.files.filter(isStatement)
+    const documents = e.files.filter((f) => !isReplaced(f) && !isStatement(f)).map(({ title, url }) => ({ title, url }))
     const replaced = e.files.filter(isReplaced).map((f) => f.title)
+    const has = (files: readonly { title: string }[], title: string) => files.some((f) => f.title === title)
+    const revision = !has(documents, `${DRAFT_DE}${REVISED_DE}`) ? null : has(documents, DRAFT_DE) ? 'beside' as const : has(e.files, DRAFT_DE) ? null : 'alone' as const
     return {
       draft: {
         id: `ooe-v${e.linkId}`,
@@ -243,6 +260,7 @@ export function ooeVerordnungDrafts(entries: readonly OoeVerordnungEntry[]): Ooe
       },
       note: e.note,
       replaced,
+      revision,
       statements: statements.map((f, i) => landStatement(namedSubmitter(submitterOfLabel(f.title)), f.url, e.page, i + 1)),
       page: e.page,
     }

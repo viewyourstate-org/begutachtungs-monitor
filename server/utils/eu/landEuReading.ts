@@ -19,6 +19,8 @@
  * the classifier could not read said nothing.
  */
 import type { EuRechtResponse, LandCode, TraceLink } from '../../../shared/types'
+import { gapDe } from '../../../shared/utils/gaps'
+import { DOCUMENT_REPLACED_DE } from '../../../shared/utils/landReplaced'
 import { baseActsOf, uniqueActs, type EuAct } from './actCitations'
 import { decideLandEuMarker, entryHinweise, proseActSentences, readLandEuStatement, statementActs, type EntryHinweis, type LandEuStatement, type LandMarkerDecision, type ProseActSentence } from './landErlaeuterungen'
 import { readLandLaw, type LandLawReading } from './landGesetzestext'
@@ -38,9 +40,17 @@ export interface LandEuInput {
   pages: ReadonlyMap<string, readonly string[]>
   /** The Erläuterungen' answer: its general and particular part where available. */
   explanations: { available: boolean; general: readonly ExplanationsPassageText[]; particular: readonly { heading: string; text: readonly string[] }[]; url: string | null }
-  /** The draft's own text: its URL and its pages, where read. */
-  draft: { url: string | null; pages: readonly string[] | null }
+  /**
+   * The draft's own text: its URL and its pages, where read. `replaced`:
+   * the Land's address for it holds another draft's file (`landReplaced`),
+   * so a fact that finds nothing in the Erläuterungen has not read the
+   * draft, and says so (`DRAFT_TEXT_REPLACED`).
+   */
+  draft: { url: string | null; pages: readonly string[] | null; replaced?: true }
 }
+
+/** Why a fact without a finding is no answer where the draft's text is gone (`LandEuInput.draft.replaced`). */
+export const DRAFT_TEXT_REPLACED = gapDe('notPublished', `der Text des Entwurfs; ${DOCUMENT_REPLACED_DE}`)
 
 /** The statement and the document it stood in. */
 export interface FoundStatement {

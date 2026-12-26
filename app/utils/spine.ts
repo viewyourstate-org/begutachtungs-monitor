@@ -1896,8 +1896,9 @@ function risLgblSearchUrl(land: LandCode): string {
  * the way to check beside it — never „nicht kundgemacht".
  */
 function searchedRow(
-  d: Pick<LandConsultation, 'land' | 'active' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown'>,
-): Pick<Station, 'state' | 'facts' | 'source'> {
+  d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'placedAt' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown' | 'fristGap'>,
+  noteHref: string | null,
+): Pick<Station, 'state' | 'facts' | 'source' | 'followUp'> {
   const s = d.stage
   if (s && s !== 'unknown' && s.via === 'suche') {
     return { state: 'done', facts: kept(s.detail, s.date ? formatDateDe(s.date) : null) }
@@ -1910,6 +1911,11 @@ function searchedRow(
   }
   switch (s === 'unknown' ? 'nicht-abrufbar' : d.lgblSearch) {
     case 'nicht-gefunden':
+      // The Land remarks something under the draft, which may be the reason (ooe-v201747: „wurde nicht
+      // realisiert"): the row leads there, before anyone searches RIS. What it says is not read.
+      if (noteHref) {
+        return { state: 'current', facts: ['keine Kundmachung gefunden'], followUp: { before: '', links: [{ href: noteHref, label: 'Hinweis des Landes zum Entwurf →' }], after: '' } }
+      }
       return {
         state: 'current',
         facts: ['keine Kundmachung gefunden'],
@@ -1937,8 +1943,15 @@ function searchedRow(
       }
     case 'nicht-abrufbar':
       return { state: 'open', facts: [gapLabelDe('Stand', 'unavailable')], source: { lead: null, href: ris, label: 'im RIS nachsehen' } }
-    default:
-      return { state: 'open', facts: [GAP_LEAD_DE.outOfScope], source: { lead: null, href: ris, label: 'im RIS nachsehen' } }
+    default: {
+      // Not searched (`lgblSearchDay`): the Land gives no date to search from. A date that stands elsewhere is no such gap of the Land.
+      const undated = !d.startedAt && !d.deadline && !d.placedAt && d.fristUnknown !== 'outOfScope' && d.fristGap !== 'outOfScope'
+      return {
+        state: 'open',
+        facts: [GAP_LEAD_DE.outOfScope],
+        source: { lead: undated ? 'das Land nennt kein Datum, und unsere Suche braucht eines –' : null, href: ris, label: 'im RIS nachsehen' },
+      }
+    }
   }
 }
 
@@ -1978,16 +1991,18 @@ function searchedRow(
  * nothing of the way there (Burgenland, 26.12.2026): a law then has the rows
  * of a law's page (`wayToLgbl`), so no Vorlage is marked reached that RIS
  * does not name; a Verordnung passes no Landtag and has the
- * Landesgesetzblatt alone.
+ * Landesgesetzblatt alone. `noteHref`: where on the page the Land's remark
+ * on the draft stands, if it has one (`LandDraftDetail.landNote`).
  */
 export function landStations(
-  d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown'>,
+  d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'placedAt' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown' | 'fristGap'>,
   statementCount: number | null = null,
   steps: readonly LandProcedureStep[] | null = null,
   comparisons: readonly (readonly [LandTextStation, LandTextStation])[] = [],
   bundleCount = 0,
   chainGap: LandChainGap | null = null,
   enacted: LandEnacted | null = null,
+  noteHref: string | null = null,
 ): Station[] {
   const bundles = bundleCount === 1 ? '1 Sammeldatei' : `${formatNumberDe(bundleCount)} Sammeldateien`
   const count = statementCount === null
@@ -2028,7 +2043,7 @@ export function landStations(
   }
   const linkedByRis = !!s && s !== 'unknown' && s.via === 'suche' && s.certainBy !== undefined && (steps?.some((st) => st.station === 'rv') ?? false)
   if (s === undefined || s === 'unknown' || (s?.via === 'suche' && !linkedByRis)) {
-    return [...head, { id: 'bgbl', name: 'Landesgesetzblatt', comparison: null, ...searchedRow(d) }]
+    return [...head, { id: 'bgbl', name: 'Landesgesetzblatt', comparison: null, ...searchedRow(d, noteHref) }]
   }
 
   const order: StationId[] = ['rv', 'parlament', 'bgbl']

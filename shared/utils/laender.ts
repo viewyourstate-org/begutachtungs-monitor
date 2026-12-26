@@ -13,7 +13,7 @@ import { isClosedSource } from './closedSources'
 import { listDe } from './draftList/listDe'
 import { gapDe } from './gaps'
 import { landPagePath } from './pagePaths'
-import type { DraftStation, LandCode, LandLandtag, LandTextStation } from '../types'
+import type { DraftStation, LandCode, LandDraftKind, LandLandtag, LandTextStation } from '../types'
 
 /**
  * How long RIS's consolidation may trail a Landesgesetzblatt's Kundmachung
@@ -249,7 +249,7 @@ export function landLawGroupTitle(title: string): string {
  * its own terms; null where its page says nothing (Wien). Vorarlberg's rule
  * read 14.11.2026 (docs/research/datenlage-pruefung.md).
  */
-export const LAND_PUBLICATION_NOTE: Record<LandCode, string | null> = {
+const LAND_PUBLICATION_NOTE: Record<LandCode, string | null> = {
   bgld: 'Das Land veröffentlicht Stellungnahmen bei den abgeschlossenen Begutachtungen.',
   noe: 'Das Land veröffentlicht die Stellungnahmen auf der Website des NÖ Landtags; die von Privatpersonen mit Namen nur nach deren ausdrücklicher Zustimmung.',
   stmk: 'Das Land veröffentlicht die eingelangten Stellungnahmen beim Entwurf im Landtag.',
@@ -259,6 +259,15 @@ export const LAND_PUBLICATION_NOTE: Record<LandCode, string | null> = {
   sbg: 'Das Land veröffentlicht eine Stellungnahme nur mit Zustimmung derer, die sie einreichen.',
   t: 'Das Land veröffentlicht die eingelangten Stellungnahmen beim Gegenstand im Landtag.',
   w: null,
+}
+/** Where a Verordnungsentwurf's stand elsewhere or nowhere: Tirol's live in the IFG-Informationsregister, not in the Landtag's records; under none of Oberösterreich's 156 on 26.12.2026 did the Land publish any. */
+const LAND_PUBLICATION_NOTE_VERORDNUNG: Partial<Record<LandCode, string>> = {
+  t: 'Das Land veröffentlicht die Stellungnahmen im Informationsregister beim Entwurf.',
+  ooe: 'Bei Verordnungsentwürfen hat das Land bisher keine Stellungnahmen veröffentlicht.',
+}
+
+export function landPublicationNote(land: LandCode, kind: LandDraftKind | undefined): string | null {
+  return (kind === 'verordnung' ? LAND_PUBLICATION_NOTE_VERORDNUNG[land] : undefined) ?? LAND_PUBLICATION_NOTE[land]
 }
 
 /* The stations a Land's drafts can reach here. Oberösterreich's Landtag

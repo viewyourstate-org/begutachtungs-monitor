@@ -452,7 +452,7 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
              comparisons below it on other drafts would otherwise make its
              absence here read as a gap. -->
         <p v-else class="mt-3 text-sm text-ink-secondary">
-          {{ landLgblFoundDe(kundmachung, LAND_NAMES_LGBL.includes(land)) }}
+          {{ landLgblFoundDe(kundmachung, LAND_NAMES_LGBL.includes(land), kind) }}
           <!-- The missing comparison is the monitor's rule, for every
                Kundmachung of its kind: its gap, by the lead word. -->
           <GapNote v-if="!lgblNotCompared" as="span" kind="outOfScope">

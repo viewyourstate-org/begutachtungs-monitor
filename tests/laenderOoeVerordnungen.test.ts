@@ -4,7 +4,7 @@
  * entries the cases need. The whole archive: docs/decisions/laender.md.
  */
 import { readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
 import { OOE_VERORDNUNGEN, ooeVerordnungDrafts, parseOoeArchivYear, parseOoeArchivYears, parseOoeVerordnungen } from '../server/utils/laender/ooeVerordnungen'
 
@@ -35,6 +35,8 @@ describe('the archive’s years', () => {
   })
 })
 
+afterEach(() => vi.restoreAllMocks())
+
 describe('a year of the archive', () => {
   it('tells a draft by its nesting: one without a Frist is a draft, not a document of the one before', () => {
     const [mitFrist, ohneFrist] = draftsOf(2018)
@@ -48,10 +50,22 @@ describe('a year of the archive', () => {
     expect(draftsOf(2018).map((v) => v.note)).toEqual(['Das Naturschutzgebiet Bürstlingsrasen Kammerschlag wurde nicht realisiert.', null])
   })
 
+  it('takes only what the Land opens as its remark, and logs the entry alone where it is something else', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const other = pageOf(2018).replace('Hinweis: Das Naturschutzgebiet', 'Ansprechperson: Franz Muster, Das Naturschutzgebiet')
+    expect(draftsOf(2018).map((v) => v.note)[0]).toMatch(/^Das Naturschutzgebiet/)
+    expect(warn).not.toHaveBeenCalled()
+    expect(ooeVerordnungDrafts(entriesOf(2018, other)).map((v) => v.note)).toEqual([null, null])
+    expect(warn).toHaveBeenCalledOnce()
+    expect(String(warn.mock.calls[0])).toContain('201747')
+    expect(String(warn.mock.calls[0])).not.toMatch(/Muster|Naturschutz/)
+  })
+
   it('files a revised version under the draft that follows it, marked, and only where the titles agree', () => {
     const drafts = draftsOf(2021)
     expect(drafts.map((v) => v.draft.id)).toEqual(['ooe-v253688', 'ooe-v253682', 'ooe-v253686'])
     expect(titles(drafts[0]!)).toEqual(['Entwurf', 'Erläuterungen', 'Plan - Anlage 1', 'Entwurf (überarbeitete Version)', 'Erläuterungen (überarbeitete Version)'])
+    expect(drafts.map((v) => v.revision)).toEqual(['beside', 'beside', null])
     // Without its original behind it, the revision is a draft of its own rather than another's document.
     const alone = pageOf(2021).replace(/<li id="link_253688">[\s\S]*?(?=<li id="link_264814">)/, '')
     const [revised] = ooeVerordnungDrafts(entriesOf(2021, alone))
@@ -60,7 +74,7 @@ describe('a year of the archive', () => {
 
   it('takes a revised version of a draft the page does not list for a draft with the Frist its remark names', () => {
     const [v] = draftsOf(2022)
-    expect([v!.draft.id, v!.draft.deadline, titles(v!)[0]]).toEqual(['ooe-v276206', '2022-05-10', 'Entwurf (überarbeitete Version)'])
+    expect([v!.draft.id, v!.draft.deadline, titles(v!)[0], v!.revision]).toEqual(['ooe-v276206', '2022-05-10', 'Entwurf (überarbeitete Version)', 'alone'])
   })
 
   it('puts a short title the Land sets beside the Frist back into the title', () => {
@@ -71,13 +85,14 @@ describe('a year of the archive', () => {
 
   it('counts a Stellungnahme filed among the documents, and never lists it under its title', () => {
     const named = (title: string) => ooeVerordnungDrafts(entriesOf(2018, pageOf(2018).replace('>Plan<', `>${title}<`)))[0]!
-    // „Fachliche Stellungnahme" stands under a draft of 2017; who wrote it is not said.
-    for (const title of ['Fachliche Stellungnahme', 'Stellungnahme Franz Muster']) {
+    for (const title of ['Fachliche Stellungnahme der Abteilung', 'Stellungnahme Franz Muster']) {
       expect(titles(named(title)), title).toEqual(['Entwurf', 'Erläuterungen'])
       expect(named(title).statements, title).toEqual([{ name: null, url: `${urlOf(2018)}#stellungnahme-1`, onPage: true }])
     }
     expect(named('Stellungnahme der Gemeinde Eidenberg').statements).toMatchObject([{ name: 'Gemeinde Eidenberg' }])
     expect(draftsOf(2018).flatMap((v) => v.statements)).toEqual([])
+    // Filed with the draft of 2017 it stands under (its link id lies in the draft's own run), and it names nobody.
+    expect([titles(named('Fachliche Stellungnahme')), named('Fachliche Stellungnahme').statements]).toEqual([['Entwurf', 'Erläuterungen', 'Fachliche Stellungnahme'], []])
   })
 
   it('refuses a page of another year, a Frist it cannot place and an entry without its file', () => {
@@ -121,6 +136,23 @@ describe('an address that holds another draft’s file today', () => {
     expect(ooeVerordnungDrafts([a!, shared]).flatMap((v) => v.replaced)).toEqual([])
     const plan = (e: typeof a) => ({ ...e!, files: e!.files.map((f) => (/^Plan/.test(f.title) ? { ...f, url: 'https://www.land-oberoesterreich.gv.at/plan.pdf' } : f)) })
     expect(ooeVerordnungDrafts([plan(a), { ...plan(b), deadline: '2020-01-01' }]).flatMap((v) => v.replaced)).toEqual([])
+  })
+
+  it('takes two drafts without a Frist for no pair that shares a file on purpose, and one draft’s two links for one draft', () => {
+    const [a, b] = entriesOf(2021).map((e) => ({ ...e, deadline: null }))
+    const shared = { ...b!, files: [{ ...b!.files[0]!, url: a!.files[0]!.url }, ...b!.files.slice(1)] }
+    expect(ooeVerordnungDrafts([a!, shared]).flatMap((v) => v.replaced)).toEqual(['Entwurf'])
+    const twice = { ...a!, files: [a!.files[0]!, { ...a!.files[1]!, url: a!.files[0]!.url }] }
+    expect(ooeVerordnungDrafts([twice]).flatMap((v) => v.replaced)).toEqual([])
+  })
+
+  it('never names a Stellungnahme among the replaced documents, whatever its title says', () => {
+    const title = 'Stellungnahme Franz Muster zu den Erläuterungen'
+    const [a, b] = entriesOf(2021)
+    const old = { ...a!, files: [...a!.files, { title, url: b!.files[1]!.url, linkId: 1 }] }
+    const [first] = ooeVerordnungDrafts([old, { ...b!, deadline: '2026-01-01' }])
+    expect([first!.replaced, first!.statements.map((s) => s.name)]).toEqual([[], [null]])
+    expect(JSON.stringify(first)).not.toContain('Muster')
   })
 
   it('lists a draft that stands in both places once, as the running list has it', () => {

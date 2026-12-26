@@ -42,7 +42,7 @@ import { deadlineOf } from './cellar'
 import { transpositionOf } from './cellarService'
 import { askedOfLawInForce, transposesAct, bundesrechtPhrase } from './bundesrecht'
 import { headDocumentTransposes, LANDESRECHT_API, landesrechtHits, landesrechtSearchParams, lgblKey, type LrKonsSearchAnswer } from './landesrecht'
-import { landIsNew, readLandEu } from './landEuReading'
+import { DRAFT_TEXT_REPLACED, landIsNew, readLandEu } from './landEuReading'
 import { konsJson } from '../ris/konsLaw'
 import { fetchParagraphXml } from '../kons/konsCache'
 import { DERIVED_CACHE } from '../cache/base'
@@ -154,6 +154,8 @@ export async function assembleLandEu(land: LandCode, detail: LandDraftRecord): P
   const { found, decision, named, base, sources } = reading
   if (!erl.available && !found && decision.source !== 'gesetzestext') return { value: empty(erl.unavailableReason ?? 'Zu diesem Entwurf sind keine Erläuterungen zu lesen.', start), complete }
   if (!decision.marker) {
+    // Nothing in the Erläuterungen, and the law text could not be read: no answer.
+    if (input.draft.replaced) return { value: empty(DRAFT_TEXT_REPLACED, start), complete }
     // Read, and no fact: the Land says it is no EU matter, or says nothing.
     return { value: { ...empty('', start), available: true, unavailableReason: null, sources }, complete }
   }

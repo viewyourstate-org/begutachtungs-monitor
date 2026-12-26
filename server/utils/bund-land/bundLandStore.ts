@@ -17,6 +17,8 @@ import { BUND_LAND_READER_VERSION } from './readerVersion'
 export interface LandAusfuehrungFact {
   findings: Omit<Ausfuehrung, 'sentence'>[]
   sources: TraceLink[]
+  /** `LandBundesrechtResponse.gap`. */
+  gap?: string
 }
 
 export type BundLandStoreEntry = StoreEntry<LandAusfuehrungFact>
