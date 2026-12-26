@@ -132,6 +132,15 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   <Vorname Nachname>"), a cause („für Kinderschutz") or half a name. The
   price: an organisation whose own name opens like a person's („Team Zukunft
   c/o Verein …") is hidden until it stands in `ORG_ALLOWLIST`.
+- **A bare name with an organisation right behind it is a person**
+  (`namesPersonBeforeBody`): „<Vorname Nachname> Marktgemeinde Musterdorf".
+  „Freie Evangelikale Gemeinde Feldkirch" has the same shape, so an
+  organisation whose own name opens that way is hidden until someone has read
+  it and put its first words into `ORG_OPENINGS`. The rule reads the words
+  for a body that two capitalised words seldom precede (`BODY_OPENS_RE`),
+  and none where a legal form stands: a firm keeps its owner's name (above).
+- **A chamber is one of a closed list** (`CHAMBER`), for surnames end in
+  „-kammer" too.
 - **An office beside a bare name is a person** (maintainer), in whatever
   order the two stand: „Landesvolksanwältin <Vorname Nachname>" is withheld,
   while „Landesumweltanwalt Tirol" is the office and is named. Only the word
@@ -145,7 +154,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   publishes nothing, and `ORG_ALLOWLIST` outranks the flag: it is a person's
   statement that a name is an organisation whose staff registered privately.
 - **What no rule recognises** (made-up shapes). No row of list 142 had one of
-  the first four on 25.12.2026; the last three were never counted there:
+  the first four on 25.12.2026; the others were never counted there:
   - a surname alone before a dash („<Nachname> - <Verein …>") or behind an
     organisation, since organisations write their short name there
     („Südwind - …"): a rule for it would hide some 270 of them;
@@ -153,9 +162,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   - a surname and a first name as two bare comma parts behind an organisation
     („<Verein>, <Nachname>, <Vorname>"), which read like a list of places;
   - a name in lower case behind a function;
-  - a bare name with nothing before it and no „für" („<Vorname Nachname> WKO
-    Steiermark"), which „Aktion Beispiel Österreich" is too, and a surname
-    alone before „für";
+  - a bare name before a word `BODY_OPENS_RE` leaves out („<Vorname Nachname>
+    Greenpeace", „… Club Wien"), which „Aktion Beispiel Österreich" is too;
+  - a surname alone before an organisation, with „für" or without;
   - a name behind a function no rule knows („Obfraustv."), or before one
     („<Vorname Nachname> Obfrau des Vereins …");
   - an organisation whose last word is a surname („Verein Beispiel"), which

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ORG_OPENINGS } from '../server/utils/parliament/orgAllowlist'
 import { classifySubmitter, readUpstreamFlag } from '../server/utils/parliament/privacy'
 
 describe('classifySubmitter', () => {
@@ -1066,5 +1067,83 @@ describe('a person who writes for an organisation, with nothing between the two 
     // Cut there, nothing is left that joined the other person.
     expect(classifySubmitter('Gemeinde Musterdorf, Ada Muster und Vizebgm. DI Max Beispiel').name).toBe('Gemeinde Musterdorf')
     expect(classifySubmitter('Verein Muster - Ada Muster und Bgm. DI Max Beispiel').name).toBe('Verein Muster')
+  })
+})
+
+describe('a bare name with an organisation right behind it (26.12.2026)', () => {
+  it.each([
+    'Ada Muster Marktgemeinde Musterdorf',
+    'Muster Ada Marktgemeinde Bad Musterdorf',
+    'Ada Muster WKO Steiermark',
+    'Ada Muster Bürgerinitiative Musterdorf',
+    'Ada Muster Österreichischer Alpenverein',
+    'Ada Muster Amt der Tiroler Landesregierung',
+    'Ada Maria Muster Technische Universität Wien',
+    'Ada Muster Johannes Kepler Universität Linz',
+    'Ada Muster aus der Gemeinde Musterdorf',
+    'Ada Muster / Gemeinde Musterdorf',
+    'Ada Muster & Verein Beispielhaus',
+    'Ada Muster und Max Beispiel Gemeinde Musterdorf',
+    'Ada Muster Rechtsabteilung Universität Wien',
+    'ada muster gemeinde musterdorf',
+    'Frau Ada Maria Muster, Gemeinde Musterdorf',
+  ])('%s → person', (submitter) => {
+    expect(classifySubmitter(submitter)).toEqual({ kind: 'person', name: null })
+    expect(classifySubmitter(submitter, 'I')).toEqual({ kind: 'person', name: null })
+  })
+
+  it('is cut off behind an organisation', () => {
+    expect(classifySubmitter('Verein Beispielhaus; Ada Muster Gemeinde Musterdorf', 'I').name).toBe('Verein Beispielhaus')
+    expect(classifySubmitter('Verein Beispielhaus - Ada Muster Gemeinde Musterdorf', 'I').name).toBe('Verein Beispielhaus')
+  })
+
+  it('prints the organisation somebody writes „pro", as with „für"', () => {
+    expect(classifySubmitter('Ada Muster pro Gemeinde Musterdorf').name).toBe('Gemeinde Musterdorf')
+    expect(classifySubmitter('Verein Pro Musterbach').name).toBe('Verein Pro Musterbach')
+  })
+
+  it.each([
+    'Johannes Kepler Universität Linz',
+    'Johannes Kepler Universität Linz; Institut für Umweltrecht',
+    'PHVSO (Pädagogische Hochschulen des Verbunds Süd-Ost); Vorsitz Private Pädagogische Hochschule Burgenland',
+    'Freie Evangelikale Gemeinde Feldkirch',
+    'Liberale Jüdische Gemeinde in Österreich; Verein Or Chadasch',
+    'Industriellenvereinigung; Bereich Bildung und Gesellschaft',
+    // Said by its adjective, by a department's word, by a legal form.
+    'Technische Universität Wien',
+    'Abteilung Bildnerische Erziehung an der Universität für künstlerische und industrielle Gestaltung Linz',
+    'Immo-Contract Baden Maklergesellschaft m.b.H.',
+    'Flughafen Wien Aktiengesellschaft (VIE)',
+    // Not one of the words the rule reads.
+    'Chaos Computer Club Wien (C3W)',
+    'Arbeiter-Samariter-Bund Österreichs Bundesverband',
+  ])('%s is an organisation’s own name and stays whole', (name) => {
+    expect(classifySubmitter(name, 'I')).toEqual({ kind: 'organisation', name })
+  })
+
+  it('looks the openings up in lower case', () => {
+    expect([...ORG_OPENINGS].filter((opening) => opening !== opening.toLowerCase())).toEqual([])
+  })
+})
+
+describe('a surname that ends in „-kammer" is no chamber (26.12.2026)', () => {
+  it.each([
+    'Ada Landkammer',
+    'Bgm. Ada Maria Landkammer',
+    'Ada Muster für Landkammer',
+    'Ada Haslkammer für Tierschutz',
+  ])('%s → person', (submitter) => {
+    expect(classifySubmitter(submitter)).toEqual({ kind: 'person', name: null })
+  })
+
+  it.each([
+    'Landwirtschaftskammern Österreichs',
+    'Landeskammer für Land- und Forstwirtschaft in Steiermark',
+    'Österreichische Zahnärztekammer',
+    'Kammer der Wirtschaftstreuhänder',
+    'Außenhandelskammer Beispiel',
+    'Arztekammer für Tirol',
+  ])('%s is one', (name) => {
+    expect(classifySubmitter(name)).toEqual({ kind: 'organisation', name })
   })
 })

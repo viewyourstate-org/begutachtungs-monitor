@@ -351,4 +351,37 @@ export const ORG_ALLOWLIST = new Map<string, string | null>([
   // 26.12.2026, when two words before „für" began to count as the person who
   // writes for an organisation. Read in list 142.
   ['bonus holsystem für verpackungen ges.m.b.h. & co kg', null],
+  // 26.12.2026, when a bare name right before a body began to count as a person
+  // (`ORG_OPENINGS` below has the rest). Read in list 142, GP XXV.
+  ['auf, feg freie exekutiv gewerkschaft', null],
+  ['sektion freie lehrer gewerkschft der freien gewerkschaft österreich', null],
+])
+
+/**
+ * What an organisation's own name opens with, in front of the word for its
+ * kind („Johannes Kepler" of „Johannes Kepler Universität Linz"), where the
+ * words have the shape of a person's name: `namesPersonBeforeBody` would
+ * withhold them. In lower case, up to the word for the kind. Only what was
+ * read: list 142, GP XVI to XXVIII, and the Länder's Stellungnahmen
+ * (26.12.2026). An opening is no name to print, so it is no `ORG_ALLOWLIST`
+ * entry: that would cut the department behind it.
+ */
+export const ORG_OPENINGS = new Set([
+  // Institutions named after a historical person.
+  'anton bruckner', 'bertha von suttner', 'charlotte fresenius', 'christian doppler',
+  'ernst moritz arndt', 'erzherzog johann', 'gustav mahler', 'johannes kepler', 'karl franzens',
+  'karl landsteiner', 'ludwig boltzmann', 'paris lodron', 'rudolf ekstein', 'sigmund freud',
+  'viktor frankl',
+  // Everything else.
+  'akademischer mittelbau', 'austro control', 'community medien', 'dialog marketing',
+  'direct marketing', 'elver elementarpädagogik', 'european funds recovery', 'european justice',
+  'freie evangelikale', 'freie exekutiv', 'freiheitlicher salzburger',
+  'gemeinsame schlichtungsstelle', 'geriatrischen gesundheitszentren', 'gut aiderbichl',
+  'islamischer kultur', 'jiu jitsu', 'junge generation', 'kirchlichen pädagogischen',
+  'kunst, kultur', 'landes umwelt', 'lebenswelt heim', 'liberale jüdische', 'life support',
+  'ländlicher raum', 'medienkundlicher lehrgang', 'mittelburgenländischer ungarischer',
+  'narodni svet koroskih slovencev', 'open religious dialogue', 'paracelsus medizinische',
+  'private pädagogische', 'public relations', 'refugee law clinic', 'salzburger patienten',
+  'standortanwalt wien', 'stella vorarlberg', 'tabak plus', 'taiwan hope',
+  'vorarlberger juristische', 'wiener psychoanalytische', 'wiener städtische', 'wiener tierschutz',
 ])

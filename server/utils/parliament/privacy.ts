@@ -30,7 +30,7 @@
  * decides, and it is checked before any organisation signal.
  */
 import type { SubmitterKind } from '../../../shared/types'
-import { ORG_ALLOWLIST } from './orgAllowlist'
+import { ORG_ALLOWLIST, ORG_OPENINGS } from './orgAllowlist'
 
 interface SubmitterClassification {
   kind: SubmitterKind
@@ -124,6 +124,15 @@ const LEGAL_FORM_PATTERNS: RegExp[] = [
 ]
 
 /**
+ * The chambers, by the word before „-kammer" (every one in list 142, read
+ * 26.12.2026). A closed list, because surnames end that way too: with any
+ * „…kammer", and „Landkammer" among these, „Bgm. <Vorname Vorname> Landkammer"
+ * was the organisation „Landkammer".
+ */
+const CHAMBER =
+  '(?:wirtschafts|arbeiter|arbeits|bundes|landes|landwirtschafts|[äa]rzte|apotheker|dentisten|notariats?|rechtsanwalts|ziviltechniker|patentanwalts|ingenieur|handels)kammer'
+
+/**
  * Strong org signals: tokens that are practically never part of a personal
  * name. They also overrule the "Lastname, Firstname" pattern
  * (e.g. "Wirtschaftskammer Österreich, Abteilung Sozialpolitik").
@@ -137,8 +146,8 @@ const STRONG_ORG_PATTERNS: RegExp[] = [
   // Written out as "BM für …" too (GP XXVII, 2026-09-28).
   /^BM\s?(?:f\.|für)\s/i,
   /kanzleramt/i,
-  /(?:wirtschafts|arbeiter|arbeits|land(?:es)?|landwirtschafts|ärzte|zahnärzte|tierärzte|apotheker|notariats?|rechtsanwalts|ziviltechniker|patentanwalts|ingenieur)kammer/i,
-  /kammer\s+(?:für|der|des)\b/i,
+  new RegExp(CHAMBER, 'i'),
+  /(?<!\p{L})kammer\s+(?:für|der|des)\b/iu,
   /gewerkschaft/i,
   /gesellschaft\b/i,
   /universität/i,
@@ -519,6 +528,9 @@ function withoutDepartmentWords(text: string): string {
   return text.split(/\s+/).filter((token) => !DEPARTMENT_RE.test(token) && !SUBJECT_RE.test(token)).join(' ')
 }
 
+/** „Frau <Vorname Nachname>", „Familie <Nachname>": no part of the name. */
+const FORM_OF_ADDRESS_RE = /^(?:Frau|Herrn?|Familie|Fam\.)\s+/
+
 /**
  * A title anywhere, or what is left once the department words are gone
  * reads as a person: „Abteilung Sozialpolitik" and „Public Affairs" are two
@@ -528,7 +540,45 @@ function namesPerson(segment: string): boolean {
   // „MA 62" is the Magistratsabteilung, not the degree.
   if (stripTitles(segment.replace(/\bMA\s?\d+\b/g, '')).hadTitle) return true
   const rest = withoutDepartmentWords(withoutBrackets(segment))
-  return isPersonShaped(rest, true) || namesJointPersons(rest) || namesOfficeHolder(rest)
+  // „Frau Muster" is two words as a name is; „Frau Ada Maria Muster" is one too many.
+  return isPersonShaped(rest, true) || isPersonShaped(rest.replace(FORM_OF_ADDRESS_RE, ''), true) || namesJointPersons(rest) || namesOfficeHolder(rest) || namesPersonBeforeBody(segment)
+}
+
+/**
+ * A bare name with an organisation right behind it: „<Vorname Nachname>
+ * Marktgemeinde Musterdorf", „<Vorname Nachname> aus dem Verein …"
+ * (26.12.2026). „Freie Evangelikale Gemeinde Feldkirch" has the same shape,
+ * so the openings read in the lists and found to be an organisation's own are
+ * data (`ORG_OPENINGS`), and any other is a person until someone has read it.
+ * Not where a legal form stands: a firm keeps its owner's name
+ * (docs/decisions/legal.md).
+ */
+function namesPersonBeforeBody(segment: string): boolean {
+  if (matchesAny(LEGAL_FORM_PATTERNS, segment)) return false
+  const words = spacedWords(withCapitals(segment))
+  const bodyAt = words.findIndex((_, i) => i > 1 && opensBody(words.slice(i).join(' ')))
+  if (bodyAt < 0) return false
+  const before = withoutOrgOpening(withoutDepartmentWords(withoutJoiningWords(words.slice(0, bodyAt).join(' '))))
+  if (OPENS_WITH_ADJECTIVE_RE.test(`${before} `)) return false
+  // A fourth word is the body's own: „<Vorname Vorname Nachname> Technische Universität Wien".
+  return isPersonShaped(before.split(' ').slice(0, 3).join(' '), true) || namesJointPersons(before)
+}
+
+/** The words before a body, without those that are its own name's: „Johannes Kepler" of „Johannes Kepler Universität". */
+function withoutOrgOpening(before: string): string {
+  const words = before.split(' ')
+  const own = words.findIndex((_, i) => ORG_OPENINGS.has(words.slice(i).join(' ').toLowerCase()))
+  return own < 0 ? before : words.slice(0, own).join(' ')
+}
+
+/** „<Vorname Nachname> aus dem", „<Vorname Nachname> &": the text without the words that join it to what follows. */
+function withoutJoiningWords(text: string): string {
+  return text.replace(/(?: (?:\p{Ll}[\p{L}.]*|&))+$/u, '')
+}
+
+/** The words of a text, with a slash, a bracket and a dash read as the space between two. */
+function spacedWords(text: string): string[] {
+  return text.replace(/[/(]/g, ' ').replace(/ [–—-] /g, ' ').split(/ +/)
 }
 
 /**
@@ -848,7 +898,7 @@ const OPENS_WITH_BODY_RE = new RegExp(`^\\S*(?:${FUNCTIONS_OR_BODIES.join('|')})
 function writerIn(text: string): { name: string; led: boolean; inFunction: boolean } | null {
   const { core, hadTitle } = stripTitles(text)
   const behindFunction = core.replace(LEADING_FUNCTION_RE, '')
-  const name = behindFunction.replace(/^(?:Frau|Herrn?|Familie|Fam\.)\s+/, '')
+  const name = behindFunction.replace(FORM_OF_ADDRESS_RE, '')
   const led = hadTitle || name !== core
   const isPerson = isPersonShaped(name, true) || namesJointPersons(name) || leadsWithCouple(name) || (led && isLoneWord(name))
   return isPerson && !OPENS_WITH_ADJECTIVE_RE.test(name) ? { name, led, inFunction: behindFunction !== core } : null
@@ -856,12 +906,31 @@ function writerIn(text: string): { name: string; led: boolean; inFunction: boole
 
 const inAnyCase = (words: string[]) => words.flatMap((w) => [w, w[0]!.toUpperCase() + w.slice(1), w.toUpperCase()]).join('|')
 /** „<Vorname Nachname> für die Wirtschaftskammer Steiermark": for whom somebody writes. */
-const ON_BEHALF_OF = `f\\. ?(?:d\\.)?|i\\. ?V\\.|iV|${inAnyCase(['für', 'fuer', 'namens', 'im Namen', 'in Vertretung', 'als Vertreter', 'als Vertreterin'])}`
+const ON_BEHALF_OF = `f\\. ?(?:d\\.)?|i\\. ?V\\.|iV|${inAnyCase(['für', 'fuer', 'pro', 'namens', 'im Namen', 'in Vertretung', 'als Vertreter', 'als Vertreterin'])}`
 /** „<Vorname Nachname> vom Verein …": where somebody belongs. */
 const BELONGS_TO = `c/o|p\\. ?A\\.|${inAnyCase(['vom', 'von der', 'von den'])}`
 const WRITES_FOR_RE = new RegExp(
   `^([^;]+?) (?:(${ON_BEHALF_OF})|${BELONGS_TO}) (?:vo[nm] )?(?:(?:${inAnyCase(['die', 'der', 'das', 'des', 'den', 'dem'])}) )?(.+)$`,
 )
+
+/** Bodies known by one word, alone or with their Land. */
+const KNOWN_BODY = `WKO|WKÖ|ÖGB|ÖH|AK|ÖAMTC|ARBÖ|SPÖ|ÖVP|FPÖ|KPÖ|NEOS|Caritas|\\p{L}*${CHAMBER}`
+/** The word for a kind of body, as the end of a word. */
+const KIND_OF_BODY =
+  '\\p{L}*(?:gemeinde|verein|verband|vereinigung|universität|hochschule|institut|gewerkschaft|gesellschaft|genossenschaft|stiftung|ministerium|behörde|gericht|anwaltschaft|partei|feuerwehr)'
+
+/**
+ * Whether an organisation's name begins here, behind a person's
+ * (`namesPersonBeforeBody`). More kinds than `PLAIN_BODY_RE` prints, because
+ * this only withholds. Not „Club", „Bund", „Akademie", „Gruppe": in list 142
+ * two capitalised words before them are nearly always the body's own.
+ */
+const BODY_OPENS_RE = new RegExp(
+  `^(?:(?:Stadt|Land|Amt|Bund) \\p{L}|(?:${KNOWN_BODY}|(?!Aktien)${KIND_OF_BODY}|Kammer` +
+  '|\\p{L}*(?:initiative|plattform|netzwerk|forum|zentrum|klinik|krankenhaus|gemeinschaft|kommission|beirat))(?![\\p{L}-]))',
+  'iu',
+)
+const opensBody = (text: string) => BODY_OPENS_RE.test(text) || /^Österreichische[nrs]? /.test(text)
 
 /**
  * An organisation's name in its plainest form: the word for a kind of body
@@ -871,10 +940,9 @@ const WRITES_FOR_RE = new RegExp(
  * Universität Wien"); any other word behind „Caritas" can be a surname.
  */
 const PLAIN_BODY_RE = new RegExp(
-  `^(?:(?:WKO|WKÖ|ÖGB|ÖH|AK|ÖAMTC|ARBÖ|SPÖ|ÖVP|FPÖ|KPÖ|NEOS|Caritas|\\p{L}+kammer)(?: (?:${LAENDER}))?` +
-  '|(?:Österreichische[rs]? )\\p{L}+(?:kammer|bund|verband|verein|vereinigung|gesellschaft)' +
-  '|(?:Stadt|Land|\\p{L}*(?:gemeinde|verein|verband|vereinigung|universität|hochschule|institut|gewerkschaft|gesellschaft|genossenschaft|stiftung|ministerium|behörde|gericht|anwaltschaft|partei|feuerwehr))' +
-  ' (?:St\\. )?\\p{Lu}[\\p{L}-]+)$',
+  `^(?:(?:${KNOWN_BODY})(?: (?:${LAENDER}))?` +
+  `|(?:Österreichische[rs]? )(?:\\p{L}*${CHAMBER}|\\p{L}+(?:bund|verband|verein|vereinigung|gesellschaft))` +
+  `|(?:Stadt|Land|${KIND_OF_BODY}) (?:St\\. )?\\p{Lu}[\\p{L}-]+)$`,
   'iu',
 )
 const isPlainBody = (text: string) => PLAIN_BODY_RE.test(text) && !/(?:^| )\p{Ll}/u.test(text)
@@ -897,7 +965,8 @@ function writtenFor(s: string): string | null {
     return onBehalf && !before.includes(',') && isPlainBody(behind) ? behind : ''
   }
 
-  // With no word between the two, a function has to lead: „Ada Muster ÖGB" and „Aktion Beispiel ÖGB" have one shape.
+  // With no word between the two, a function has to lead: „Ada Muster ÖGB" and
+  // „Aktion Beispiel ÖGB" have one shape, which names nobody (`namesPersonBeforeBody`).
   const words = s.split(' ')
   const bodyAt = words.findIndex((_, i) => i > 0 && isPlainBody(words.slice(i).join(' ')))
   const writer = bodyAt > 0 ? writerBefore(words.slice(0, bodyAt)) : null
@@ -908,9 +977,9 @@ function writtenFor(s: string): string | null {
     return writer.name.includes(' ') && !OPENS_WITH_BODY_RE.test(s) ? words.slice(bodyAt).join(' ') : ''
   }
 
-  const spaced = s.replace(/[/(]/g, ' ').replace(/ [–—-] /g, ' ').split(/ +/)
+  const spaced = spacedWords(s)
   const signalAt = spaced.findIndex((word) => carriesOrgSignal(`${word} `))
-  const person = signalAt > 0 ? writerBefore(spaced.slice(0, signalAt)) : null
+  const person = signalAt > 0 ? writerBefore(withoutJoiningWords(spaced.slice(0, signalAt).join(' ')).split(' ')) : null
   // One word behind a function can be a firm's: „Richter Pharma AG".
   return person?.led && person.name.includes(' ') ? '' : null
 }
