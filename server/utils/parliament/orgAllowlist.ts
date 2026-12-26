@@ -379,9 +379,9 @@ export const ORG_OPENINGS = new Set([
   'gemeinsame schlichtungsstelle', 'geriatrischen gesundheitszentren', 'gut aiderbichl',
   'islamischer kultur', 'jiu jitsu', 'junge generation', 'kirchlichen pädagogischen',
   'kunst, kultur', 'landes umwelt', 'lebenswelt heim', 'liberale jüdische', 'life support',
-  'ländlicher raum', 'medienkundlicher lehrgang', 'mittelburgenländischer ungarischer',
+  'ländlicher raum', 'ländlicher raum agrartechnik', 'medienkundlicher lehrgang', 'mittelburgenländischer ungarischer',
   'narodni svet koroskih slovencev', 'open religious dialogue', 'paracelsus medizinische',
   'private pädagogische', 'public relations', 'refugee law clinic', 'salzburger patienten',
-  'standortanwalt wien', 'stella vorarlberg', 'tabak plus', 'taiwan hope',
+  'standortanwalt wien', 'stella vorarlberg', 'stellungnahme kärntner', 'tabak plus', 'taiwan hope',
   'vorarlberger juristische', 'wiener psychoanalytische', 'wiener städtische', 'wiener tierschutz',
 ])

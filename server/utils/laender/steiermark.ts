@@ -257,8 +257,9 @@ function typeOf(v: Record<string, unknown>): unknown {
   return isRecord(v.type) ? v.type.value : undefined
 }
 
+/** One spelling per letter: a file's name from a Mac brings „ä" as „a" and two dots, and no rule below would read it. */
 function clean(s: string): string {
-  return s.replace(/\s+/g, ' ').trim()
+  return s.normalize('NFC').replace(/\s+/g, ' ').trim()
 }
 
 /** The search's answer → its rows, each held to the gate (see the module's head). */

@@ -1079,7 +1079,17 @@ describe('a bare name with an organisation right behind it (26.12.2026)', () => 
     'Ada Muster Österreichischer Alpenverein',
     'Ada Muster Amt der Tiroler Landesregierung',
     'Ada Maria Muster Technische Universität Wien',
+    'Ada von der Muster Gemeinde Musterdorf',
+    'Ada Maria von Muster Technische Universität Wien',
+    'Ada Maria M. Muster Gemeinde Musterdorf',
+    'Ada Maria Muster an der Technischen Universität Wien',
+    // In lower case behind a function, before a body the rule does not read.
+    'Obmann ada muster Diakonie Wien',
+    'Bgm. muster pro Greenpeace',
+    'ada muster aus dem verein beispielhaus',
+    'Ada Muster gemeinsam mit der Gemeinde Musterdorf',
     'Ada Muster Johannes Kepler Universität Linz',
+    'Ada Muster an der Johannes Kepler Universität Linz',
     'Ada Muster aus der Gemeinde Musterdorf',
     'Ada Muster / Gemeinde Musterdorf',
     'Ada Muster & Verein Beispielhaus',
@@ -1087,6 +1097,22 @@ describe('a bare name with an organisation right behind it (26.12.2026)', () => 
     'Ada Muster Rechtsabteilung Universität Wien',
     'ada muster gemeinde musterdorf',
     'Frau Ada Maria Muster, Gemeinde Musterdorf',
+    'Hr. Max Maria Muster, Gemeinde Musterdorf',
+    'Fr. Ada Muster Gemeinde Musterdorf',
+    'frau ada maria muster, gemeinde musterdorf',
+    'Ada und Max Muster Gemeinde Musterdorf',
+    // Bodies by another word, and with a hyphen behind the word.
+    'Ada Muster Gemeindeamt Musterdorf',
+    'Ada Muster Bezirkshauptmannschaft Musterdorf',
+    'Ada Muster Tiroler Landesregierung',
+    'Ada Muster ÖVP-Gemeinderatsfraktion Musterdorf',
+    'Ada Muster | Handelskammer Wien',
+    // An association has no owner whose name it could carry, unlike a firm.
+    'Ada Muster Verein Beispielhaus e.V.',
+    'Ada Muster „Verein Beispielhaus“',
+    'Ada Muster [Gemeinde Musterdorf]',
+    'Ada Muster + Gemeinde Musterdorf',
+    'Ada Muster -Gemeinde Musterdorf',
   ])('%s → person', (submitter) => {
     expect(classifySubmitter(submitter)).toEqual({ kind: 'person', name: null })
     expect(classifySubmitter(submitter, 'I')).toEqual({ kind: 'person', name: null })
@@ -1097,14 +1123,18 @@ describe('a bare name with an organisation right behind it (26.12.2026)', () => 
     expect(classifySubmitter('Verein Beispielhaus - Ada Muster Gemeinde Musterdorf', 'I').name).toBe('Verein Beispielhaus')
   })
 
-  it('prints the organisation somebody writes „pro", as with „für"', () => {
-    expect(classifySubmitter('Ada Muster pro Gemeinde Musterdorf').name).toBe('Gemeinde Musterdorf')
+  it('reads „pro" as taking a side: nobody is named, the body neither', () => {
+    for (const s of ['Ada Muster pro Gemeinde Musterdorf', 'Ada Muster Pro Greenpeace', 'Aktion Zukunft pro Stadt Musterdorf']) {
+      expect(classifySubmitter(s), s).toEqual({ kind: 'person', name: null })
+    }
     expect(classifySubmitter('Verein Pro Musterbach').name).toBe('Verein Pro Musterbach')
   })
 
   it.each([
     'Johannes Kepler Universität Linz',
     'Johannes Kepler Universität Linz; Institut für Umweltrecht',
+    'Refugee Law Clinic der Universität Graz',
+    'Fachschaft Physik der Technischen Universität Wien',
     'PHVSO (Pädagogische Hochschulen des Verbunds Süd-Ost); Vorsitz Private Pädagogische Hochschule Burgenland',
     'Freie Evangelikale Gemeinde Feldkirch',
     'Liberale Jüdische Gemeinde in Österreich; Verein Or Chadasch',
@@ -1141,7 +1171,6 @@ describe('a surname that ends in „-kammer" is no chamber (26.12.2026)', () => 
     'Landeskammer für Land- und Forstwirtschaft in Steiermark',
     'Österreichische Zahnärztekammer',
     'Kammer der Wirtschaftstreuhänder',
-    'Außenhandelskammer Beispiel',
     'Arztekammer für Tirol',
   ])('%s is one', (name) => {
     expect(classifySubmitter(name)).toEqual({ kind: 'organisation', name })

@@ -138,9 +138,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   organisation whose own name opens that way is hidden until someone has read
   it and put its first words into `ORG_OPENINGS`. The rule reads the words
   for a body that two capitalised words seldom precede (`BODY_OPENS_RE`),
-  and none where a legal form stands: a firm keeps its owner's name (above).
-- **A chamber is one of a closed list** (`CHAMBER`), for surnames end in
-  „-kammer" too.
+  and none where a firm's legal form stands: it keeps its owner's name (above).
 - **An office beside a bare name is a person** (maintainer), in whatever
   order the two stand: „Landesvolksanwältin <Vorname Nachname>" is withheld,
   while „Landesumweltanwalt Tirol" is the office and is named. Only the word
@@ -167,8 +165,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   - a surname alone before an organisation, with „für" or without;
   - a name behind a function no rule knows („Obfraustv."), or before one
     („<Vorname Nachname> Obfrau des Vereins …");
-  - an organisation whose last word is a surname („Verein Beispiel"), which
-    is printed like any other.
+  - an organisation whose last word is a surname („Verein Beispiel"), or with
+    a bare name right behind it („Gemeinde Musterdorf <Vorname Nachname>"),
+    which is printed like any other.
 - **A change to `privacy.ts` is validated by a corpus comparison, not by
   tests.** Tests alone have missed real leaks.
   1. Classify every list-142 row with HEAD's `privacy.ts` (a copy in the
