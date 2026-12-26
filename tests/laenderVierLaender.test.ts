@@ -70,6 +70,9 @@ describe('Burgenland', () => {
   it('expands only the labels whose meaning is certain, and names no surname and no bare place', () => {
     expect(bgldSubmitter('Stellungnahme BMJ')).toBe('Bundesministerium für Justiz')
     expect(bgldSubmitter('Stellungnahme IV Burgenland')).toBe('Industriellenvereinigung Burgenland')
+    // Typed so in the archive, and still the chamber's.
+    expect(bgldSubmitter('Stellungahme AK')).toBe('Arbeiterkammer')
+    expect(bgldSubmitter('Stlellungnahme LVwG')).toBe('Landesverwaltungsgericht Burgenland')
     expect(bgldSubmitter('Stellungnahme Mustermann')).toBeNull()
     expect(bgldSubmitter('Stellungnahme Horitschon')).toBeNull()
     expect(bgldSubmitter('Stellungnahme SV')).toBeNull()
@@ -365,7 +368,7 @@ describe('Steiermark', () => {
       expect(draft.documents, label).toEqual([])
     }
     // No Stellungnahme of its own, or in doubt: listed, its title left to the Land's page, and never opened.
-    for (const label of ['Maria Muster - Unterschriftenliste', 'Beilage zur Stellungnahme Maria Muster', 'Maria Muster']) {
+    for (const label of ['Maria Muster - Unterschriftenliste', 'Beilage zur Stellungnahme Maria Muster', 'Maria Muster', 'Einwendungen Maria Muster zum Gesetzesentwurf']) {
       const { statements, draft } = read(label)
       expect(statements, label).toEqual([])
       expect(draft.documents, label).toEqual([{ title: 'Weitere Beilage (Titel auf der Seite des Landes)', url: expect.stringMatching(/#beilage-1$/) }])

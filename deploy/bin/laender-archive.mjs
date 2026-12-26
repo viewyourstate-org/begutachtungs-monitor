@@ -41,7 +41,8 @@
 // Known gaps, the first two by choice:
 //   - Documents without an address of their own — the monitor's `#dok=` links
 //     (`documentLink` in server/utils/laender/session.ts; Steiermark's PALLAST,
-//     Tirol's Landtag) — are not fetched. Tirol's are the answer to a form
+//     Tirol's Landtag) and Steiermark's `#beilage-` ones (`stmkBeilageOf`), a
+//     page's address both — are not fetched. Tirol's are the answer to a form
 //     postback, not to a GET; Steiermark's the app reads through PALLAST's
 //     interface since 07.12.2026, at a pace this script does not keep.
 //     Fetching PALLAST's documents got its firewall to answer 403 after twenty
@@ -312,7 +313,7 @@ const UNNAMED_RE = /^(?:Dokument)?$/i
  * none — and as the Länder mistype it („Stellungahme", „Stellungname",
  * „Stellungnahme_…"; the server's rule, `laender/statements.ts`).
  */
-const STATEMENT_WORD_RE = /(?<!\p{L})Stel+\p{L}*(?:nahm|ahm|nam)\p{L}{0,3}(?!\p{L})/iu
+const STATEMENT_WORD_RE = /(?<!\p{L})(?:Stel+\p{L}*(?:nahm|ahm|nam)\p{L}{0,3}|St\p{L}?el+ung\p{L}{2,6})(?!\p{L})/iu
 
 /**
  * What a Land lists as a draft's document and evidently is none, which no
@@ -466,7 +467,7 @@ export function selectWanted(items, known) {
       continue
     }
     if (at.protocol !== 'https:') { malformed++; continue }
-    if (at.hash.startsWith('#dok=')) { postbackOnly++; continue }
+    if (/^#(?:dok=|beilage-)/.test(at.hash)) { postbackOnly++; continue }
     hosts.add(at.host)
     wanted.push({ url, host: at.host, land: named.item.land, draft: named.item.id, title: named.doc.title })
   }

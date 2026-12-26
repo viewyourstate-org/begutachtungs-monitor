@@ -322,13 +322,16 @@ const OFFICIAL_RE = /entwurf|gesetz|verordnung|gegenüberstellung|erläuterung|v
 /** Kept from the row: the Land's page has the title. */
 const UNNAMED_BEILAGE_DE = 'Weitere Beilage (Titel auf der Seite des Landes)'
 
+/** What somebody sent in, whatever law it names: „Einwendungen Maria Muster zum Gesetzesentwurf". */
+const SENT_IN_RE = /einwendung|einwänd|einspruch|äu(?:ß|ss)erung|anmerkung|rückmeldung|kommentar|eingabe|unterschrift/iu
+
 type StmkBeilage = 'bundle' | 'statement' | 'document' | 'unnamed'
 
 export function stmkBeilageOf(label: string): StmkBeilage {
   if (BUNDLE_RE.test(label)) return 'bundle'
   // „Beilage zur Stellungnahme …" belongs to a Stellungnahme and is not another one.
   if (STATEMENT_WORD_RE.test(label)) return /^Beilage/i.test(label) ? 'unnamed' : 'statement'
-  return OFFICIAL_RE.test(label) ? 'document' : 'unnamed'
+  return OFFICIAL_RE.test(label) && !SENT_IN_RE.test(label) ? 'document' : 'unnamed'
 }
 
 interface StmkAttachment {

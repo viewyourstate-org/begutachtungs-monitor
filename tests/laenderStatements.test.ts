@@ -31,10 +31,10 @@ describe('landStatement', () => {
 
 describe('the word Stellungnahme, as the Länder type it', () => {
   it('is known mistyped, joined by an underscore and in the plural, and not inside another word', () => {
-    for (const label of ['Stellungnahme', 'Stellungnahmen', 'Stellungahme von X', 'Stellnungnahme X', 'Stellungnahmne X', 'Stellungname X', 'Stelllungnahme X', 'Stellungnahme_X', 'AK – Stellungnahme']) {
+    for (const label of ['Stellungnahme', 'Stellungnahmen', 'Stellungahme von X', 'Stellnungnahme X', 'Stellungnahmne X', 'Stellungname X', 'Stelllungnahme X', 'Stellungnahme_X', 'AK – Stellungnahme', 'Stellunganhme X', 'Stellungnahem X', 'Stlellungnahme X', 'Stellungnaghme X']) {
       expect(STATEMENT_WORD_RE.test(label), label).toBe(true)
     }
-    for (const label of ['Verordnung über die Stellungnahmefrist', 'Textgegenüberstellung', 'Steiermärkisches Familien- und Nachnamensänderungsgesetz', 'Stellplatzverordnung']) {
+    for (const label of ['Verordnung über die Stellungnahmefrist', 'Textgegenüberstellung', 'Steiermärkisches Familien- und Nachnamensänderungsgesetz', 'Stellplatzverordnung', 'Stellungskommission']) {
       expect(STATEMENT_WORD_RE.test(label), label).toBe(false)
     }
   })
@@ -42,6 +42,12 @@ describe('the word Stellungnahme, as the Länder type it', () => {
   it('gives the submitter behind it', () => {
     expect(submitterOfLabel('Stellungnahme der Arbeiterkammer')).toBe('Arbeiterkammer')
     expect(submitterOfLabel('Ergänzende Stellungnahme_Gemeinde_Leoben')).toBe('Gemeinde Leoben')
-    expect(submitterOfLabel('AK Tirol – Stellungnahme')).toBe('')
+    expect(submitterOfLabel('Stellungnahme_der_Gemeinde_Leoben')).toBe('Gemeinde Leoben')
+  })
+
+  it('gives nobody where the body named may not be who wrote it', () => {
+    for (const label of ['AK Tirol – Stellungnahme', 'Maria Muster, Stellungnahme zum Gesetz der Gemeinde Leoben', 'Maria Muster Stellungnahme Gemeinde Leoben', 'Stellungnahme zum Gesetz der Gemeinde Leoben']) {
+      expect(submitterOfLabel(label), label).toBe('')
+    }
   })
 })

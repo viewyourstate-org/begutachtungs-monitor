@@ -177,13 +177,13 @@ describe('the daily run skips them before the index is asked', () => {
       { title: 'Verordnungsentwurf', url: 'https://www.ktn.gv.at/vo.pdf' },
     ] },
     { land: 'sbg', id: 'sbg-23088', url: MISFILED[0]!.url, documents: [{ title: 'Entwurf', url: MISFILED[0]!.url }] },
-    { land: 'stmk', id: 'stmk-1', url: 'https://www.landtag.steiermark.at/x', documents: [{ title: 'Entwurf', url: 'https://www.landtag.steiermark.at/x#dok=Entwurf' }] },
+    { land: 'stmk', id: 'stmk-1', url: 'https://www.landtag.steiermark.at/x', documents: [{ title: 'Entwurf', url: 'https://www.landtag.steiermark.at/x#dok=Entwurf' }, { title: 'Weitere Beilage (Titel auf der Seite des Landes)', url: 'https://www.landtag.steiermark.at/x#beilage-3' }] },
   ]
 
   it('counts them and wants the rest', () => {
     const r = selectWanted(items, new Map())
     expect(r.wanted.map((w) => w.url)).toEqual(['https://www.ktn.gv.at/vo.pdf'])
-    expect([r.seen.size, r.withheld, r.postbackOnly, r.malformed]).toEqual([4, 2, 1, 0])
+    expect([r.seen.size, r.withheld, r.postbackOnly, r.malformed]).toEqual([5, 2, 2, 0])
   })
 
   it('does not want a pruned URL again, whose last index line has no sha256', () => {

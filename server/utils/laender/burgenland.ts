@@ -33,7 +33,7 @@ import { decodeEntities } from '../parliament/htmlText'
 import { draftKindOfTitle, landDate } from './draftKind'
 import { LandEntryError, LandSourceError } from './gate'
 import { attr, hiddenInputs, pageForms } from './session'
-import { landStatement, namedSubmitter } from './statements'
+import { landStatement, namedSubmitter, submitterOfLabel } from './statements'
 
 export const BGLD_ORIGIN = 'https://apps.bgld.gv.at'
 const BASE = `${BGLD_ORIGIN}/web/landesrecht.nsf`
@@ -164,7 +164,7 @@ const BGLD_SUBMITTERS: Readonly<Record<string, string>> = {
 
 /** A Stellungnahme's label → whom the monitor names: an organisation, certainly, or nobody. */
 export function bgldSubmitter(label: string): string | null {
-  const rest = label.replace(/^Stellungnahmen?\s+(?:der\s+|des\s+|von\s+)?/i, '').trim()
+  const rest = submitterOfLabel(label)
   return namedSubmitter(BGLD_SUBMITTERS[rest] ?? rest)
 }
 
