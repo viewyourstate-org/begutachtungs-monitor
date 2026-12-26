@@ -73,7 +73,10 @@ Before a deploy that changes how documents are read, compare the heap of the
 new revision with the live one, on the same machine and a copy of the harness
 cache: `pnpm harness:memory <worktree with a build> <outdir> <cache copy>`, then
 `python3 scripts/harness/memory/gc.py <outdir>/server.log <outdir>/rss.txt`.
-The figures of one run alone say little.
+The figures of one run alone say little. Before a deploy that changes a cache
+or how a list is read, run `pnpm harness:memory:visitors <worktree with a build>
+<outdir> <cache copy>` as well, about a minute: twenty readers at expired
+caches, which is what filled the heap in December 2026.
 
 **When the site moves to another domain,** the order matters: from the
 moment the new build runs, every page of the former host answers a permanent

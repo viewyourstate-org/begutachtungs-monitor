@@ -22,6 +22,7 @@
     "harness:segments": "vite-node scripts/harness/segments.ts --",
     "harness:round": "bash scripts/harness/round.sh",
     "harness:memory": "bash scripts/harness/memory/run.sh",
+    "harness:memory:visitors": "bash scripts/harness/memory/visitors.sh",
     "harness:land-guard": "vite-node -c vitest.config.ts scripts/harness/landGuard.ts --",
     "harness:stmk-chain": "vite-node -c vitest.config.ts scripts/harness/stmkChain.ts --",
     "harness:sbg-vorlage": "vite-node -c vitest.config.ts scripts/harness/sbgVorlageShare.ts --",

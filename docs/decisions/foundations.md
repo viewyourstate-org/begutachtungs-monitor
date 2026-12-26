@@ -569,10 +569,33 @@ holds, and the other areas: `docs/decisions.md`.
   with sections among them, where 293 of 332 MB were live. Replayed on
   `main` on 30.11.2026 beside the live revision: it died in the fourth
   round, `main` with the shared copy kept to 268 MB.
+- **A caller at an expired entry leaves no copy of it behind** (26.12.2026,
+  `cache/stale.ts`, `tests/staleRelease.test.ts`). Eight crashes from 20. to
+  26.12.2026 at the limit of 384 MB, 1.2 to 35 hours after a start. The fault
+  behind the corpus above, in every cache that is served stale: Nitro parses
+  an entry once per caller and keeps that copy until the refresh behind it
+  ends, long after the page went out. The more readers in the seconds of a
+  slow refresh, the more copies, and no count of open requests shows them.
+  Twenty readers at the Länder's expired lists held 76 copies of Salzburg's
+  register (1.5 MB each) and 855 Landtag pages: 106 to 506 MB of live heap in
+  seconds. `staleWithin` now takes the value out of Nitro's entry as it hands
+  it over. Measured with `pnpm harness:memory:visitors`, Node 22.24.0: the
+  live revision died at the expiry after 2.5 hours, 43 of 48 pages
+  unanswered; with the change every page answered after 2.5 and 7 hours, live
+  heap at most 265 MB. The same build with this one change taken out died as
+  well. In a mixed run with 30 readers the live heap peaked at 319 MB: work
+  under way, no copies.
+- **Two smaller holders went with it** (26.12.2026). Oberösterreich's list
+  takes its 91 Landtag pages 24 at a time, not all at once (89 MB of HTML from
+  eight readers in one snapshot). The last good Stellungnahmen lie on disk
+  alone: a second copy in memory grew by one record per draft opened, 33 MB
+  once a crawler had opened all 4,170.
 - **A memory measurement sends visitors at expired caches**
   (`X-Forwarded-For`, so stale values are served and rebuilt behind the
-  request). The deploy sequence alone, direct and one request at a time,
-  stays under 175 MB and never showed the crash.
+  request), twenty at once, at sources that answer in seconds, with the
+  Länder's lists among the pages: `pnpm harness:memory:visitors` (26.12.2026).
+  It asks no Land. The deploy sequence alone, direct and one request at a
+  time, stays under 175 MB and never showed the crash.
 - **Measure bundle size only after a clean install.** `node_modules` keeps
   orphaned packages and Nitro's trace picks them up (13.8 MB against
   5.26 MB for one commit).
