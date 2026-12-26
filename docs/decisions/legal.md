@@ -50,8 +50,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     the danger is a scoreboard of persons, and it is barred there.
   - Not named: people heard by a committee as experts or Auskunftspersonen,
     who hold no office by being heard.
-  - Why they are named at all: Parliament publishes these names under
-    CC BY 4.0, in the minutes and on video, so leaving them out protected
+  - Why they are named at all: Parliament publishes these names itself, on
+    its Geschichtsseiten (CC BY 4.0), in the minutes (free works) and on
+    video (no open licence, so only linked). Leaving them out protected
     nobody and hid from a reader what the source shows. Legal basis: Art 6
     Abs 1 lit f DSGVO, said on `/datenschutz#names`.
 - **The member of the Bundesregierung who transmitted a draft is named, in
