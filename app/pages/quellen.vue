@@ -343,7 +343,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
         Titel, Nummer, Daten, Stand, Ausschuss und, wo das Register sie nennt,
         die Klubs, die sie eingebracht haben, und die Namen der Organisationen,
         die Stellung genommen haben, in Oberösterreich auch
-        die Kurzinformation des Landes. Aus Entwurf, Erläuterungen,
+        die Kurzinformation des Landes und seine Hinweise zu einem Entwurf.
+        Aus Entwurf, Erläuterungen,
         Textgegenüberstellung, Vorlage, Ausschussbericht und dem Text, den
         der Landtag beschlossen hat, zeigt er Stellen im Wortlaut, jeweils
         mit Link auf das Dokument. Stellungnahmen

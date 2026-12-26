@@ -378,8 +378,9 @@ const landtageRead = listDe(LAND_CODES
         nehmen. Beide Kopien bleiben ohne Ablaufdatum gespeichert. Nicht
         darunter sind Begleitschreiben und Stellungnahmen, soweit sie als
         solche bezeichnet sind, Dateien, denen ein Land keinen Namen gibt,
-        und Dokumente, die die Seite eines Landes vom Abruf durch Programme
-        ausschließt.
+        Dokumente, die die Seite eines Landes vom Abruf durch Programme
+        ausschließt, und Dokumente aus dem Archiv, in dem das Land
+        Oberösterreich abgeschlossene Verordnungsentwürfe führt.
       </p>
       <p>
         Die Zählung der Seitenaufrufe liegt als eine kleine Datei je Tag auf
