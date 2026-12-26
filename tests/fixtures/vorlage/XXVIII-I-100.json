@@ -1,0 +1,88 @@
+{
+  "content": {
+    "gp_code": "XXVIII",
+    "ityp": "I",
+    "inr": 100,
+    "doktyp": "AUB",
+    "update": "2026-04-11T02:30:13",
+    "stages": [
+      {
+        "date": "03.06.2025",
+        "text": "<a href=\"/ausschuss/XXVIII/A-BU/1/00907\">Budgetausschuss</a>: Abänderungsantrag <b>abgelehnt</b><br>Dafür: GRÜNE, dagegen: FPÖ, ÖVP, SPÖ, NEOS"
+      },
+      {
+        "date": "03.06.2025",
+        "text": "Budgetausschuss: Abänderungsantrag <b>abgelehnt</b><br>Dafür: GRÜNE, dagegen: FPÖ, ÖVP, SPÖ, NEOS"
+      },
+      {
+        "date": "03.06.2025",
+        "text": "Budgetausschuss: Abänderungsantrag <b>angenommen</b><br>Dafür: ÖVP, SPÖ, NEOS, dagegen: FPÖ, GRÜNE"
+      },
+      {
+        "date": "03.06.2025",
+        "text": "Budgetausschuss: Abänderungsantrag <b>abgelehnt</b><br>Dafür: GRÜNE, dagegen: FPÖ, ÖVP, SPÖ, NEOS"
+      },
+      {
+        "date": "03.06.2025",
+        "text": "Budgetausschuss: Antrag auf Annahme des veränderten Gesetzesvorschlags<br>Dafür: ÖVP, SPÖ, NEOS, dagegen: FPÖ, GRÜNE"
+      },
+      {
+        "date": "03.06.2025",
+        "text": "Budgetausschuss: Abänderungsantrag <b>abgelehnt</b><br>Dafür: GRÜNE, dagegen: FPÖ, ÖVP, SPÖ, NEOS"
+      },
+      {
+        "date": "03.06.2025",
+        "text": "Budgetausschuss: Bericht "
+      },
+      {
+        "date": "06.06.2025",
+        "text": "Einlangen im Nationalrat"
+      },
+      {
+        "date": "16.06.2025",
+        "text": "Auf der <a href=\"/dokument/XXVIII/NRSITZ/30/TO_16447526.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVIII/NRSITZ/30\">30. Sitzung des Nationalrates</a>"
+      },
+      {
+        "date": "16.06.2025",
+        "text": "Wortmeldungen in der Debatte"
+      }
+    ],
+    "reference": [
+      {
+        "text": "Hauptgegenstand des Berichts",
+        "subject": "Budgetbegleitgesetz 2025",
+        "zitation": "69 und Zu 69 d.B.",
+        "url": "/gegenstand/XXVIII/I/69",
+        "art": "HG"
+      }
+    ],
+    "documents": [
+      {
+        "title": "Berichterstattung",
+        "documents": [
+          {
+            "link": "/dokument/XXVIII/I/100/fname_1691219.pdf",
+            "type": "PDF"
+          },
+          {
+            "link": "/dokument/XXVIII/I/100/fnameorig_1691219.html",
+            "type": "HTML"
+          }
+        ]
+      },
+      {
+        "title": "Gesetzestext",
+        "documents": [
+          {
+            "link": "/dokument/XXVIII/I/100/fname_1691220.pdf",
+            "type": "PDF"
+          },
+          {
+            "link": "/dokument/XXVIII/I/100/fnameorig_1691220.html",
+            "type": "HTML"
+          }
+        ]
+      }
+    ]
+  }
+}

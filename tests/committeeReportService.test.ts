@@ -175,6 +175,35 @@ describe('committeeReportOf', () => {
     expect((await committeeReportOf(REPORT, ITEM)).vote).toEqual({ votes: null, unread: 'unavailable' })
   })
 
+  // Only a whole reading is final: the stage may be entered a day after the document.
+  it('keeps a reading without a vote for a day, one with it for longer', async () => {
+    const now = Date.now()
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(now)
+    const DAY = 24 * 60 * 60 * 1000
+    try {
+      serves(sentence('dafür: V, S, N, dagegen: F, G'))
+      fetchGegenstand.mockResolvedValueOnce(record(['HTML'], { ...VOTED, stages: [] }) as never)
+      expect((await committeeReportOf(REPORT, ITEM)).vote).toEqual({ votes: null, unread: 'form' })
+      clock.mockReturnValue(now + DAY / 2)
+      expect((await committeeReportOf(REPORT, ITEM)).vote).toEqual({ votes: null, unread: 'form' })
+      expect(fetchGegenstand).toHaveBeenCalledTimes(1)
+      clock.mockReturnValue(now + DAY + 1)
+      fetchGegenstand.mockResolvedValue(record(['HTML'], VOTED) as never)
+      expect((await committeeReportOf(REPORT, ITEM)).vote).toEqual(VOTE)
+      clock.mockReturnValue(now + 4 * DAY)
+      expect((await committeeReportOf(REPORT, ITEM)).vote).toEqual(VOTE)
+      expect(fetchGegenstand).toHaveBeenCalledTimes(2)
+    } finally {
+      clock.mockRestore()
+    }
+  })
+
+  // A record that does not name its item yet says so: never a row that is silently missing.
+  it('is unread where the report names no item', async () => {
+    fetchGegenstand.mockResolvedValue(record(['PDF'], { ...VOTED, reference: [] }) as never)
+    expect((await committeeReportOf(REPORT, ITEM)).vote).toEqual({ votes: null, unread: 'form' })
+  })
+
   it('a failed request is unavailable for both, and none without a report', async () => {
     fetchGegenstand.mockRejectedValueOnce(new Error('503'))
     expect(await committeeReportOf(REPORT, ITEM)).toEqual({ hearing: { reportUrl: REPORT, heard: null, unread: 'unavailable' }, vote: { votes: null, unread: 'unavailable' } })

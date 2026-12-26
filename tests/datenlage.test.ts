@@ -246,7 +246,7 @@ describe('a cell\'s mark and words', () => {
     expect(of('stmk')).toMatch(/^im Beschluss des Landtags in PALLAST: „einstimmig“ oder mit den Klubs/)
     // 15.12.2026: the Landtag does not let programs read the Landtagsevidenz, the committee's row included.
     expect(of('t')).toMatch(/Abstimmung im Ausschuss, die im Plenum allenfalls in den Protokollen dort; der Landtag lässt Programme sie nicht lesen$/)
-    expect(of('bund')).toMatch(/^die Abstimmung über die Vorlage im Ausschuss, die dritte Lesung im Nationalrat und der Beschluss des Bundesrats/)
+    expect(of('bund')).toMatch(/^die dritte Lesung im Nationalrat, bei Staatsverträgen die Genehmigung, und der Beschluss des Bundesrats/)
   })
 
   it('names the levels in the words of the header and of /wege', () => {

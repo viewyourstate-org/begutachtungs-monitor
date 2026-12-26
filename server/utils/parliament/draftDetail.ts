@@ -57,6 +57,7 @@ import { committeeReportOf } from './committeeReportService'
 import { takenUpWithin } from './takenUpService'
 import { ROUTES_BUDGET_MS, routePathsWithin, type RoutePaths } from './routePathsService'
 import { readDebates } from './debates'
+import { findPlenaryDecision } from './plenaryDecision'
 import { assignArticles } from './correspondence'
 import { newestOfEachStep } from './articleSections'
 import { articlesWithSections } from './articleSectionsService'
@@ -441,6 +442,8 @@ export async function enactmentOfItem(
     // missing at the end of the chain. The status prose above carries it
     // too, in a sentence we do not print; this is the record behind it.
     enactment.vote = parseVote(rv.content?.vote)
+    // A treaty's and a refused motion's stand in the Verlauf instead (26.12.2026).
+    if (!enactment.vote) enactment.plenaryDecision = findPlenaryDecision(phase)
     // The debates in plenary and the Parlamentskorrespondenz's articles
     // (08.12.2026), from the same payload, about the same Vorlage as
     // everything above.
@@ -456,8 +459,8 @@ export async function enactmentOfItem(
     // reason, and an item not yet debated must not look like this one.
     enactment.rvRecordUnread = true
     // RV enrichment is optional: bgblNumber/bgblRisUrl, amendedIn,
-    // committeeReport with its hearing and vote, plenaryAmendments, both status fields, the vote, the
-    // procedure's later dates, notPromulgated, successor, the Einspruch and
+    // committeeReport with its hearing and vote, plenaryAmendments, both
+    // status fields, the vote or the plenary's decision, the procedure's later dates, notPromulgated, successor, the Einspruch and
     // the Bundesrat's decisions stay null, filingOpen false, and no debate
     // or article is listed.
   }

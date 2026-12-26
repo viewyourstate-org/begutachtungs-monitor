@@ -338,9 +338,12 @@ and copy everywhere. What an entry holds, and the other areas:
   from seats, no per-party scorecard. The vote covers the whole law and never
   stands as a verdict on a § or a Stellungnahme (§12.34). The same phrase
   for every vote a record keeps by Klub: the third reading, the
-  Bundesrat's decision (`voteLineDe`, 05.12.2026) and the committee's vote
-  (26.12.2026). Each stands at its own step, never one as the other, and no
-  text says that a Klub changed its mind between two of them. An adopted
+  Bundesrat's decision (`voteLineDe`, 05.12.2026), the committee's vote and
+  a treaty's Genehmigung (both 26.12.2026). Each stands at its own step,
+  never one as the other, and no text says that a Klub changed its mind
+  between two of them. Beside a refusal „dafür" names what it is for („Für
+  den Antrag: …"): standing alone it turns a Klub's vote into its opposite.
+  An adopted
   Abänderungsantrag names its movers' Klubs, not its vote: the third
   reading's row stands beside it. Where the record keeps no Klub list but
   its own word „Einstimmig", the row says „einstimmig": the record's word,

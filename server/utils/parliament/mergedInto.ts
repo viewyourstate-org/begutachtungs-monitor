@@ -24,24 +24,32 @@ import { draftOfPreconst, pageKindOf, type VorlageContent } from './vorlageDetai
 /** An Ausschussbericht's `DOKTYP`. */
 export const REPORT_DOKTYP = 'AUB'
 
-type MergedContent = VorlageContent & {
-  reference?: { text?: string | null; zitation?: string | null; url?: string | null; art?: string | null }[] | null
-}
+/** A report's record's list of the items it touches; `art` „HG" are the ones it is on. */
+export type ReportReference = { text?: string | null; zitation?: string | null; url?: string | null; art?: string | null }[] | null | undefined
+
+type MergedContent = VorlageContent & { reference?: ReportReference }
 
 /** Reads an item's record — `getGegenstand` in production. */
 export type ReadRecord = (gp: string, ityp: string, inr: number) => Promise<{ content?: unknown } | null | undefined>
 
-/** The report's „Hauptgegenstand", as Parliament links it; null where none. */
-export function mainItemOfReport(reference: MergedContent['reference']): { gp: string; ityp: string; inr: number; citation: string } | null {
-  for (const r of reference ?? []) {
+/** An item a report is on. */
+export interface MainItem { gp: string; ityp: string; inr: number; citation: string }
+
+/** The items a report is on, its „Hauptgegenstände" as Parliament links them: one, in old periods now and then several (755 and 823 d.B. XX). */
+export function mainItemsOfReport(reference: ReportReference): MainItem[] {
+  return (reference ?? []).flatMap((r): MainItem[] => {
     const main = (r?.art ?? '').trim() === 'HG' || /^Hauptgegenstand/.test((r?.text ?? '').trim())
-    if (!main) continue
+    if (!main) return []
     const m = /^\/gegenstand\/([IVXLC]+)\/([A-Z0-9-]+)\/(\d+)(?:\/|$)/.exec(parliamentPathname(absolutizeUrl(r.url ?? '') ?? '') ?? '')
-    if (!m?.[1] || !m[2] || !m[3]) continue
+    if (!m?.[1] || !m[2] || !m[3]) return []
     const inr = Number(m[3])
-    return { gp: m[1], ityp: m[2], inr, citation: stripHtmlToText(r.zitation ?? '').trim() || `${inr}/${m[2]}` }
-  }
-  return null
+    return [{ gp: m[1], ityp: m[2], inr, citation: stripHtmlToText(r.zitation ?? '').trim() || `${inr}/${m[2]}` }]
+  })
+}
+
+/** The first of them, for a Miterledigung's link; null where the record names none. */
+export function mainItemOfReport(reference: ReportReference): MainItem | null {
+  return mainItemsOfReport(reference)[0] ?? null
 }
 
 /** Our page of an item, from its record: a Vorlage that names its draft

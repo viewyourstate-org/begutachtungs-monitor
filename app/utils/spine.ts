@@ -1260,7 +1260,9 @@ function parliamentLinesDe(d: ParliamentFacts, e: EnactmentInfo, today: string):
     if (changedIn.includes('plenum')) nationalratSays('geändert')
     else if (outcome === 'unchanged') nationalratSays('unverändert')
   }
-  const vote = voteLineDe(e.vote)
+  // A treaty's one vote stands where a law has its third reading's (26.12.2026). A motion's
+  // refused report is not said here: „dafür" beside „abgelehnt" would need the words of its row.
+  const vote = voteLineDe(e.vote ?? (e.plenaryDecision?.kind === 'genehmigung' ? e.plenaryDecision.vote : null))
   if (vote) {
     const nationalrat = lines.find((l) => l.step === 'nationalrat')
     if (nationalrat) nationalrat.facts.push(vote)

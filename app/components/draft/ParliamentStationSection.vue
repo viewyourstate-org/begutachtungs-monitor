@@ -132,8 +132,8 @@ const placed = computed(() => placedByMonitor(allArticles.value))
  * then says nothing. Only with the report's row: the reading is of that
  * report. */
 const hearingShown = computed(() => Boolean(props.enactment.committeeReport) && committeeHearingShown(props.enactment.committeeHearing))
-/* How the committee voted (26.12.2026), or why it is not known: the same. */
-const committeeVoteShown = computed(() => Boolean(props.enactment.committeeVote))
+/* How the committee voted (26.12.2026), or why it is not known: wherever its row stands. */
+const committeeVoteShown = computed(() => view.value.parts.some((part) => part.facts.some((f) => f.key === 'abstimmung')))
 const committeeRefused = computed(() => {
   const vote = props.enactment.committeeVote
   return Boolean(vote?.votes && vote.refused)
@@ -222,10 +222,9 @@ const documents = computed(() =>
              words, because why is not in the data. A club can vote against
              the bill and still have put a change into the text compared
              below, so the two facts are neighbours, never a cause and its
-             effect. A row is missing rather than vaguer
-             where upstream kept no club list and not its word „Einstimmig"
-             (`parseVote`), and where the Verlauf names no motion — never
-             „keine". -->
+             effect. A row is missing rather than vaguer where upstream kept
+             no club list and not its word „Einstimmig" (`parseVote`), and
+             where the Verlauf names no motion — never „keine". -->
         <FactList v-if="part.facts.length" :facts="part.facts">
           <template v-if="part.key === 'ausschuss' && enactment.committeeReport" #value-bericht>
             <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -236,7 +235,7 @@ const documents = computed(() =>
                  report (08.12.2026): the sentence, or why it is not known. -->
             <CommitteeHearingNote v-if="enactment.committeeHearing" :hearing="enactment.committeeHearing" gap />
           </template>
-          <!-- The committee's vote where it is not known, and why. -->
+          <!-- A vote that is not known, and why. -->
           <template v-for="fact in gapFacts(part)" :key="fact.key" #[`value-${fact.key}`]>
             <GapNote :kind="fact.gap!.kind" :text="fact.gap!.text" />
           </template>

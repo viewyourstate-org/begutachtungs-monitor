@@ -143,7 +143,9 @@ the reasoning in full stands in that component's header comment.
   the data. The title needs no „im Ausschuss", which the heading over it
   says; a Land's frame holds the rows of several steps and so says
   „Abstimmung im Ausschuss". Where the vote is not known the row holds the
-  gap („Nicht lesbar", „Gerade nicht abrufbar"). It is on no rail and in no
+  gap („Nicht lesbar", „Gerade nicht abrufbar"). Under „Im Nationalrat" a
+  treaty's one vote is „Genehmigung", and the vote on a report that refuses
+  a motion is „Abstimmung". The committee's vote is on no rail and in no
   list: the rail names a step's day, and the vote that decided is the third
   reading's.
 - **Whether the committee heard Auskunftspersonen is one sentence after
@@ -249,8 +251,8 @@ the reasoning in full stands in that component's header comment.
   Where the Vorlage's own record could not be read (`rvRecordUnread`),
   a row „Verlauf" beside „Stand" says why the rest is missing (12.12.2026;
   a sentence under the frame until then): „Gerade nicht
-  abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Debatten,
-  Meldungen und Anhörung fehlen deshalb." A motion's record — on its own
+  abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Abstimmungen,
+  Debatten, Meldungen und Anhörung fehlen deshalb." A motion's record — on its own
   page and on the page of a draft it carried — says „zu diesem Antrag"
   (22.12.2026, `recordSubjectDe`).
   The credit line (in „Im Parlament" one, under the whole section) names

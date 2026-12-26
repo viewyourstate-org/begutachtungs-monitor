@@ -106,10 +106,10 @@ describe('a debate in words', () => {
 
   // The item's record not read: one gap under „Stand", in the lead word's convention, the item by its kind.
   it('words the gap of a Vorlage or a motion whose record could not be read', () => {
-    expect(gapDe('unavailable', PARLIAMENT_RECORD_DE.recordUnread(recordSubjectDe()))).toBe('Gerade nicht abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Debatten, Meldungen und Anhörung fehlen deshalb.')
+    expect(gapDe('unavailable', PARLIAMENT_RECORD_DE.recordUnread(recordSubjectDe()))).toBe('Gerade nicht abrufbar: der Verlauf des Parlaments zu dieser Vorlage; Abstimmungen, Debatten, Meldungen und Anhörung fehlen deshalb.')
     expect(recordSubjectDe('rv')).toBe('zu dieser Vorlage')
     for (const item of ['antrag', 'ausschussantrag', 'bundesratsantrag'] as const) {
-      expect(gapDe('unavailable', PARLIAMENT_RECORD_DE.recordUnread(recordSubjectDe(item)))).toBe('Gerade nicht abrufbar: der Verlauf des Parlaments zu diesem Antrag; Debatten, Meldungen und Anhörung fehlen deshalb.')
+      expect(gapDe('unavailable', PARLIAMENT_RECORD_DE.recordUnread(recordSubjectDe(item)))).toBe('Gerade nicht abrufbar: der Verlauf des Parlaments zu diesem Antrag; Abstimmungen, Debatten, Meldungen und Anhörung fehlen deshalb.')
     }
   })
 

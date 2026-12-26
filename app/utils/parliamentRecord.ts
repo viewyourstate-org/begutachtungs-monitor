@@ -56,7 +56,7 @@ export const PARLIAMENT_RECORD_DE = {
    * abrufbar" (`GapNote` kind `unavailable`): the item named by its kind
    * (`recordSubjectDe`), as `unlistedVersionsDe` names it.
    */
-  recordUnread: (subject: RecordSubject): string => `der Verlauf des Parlaments ${subject}; Debatten, Meldungen und Anhörung fehlen deshalb.`,
+  recordUnread: (subject: RecordSubject): string => `der Verlauf des Parlaments ${subject}; Abstimmungen, Debatten, Meldungen und Anhörung fehlen deshalb.`,
   /** The name cell of a speech whose cell failed the member-page check (`speakerOf`). */
   nameNotTaken: 'Name nicht übernommen',
   /** What the credit line claims as the monitor's own where it placed an

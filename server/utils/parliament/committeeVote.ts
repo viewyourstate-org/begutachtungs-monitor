@@ -27,35 +27,21 @@
  * of 70 reports. What is returned is always the vote on the ITEM.
  *
  * FAIL-SAFE. Every stage of the bill has to be read in full by a closed
- * grammar, with every name a Klub's. A remark beside the list („(nicht
- * anwesend: N)", „tlw. N") leaves the whole vote unread, never half of it.
+ * grammar, with every name a Klub's and every Klub on one side. A remark
+ * beside the list („(nicht anwesend: N)", „tlw. N") leaves the whole vote
+ * unread, never half of it.
  *
  * PURE MODULE — only relative imports.
  */
-import type { RecordedVote } from '../../../shared/types'
+import type { CommitteeVote, RecordedVote } from '../../../shared/types'
 import { CLUB_NAMES, KLUB_NAMES } from '../../../shared/utils/clubs'
-import { parliamentPathname } from '../../../shared/utils/safeExternalUrl'
 import { readClubVote } from './clubVote'
 import type { RawStage } from './detailJson'
-import { absolutizeUrl, stripHtmlToText } from './htmlText'
+import { stripHtmlToText } from './htmlText'
+import type { MainItem } from './mergedInto'
 
-/** What a report says of the committee's vote on its item, or why it was not read. */
-export type CommitteeVoteReading =
-  | {
-    read: true
-    /** The votes on the item, each result once; more than one where the item was voted on in parts. */
-    votes: RecordedVote[]
-    /** The committee recommends refusing the item; `votes` are still those on the item. */
-    refused: boolean
-  }
-  | {
-    read: false
-    /** `form`: the stage is missing or worded in a way the grammar does not hold. `contradiction`: stage and sentence state different votes. */
-    why: 'form' | 'contradiction'
-  }
-
-/** Which way a report recommends: that the Nationalrat adopt its item, or refuse it. */
-export type ReportForm = 'adopting' | 'refusing'
+/** What a report recommends to the Nationalrat: to adopt its item, or to refuse it. */
+export type Recommendation = 'adoption' | 'refusal'
 
 // ---------------------------------------------------------------------------
 // The stage
@@ -91,6 +77,10 @@ function addVote(votes: RecordedVote[], vote: RecordedVote): void {
   if (!votes.some((v) => sidesOf(v) === sidesOf(vote))) votes.push(vote)
 }
 
+/** Whether a vote can have been held as read: somebody voted, and no Klub stands on both sides. */
+const holds = (vote: RecordedVote) =>
+  'einstimmig' in vote || (vote.infavor.length + vote.against.length > 0 && !vote.infavor.some((k) => vote.against.includes(k)))
+
 /**
  * The votes a text in letters states, in its order, each once, or null where
  * any word is left over. „Getrennte Abstimmung (mit wechselnden Mehrheiten
@@ -115,10 +105,10 @@ function letterVotesOf(text: string): RecordedVote[] | null {
 /** The votes a stage states after its motion: the plain list by Klub names, else the letters. */
 function stageVotesOf(said: string): RecordedVote[] | null {
   const { vote } = readClubVote(said)
-  if (vote && said.startsWith('Dafür:') && [...vote.for, ...vote.against].every((k) => KLUB_NAMES.has(k))) {
-    return [{ infavor: vote.for, against: vote.against }]
-  }
-  return letterVotesOf(said)
+  const votes = vote && said.startsWith('Dafür:') && [...vote.for, ...vote.against].every((k) => KLUB_NAMES.has(k))
+    ? [{ infavor: vote.for, against: vote.against }]
+    : letterVotesOf(said)
+  return votes?.every(holds) ? votes : null
 }
 
 // ---------------------------------------------------------------------------
@@ -132,8 +122,8 @@ const ADOPTING_SENTENCE = /^Bei der Abstimmung wurde (?:(?:der (?:in der Regieru
 const REFUSING_SENTENCE = /^Bei der Abstimmung fand der gegenständliche Initiativantrag\b.*\bkeine (?:Stimmenm|M)ehrheit \(für den Antrag:\s*(.*?)\s*[,;]?\s*dagegen\s*:\s*(.*?)\s*\)/
 
 /** The report's sentence on its item, one that breaks across two paragraphs put together (2375 d.B. XXVII); null where none has the form. */
-export function voteSentenceOf(paragraphs: readonly string[], form: ReportForm): string | null {
-  const rule = form === 'adopting' ? ADOPTING_SENTENCE : REFUSING_SENTENCE
+export function voteSentenceOf(paragraphs: readonly string[], recommends: Recommendation): string | null {
+  const rule = recommends === 'adoption' ? ADOPTING_SENTENCE : REFUSING_SENTENCE
   const texts = paragraphs.map((p) => p.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim())
   for (const [i, text] of texts.entries()) {
     if (!SENTENCE_START.test(text)) continue
@@ -150,8 +140,8 @@ const tidyLetters = (text: string) => text
   .replace(new RegExp(`\\b(${LETTER})\\s*[.,;]?\\s*(?=(?:${LETTER}|dagegen)\\b)`, 'g'), '$1, ')
 
 /** The votes that sentence states, or null where it names no Klubs or is not understood. */
-export function sentenceVotesOf(sentence: string, form: ReportForm): RecordedVote[] | null {
-  if (form === 'refusing') {
+export function sentenceVotesOf(sentence: string, recommends: Recommendation): RecordedVote[] | null {
+  if (recommends === 'refusal') {
     const m = REFUSING_SENTENCE.exec(sentence)
     return m ? letterVotesOf(tidyLetters(`dafür: ${m[1]}, dagegen: ${m[2]}`)) : null
   }
@@ -171,9 +161,9 @@ export function sameVotes(a: readonly RecordedVote[], b: readonly RecordedVote[]
 // The report
 // ---------------------------------------------------------------------------
 
-/** A stage that states the committee's vote on its item: which way the report recommends, and what stands after the motion. */
+/** A stage that states the committee's vote on its item: what the report recommends, and what stands after the motion. */
 export interface VoteStage {
-  form: ReportForm
+  recommends: Recommendation
   said: string
   text: string
 }
@@ -183,9 +173,9 @@ export function voteStagesOf(stages: readonly RawStage[] | null | undefined): Vo
   return (stages ?? []).flatMap((s): VoteStage[] => {
     const text = stripHtmlToText(s?.text ?? '').trim()
     const adopting = ADOPTING.exec(text)
-    if (adopting) return [{ form: 'adopting', said: adopting[1]!.trim(), text }]
+    if (adopting) return [{ recommends: 'adoption', said: adopting[1]!.trim(), text }]
     const refusing = REFUSING.exec(text)
-    return refusing ? [{ form: 'refusing', said: refusing[1]!.trim(), text }] : []
+    return refusing ? [{ recommends: 'refusal', said: refusing[1]!.trim(), text }] : []
   })
 }
 
@@ -194,43 +184,41 @@ export function voteStagesOf(stages: readonly RawStage[] | null | undefined): Vo
  * against the report's own sentence (`paragraphs`, none where the text was not
  * read). Null where the committee passed the item on instead of voting on it.
  */
-export function committeeVoteOf(stages: readonly RawStage[] | null | undefined, paragraphs: readonly string[]): CommitteeVoteReading | null {
+export function committeeVoteOf(stages: readonly RawStage[] | null | undefined, paragraphs: readonly string[]): CommitteeVote | null {
   const found = voteStagesOf(stages)
   if (!found.length) {
-    return (stages ?? []).some((s) => PASSED_ON.test(stripHtmlToText(s?.text ?? ''))) ? null : { read: false, why: 'form' }
+    return (stages ?? []).some((s) => PASSED_ON.test(stripHtmlToText(s?.text ?? ''))) ? null : { votes: null, unread: 'form' }
   }
-  const { form } = found[0]!
+  const { recommends } = found[0]!
   const votes: RecordedVote[] = []
   for (const stage of found) {
-    const said = stage.form === form ? stageVotesOf(stage.said) : null
-    if (!said) return { read: false, why: 'form' }
+    const said = stage.recommends === recommends ? stageVotesOf(stage.said) : null
+    if (!said) return { votes: null, unread: 'form' }
     for (const vote of said) {
-      if (form === 'adopting') addVote(votes, vote)
+      if (recommends === 'adoption') addVote(votes, vote)
       // „einstimmig" is the record's word for the refusal, not for the item.
-      else if ('einstimmig' in vote) return { read: false, why: 'form' }
+      else if ('einstimmig' in vote) return { votes: null, unread: 'form' }
       else addVote(votes, { infavor: vote.against, against: vote.infavor })
     }
   }
-  const sentence = voteSentenceOf(paragraphs, form)
-  const stated = sentence ? sentenceVotesOf(sentence, form) : null
-  if (stated && !sameVotes(votes, stated)) return { read: false, why: 'contradiction' }
-  return { read: true, votes, refused: form === 'refusing' }
+  const sentence = voteSentenceOf(paragraphs, recommends)
+  const stated = sentence ? sentenceVotesOf(sentence, recommends) : null
+  if (stated && !sameVotes(votes, stated)) return { votes: null, unread: 'contradiction' }
+  return { votes, refused: recommends === 'refusal' }
 }
 
-/** An item as `reportSubjectsOf` names it: „XXVIII-I-67". */
-export function reportSubjectKey(item: { gp: string; ityp: string; inr: number }): string {
-  return `${item.gp}-${item.ityp}-${item.inr}`
-}
+/** What names an item among a report's: no title, no citation. */
+export type ItemRef = Pick<MainItem, 'gp' | 'ityp' | 'inr'>
 
 /**
- * The items a report is about, its record's Hauptgegenstände (`reference`,
- * `art` „HG"). The vote is on them alone: a motion settled along with another
- * item links that item's report, and the committee's vote there is not one on
- * the motion.
+ * The reading `vote` of a report as an answer for the page of `item`: the
+ * vote is on the items the report is on (`mainItemsOfReport`). Null where it
+ * names others and not this one, which none of 1,286 cached reports does
+ * (GP XX to XXVIII, 26.12.2026) and no wrong link may turn into a vote. A
+ * record that names none has not said what was voted on: unread, not silent.
  */
-export function reportSubjectsOf(reference: readonly { art?: string | null; url?: string | null }[] | null | undefined): string[] {
-  return (reference ?? []).flatMap((r) => {
-    const m = r?.art === 'HG' ? /^\/gegenstand\/([IVXLC]+)\/([A-Z-]+)\/(\d+)(?:\/|$)/.exec(parliamentPathname(absolutizeUrl(r.url ?? '')) ?? '') : null
-    return m ? [reportSubjectKey({ gp: m[1]!, ityp: m[2]!, inr: Number(m[3]) })] : []
-  })
+export function voteOnItem(vote: CommitteeVote | null, mainItems: readonly ItemRef[], item: ItemRef): CommitteeVote | null {
+  if (!vote) return null
+  if (!mainItems.length) return { votes: null, unread: 'form' }
+  return mainItems.some((m) => m.gp === item.gp && m.ityp === item.ityp && m.inr === item.inr) ? vote : null
 }

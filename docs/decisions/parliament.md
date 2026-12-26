@@ -414,25 +414,47 @@ areas: `docs/decisions.md`.
     is the slip, and the third reading does not decide it, since the
     Klubs vote anew there. Four of 477 (2157, 258, 2645, 715 d.B. XXVII).
   - **All of it or nothing.** The letters are read by a closed grammar with
-    every name a Klub's; a remark („nicht anwesend: N", „tlw. N") leaves
-    the whole vote unread and the row a gap.
+    every name a Klub's and every Klub on one side; a remark („nicht
+    anwesend: N", „tlw. N") leaves the whole vote unread and the row a gap.
   - **A vote in parts** („getrennte Abstimmung", „wechselnde Mehrheiten")
-    shows each result once, as „teils …; teils …". Which part got which
-    vote, neither the record nor the text says; the „Methode" says so.
+    shows each result once and says that Parliament does not say which part
+    it belongs to. Rejected the same day: „teils ÖVP, SPÖ und NEOS dafür",
+    which reads as a part of the ÖVP.
   - **A refusing report turns the words round:** „Antrag auf
     Kenntnisnahme eines ablehnenden Ausschussberichts / Dafür: …" is for
-    refusing. The page gives the vote on the motion, „Abgelehnt: SPÖ und
-    FPÖ dafür, ÖVP, GRÜNE und NEOS dagegen.", as the report's sentence
-    does („für den Antrag: S, F, dagegen: V, G, N").
-  - **Only a report on this item** (its Hauptgegenstand) gives a vote: a
-    motion settled along with another item links that item's report. A
-    committee that passed the item on to another one did not vote: no row
-    and no gap.
+    refusing. The page gives the vote on the motion, as the report's
+    sentence does („für den Antrag: S, F, dagegen: V, G, N"), and names it:
+    „Abgelehnt. Für den Antrag: SPÖ und FPÖ. Gegen den Antrag: ÖVP, GRÜNE
+    und NEOS." Rejected the same day: „Abgelehnt: SPÖ und FPÖ dafür", which
+    reads as for the refusal.
+  - **Only a report on this item** (its Hauptgegenstand, `voteOnItem`) gives
+    a vote. No cached report was on another; the check keeps a wrong link
+    from becoming a vote. A report that names no item is a gap. A committee
+    that passed the item on to another one did not vote: no row and no gap.
+  - **Only a whole reading is kept for a week.** The report's record is
+    filled in over some days; one that lacks its vote, its item or a
+    readable text is read again after a day.
   - It stands wherever `enactmentOfItem` does: a draft's page, a Vorlage's,
     a treaty's, an Antrag's. A committee's own motion carries the stage in
     its own record (107 of 107) and is not read: its page has no
     committee's report. The committee's vote on an Abänderungsantrag is a
     stage too and is not read.
+
+- **Where there is no third reading, the Nationalrat's vote is read from
+  the Verlauf** (26.12.2026, `plenaryDecision.ts`). A treaty is approved in
+  one vote („37. Sitzung des Nationalrates: Genehmigung / Dafür: …"), and on
+  a motion its committee refuses the Nationalrat votes on taking note of
+  that report. Both leave the `vote` field empty, so the page showed no vote
+  of the Nationalrat, which was a silence, and beside the committee's row it
+  read as if the committee had decided. The treaty's row is „Genehmigung",
+  and its rail line carries the vote as a law's does. The motion's row is
+  „Abstimmung": „Den ablehnenden Bericht des Ausschusses zur Kenntnis
+  genommen: ÖVP, GRÜNE und NEOS dafür, SPÖ und FPÖ dagegen." The vote is not
+  turned round into one on the motion, as the committee's is: there the
+  report itself says who was for the motion, here nothing does. A remark
+  beside the list leaves a gap. Not read: a bill refused in the second
+  reading (some ten in the cache), whose stage explains a missed two-thirds
+  majority or a namentliche Abstimmung in free words.
 
 - **The Bundesrat's Einspruch is an event of the station Parlament**
   (14.11.2026, `server/utils/parliament/bundesratObjection.ts`). Read from
@@ -728,7 +750,7 @@ Ministerialentwurf.
 | on a Regierungsvorlage | 477 | 470 | 4 | 3 | 0 |
 | on a treaty | 113 | 113 | 0 | 0 | 0 |
 | on an Initiativantrag | 605 | 589, of them 69 refused | 7 | 5 | 4 |
-| on a Vorlage, GP XX to XXVI (sample of 14 Vorlagen a period, evenly over the list) | 92 | 80 | 1 | 11 | 0 |
+| on a Vorlage, GP XX to XXVI (14 Vorlagen a period, evenly over the list; drawn once, the command does not repeat it) | 92 | 80 | 1 | 11 | 0 |
 
 Of the 470: 322 divided by Klub, 127 with every Klub in favour, 21 in
 parts. Stage and sentence agree on 469 of 477; 45 reports drawn at random
@@ -737,6 +759,13 @@ free notes on votes in parts („teils SFV, teils einstimmig"). Against the
 third reading at least one Klub stood otherwise in 69 of 444 comparable
 Vorlagen: the row says something the third reading does not. That count is
 ours, to know whether the row is worth its place, and stands on no page.
+
+The Nationalrat's vote where the record keeps no third reading, over the
+same caches (section 7 of the command): the Genehmigung on 125 of 130
+treaties, the vote on the committee's report on 75 motions, every one with
+its Klubs. The other five treaties have not come to a vote. Over all cached
+periods (XIX to XXVIII) a remark beside the list leaves 8 of 343 treaties
+and 3 of 175 motions unread.
 
 ### Laws without a Begutachtung
 

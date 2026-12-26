@@ -547,9 +547,10 @@ export interface RelatedDraft {
  * „Einstimmig" and no club list — it is quoted as such (`UnanimousVote`,
  * 05.12.2026, see `parseVote`).
  *
- * Club names travel exactly as upstream writes them („ÖVP", „GRÜNE", and in
- * the older periods „F", „L", „STRONACH"). A prettier display list would be
- * a vocabulary to maintain that goes stale the moment a new club enters.
+ * Club names travel as upstream writes them („ÖVP", „GRÜNE", „STRONACH").
+ * Only the letters of the older periods, „F" and „L", are written by the one
+ * table every vote is read with (`clubName`, 26.12.2026): the committee's row
+ * above said „FPÖ" of the Klub the third reading's called „F".
  */
 export type HouseVote = RecordedVote & {
   /** Whether the vote carried — upstream's own flag, not our arithmetic.
@@ -592,13 +593,26 @@ export interface UnanimousVote {
 }
 
 /**
+ * How the Nationalrat voted on an item whose record keeps no third reading
+ * (26.12.2026, `server/utils/parliament/plenaryDecision.ts`): it approved a
+ * treaty (`genehmigung`), or took note of a committee's report, one that
+ * refuses the motion (`ablehnender-bericht`) or one without that word
+ * (`bericht`). The vote is on that act, as the record words it.
+ */
+export interface PlenaryDecision {
+  kind: 'genehmigung' | 'ablehnender-bericht' | 'bericht'
+  /** Null where the stage words the Klubs in a way the monitor does not read. */
+  vote: KlubVote | null
+}
+
+/**
  * How the Nationalrat's committee voted on an item, from its report
  * (26.12.2026, `server/utils/parliament/committeeVote.ts`): a vote of its
  * own, before the plenary's third reading (`HouseVote`) and often another.
  */
 export type CommitteeVote =
   | {
-    /** The votes on the ITEM. More than one where the committee voted on it in parts; which part got which vote, no source says. */
+    /** The votes on the ITEM. More than one where the committee voted on it in parts; which part got which vote, the record does not say. */
     votes: RecordedVote[]
     /** The committee recommended refusing the item. */
     refused: boolean
@@ -606,11 +620,11 @@ export type CommitteeVote =
   | {
     votes: null
     /**
-       * `form`: the report's record words the vote in a way the monitor does
-       * not read, or states none. `contradiction`: the record and the
-       * report's text state different votes. `unavailable`: Parliament did
-       * not answer in time or failed.
-       */
+     * `form`: the report's record words the vote in a way the monitor does
+     * not read, or states none, or does not name the item it is on.
+     * `contradiction`: the record and the report's text state different
+     * votes. `unavailable`: Parliament did not answer in time or failed.
+     */
     unread: 'form' | 'contradiction' | 'unavailable'
   }
 
@@ -911,6 +925,13 @@ export interface EnactmentInfo {
    * read.
    */
   committeeVote?: CommitteeVote | null
+  /**
+   * How the Nationalrat voted where `vote` is null because the item had no
+   * third reading: a treaty, a motion whose committee's report refuses it
+   * (26.12.2026, `findPlenaryDecision`). Absent or null where the Verlauf
+   * states none of these, or `vote` is there.
+   */
+  plenaryDecision?: PlenaryDecision | null
 }
 
 /**

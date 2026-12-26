@@ -14,11 +14,18 @@
  * heard — private persons as often as not —, so neither the record nor the
  * document is kept: both are fetched uncached, like a Stellungnahme's record
  * (`statementDocument.ts`). What is kept is the reading, in the derived
- * layer for a week: a report is final, and a corrected one is a new report.
- * A report without a text the monitor reads (a PDF only) is that reading
- * too; its vote is then the record's alone, with no sentence to hold it
- * against. A failed request is not kept; the page says „gerade nicht
- * abrufbar" and the next request asks again.
+ * layer for a week, served a week longer while it refreshes: a report is
+ * final, and a corrected one is a new report. A failed request is not kept;
+ * the page says „gerade nicht abrufbar" and the next request asks again.
+ *
+ * ONLY A WHOLE READING IS FINAL (26.12.2026). The report's record is filled
+ * in over some days, and not in a known order. A reading that lacks the
+ * text's paragraphs (a PDF only), the vote, or the item the report is on
+ * stands for a day: it may be a report that never has them (a
+ * Sammelbericht states no vote, 742 of 2,559 cached reports), so not for
+ * less, and one that gets them tomorrow must not say „nicht lesbar" for a
+ * week. The vote of a report without a readable text is the record's alone,
+ * with no sentence to hold it against.
  *
  * ONE READING PER REPORT (v2, 08.12.2026). A Sammelbericht covers up to 21
  * Petitionen and Bürgerinitiativen; keyed by the item, it was fetched and
@@ -26,8 +33,8 @@
  * kept is name-free (`ReportHearing`): whether the committee heard anyone,
  * and which items its hearing paragraphs name by number („PET-28"). Each
  * item's answer is picked from it. The vote is by Klub and is kept with the
- * items it was on (`subjects`), since a motion settled along with another
- * item links that item's report.
+ * items the report is on, so that a wrong link never becomes a vote
+ * (`voteOnItem`).
  *
  * A RECORD THAT LISTS NO DOCUMENT YET. Parliament attaches the report's
  * documents some days after it links the report. Until then the page says
@@ -40,14 +47,16 @@
  */
 import type { CommitteeHearing, CommitteeVote, ProcedureRoot } from '#shared/types'
 import { DERIVED_CACHE } from '../cache/base'
-import { SETTLED_TTL_S, UPSTREAM_LIST_TTL_S } from '../cache/ttl'
+import { staleWithin } from '../cache/stale'
+import { DERIVED_ANALYSIS_TTL_S, SETTLED_STALE_S, SETTLED_TTL_S, UPSTREAM_LIST_TTL_S } from '../cache/ttl'
 import { withinBudget } from '../http/budget'
 import { decodeHtml } from '../upstream/decodeHtml'
 import { upstreamBytes, type UpstreamPolicy } from '../upstream/fetch'
 import { fetchGegenstand } from '../upstream/parliament'
 import { reportDocumentOf, reportHearingOf, reportItemOf, reportParagraphs, sammelberichtItemKey, type ReportHearing, type SammelberichtItem } from './committeeHearing'
-import { committeeVoteOf, reportSubjectKey, reportSubjectsOf, type CommitteeVoteReading } from './committeeVote'
+import { committeeVoteOf, voteOnItem, type ItemRef } from './committeeVote'
 import { mapDocuments, type RawDocumentGroup, type RawStage } from './detailJson'
+import { mainItemsOfReport, type ReportReference } from './mergedInto'
 
 /** What the page waits for the reading: as long as the other enrichment of the same row (`RIS_JOIN_BUDGET_MS` in `draftDetail.ts`). */
 export const REPORT_BUDGET_MS = 2_000
@@ -67,7 +76,7 @@ const REPORT_POLICY: UpstreamPolicy = {
 interface ReportContent {
   documents?: RawDocumentGroup[] | null
   stages?: RawStage[] | null
-  reference?: { art?: string | null; url?: string | null }[] | null
+  reference?: ReportReference
 }
 
 /** What a report's text says of a hearing, or why it was not read. */
@@ -79,9 +88,9 @@ type HearingReading =
 interface ReportReading {
   hearing: HearingReading
   /** Null where the committee passed the item on instead of voting on it. */
-  vote: CommitteeVoteReading | null
-  /** The items the report is about, as `reportSubjectKey` writes them. */
-  subjects: string[]
+  vote: CommitteeVote | null
+  /** The items the report is on (`mainItemsOfReport`), by number. */
+  items: ItemRef[]
 }
 
 /** A report's document as text, uncached. */
@@ -101,7 +110,7 @@ const readReport = defineCachedFunction(
     return {
       hearing: why ? { read: false, why } : { read: true, ...reportHearingOf(text) },
       vote: committeeVoteOf(content?.stages, paragraphs.map((p) => p.text)),
-      subjects: reportSubjectsOf(content?.reference),
+      items: mainItemsOfReport(content?.reference).map(({ gp, ityp, inr }) => ({ gp, ityp, inr })),
     }
   },
   {
@@ -110,17 +119,21 @@ const readReport = defineCachedFunction(
     name: 'committee-report',
     base: DERIVED_CACHE,
     getKey: (gp: string, inr: number) => `${gp}-${inr}`,
-    maxAge: SETTLED_TTL_S,
-    swr: false,
-    // A record without a document yet: kept for its short window only.
-    validate: (entry: { value?: ReportReading; mtime?: number }) =>
-      entry.value !== undefined &&
-      (!lacksDocument(entry.value) || Date.now() - (entry.mtime ?? 0) < NO_DOCUMENT_TTL_MS),
+    // An unfinished reading: kept for its short window only, never served stale.
+    ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S, (entry: { value?: ReportReading; mtime?: number }) =>
+      entry.value !== undefined && Date.now() - (entry.mtime ?? 0) < keptMs(entry.value)),
   },
 )
 
-/** The record lists no document yet (header): its reading stands for half an hour only. */
+/** The record lists no document yet (header). */
 const lacksDocument = ({ hearing }: ReportReading) => !hearing.read && hearing.why === 'noDocument'
+
+/** How long a reading stands (header): half an hour without a document, a day while a part is missing, else as long as the cache keeps it. */
+function keptMs(reading: ReportReading): number {
+  if (lacksDocument(reading)) return NO_DOCUMENT_TTL_MS
+  const whole = reading.hearing.read && reading.vote?.votes !== null && reading.items.length > 0
+  return whole ? Infinity : DERIVED_ANALYSIS_TTL_S * 1000
+}
 
 /** A report's reading by its address, null past the budget or on a failure; undefined where the address is no report of the Nationalrat (none linked, or the Bundesrat's, whose reports the rules were not measured on). */
 async function readingOf(reportUrl: string | null | undefined, budgetMs: number): Promise<ReportReading | null | undefined> {
@@ -136,14 +149,12 @@ function hearingAnswer(reading: ReportReading | null, item?: SammelberichtItem):
   return { heard: item ? hearing.items.includes(sammelberichtItemKey(item)) : hearing.heard }
 }
 
-/** The committee's vote on `item`: null where the report is on another item, or the committee passed this one on. */
+/** The committee's vote on `item` (`voteOnItem`): null where the report is on another item, or the committee passed this one on. */
 function voteAnswer(reading: ReportReading | null, item: ProcedureRoot): CommitteeVote | null {
   if (!reading) return { votes: null, unread: 'unavailable' }
-  const { vote, subjects } = reading
-  if (!vote || !subjects.includes(reportSubjectKey(item))) return null
-  if (vote.read) return { votes: vote.votes, refused: vote.refused }
+  const vote = voteOnItem(reading.vote, reading.items, item)
   // A record that lists no document yet may lack its vote for the same reason.
-  return { votes: null, unread: lacksDocument(reading) ? 'unavailable' : vote.why }
+  return vote?.votes === null && lacksDocument(reading) ? { votes: null, unread: 'unavailable' } : vote
 }
 
 /**

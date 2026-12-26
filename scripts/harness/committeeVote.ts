@@ -42,7 +42,12 @@
  *     for a page;
  *  6. the same on reports about other items (treaties, Anträge, refused ones
  *     among them) and on the committees' own motions, whose own record
- *     carries the stage; the page does not read those.
+ *     carries the stage; the page does not read those;
+ *  7. the Nationalrat's own vote where the record keeps no third reading
+ *     (`findPlenaryDecision`): treaties and motions, by kind, and every
+ *     stage whose Klubs are not read.
+ * What the page shows is counted with both halves of its rule: the vote
+ * (`committeeVoteOf`) and whether the report is on the item (`voteOnItem`).
  * `--sample <n>` prints n reports drawn by `--seed`, stage, reading and the
  * vote sentence, to be read by eye. `--out` writes one row per Vorlage.
  *
@@ -53,13 +58,15 @@
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { RecordedVote } from '../../shared/types'
+import type { CommitteeVote, RecordedVote } from '../../shared/types'
 import { CLUB_NAMES } from '../../shared/utils/clubs'
-import { committeeVoteRow } from '../../app/utils/committeeVote'
+import { committeeVoteRow, plenaryDecisionRow } from '../../app/utils/committeeVote'
 import { voteLineDe } from '../../app/utils/spine'
 import { reportItemOf, reportParagraphs } from '../../server/utils/parliament/committeeHearing'
-import { committeeVoteOf, reportSubjectKey, reportSubjectsOf, sameVotes, sentenceVotesOf, voteSentenceOf, voteStagesOf, type CommitteeVoteReading } from '../../server/utils/parliament/committeeVote'
+import { committeeVoteOf, sameVotes, sentenceVotesOf, voteOnItem, voteSentenceOf, voteStagesOf, type ItemRef } from '../../server/utils/parliament/committeeVote'
 import { amendedStationsOf, findCommitteeReport, parseVote, type RawDocumentGroup, type RawPhase, type RawStage, type RawVote } from '../../server/utils/parliament/detailJson'
+import { mainItemsOfReport, type ReportReference } from '../../server/utils/parliament/mergedInto'
+import { findPlenaryDecision } from '../../server/utils/parliament/plenaryDecision'
 import { argPair } from '../lib/args'
 
 const root = argPair('root') ?? '.'
@@ -81,7 +88,7 @@ interface ItemRecord {
   phase?: RawPhase[] | null
   stages?: RawStage[] | null
   vote?: RawVote | null
-  reference?: { art?: string | null; url?: string | null }[] | null
+  reference?: ReportReference
   statements?: { documents?: RawDocumentGroup[] | null } | null
 }
 
@@ -118,11 +125,13 @@ for (const gp of gps) {
 /** A Klub list in the code's letters, for the forms printed below. */
 const LETTERS = `(?:[${Object.keys(CLUB_NAMES).join('')}](?:\\s*,\\s*[${Object.keys(CLUB_NAMES).join('')}])*|-)`
 
-/** Movers' and speakers' names go, and numbers: what is left is the form. */
+/** A sentence without its movers' names: what stands between the motion or „Abgeordnete" and the next word of the vote. */
+const nameless = (sentence: string | null) =>
+  sentence?.replace(/\s+/g, ' ').replace(/\b(Abänderungsantrag(?:e?s)?|Abgeordneten?)\b(?! …).+?(?=,?\s+(?:mit (?:Stimmenmehrheit|wechselnden)|einstimmig|teils|in getrennter|im Zuge|eingebracht|gem|fand|wurde|betreffend|auf |keine ))/g, '$1 …') ?? '(keiner)'
+
+/** The same without numbers and Klubs: what is left is the form. */
 function shapeOf(text: string): string {
-  return text
-    .replace(/\s+/g, ' ')
-    .replace(/\b(de[rsmn]|vom?n?|die|dem) (Abgeordneten?) .+?(?=,?\s+(?:mit (?:Stimmenmehrheit|wechselnden)|einstimmig|teils|in getrennter|im Zuge|eingebracht|gem|fand|wurde|betreffend|auf ))/g, '$1 $2 …')
+  return nameless(text)
     .replace(/\((?:dafür|einstimmig)[^()]*\)/g, (m) => m.replace(new RegExp(`${LETTERS}(?=\\s*[,;)]|\\s+bzw)`, 'g'), 'K').replace(/K(?:\s*,\s*K)+/g, 'K'))
     .replace(/\d+/g, 'N')
     .trim()
@@ -152,37 +161,33 @@ interface Witnesses {
   /** The stages' own texts. */
   stages: string[]
   /** The stage alone, no sentence to veto it. */
-  stage: CommitteeVoteReading | null
+  stage: CommitteeVote | null
   sentence: string | null
   /** The sentence alone; null where it names no Klubs. */
   stated: RecordedVote[] | null
-  /** What the page shows. */
-  shown: CommitteeVoteReading | null
+  /** What the page of the item shows. */
+  shown: CommitteeVote | null
 }
 
-function witnessesOf(report: ItemRecord, paragraphs: readonly string[]): Witnesses {
+function witnessesOf(report: ItemRecord, paragraphs: readonly string[], item: ItemRef): Witnesses {
   const stages = voteStagesOf(report.stages)
-  const form = stages[0]?.form ?? 'adopting'
-  const sentence = voteSentenceOf(paragraphs, form)
+  const recommends = stages[0]?.recommends ?? 'adoption'
+  const sentence = voteSentenceOf(paragraphs, recommends)
   return {
     stages: stages.map((s) => s.text),
     stage: committeeVoteOf(report.stages, []),
     sentence,
-    stated: sentence ? sentenceVotesOf(sentence, form) : null,
-    shown: committeeVoteOf(report.stages, paragraphs),
+    stated: sentence ? sentenceVotesOf(sentence, recommends) : null,
+    shown: voteOnItem(committeeVoteOf(report.stages, paragraphs), mainItemsOfReport(report.reference), item),
   }
 }
 
 /** A reading as the row says it. */
-function rowDe(reading: CommitteeVoteReading | null): string {
-  const row = committeeVoteRow(!reading ? null : reading.read ? { votes: reading.votes, refused: reading.refused } : { votes: null, unread: reading.why })
+function rowDe(reading: CommitteeVote | null): string {
+  const row = committeeVoteRow(reading)
   return !row ? '(keine Zeile)' : 'text' in row ? row.text : `[Lücke] ${row.gap.text}`
 }
-const votesDe = (votes: RecordedVote[] | null) => (votes ? rowDe({ read: true, votes, refused: false }) : '')
-
-/** A sentence without its movers' names. */
-const nameless = (sentence: string | null) =>
-  sentence?.replace(/\b(Abgeordneten?) .+?(?=,?\s+(?:mit (?:Stimmenmehrheit|wechselnden)|einstimmig|teils|in getrennter|keine ))/g, '$1 …') ?? '(keiner)'
+const votesDe = (votes: RecordedVote[] | null) => (votes ? rowDe({ votes, refused: false }) : '')
 
 // ---------------------------------------------------------------------------
 // The run
@@ -228,11 +233,12 @@ for (const gp of gps) {
     const report = records.get(keyOf(ref.gp, 'I', ref.inr))
     if (report?.doktyp !== 'AUB') continue
     onDisk++
+    const item = { gp, ityp: 'I', inr: Number(rv.inr) }
     // The report has to be on this Vorlage: the page shows no vote else.
-    if (!reportSubjectsOf(report.reference).includes(reportSubjectKey({ gp, ityp: 'I', inr: Number(rv.inr) }))) foreign++
+    if (!mainItemsOfReport(report.reference).some((m) => keyOf(m.gp, m.ityp, m.inr) === keyOf(gp, 'I', item.inr))) foreign++
     const id = `${ref.inr} d.B. ${ref.gp}`
     const paragraphs = reportText(ref.gp, ref.inr)
-    const row: Row = { gp, inr: Number(rv.inr), report: ref.inr, plenary: parseVote(rv.vote), ...witnessesOf(report, paragraphs) }
+    const row: Row = { gp, inr: item.inr, report: ref.inr, plenary: parseVote(rv.vote), ...witnessesOf(report, paragraphs, item) }
     rows.push(row)
     for (const text of row.stages) {
       const form = stageForm(text)
@@ -254,11 +260,11 @@ for (const gp of gps) {
 }
 
 table('2. Der Verlaufsschritt im Bericht, nach Form', stageForms, stageExample)
-const stageRead = rows.filter((r) => r.stage?.read)
+const stageRead = rows.filter((r) => r.stage?.votes)
 console.log(`\n   gelesen ${stageRead.length} von ${rows.length}; ohne Schritt ${rows.filter((r) => !r.stages.length).length}`)
 const shapes = new Map<string, number>()
 for (const { stage } of stageRead) {
-  if (!stage?.read) continue
+  if (!stage?.votes) continue
   const [first] = stage.votes
   count(shapes, stage.votes.length > 1 ? `getrennt (${stage.votes.length} Abstimmungsergebnisse)` : 'einstimmig' in first! || !first!.against.length ? 'alle Klubs dafür' : 'nach Klubs geteilt')
 }
@@ -269,8 +275,8 @@ table('3. Der Satz im Bericht über die Vorlage, nach Form', sentenceForms, sent
 table('   Andere Absätze mit einem Wort der Abstimmung', others)
 
 console.log('\n4. Verlaufsschritt gegen Satz')
-const shown = rows.filter((r) => r.shown?.read)
-const agreed = rows.filter((r) => r.stage?.read && r.stated && sameVotes(r.stage.votes, r.stated))
+const shown = rows.filter((r) => r.shown?.votes)
+const agreed = rows.filter((r) => r.stage?.votes && r.stated && sameVotes(r.stage.votes, r.stated))
 console.log(`   gleich ${agreed.length} von ${rows.length}; Satz ohne Klubs oder nicht da ${rows.filter((r) => !r.stated).length}`)
 console.log(`   auf der Seite gezeigt ${shown.length} von ${rows.length}`)
 for (const r of rows) {
@@ -285,7 +291,7 @@ const notComparable = new Map<string, number>()
 const moves = new Map<string, number>()
 let sameSides = 0
 for (const r of rows) {
-  if (!r.shown?.read) { count(notComparable, 'Ausschuss nicht gezeigt'); continue }
+  if (!r.shown?.votes) { count(notComparable, 'Ausschuss nicht gezeigt'); continue }
   if (r.shown.votes.length > 1) { count(notComparable, 'Ausschuss getrennt abgestimmt'); continue }
   const a = klubSides(r.shown.votes[0])
   const b = klubSides(r.plenary)
@@ -303,7 +309,7 @@ console.log('\n6. Andere Gegenstände')
 const KIND_DE: Readonly<Record<string, string>> = { A: 'Initiativantrag', RVS: 'Staatsvertrag', GABR: 'Antrag des Bundesrates', GABR13: 'Antrag des Bundesrates' }
 const kinds = new Map<string, Map<string, number>>()
 const kindOf = (name: string) => kinds.get(name) ?? kinds.set(name, new Map()).get(name)!
-const outcomeOf = (reading: CommitteeVoteReading | null) => (!reading ? 'weitergereicht, keine Abstimmung' : !reading.read ? `Lücke: ${reading.why}` : reading.refused ? 'gezeigt, abgelehnt' : 'gezeigt')
+const outcomeOf = (reading: CommitteeVote | null) => (!reading ? 'weitergereicht, keine Abstimmung' : !reading.votes ? `Lücke: ${reading.unread}` : reading.refused ? 'gezeigt, abgelehnt' : 'gezeigt')
 for (const item of records.values()) {
   if (item.doktyp === 'BUA') {
     const stages = (item.phase ?? []).filter((p) => /^Ausschussberatungen NR$/i.test((p?.name ?? '').trim())).flatMap((p) => p.stages ?? [])
@@ -314,14 +320,27 @@ for (const item of records.values()) {
   const ref = kind ? reportItemOf(findCommitteeReport(item.phase)?.url) : null
   const report = ref ? records.get(keyOf(ref.gp, 'I', ref.inr)) : null
   if (!kind || !ref || report?.doktyp !== 'AUB') continue
-  const w = witnessesOf(report, reportText(ref.gp, ref.inr))
+  const w = witnessesOf(report, reportText(ref.gp, ref.inr), { gp: item.gp_code!, ityp: item.ityp!, inr: Number(item.inr) })
   count(kindOf(kind), outcomeOf(w.shown))
-  if (w.shown && !w.shown.read) console.log(`   ${ref.inr} d.B. ${ref.gp} (zu ${item.inr}/${item.ityp}): ${w.stages.join(' // ')}\n      Satz: ${nameless(w.sentence).slice(-200)}`)
+  if (w.shown && !w.shown.votes) console.log(`   ${ref.inr} d.B. ${ref.gp} (zu ${item.inr}/${item.ityp}): ${w.stages.join(' // ')}\n      Satz: ${nameless(w.sentence).slice(-200)}`)
 }
 for (const [name, outcomes] of kinds) table(`   ${name}`, outcomes)
 
+console.log('\n7. Der Nationalrat, wo es keine dritte Lesung gibt')
+const decided = new Map<string, Map<string, number>>()
+for (const item of records.values()) {
+  const kind = KIND_DE[item.doktyp ?? '']
+  if (!kind || parseVote(item.vote)) continue
+  const decision = findPlenaryDecision(item.phase)
+  const outcomes = decided.get(kind) ?? decided.set(kind, new Map()).get(kind)!
+  count(outcomes, !decision ? `keine solche Entscheidung im Verlauf${findCommitteeReport(item.phase) ? ', Bericht verlinkt' : ''}` : `${decision.kind}${decision.vote ? '' : ', Klubs nicht gelesen'}`)
+  const row = plenaryDecisionRow(decision)
+  if (row && 'gap' in row) console.log(`   nicht gelesen: ${item.inr}/${item.ityp} ${item.gp_code}`)
+}
+for (const [name, outcomes] of decided) table(`   ${name}`, outcomes)
+
 if (sampleSize > 0) {
-  console.log(`\n7. Stichprobe (${sampleSize}, seed ${seed})`)
+  console.log(`\n8. Stichprobe (${sampleSize}, seed ${seed})`)
   // mulberry32: the same seed draws the same reports.
   let state = seed >>> 0
   const random = () => {

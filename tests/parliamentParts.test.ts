@@ -97,6 +97,16 @@ describe('the sub-sections of „Im Parlament"', () => {
     expect(facts(null)[0]!.map((f) => f.key)).toEqual(['bericht'])
   })
 
+  // Without a third reading: a treaty's Genehmigung, the vote on a report that refuses a motion (26.12.2026).
+  it('puts the Nationalrat\'s one vote under „Im Nationalrat" where it held no third reading', () => {
+    const facts = (plenaryDecision: ParliamentPartsInput['plenaryDecision']) =>
+      parliamentParts({ ...NONE, plenaryDecision }, { parliamentTexts: [], showDiff: false }).parts.map((p) => [p.key, p.facts])
+    const vote = { infavor: ['ÖVP', 'GRÜNE'], against: ['SPÖ'] }
+    expect(facts({ kind: 'genehmigung', vote })).toEqual([['nationalrat', [{ key: 'entscheidung', title: 'Genehmigung', text: 'ÖVP und GRÜNE dafür, SPÖ dagegen.' }]]])
+    expect(facts({ kind: 'ablehnender-bericht', vote })).toEqual([['nationalrat', [{ key: 'entscheidung', title: 'Abstimmung', text: 'Den ablehnenden Bericht des Ausschusses zur Kenntnis genommen: ÖVP und GRÜNE dafür, SPÖ dagegen.' }]]])
+    expect(facts({ kind: 'genehmigung', vote: null })).toMatchObject([['nationalrat', [{ title: 'Genehmigung', gap: { kind: 'unreadable' } }]]])
+  })
+
   // A treaty is not compared (`showDiff` false): its steps keep their facts, without a comparison.
   it('shows no comparison where the page compares none', () => {
     const view = parliamentParts({ ...NONE, vote: { einstimmig: true, passed: true } }, { parliamentTexts: ['ausschuss', 'plenum'], showDiff: false })

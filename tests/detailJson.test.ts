@@ -522,6 +522,13 @@ describe('parseVote', () => {
     expect(parseVote({})).toBeNull()
   })
 
+  /* 1166 d.B. (XX): the lists of GP XIX to XXII write the Freiheitlichen „F"
+     and the Liberales Forum „L"; the page names a Klub one way (26.12.2026). */
+  it('writes the letters of the older periods as the Klubs\' names', () => {
+    expect(parseVote({ result: [club('SPÖ', true), club('ÖVP', true), club('F', false), club('L', false), club('GRÜNE', false)], infavor: true }))
+      .toEqual({ infavor: ['SPÖ', 'ÖVP'], against: ['FPÖ', 'Liberales Forum', 'GRÜNE'], passed: true })
+  })
+
   it('drops nameless entries and treats anything but an explicit true as against', () => {
     expect(parseVote({ result: [{ text: '  ', infavor: true }, { text: 'SPÖ', infavor: null }, club('ÖVP', true)] }))
       .toEqual({ infavor: ['ÖVP'], against: ['SPÖ'], passed: false })

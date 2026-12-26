@@ -187,6 +187,15 @@ describe('the Parlament row: one line per step reached', () => {
       ['im Nationalrat genehmigt am 07.07.2026'],
       ['im Bundesrat: kein Einspruch am 15.07.2026'],
     ])
+    // Its one vote, where a law has its third reading's (26.12.2026).
+    expect(lines({ ...treaty, plenaryDecision: { kind: 'genehmigung', vote: { infavor: ['ÖVP', 'SPÖ'], against: ['FPÖ'] } } }))
+      .toEqual([['im Ausschuss: Bericht am 30.06.2026'], ['im Nationalrat genehmigt am 07.07.2026', 'ÖVP und SPÖ dafür, FPÖ dagegen']])
+  })
+
+  // „dafür" would be for taking note of the refusal: the row says so, the rail leaves it out.
+  it('a refused motion\'s line names no vote', () => {
+    expect(lines({ ...REPORTED, filingOpen: false, houseStatusText: 'Gesetzesantrag abgelehnt', plenaryDecision: { kind: 'ablehnender-bericht', vote: { infavor: ['ÖVP'], against: ['SPÖ'] } } })?.flat())
+      .not.toContain('ÖVP dafür, SPÖ dagegen')
   })
 
   it('an outcome that ended the procedure otherwise is the last line, in its own words', () => {

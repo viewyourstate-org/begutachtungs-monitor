@@ -1,0 +1,75 @@
+{
+  "content": {
+    "gp_code": "XXVII",
+    "ityp": "A",
+    "inr": 1179,
+    "doktyp": "A",
+    "update": "2026-08-13T20:23:13",
+    "vote": null,
+    "phase": [
+      {
+        "name": "Einbringung NR",
+        "stages": [
+          {
+            "date": "11.12.2020",
+            "text": "Einbringung im Nationalrat"
+          },
+          {
+            "date": "11.12.2020",
+            "text": "Übermittlung an das Bundesministerium für Justiz"
+          },
+          {
+            "date": "11.12.2020",
+            "text": "Vorgesehen für den <a href=\"/ausschuss/XXVII/A-VF/1/00900\">Verfassungsausschuss</a>"
+          },
+          {
+            "date": "11.12.2020",
+            "text": "Bundesverfassungsgesetz"
+          },
+          {
+            "date": "11.12.2020",
+            "text": "Mehrheit von zwei Dritteln der abgegebenen Stimmen erforderlich"
+          },
+          {
+            "date": "11.12.2020",
+            "text": "<a href=\"/gegenstand/XXVII/NRSITZ/71\">71. Sitzung des Nationalrates</a>: Mitteilung der Einbringung"
+          }
+        ]
+      },
+      {
+        "name": "Ausschussberatungen NR",
+        "stages": [
+          {
+            "date": "11.12.2020",
+            "text": "<a href=\"/gegenstand/XXVII/NRSITZ/72\">72. Sitzung des Nationalrates</a>: Zuweisung an den <a href=\"/ausschuss/XXVII/A-VF/1/00900\">Verfassungsausschuss</a>"
+          },
+          {
+            "date": "15.03.2021",
+            "text": "Verfassungsausschuss: auf <a href=\"/dokument/XXVII/A-VF/1/00900/TO_05592867.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVII/A-VF/1/00900?selectedStage=105&selectedSession=9&selectedDate=15032021\">9. Sitzung des Ausschusses</a>"
+          },
+          {
+            "date": "15.03.2021",
+            "text": "Verfassungsausschuss: Bericht <a href=\"/gegenstand/XXVII/I/720\">720 d.B.</a>"
+          }
+        ]
+      },
+      {
+        "name": "Plenarberatungen NR",
+        "stages": [
+          {
+            "date": "24.03.2021",
+            "text": "Auf der <a href=\"/dokument/XXVII/NRSITZ/89/TO_05360088.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVII/NRSITZ/89\">89. Sitzung des Nationalrates</a>"
+          },
+          {
+            "date": "24.03.2021",
+            "text": "Wortmeldungen in der Debatte"
+          },
+          {
+            "date": "24.03.2021",
+            "text": "89. Sitzung des Nationalrates: Abstimmung: Antrag, den ablehnenden Ausschussbericht zur Kenntnis zu nehmen: <b>angenommen</b><br>Dafür: ÖVP, GRÜNE, NEOS, dagegen: SPÖ, FPÖ"
+          }
+        ]
+      }
+    ]
+  }
+}

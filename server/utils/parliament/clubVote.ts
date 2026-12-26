@@ -1,8 +1,10 @@
 /**
  * The vote on a step of Parliament's Verlauf, by Klub — one reader for every
  * record that keeps it in the shape „Dafür: A, B, dagegen: C": the steps of
- * a Petition, a Bürgerinitiative or a Volksbegehren (`anliegen.ts`), and the
- * Bundesrat's decision on a law (`findBundesratDecision`, 05.12.2026).
+ * a Petition, a Bürgerinitiative or a Volksbegehren (`anliegen.ts`), the
+ * Bundesrat's decision on a law (`findBundesratDecision`, 05.12.2026), a
+ * committee's vote (`committeeVote.ts`) and the Nationalrat's on a treaty or
+ * a refused motion (`plenaryDecision.ts`, both 26.12.2026).
  *
  * PURE MODULE — no Nuxt auto-imports, only relative imports, so vitest and
  * the scripts can execute it directly.
@@ -15,11 +17,12 @@ import { CLUB_NAMES } from '../../../shared/utils/clubs'
  * the lines of GP XX and XXI write the Freiheitlichen „F" and the Liberales
  * Forum „L" (818 „F" and 203 „L" in the vote lines of the 1,513 cached
  * Anliegen records, 13.12.2026; every other name there is written out,
- * „F-BZÖ" included). A written-out name is no key of the table and stays
- * as it stands; only the table's own keys count, never an inherited one
- * such as „constructor".
+ * „F-BZÖ" included), and so do the third reading's lists of those periods
+ * (`parseVote`, 26.12.2026). A written-out name is no key of the table and
+ * stays as it stands; only the table's own keys count, never an inherited
+ * one such as „constructor".
  */
-function clubName(token: string): string {
+export function clubName(token: string): string {
   return Object.hasOwn(CLUB_NAMES, token) ? CLUB_NAMES[token]! : token
 }
 

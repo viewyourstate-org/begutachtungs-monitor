@@ -1,0 +1,67 @@
+{
+  "content": {
+    "gp_code": "XXVIII",
+    "ityp": "I",
+    "inr": 119,
+    "doktyp": "RVS",
+    "update": "2026-11-09T16:59:32",
+    "vote": null,
+    "phase": [
+      {
+        "name": "Einlangen NR",
+        "stages": [
+          {
+            "date": "12.06.2025",
+            "text": "Einlangen im Nationalrat"
+          },
+          {
+            "date": "13.06.2025",
+            "text": "Vorgesehen für den <a href=\"/ausschuss/XXVIII/A-AS/1/00917\">Ausschuss für Arbeit und Soziales</a>"
+          }
+        ]
+      },
+      {
+        "name": "Ausschussberatungen NR",
+        "stages": [
+          {
+            "date": "16.06.2025",
+            "text": "<a href=\"/gegenstand/XXVIII/NRSITZ/30\">30. Sitzung des Nationalrates</a>: Mitteilung des Einlangens und Zuweisung an den <a href=\"/ausschuss/XXVIII/A-AS/1/00917\">Ausschuss für Arbeit und Soziales</a>"
+          },
+          {
+            "date": "02.07.2025",
+            "text": "Ausschuss für Arbeit und Soziales: auf <a href=\"/dokument/XXVIII/A-AS/1/00917/TO_16516787.html\">Tagesordnung</a> in der <a href=\"/ausschuss/XXVIII/A-AS/1/00917?selectedStage=105&selectedSession=3&selectedDate=02072025\">3. Sitzung des Ausschusses</a>"
+          },
+          {
+            "date": "02.07.2025",
+            "text": "Ausschuss für Arbeit und Soziales: Bericht <a href=\"/gegenstand/XXVIII/I/173\">173 d.B.</a>"
+          }
+        ]
+      },
+      {
+        "name": "Plenarberatungen NR",
+        "stages": [
+          {
+            "date": "10.07.2025",
+            "text": "Auf der <a href=\"/dokument/XXVIII/NRSITZ/37/TO_16447530.html\">Tagesordnung</a> der <a href=\"/gegenstand/XXVIII/NRSITZ/37\">37. Sitzung des Nationalrates</a>"
+          },
+          {
+            "date": "10.07.2025",
+            "text": "Wortmeldungen in der Debatte"
+          },
+          {
+            "date": "10.07.2025",
+            "text": "37. Sitzung des Nationalrates: Genehmigung<br>Dafür: ÖVP, SPÖ, NEOS, GRÜNE, dagegen: FPÖ"
+          },
+          {
+            "date": "10.07.2025",
+            "text": "Beschluss im Nationalrat <a href=\"/gegenstand/XXVIII/BNR/56\">56/BNR</a>"
+          },
+          {
+            "date": "11.07.2025",
+            "text": "Übermittlung des Beschlusses an den Bundesrat"
+          }
+        ]
+      }
+    ]
+  }
+}

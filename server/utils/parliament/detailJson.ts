@@ -27,7 +27,7 @@ import { gpEndedOn, gpHasEnded, romanToInt } from '../../../shared/utils/gp'
 import { lawStationOf } from '../../../shared/utils/lawStations'
 import { parliamentPathname, safeExternalUrl } from '../../../shared/utils/safeExternalUrl'
 import { SECOND_ROUND_FROM } from '../../../shared/utils/secondRound'
-import { readClubVote } from './clubVote'
+import { clubName, readClubVote } from './clubVote'
 import { parseGermanDate, parseIsoDate } from './dates'
 import { absolutizeUrl, extractLinks, stripHtmlToText } from './htmlText'
 
@@ -267,7 +267,8 @@ export function findCommitteeDates(phases: RawPhase[] | null | undefined): { ass
   return { assignedAt, reportedAt }
 }
 
-const NR_PLENARY_PHASE = /^Plenarberatungen NR$/i
+/** The Nationalrat's plenary in a Verlauf. */
+export const NR_PLENARY_PHASE = /^Plenarberatungen NR$/i
 const NR_SESSION_LINK = /^\/gegenstand\/[IVXLC]+\/NRSITZ\/\d+(?:\/|$)/
 const AMENDMENT_LINK = /^\/gegenstand\/[IVXLC]+\/AA\/\d+(?:\/|$)/
 const OUTCOME = /\b(angenommen|abgelehnt)\b/
@@ -1107,7 +1108,8 @@ export function parseVote(vote: RawVote | null | undefined): HouseVote | null {
   const infavor: string[] = []
   const against: string[] = []
   for (const club of result) {
-    const name = typeof club?.text === 'string' ? club.text.trim() : ''
+    // „F" and „L" of GP XIX to XXII by their names, as every other vote (`clubName`).
+    const name = typeof club?.text === 'string' ? clubName(club.text.trim()) : ''
     if (!name) continue
     // Anything that is not an explicit `true` counts as not in favour —
     // upstream's own two-way flag, and there is no third state in it.

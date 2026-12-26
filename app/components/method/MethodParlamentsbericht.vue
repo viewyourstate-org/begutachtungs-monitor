@@ -66,8 +66,7 @@
         Das Parlament nennt im Verlauf des Berichts, welche Klubs dafür und
         welche dagegen waren. Der Text des Berichts sagt es meist noch
         einmal. Nennen beide verschiedene Ergebnisse, zeigt der Monitor
-        keines. Hat der Ausschuss über Teile getrennt abgestimmt, nennt das
-        Parlament die Ergebnisse, aber nicht, zu welchem Teil sie gehören.
+        keines.
         <template v-if="committeeRefused">
           Hat der Ausschuss den Antrag abgelehnt, sagt die Seite, wer für
           den Antrag war und wer dagegen; im Verlauf des Berichts steht es

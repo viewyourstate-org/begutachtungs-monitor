@@ -256,7 +256,7 @@ curl -s -X POST "https://www.parlament.gv.at/Filter/api/filter/data/101?js=eval&
 
   The vote is a property of the **Regierungsvorlage**, not of the procedure: the 459 Ausschussberichte of GP XXVIII carry none in this field, and neither do the BNR items (a report states the committee's vote as a stage of its own Verlauf, read since 2026-12-26: `docs/decisions/parliament.md`, „How the committee voted …"); among Anträge only the few voted in plenary directly have one (64 of 1.047 in GP XXVIII).
 
-  **Licence:** Parliament's own dataset page for Regierungsvorlagen puts „die Ergebnislisten der Filter und der API" and the Geschichtsseiten under CC BY 4.0, so this field is covered — it is a station *after* the Begutachtung, outside the open licence question (`docs/decisions.md`, Open questions).
+  **Licence:** Parliament's own dataset page for Regierungsvorlagen puts „die Ergebnislisten der Filter und der API" and the Geschichtsseiten under CC BY 4.0, so this field is covered — it is a station *after* the Begutachtung, outside the open licence question (`docs/decisions.md`, Open questions). The dataset page for Ausschussberichte says the same of their lists and Geschichtsseiten (read 2026-12-04, `app/pages/quellen.vue`, header), and that is where a report's stage with the committee's vote stands.
 
 For the ME→RV direction the detail JSONs via `preconst` remain the better route (§3) — but note `preconst` is **not a universal field**: 126 d.B. carries no `preconst` key at all (and no `stages`), so its absence is not proof of "no Ministerialentwurf" on its own. Cross-check against list 81.
 

@@ -9,7 +9,8 @@
  *   Erste Lesung          its debates and articles
  *   Im Ausschuss          Bericht, Abstimmung, the comparison Vorlage →
  *                         Ausschussfassung
- *   Im Nationalrat        Abänderungsanträge, Dritte Lesung, the comparison
+ *   Im Nationalrat        Abänderungsanträge, Dritte Lesung (a treaty's
+ *                         Genehmigung, a refused motion's Abstimmung), the comparison
  *                         Ausschussfassung → Plenarfassung (or the first text
  *                         → Plenarfassung where the committee published none)
  *   Im Bundesrat          Beschluss: the Einspruch or the decision with its vote
@@ -34,7 +35,7 @@ import type { EnactmentInfo, LawStationId } from '#shared/types'
 import { type LawDiffScope, lawDiffSteps } from '#shared/utils/lawStations'
 import { type ParliamentFacts, type RowPart, bundesratDecisionRowDe, bundesratRowDe, parliamentRailStep, plenaryAmendmentsRowDe, voteLineDe } from './spine'
 import { todayIso } from '#shared/utils/format'
-import { committeeVoteRow } from './committeeVote'
+import { type VoteRow, committeeVoteRow, plenaryDecisionRow } from './committeeVote'
 import { type ParliamentStepKey, type RowRecord, recordByPart } from './parliamentRecord'
 import type { GapKind } from '#shared/utils/gaps'
 import { SECTION_ID } from './detailPage'
@@ -55,6 +56,9 @@ export const PARLIAMENT_PARTS_DE = {
   /** The adopted Abänderungsanträge (`plenaryAmendmentsRowDe`): „Im Plenum" until 08.12.2026. */
   amendments: 'Abänderungsanträge',
   thirdReading: 'Dritte Lesung',
+  /** The Nationalrat's one vote where it holds no third reading: on a treaty by Parliament's word for it, on a committee's report about a motion (26.12.2026). */
+  approval: 'Genehmigung',
+  plenaryVote: 'Abstimmung',
   /** The Bundesrat's Einspruch or decision with its vote: „Bundesrat" until 08.12.2026. */
   bundesratDecision: 'Beschluss',
 } as const
@@ -69,7 +73,7 @@ export const PARLIAMENT_PART_ID: Record<ParliamentStepKey, string> = {
 
 /** A fact of a step's frame; `parts` where the value carries links, `gap` where it is not known and why, both for the template. */
 export interface PartFact {
-  key: 'bericht' | 'abstimmung' | 'abaenderungsantraege' | 'dritte-lesung' | 'beschluss'
+  key: 'bericht' | 'abstimmung' | 'abaenderungsantraege' | 'dritte-lesung' | 'entscheidung' | 'beschluss'
   title: string
   text?: string
   parts?: RowPart[]
@@ -91,7 +95,7 @@ export interface ParliamentPart {
   changedAfterObjection: boolean
 }
 
-export type ParliamentPartsInput = Pick<EnactmentInfo, 'committeeReport' | 'committeeVote' | 'plenaryAmendments' | 'vote' | 'bundesratObjection' | 'bundesratDecisions' | 'debates' | 'articles'>
+export type ParliamentPartsInput = Pick<EnactmentInfo, 'committeeReport' | 'committeeVote' | 'plenaryAmendments' | 'vote' | 'plenaryDecision' | 'bundesratObjection' | 'bundesratDecisions' | 'debates' | 'articles'>
 
 export interface ParliamentPartsView {
   parts: ParliamentPart[]
@@ -121,6 +125,7 @@ export function parliamentParts(
   const committeeVote = committeeVoteRow(e.committeeVote)
   const amendments = plenaryAmendmentsRowDe(e.plenaryAmendments)
   const vote = voteLineDe(e.vote)
+  const plenaryDecision: VoteRow | null = plenaryDecisionRow(e.plenaryDecision)
   // The Einspruch where one stands (its own item linked), else the decision and its vote.
   const objection = e.bundesratObjection ? bundesratRowDe(e.bundesratObjection) : null
   const decision = bundesratDecisionRowDe(e)
@@ -136,6 +141,9 @@ export function parliamentParts(
       // A row is missing where the Verlauf names nothing — never „keine".
       ...(amendments ? [{ key: 'abaenderungsantraege' as const, title: PARLIAMENT_PARTS_DE.amendments, text: amendments.text, parts: amendments.parts }] : []),
       ...(vote ? [{ key: 'dritte-lesung' as const, title: PARLIAMENT_PARTS_DE.thirdReading, text: `${vote}.` }] : []),
+      ...(plenaryDecision
+        ? [{ key: 'entscheidung' as const, title: e.plenaryDecision?.kind === 'genehmigung' ? PARLIAMENT_PARTS_DE.approval : PARLIAMENT_PARTS_DE.plenaryVote, ...plenaryDecision }]
+        : []),
     ],
     bundesrat: objection
       ? [{

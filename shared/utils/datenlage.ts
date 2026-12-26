@@ -59,7 +59,7 @@ import type { CoverageRow } from './laenderCoverage'
 
 type DatenlageStep = CoverageRow | 'statementCount' | 'eu' | 'vote'
 
-/** Every step by its name, in procedure order. „Abstimmung" is the plenary's vote; a committee's is not it. */
+/** Every step by its name, in procedure order. „Abstimmung" is the plenary's vote on the item; a committee's may be named beside it and never makes the state. */
 export const DATENLAGE_STEPS: Readonly<Record<DatenlageStep, string>> = {
   verordnungen: 'Verordnungen',
   archive: 'Archiv',
@@ -593,12 +593,14 @@ const BUND: DatenlageSource = {
     // api-exploration §1 „How the clubs voted" and List 101 (the third reading, `content.vote`),
     // „The Bundesrat's decision and its vote" (`findBundesratDecisions`) and „The movers of an
     // Abänderungsantrag" (`amendmentMoverClubsOf`), 05.12.2026. Where upstream has no club
-    // list it ships its own word („Einstimmig", „Namentliche Abstimmung"). The committee's
-    // vote on the Vorlage: a stage of its report's record on 477 of 477 cached reports
-    // (`committeeVote.ts`, 26.12.2026; until then this said the reports carried none, read off
-    // their empty `vote` field). A committee's vote on an Abänderungsantrag is a stage too
-    // („angenommen Dafür: …, dagegen: …"); no reader takes it, so the monitor reads a part.
-    vote: { source: 'published', monitor: 'part', text: 'die Abstimmung über die Vorlage im Ausschuss, die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; wie der Ausschuss über einen Abänderungsantrag abgestimmt hat, liest der Monitor nicht' },
+    // list it ships its own word („Einstimmig", „Namentliche Abstimmung"). A treaty's Genehmigung
+    // and the vote on a refusing report are stages of the Verlauf (`plenaryDecision.ts`,
+    // 26.12.2026), and so is the committee's vote on the item in its report's record
+    // (`committeeVote.ts`; until then this said the reports carried none, read off their empty
+    // `vote` field). The plenary's vote on an Abänderungsantrag is a stage too („angenommen
+    // Dafür: …, dagegen: …"), as is a bill's refusal in the second reading; no reader takes
+    // them, so the monitor reads a part.
+    vote: { source: 'published', monitor: 'part', text: 'die dritte Lesung im Nationalrat, bei Staatsverträgen die Genehmigung, und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Abstimmung im Ausschuss und die Klubs hinter einem angenommenen Abänderungsantrag; wie über einen Abänderungsantrag abgestimmt wurde, liest der Monitor nicht' },
     // Every station's text where it changed: 129 d.B. and 12/ME read on 14.12.2026 (Gesetzestext,
     // „Geändert im Ausschuss", „Geändert im Plenum"), the BGBl from RIS.
     texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Nationalrat, Gesetz' },
