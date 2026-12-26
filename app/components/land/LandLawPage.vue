@@ -199,10 +199,10 @@ useSeoMeta({
               <ExternalLink v-if="detail.law.url" :href="detail.law.url" class="link-inline">Im RIS ansehen</ExternalLink>
             </GapNote>
             <div v-for="(g, i) in detail.text" :key="i">
-              <p v-if="g.article" class="font-semibold text-ink">{{ g.article }}</p>
-              <!-- Paragraphs, not a list of terms: an Artikel's plain text has no name of its own. -->
+              <h4 v-if="g.article" class="font-semibold text-ink">{{ g.article }}</h4>
+              <!-- Its name a heading, not a list's term: an Artikel's plain text has none. -->
               <div v-for="(u, j) in g.units" :key="j" :class="j ? 'mt-3' : 'mt-2'">
-                <p v-if="landLawUnitName(u)" class="font-medium text-ink">{{ landLawUnitName(u) }}</p>
+                <component :is="g.article ? 'h5' : 'h4'" v-if="landLawUnitName(u)" class="font-medium text-ink">{{ landLawUnitName(u) }}</component>
                 <p class="mt-0.5 whitespace-pre-line text-ink-secondary">{{ u.text }}</p>
               </div>
             </div>

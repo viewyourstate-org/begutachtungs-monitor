@@ -3,6 +3,7 @@
  * does not use, pale wherever nothing or nothing certain is known, ink only
  * where a Begutachtung took place.
  */
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { LandLaw, LandLawBegutachtung } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
@@ -101,6 +102,12 @@ describe('the text of a law as kundgemacht (26.12.2026)', () => {
   it('names a unit by its number and heading, and an Artikel\'s plain text by nothing of its own', () => {
     const name = (id: string | null, heading: string | null) => landLawUnitName({ id, heading, text: 'Text.' })
     expect([name('§3', 'Begriffe'), name('Z4', null), name(null, 'Präambel'), name(null, null)]).toEqual(['§ 3 – Begriffe', 'Z 4', 'Präambel', null])
+  })
+
+  it('sets an Artikel and a named unit as headings below the fold\'s h3, in the outline\'s order', () => {
+    const page = readFileSync('app/components/land/LandLawPage.vue', 'utf8')
+    expect(page).toContain('<h4 v-if="g.article"')
+    expect(page).toContain(`<component :is="g.article ? 'h5' : 'h4'" v-if="landLawUnitName(u)"`)
   })
 
   it('names the parts not read as law cites them, on the law\'s page and over a comparison', () => {
