@@ -33,27 +33,28 @@ No official site compares two versions of a draft. The monitor compares any
 two stations of a procedure, paragraph by paragraph, inline or side by side,
 aligned by heading so that a merely renumbered § reads as unchanged. Beside a
 changed paragraph stands the ministry's own reasoning for it, taken from the
-Erläuterungen (attached for 76 % of the paragraphs measured).
+Erläuterungen, wherever they say which paragraph they speak of.
 
-This matters after the Regierungsvorlage too: 52 of 91 drafts of the current
-period were changed again in Parliament.
+This matters after the Regierungsvorlage too: of 91 drafts of the current
+period, 52 had a later version of their text in Parliament (September 2026).
 
 ### 3. How the law would read
 
 A draft that amends a law is a list of instructions ("in § 5 Abs. 2 wird das
 Wort … ersetzt"). The monitor shows the resulting text of the changed
 paragraphs, but only where the ministry's own Textgegenüberstellung confirms
-it. Of 108 paragraphs confirmed that way and later enacted, none deviated
-from the enacted text. What cannot be confirmed is listed as not shown, with
-the reason.
+it. Where a draft's instruction went into the law unchanged, 686 of 689
+paragraphs shown that way read word for word as the law does (`/genauigkeit`
+has the current figure and the three others). What cannot be confirmed is
+listed as not shown, with the reason.
 
 ### 4. Statements, counted
 
-Parliament lists statements as a paginated list; one draft had 707 entries.
-The monitor counts them, separates organisations from private persons and
-non-public statements, and sorts by date or endorsements. Private persons appear only
-as a count, never by name. Statement texts stay where they are: linked, never
-copied.
+Parliament lists statements as a paginated list; one draft had 707 entries. The
+monitor counts them, separates organisations from private persons and
+non-public statements, and sorts by date or endorsements. Private persons
+appear only as a count, never by name. Statement texts stay where they are:
+linked, never copied.
 
 ### 5. Two federal sources, and the gap between them
 
@@ -83,7 +84,7 @@ which federal and Länder drafts carry it out.
 ### 8. Laws that had no Begutachtung
 
 A consultation site shows only what was consulted. The monitor also lists the
-laws that were passed without one: 60 of 205 federal laws of the current
+laws that were passed without one: 62 of 205 federal laws of the current
 period (28.11.2026), and 8 more with a consultation by the committee only.
 
 ### 9. Finding and following without an account
@@ -94,7 +95,9 @@ period (28.11.2026), and 8 more with a consultation by the committee only.
   each also per Land.
 - No account, no e-mail address, no tracking, no cookies.
 
-The figures above and how they were measured: `docs/decisions.md`, section 2.
+How often the comparisons hold is measured and shown on `/genauigkeit`, the
+conditions for taking part on `/zahlen`; where a rule stands on a figure, its
+day and its script are in `docs/decisions/`, under „Measured figures".
 
 ## Why it should work
 
@@ -128,11 +131,11 @@ interfaces and adds what follows the consultation.
 
 - **E-mail alerts.** They need stored addresses and consent, and someone to
   operate them. The calendar and the feed are the substitute.
-- **A statistics view across procedures.** The base rates are measured and
-  published in `docs/decisions.md`; on the site a draft's share of changed
-  provisions is set against its period, and they have no page of their own
-  yet. The conditions for taking part have one (`/zahlen`, „Begutachtung im Bund in Zahlen"): whether
-  there was a Begutachtung, how long the Frist was, and whether the
+- **A statistics view across procedures.** How often drafts change and how
+  long each station takes is measured (`docs/decisions/framing.md`,
+  „Measured figures") and has no page of its own. The conditions for taking
+  part have one (`/zahlen`, „Begutachtung im Bund in Zahlen"): whether there
+  was a Begutachtung, how long the Frist was, and whether the
   Regierungsvorlage says what it took up.
 - **Summaries of what the statements say.** The monitor counts statements and
   links them; it does not read them.
