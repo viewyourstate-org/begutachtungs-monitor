@@ -322,8 +322,8 @@ const OFFICIAL_RE = /entwurf|gesetz|verordnung|gegenüberstellung|erläuterung|v
 /** Kept from the row: the Land's page has the title. */
 const UNNAMED_BEILAGE_DE = 'Weitere Beilage (Titel auf der Seite des Landes)'
 
-/** What somebody sent in, whatever law it names: „Einwendungen Maria Muster zum Gesetzesentwurf". */
-const SENT_IN_RE = /einwendung|einwänd|einspruch|äu(?:ß|ss)erung|anmerkung|rückmeldung|kommentar|eingabe|unterschrift/iu
+/** What somebody sent in, whatever law it names: „Einwendungen Maria Muster zum Gesetzesentwurf". Not „Veräußerung", which a law can be about. */
+const SENT_IN_RE = /einwendung|einwänd|einspruch|(?<!ver)äu(?:ß|ss)erung|anmerkung|rückmeldung|kommentar|eingabe|unterschrift/iu
 
 type StmkBeilage = 'bundle' | 'statement' | 'document' | 'unnamed'
 

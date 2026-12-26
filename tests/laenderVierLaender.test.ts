@@ -368,7 +368,7 @@ describe('Steiermark', () => {
       expect(draft.documents, label).toEqual([])
     }
     // No Stellungnahme of its own, or in doubt: listed, its title left to the Land's page, and never opened.
-    for (const label of ['Maria Muster - Unterschriftenliste', 'Beilage zur Stellungnahme Maria Muster', 'Maria Muster', 'Einwendungen Maria Muster zum Gesetzesentwurf']) {
+    for (const label of ['Maria Muster - Unterschriftenliste', 'Beilage zur Stellungnahme Maria Muster', 'Maria Muster', 'Einwendungen Maria Muster zum Gesetzesentwurf', 'Äußerung Maria Muster zum Gesetzesentwurf']) {
       const { statements, draft } = read(label)
       expect(statements, label).toEqual([])
       expect(draft.documents, label).toEqual([{ title: 'Weitere Beilage (Titel auf der Seite des Landes)', url: expect.stringMatching(/#beilage-1$/) }])
@@ -376,7 +376,7 @@ describe('Steiermark', () => {
     }
     expect(read('Stellungnahme_Gemeinde_Leoben').statements[0]!.name).toBe('Gemeinde Leoben')
     expect(read('Stellungahme der Arbeiterkammer').statements[0]!.name).toBe('Arbeiterkammer')
-    for (const label of ['Stmk. Seveso-Betriebe Gesetz 2017 Entwurf', 'Rettungsdienstgestz 2015, Entwurf', 'Gesetzestext', 'Textgegenüberstellung StKJHG', 'Vorblatt_Erläuterungen', 'Anlagen 1-3', 'Anlage 2 zu § 34 Stmk. Tourismusgesetz 1992', 'Versendschreiben', 'Begleitschreiben Abteilung 3', 'Selbst. Ausschussantrag', 'Abänderungsantrag']) {
+    for (const label of ['Stmk. Seveso-Betriebe Gesetz 2017 Entwurf', 'Rettungsdienstgestz 2015, Entwurf', 'Gesetzestext', 'Textgegenüberstellung StKJHG', 'Vorblatt_Erläuterungen', 'Anlagen 1-3', 'Anlage 2 zu § 34 Stmk. Tourismusgesetz 1992', 'Versendschreiben', 'Begleitschreiben Abteilung 3', 'Selbst. Ausschussantrag', 'Abänderungsantrag', 'Gesetzesentwurf Grundstücksveräußerung', 'Erläuterungen Veräusserungsgesetz']) {
       expect(read(label).draft.documents.map((d) => d.title), label).toEqual([label])
     }
   })
