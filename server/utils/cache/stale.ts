@@ -69,6 +69,18 @@
  * holds one past its limit until the budget needs its room
  * (`memoryDriver.ts`) — held, never served.
  *
+ * AND NO CALLER LEAVES A COPY BEHIND (26.12.2026). Nitro parses the entry
+ * once per caller and ties that copy to the refresh: every call that finds
+ * the entry expired waits for the one refresh under way, holding its own old
+ * value until it ends — long after its page went out, so no count of open
+ * requests shows it. Twenty visitors at the Länder's expired lists held 76
+ * copies of Salzburg's register (1.5 MB each) and 855 Landtag pages; the
+ * live heap rose from 106 to 506 MB in seconds, and the process died at its
+ * limit of 384 (eight times from 20. to 26.12.2026). So the value leaves the
+ * entry with its caller: `transform`, which Nitro asks last on every call,
+ * takes it out, and where the limit refuses the entry, `validate` empties it
+ * as Nitro empties one under `swr: false`.
+ *
  * Pure module, no Nitro globals (`node:async_hooks` is Node's own): the
  * cached functions spread its result into their options, and vitest runs it
  * as it is.
@@ -111,6 +123,19 @@ export interface StaleOptions<E extends StaleEntry> {
   maxAge: number
   swr: true
   validate: (entry: E) => boolean
+  /** Hands the caller the value and leaves the entry empty (see AND NO CALLER … above). */
+  transform: (entry: E) => E['value']
+}
+
+/**
+ * Nitro has serialised a fresh value by the time it asks (`setItem` is called
+ * before the caller goes on), and lays the refreshed one into the entry
+ * itself, so nothing reads what is taken out here.
+ */
+function takeValue<E extends StaleEntry>(entry: E): E['value'] {
+  const value = entry.value
+  entry.value = undefined
+  return value
 }
 
 /**
@@ -138,8 +163,18 @@ export function staleWithin<E extends StaleEntry = StaleEntry>(
       // it await the refresh. Nitro asks `validate` in the caller's own
       // async context — before the resolve and again on the write, where
       // `mtime` is now and the fresh value passes either bound.
-      return Date.now() - (entry.mtime ?? 0) <= (isWaitingForFresh() ? maxAgeS : limitS) * 1000
+      if (Date.now() - (entry.mtime ?? 0) <= (isWaitingForFresh() ? maxAgeS : limitS) * 1000) return true
+      // Refused for its age, the old value is served to nobody, and this
+      // caller now waits for the fresh one. Its time goes with it: Nitro lays
+      // the fresh value into this same entry, and an entry without a time is
+      // never emptied.
+      if (entry.mtime !== undefined) {
+        entry.value = undefined
+        entry.mtime = undefined
+      }
+      return false
     },
+    transform: takeValue,
   }
 }
 

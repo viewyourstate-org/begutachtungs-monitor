@@ -6,12 +6,38 @@ import { pathToFileURL } from 'node:url'
 /**
  * nitropack's cached-function runtime as installed — reached through Nuxt,
  * which brings it — for the tests that hold our code to how it behaves
- * (`memoryDriver.test.ts`, `risCorpusIndex.test.ts`, `staleWithin.test.ts`,
- * `storageKey.test.ts`). A nitropack update that
+ * (`memoryDriver.test.ts`, `risCorpusIndex.test.ts`, `staleRelease.test.ts`,
+ * `staleWithin.test.ts`, `storageKey.test.ts`). A nitropack update that
  * changed what they rest on fails them instead of changing an answer.
  */
 export function nitroCacheSource(): string {
   return readFileSync(join(dirname(nitropackPackageJson()), 'dist', 'runtime', 'internal', 'cache.mjs'), 'utf8')
+}
+
+/** What a cached function reads from and writes to, as far as Nitro's own code asks. */
+export interface CacheStorage {
+  getItem: (key: string) => Promise<unknown>
+  setItem: (key: string, value: unknown, opts?: { ttl?: number }) => Promise<void>
+}
+
+/**
+ * nitropack's `defineCachedFunction` itself, run over a storage of the
+ * test's — for what a caller holds WHILE a refresh runs, which no copy of
+ * its rules can show (`staleRelease.test.ts`). Its imports are handed in: the
+ * storage, an app that swallows reported errors, and a constant hash (the
+ * integrity check has nothing to tell apart in one test).
+ */
+export function nitroDefineCachedFunction(storage: CacheStorage): <A extends unknown[], T>(
+  fn: (...args: A) => Promise<T>,
+  opts: Record<string, unknown>,
+) => (...args: A) => Promise<T> {
+  const source = nitroCacheSource()
+  const from = source.indexOf('function defaultCacheOptions')
+  const to = source.indexOf('export function defineCachedEventHandler')
+  if (from < 0 || to < from) throw new Error('nitropack: cache.mjs has another shape')
+  const body = source.slice(from, to).replace(/^export /gm, '')
+  const make = new Function('useStorage', 'useNitroApp', 'hash', 'isEvent', `${body}\nreturn defineCachedFunction`)
+  return make(() => storage, () => ({ captureError: () => {} }), () => 'same', () => false)
 }
 
 function nitropackPackageJson(): string {
