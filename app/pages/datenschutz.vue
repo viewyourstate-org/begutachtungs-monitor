@@ -79,6 +79,10 @@
  *     fact and its fingerprint, server/utils/cache/factStore.ts. The
  *     entries on the server were searched for a person's name that day:
  *     none;
+ *   - the daily copy of what some Länder take offline (26.12.2026,
+ *     maintainer): which Länder, and which with documents, is `KEPT_LAENDER`
+ *     in deploy/bin/laender-archive.mjs; tests/laenderArchive.test.ts holds
+ *     the sentence to it;
  *   - private individuals without names: server/utils/parliament/privacy.ts
  *     for Parliament and the Länder, `namedOrganisationOf` in
  *     server/utils/eu/portalFeedback.ts for the Commission's portal (its
@@ -371,16 +375,17 @@ const landtageRead = listDe(LAND_CODES
         Links zu den Dokumenten der Entwürfe, Beginn und Ende der
         Begutachtung und vereinzelt der Satz aus dem Vorblatt zum EU-Recht.
         Namen von Personen sind nicht darunter. Einmal am Tag legt der Server
-        außerdem zwei Kopien ab, aus denen keine Seite des Monitors liest:
-        die Liste der Ministerialentwürfe des Parlaments, um zu messen, wie
-        sich ihre Einträge ändern, und die Listen der Länder samt Dokumenten
-        ihrer Entwürfe, weil mehrere Länder Entwürfe wieder von ihren Seiten
-        nehmen. Beide Kopien bleiben ohne Ablaufdatum gespeichert. Nicht
-        darunter sind Begleitschreiben und Stellungnahmen, soweit sie als
-        solche bezeichnet sind, Dateien, denen ein Land keinen Namen gibt,
-        Dokumente, die die Seite eines Landes vom Abruf durch Programme
-        ausschließt, und Dokumente aus dem Archiv, in dem das Land
-        Oberösterreich abgeschlossene Verordnungsentwürfe führt.
+        außerdem eine Kopie ab, aus der keine Seite des Monitors liest: die
+        Listen der Entwürfe aus Niederösterreich, Salzburg, Tirol, Vorarlberg
+        und Wien mit Titeln, Daten, Stand und Links zu den Dokumenten, dazu
+        die Dokumente der Tiroler Verordnungsentwürfe und der Wiener Entwürfe.
+        Der Grund: Salzburg nimmt die Frist eines Entwurfs weg, sobald sie
+        abgelaufen ist, die anderen vier Länder nehmen ganze Entwürfe wieder
+        aus ihren Listen. Die Kopie bleibt ohne Ablaufdatum gespeichert. Nicht
+        als Datei gespeichert werden Begleitschreiben und Stellungnahmen,
+        soweit sie als solche bezeichnet sind, Dateien, denen ein Land keinen
+        Namen gibt, und Dokumente, die die Seite eines Landes vom Abruf durch
+        Programme ausschließt.
       </p>
       <p>
         Die Zählung der Seitenaufrufe liegt als eine kleine Datei je Tag auf

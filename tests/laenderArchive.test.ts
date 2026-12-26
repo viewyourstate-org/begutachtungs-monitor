@@ -17,6 +17,7 @@ import { join } from 'node:path'
 import { gunzipSync, gzipSync } from 'node:zlib'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LandConsultation, LandDocument } from '#shared/types'
+import { LAND_CODES, LAND_NAME } from '#shared/utils/laender'
 import { KEPT_LAENDER, PRODUCT_TOKEN, PRODUCT_TOKENS, applyRobots, keptAnswer, main, parseArgs, parseRobots, pruneApply, pruneLists, prunePlan, readIndex, readRobotsOf, robotsAllows, selectWanted, withheldReason } from '../deploy/bin/laender-archive.mjs'
 import { parseBgldPage } from '../server/utils/laender/burgenland'
 import { parseKtnList, parseKtnVoDetail, parseKtnVorlagen } from '../server/utils/laender/kaernten'
@@ -164,6 +165,14 @@ describe('the Länder the archive keeps (maintainer, 26.12.2026)', () => {
   it('are the four that take drafts offline and Salzburg, which takes the Frist, and only Tirol and Wien with their documents', () => {
     expect(Object.keys(KEPT_LAENDER).sort()).toEqual(KEPT)
     expect(Object.entries(KEPT_LAENDER).filter(([, kept]) => kept.documents).map(([land]) => land)).toEqual(['t', 'w'])
+  })
+
+  it('are the ones /datenschutz names, and so are the two whose documents are stored', () => {
+    const page = readFileSync(new URL('../app/pages/datenschutz.vue', import.meta.url), 'utf8').replace(/\s+/g, ' ')
+    const [, rows, documents] = /aus der keine Seite des Monitors liest: die (Listen .+?), dazu die (Dokumente .+?)\. Der Grund:/.exec(page)!
+    const named = (text: string) => LAND_CODES.filter((land) => text.includes(LAND_NAME[land])).sort()
+    expect(named(rows!)).toEqual(KEPT)
+    expect(named(documents!)).toEqual(KEPT.filter((land) => KEPT_LAENDER[land]!.documents))
   })
 
   it('cuts the app\'s answer to them, everywhere it names a Land, and leaves the rest', () => {
