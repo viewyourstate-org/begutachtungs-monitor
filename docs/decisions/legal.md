@@ -152,6 +152,45 @@ an entry holds, and the other areas: `docs/decisions.md`.
   gaps by combining made-up names, titles, functions, organisations and
   separators, old rules against new: beside the corpus comparison that is
   the check to repeat, for the corpus shows only what has been filed.
+- **A person who writes for an organisation, with nothing between the two,
+  is not named; the organisation is** (maintainer, 26.12.2026;
+  `writtenFor`): „<Vorname Nachname> für WKO Steiermark", „Bgm. <Vorname
+  Nachname> Gemeinde Musterdorf". Neither has a separator, so both were
+  printed whole.
+  - **The organisation is printed only in its plainest form,** the word for
+    a kind of body and one more, or a short name with its Land („WKO
+    Steiermark"; `PLAIN_BODY_RE`), and only where the words say for whom
+    somebody writes: „für", „namens", „in Vertretung", or a function before
+    a first name and a surname. A title alone, a surname alone, „vom", „von
+    der", „c/o" and a comma say where somebody belongs. In every other case
+    the row is a person's. The first form of the rule printed whatever stood behind the
+    writer, and with it a second person („… für WKO Steiermark und <Vorname
+    Nachname>"), a cause („für Kinderschutz") or half a name („Technische
+    Universität Wien" as „Universität Wien").
+  - **What it hides:** an organisation whose own name opens with two
+    capitalised words and „für", „von der" or „c/o" („Team Zukunft c/o Verein
+    …"), or with a word that is a function's too („Gemeinderat Musterdorf
+    ÖVP"). An adjective in „-isch", „-lich", „-ig", „-ial" or „-ional" clears
+    it („Technisches Büro für …"), one in „-er" does not: Fischer. One in
+    list 142 was hidden; it stands in `ORG_ALLOWLIST`.
+  - **What no rule tells apart:** a bare name with nothing before it and no
+    „für" („<Vorname Nachname> WKO Steiermark"), which „Aktion Beispiel
+    Österreich" is too; a surname alone before „für"; a name behind a
+    function no rule knows („Obfraustv.") or before one („<Vorname
+    Nachname> Obfrau des Vereins …").
+  - **Checked:** no row of list 142 moves (73,406 rows flagged as an
+    institution's, GP XX to XXVIII, every kind of item), and none of the
+    2,070 cached rows of Burgenland, Oberösterreich and Tirol.
+    Made-up strings, old rules against new: of 207,360 with one writer,
+    31,192 printed a person before and 16,859 do now; of 103,950 with a
+    second person beside the organisation, 28,703 and 9,219. None is new in
+    either. The second set is the one that caught the first form. Of 1.2
+    million put together at random, 39,054 no longer print a person and 268
+    newly do, all of them long ones with two persons or more that nobody is
+    likely to write; most hold „Vizebgm.", which counts as a function since
+    then.
+  - **An organisation whose last word is a surname** („Verein Beispiel")
+    is no different from any other to a rule, and is printed.
 - **An office beside a bare name is a person,** in whatever order the two
   stand: „Landesvolksanwältin <Vorname Nachname>" is withheld, while
   „Landesumweltanwalt Tirol" is the office and is named. Only the word for
@@ -224,10 +263,11 @@ an entry holds, and the other areas: `docs/decisions.md`.
   places:
   - **The file's address.** Kärnten, Burgenland and Vorarlberg name the file
     after the submitter, and the files of Oberösterreich's
-    Verordnungsentwürfe carry a name in words too. A row „Ohne Namen" links
-    the file only where its address is a number or an id (Salzburg, Wien,
-    Oberösterreich's Landtag, Tirol's open data); else it leads to the
-    Land's page and says „Beim Land". In
+    Verordnungsentwürfe carry a name in words too. A row „Ohne Namen", and
+    one whose name leaves out a word of the Land's text (a person was cut
+    off it), links the file only where its address is a number or an id
+    (Salzburg, Wien, Oberösterreich's Landtag, Tirol's open data); else it
+    leads to the Land's page and says „Beim Land". In
     Burgenland that page is the year's list, ten drafts at a time, so the
     draft has to be looked up there: the Land has no address per draft.
   - **A document's title.** Steiermark and Tirol file Stellungnahmen among

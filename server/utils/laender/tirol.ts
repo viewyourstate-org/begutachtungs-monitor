@@ -77,7 +77,7 @@ import { lgblEliUrl } from '#shared/utils/citations'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { LandEntryError, LandSourceError } from './gate'
-import { STATEMENT_WORD_RE, landStatement, namedSubmitter, submitterOfLabel } from './statements'
+import { STATEMENT_WORD_RE, landStatement, submitterOfLabel } from './statements'
 
 export const TIROL_LIST = 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/'
 const LTE = 'https://lte.tirol.gv.at'
@@ -388,7 +388,7 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
     const label = labels.find((l) => re.test(l))
     if (label) documents.push({ title, url: docUrl(label) })
   }
-  const statements: LandStatement[] = labels.filter((l) => /^Stellungnahme\s+\S/.test(l)).map((l, i) => landStatement(namedSubmitter(submitterOfLabel(l)), null, recordUrl, i + 1))
+  const statements: LandStatement[] = labels.filter((l) => /^Stellungnahme\s+\S/.test(l)).map((l, i) => landStatement(submitterOfLabel(l), null, recordUrl, i + 1))
 
   const type = f.get('Typ') ?? ''
   const filedAt = dottedDate(f.get('Einbringerdatum'))
@@ -572,7 +572,7 @@ export function tirolVoOf(x: any): TirolVoDraft | null {
   if (!documents.length) return null
   const page = `https://www.data.gv.at/katalog/datasets/${x.id}`
   const statements: LandStatement[] = files.filter((f) => isStatement(f.title)).map((f, i) =>
-    landStatement(opensWithIt(f.title) ? namedSubmitter(submitterOf(f.title)) : null, f.url, page, i + 1))
+    landStatement(opensWithIt(f.title) ? submitterOf(f.title) : null, f.url, page, i + 1, submitterOfLabel(f.title)))
   const raw = typeof x.title?.de === 'string' ? x.title.de.replace(/\s+/g, ' ').trim() : ''
   const title = raw.replace(/^Begutachtung\s+/i, '').replace(/[,;]?\s*(?:–\s*)?Begutachtung(?:sverfahren)?\s*$/i, '').trim() || raw
   const issued = /^(\d{4}-\d{2}-\d{2})/.exec(String(x.catalog_record?.issued ?? x.issued ?? ''))?.[1] ?? null

@@ -979,3 +979,92 @@ describe('an office beside a bare name is a person (published whole until 27.11.
     expect(classifySubmitter(name, 'I')).toEqual({ kind: 'organisation', name })
   })
 })
+
+describe('a person who writes for an organisation, with nothing between the two (26.12.2026)', () => {
+  it.each([
+    ['Ada Muster für WKO Steiermark', 'WKO Steiermark'],
+    ['Mag. Ada Muster für die Wirtschaftskammer Steiermark', 'Wirtschaftskammer Steiermark'],
+    ['ADA MUSTER f. WKO Steiermark', 'WKO Steiermark'],
+    ['Ada Muster und Max Muster für WKO Steiermark', 'WKO Steiermark'],
+    ['ADA MUSTER FÜR WKO STEIERMARK', 'WKO STEIERMARK'],
+    ['Ada Muster für die Arbeiterkammer', 'Arbeiterkammer'],
+    ['Ada Muster für die Österreichische Ärztekammer', 'Österreichische Ärztekammer'],
+    ['Ada Muster als Vertreterin der Gemeinde St. Muster', 'Gemeinde St. Muster'],
+    ['Ada Muster i.V. WKO Steiermark', 'WKO Steiermark'],
+    ['Ada Muster im Namen der WKO Steiermark', 'WKO Steiermark'],
+    ['Bgm. Ada Muster für die Gemeinde Musterdorf', 'Gemeinde Musterdorf'],
+    ['Bgm. Ada Muster Gemeinde Musterdorf', 'Gemeinde Musterdorf'],
+    ['Bürgermeisterin Ada Muster der Gemeinde Musterdorf', 'Gemeinde Musterdorf'],
+    ['Obfrau Ada Muster WKO Steiermark', 'WKO Steiermark'],
+  ])('%s prints %s alone', (submitter, name) => {
+    expect(classifySubmitter(submitter)).toEqual({ kind: 'organisation', name })
+    expect(classifySubmitter(submitter, 'P')).toEqual({ kind: 'person', name: null })
+  })
+
+  it.each([
+    // A place, a matter or a cause is no organisation.
+    'Ada Muster für Österreich',
+    'Ada Muster für Steiermark',
+    'Ada Muster für Tierschutz',
+    'Mag. Ada Muster für Kinderschutz',
+    'Mag. Ada Muster für Demokratie',
+    'ada muster für gemeinde musterdorf',
+    // What stands behind is more than an organisation: another person may be in it.
+    'Ada Muster für Max Muster',
+    'Ada Muster für WKO Steiermark, Max Muster',
+    'Dr. Ada Muster für WKO Steiermark und Max Beispiel',
+    'Ada Muster für ARGE Beispiel und Max Muster',
+    'Dr. Ada Muster für die Gemeinde Musterdorf Max Beispiel',
+    'Rechtsanwältin Dr. Ada Muster für Max Beispiel Gemeinde Musterdorf',
+    'Obfrau Mag. Ada Muster Verein Beispiel und Kassier Max Beispiel',
+    'Bgm. Ada Maria Muster Gemeinde Musterdorf, Beispiel (Obmann)',
+    // What stands behind opens with something else, or with half a name.
+    'Dr. Ada Muster Professorin für Strafrecht Universität Wien',
+    'Rektorin Dr. Ada Muster Technische Universität Wien',
+    'Bgm. Ada Maria Muster Gemeinde Musterdorf',
+    'Geschäftsführerin Ada Muster Musterbau GmbH & Co KG',
+    'Obfrau Mag. Ada Caritas Muster',
+    'Dr. Ada Muster f. ÖGB Beispiel',
+    // One word before it is a surname, half a name, or the organisation's own.
+    'Bgm. Muster Gemeinde Musterdorf',
+    'Bgm. Mag. Ada Landkammer',
+    'Gemeinderat Musterdorf ÖVP',
+    'Vorstand Haus Musterheim Verein Beispiel',
+    // Where someone belongs, not for whom they write.
+    'Ada Muster vom Verein Beispiel',
+    'Ada Muster von der Gemeinde Musterdorf',
+    'Mag. Ada Muster Gemeinde Musterdorf',
+    'Bürgermeisterin Ada Muster, Gemeinde Musterdorf',
+    // Behind a comma „für" can belong to a function.
+    'Muster, Ada für WKO Steiermark',
+    'Dr. Ada Muster, Beauftragte für Gleichbehandlungsfragen der Universität Musterstadt',
+  ])('%s → person', (submitter) => {
+    expect(classifySubmitter(submitter)).toEqual({ kind: 'person', name: null })
+  })
+
+  it.each([
+    'Verein Eltern für Kinder Österreich',
+    'Wiener Institut für Transaktionsanalyse',
+    'Pharmazeutische Gehaltskasse für Österreich',
+    'Pharmazeutische Gehaltskasse für Österreich; Das Sozial- und Wirtschaftsinstitut der österreichischen Apotheker',
+    'bonus holsystem für verpackungen ges.m.b.h. & co kg',
+    'Technisches Büro für Beispielplanung GmbH',
+    'Soziale Dienste für Menschen mit Behinderung GmbH',
+    'Steirische Kammer für Arbeiter und Angestellte',
+    // The first word is a function's too.
+    'Richter Pharma AG',
+    'HR Consulting GmbH',
+    'Vorstand Wiener Volkshilfe',
+    'Vorstand Katholische Aktion Österreich',
+    'Verein Beispiel; c/o Muster Richter Rechtsanwälte GmbH',
+  ])('%s is an organisation’s own name and stays whole', (name) => {
+    expect(classifySubmitter(name, 'I')).toEqual({ kind: 'organisation', name })
+  })
+
+  it('reads „Vizebgm." as a function behind an organisation too', () => {
+    expect(classifySubmitter('Verein Beispiel Vizebgm. Ada Muster').name).toBe('Verein Beispiel')
+    // Cut there, nothing is left that joined the other person.
+    expect(classifySubmitter('Gemeinde Musterdorf, Ada Muster und Vizebgm. DI Max Beispiel').name).toBe('Gemeinde Musterdorf')
+    expect(classifySubmitter('Verein Muster - Ada Muster und Bgm. DI Max Beispiel').name).toBe('Verein Muster')
+  })
+})

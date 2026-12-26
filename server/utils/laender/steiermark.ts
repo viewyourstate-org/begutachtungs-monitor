@@ -83,7 +83,7 @@ import { draftKindOfTitle, landDate } from './draftKind'
 import { LandSourceError } from './gate'
 import { pauseFile } from './pauseFile'
 import { SitePacer, documentLink, documentLinkParts } from './session'
-import { STATEMENT_WORD_RE, landStatement, namedSubmitter, submitterOfLabel } from './statements'
+import { STATEMENT_WORD_RE, landStatement, submitterOfLabel } from './statements'
 
 export const STMK_ORIGIN = 'https://pallast2.stmk.gv.at'
 
@@ -382,7 +382,7 @@ export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = 
   for (const [i, { label }] of attachmentsOf(json).entries()) {
     const what = stmkBeilageOf(label)
     if (what === 'bundle') bundles++
-    else if (what === 'statement') statements.push(landStatement(namedSubmitter(submitterOfLabel(label)), null, url, statements.length + 1))
+    else if (what === 'statement') statements.push(landStatement(submitterOfLabel(label), null, url, statements.length + 1))
     else if (what === 'document') documents.push({ title: label, url: documentLink(url, label) })
     else documents.push({ title: UNNAMED_BEILAGE_DE, url: `${url}#beilage-${i + 1}` })
   }

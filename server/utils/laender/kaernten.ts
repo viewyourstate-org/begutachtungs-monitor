@@ -43,7 +43,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { LandEntryError, LandSourceError } from './gate'
 import { lgblWords, type LgblEntry } from './lgblSearch'
-import { landStatement, namedSubmitter } from './statements'
+import { landStatement } from './statements'
 
 const SITE = 'https://www.ktn.gv.at'
 const BASE = `${SITE}/Verwaltung/Amt-der-Kaerntner-Landesregierung/Verfassungsdienst/Landesgesetzgebung/`
@@ -249,7 +249,7 @@ export function parseKtnList(html: string, { requireFrist }: { requireFrist: boo
 /** A draft's page of Stellungnahmen → one per linked PDF. */
 export function parseKtnStatements(html: string, pageUrl: string): LandStatement[] {
   if (!/Stellungnahmen:/.test(html)) throw new LandSourceError('ktn', 'Stellungnahmenseite ohne ihre Überschrift')
-  return linksOf(contentOf(html)).filter((l) => isPdf(l.url)).map((l, i) => landStatement(namedSubmitter(l.label), l.url, pageUrl, i + 1))
+  return linksOf(contentOf(html)).filter((l) => isPdf(l.url)).map((l, i) => landStatement(l.label, l.url, pageUrl, i + 1))
 }
 
 /** One step of the chain, as the Land's yearly pages record it. */

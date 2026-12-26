@@ -25,7 +25,7 @@ import { decodeEntities } from '../parliament/htmlText'
 import { LandEntryError, LandSourceError } from './gate'
 import { lgblWords } from './lgblSearch'
 import { OOE_SITE, ooeDayIn, ooeFristOf, ooeText } from './oberoesterreich'
-import { landStatement, namedSubmitter, statementLabel, submitterOfLabel } from './statements'
+import { landStatement, statementLabel, submitterOfLabel } from './statements'
 import { SAME_TITLE_JACCARD, titleJaccard } from './vorlageMatch'
 
 export const OOE_VERORDNUNGEN = `${OOE_SITE}35986.htm`
@@ -261,7 +261,7 @@ export function ooeVerordnungDrafts(entries: readonly OoeVerordnungEntry[]): Ooe
       note: e.note,
       replaced,
       revision,
-      statements: statements.map((f, i) => landStatement(namedSubmitter(submitterOfLabel(f.title)), f.url, e.page, i + 1)),
+      statements: statements.map((f, i) => landStatement(submitterOfLabel(f.title), f.url, e.page, i + 1)),
       page: e.page,
     }
   })

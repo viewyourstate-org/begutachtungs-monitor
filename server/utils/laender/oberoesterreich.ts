@@ -27,7 +27,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { lgblEliUrl } from '#shared/utils/citations'
 import { decodeEntities } from '../parliament/htmlText'
 import { LandSourceError } from './gate'
-import { landStatement, namedSubmitter } from './statements'
+import { landStatement } from './statements'
 
 export const OOE_SITE = 'https://www.land-oberoesterreich.gv.at/'
 const LIS = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/'
@@ -172,7 +172,7 @@ export function parseOoeDetail(html: string, pageUrl: string): OoeDetail | null 
       const target = first?.stub ? (e.links[1] ?? first) : first
       if (!first || !target?.url) continue
       // The submitter is the first link's text; the second is only „Beilage 1".
-      statements.push({ ...landStatement(namedSubmitter(first.label), target.url, pageUrl, statements.length + 1), date: e.date })
+      statements.push({ ...landStatement(first.label, target.url, pageUrl, statements.length + 1), date: e.date })
     } else {
       for (const l of e.links) if (l.url) documents.push({ title: l.label || 'Dokument', url: l.url, date: e.date })
     }

@@ -347,4 +347,8 @@ export const ORG_ALLOWLIST = new Map<string, string | null>([
   ['österreichischer rundfunk, orf', null],
   ['rechtswissenschaftliche fakultät, universität wien', null],
   ['tatzenfreunde, tierschutz initiative innviertel', null],
+
+  // 26.12.2026, when two words before „für" began to count as the person who
+  // writes for an organisation. Read in list 142.
+  ['bonus holsystem für verpackungen ges.m.b.h. & co kg', null],
 ])

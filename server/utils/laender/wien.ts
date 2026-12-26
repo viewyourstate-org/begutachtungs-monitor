@@ -40,7 +40,7 @@ import type { LandConsultation, LandDocument, LandDraftKind, LandStatement } fro
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { LandEntryError, LandSourceError } from './gate'
-import { landStatement, namedSubmitter } from './statements'
+import { landStatement } from './statements'
 
 export const WIEN_LIST = 'https://www.wien.gv.at/recht/landesgesetze-entwuerfe'
 export const WIEN_STATEMENTS = 'https://www.wien.gv.at/recht/landesgesetze-entwuerfe-stellungnahmen'
@@ -156,7 +156,7 @@ export function parseWienStatements(html: string, number: string): LandStatement
     const url = safeExternalUrl(new URL(decodeEntities(href!), WIEN_STATEMENTS).href)
     if (!url) continue
     const raw = text(label!).replace(/^>\s*/, '').replace(/_/g, ' ')
-    out.push(landStatement(namedSubmitter(raw), url, WIEN_STATEMENTS, out.length + 1))
+    out.push(landStatement(raw, url, WIEN_STATEMENTS, out.length + 1))
   }
   return out
 }

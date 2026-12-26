@@ -162,10 +162,15 @@ const BGLD_SUBMITTERS: Readonly<Record<string, string>> = {
   JVP: 'Junge Volkspartei',
 }
 
-/** A Stellungnahme's label → whom the monitor names: an organisation, certainly, or nobody. */
-export function bgldSubmitter(label: string): string | null {
+/** A Stellungnahme's label → its writer, an abbreviation written out. */
+function bgldWriter(label: string): string {
   const rest = submitterOfLabel(label)
-  return namedSubmitter(BGLD_SUBMITTERS[rest] ?? rest)
+  return BGLD_SUBMITTERS[rest] ?? rest
+}
+
+/** … → whom the monitor names: an organisation, certainly, or nobody. */
+export function bgldSubmitter(label: string): string | null {
+  return namedSubmitter(bgldWriter(label))
 }
 
 /**
@@ -247,7 +252,7 @@ export function parseBgldPage(html: string, pageUrl: string, kind?: LandDraftKin
     const unid = UNID_RE.exec(documents[0]?.url ?? '')?.[1]?.toLowerCase()
     // A draft without a document has nothing to read and no number; the Land lists none such.
     if (!unid) continue
-    const statements: LandStatement[] = links(statementsUl ?? '').map(({ title: label, url }, i) => landStatement(bgldSubmitter(label), url, pageUrl, i + 1))
+    const statements: LandStatement[] = links(statementsUl ?? '').map(({ title: label, url }, i) => landStatement(bgldWriter(label), url, pageUrl, i + 1))
     out.push({
       draft: {
         id: `bgld-${unid}`,

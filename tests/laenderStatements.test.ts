@@ -29,6 +29,25 @@ describe('landStatement', () => {
   })
 })
 
+describe('landStatement, where a person was cut off the name', () => {
+  const file = 'https://apps.bgld.gv.at/x/fldFile/Stellungnahme%20Ada%20Muster.pdf'
+
+  it.each([
+    ['Bgm. Ada Muster Gemeinde Musterdorf', 'Gemeinde Musterdorf'],
+    ['Ada Muster für WKO Steiermark', 'WKO Steiermark'],
+    ['Beispiel AG; Mag. Ada Muster', 'Beispiel AG'],
+  ])('%s links to the Land\'s page, for the file may carry the person', (submitter, name) => {
+    expect(landStatement(submitter, file, PAGE, 2)).toEqual({ name, url: `${PAGE}#stellungnahme-2`, onPage: true })
+  })
+
+  it('keeps a file whose address is a number', () => {
+    const numbered = 'https://service.salzburg.gv.at/pub/get/attachment/10893755'
+    expect(landStatement('Ada Muster für WKO Steiermark', numbered, PAGE, 2)).toEqual({ name: 'WKO Steiermark', url: numbered })
+    // What a reader took the submitter out of counts too.
+    expect(landStatement('Gemeinde Musterdorf', file, PAGE, 2, 'Gemeinde Musterdorf, Ada Muster').onPage).toBe(true)
+  })
+})
+
 describe('the word Stellungnahme, as the Länder type it', () => {
   it('is known mistyped, joined by an underscore and in the plural, and not inside another word', () => {
     for (const label of ['Stellungnahme', 'Stellungnahmen', 'Stellungahme von X', 'Stellnungnahme X', 'Stellungnahmne X', 'Stellungname X', 'Stelllungnahme X', 'Stellungnahme_X', 'AK – Stellungnahme', 'Stellunganhme X', 'Stellungnahem X', 'Stlellungnahme X', 'Stellungnaghme X']) {

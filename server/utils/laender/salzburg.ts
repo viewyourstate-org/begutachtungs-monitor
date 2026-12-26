@@ -31,7 +31,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { LandEntryError, LandSourceError } from './gate'
 import { lgblWords } from './lgblSearch'
-import { landStatement, namedSubmitter } from './statements'
+import { landStatement } from './statements'
 
 const BASE = 'https://service.salzburg.gv.at/pub/'
 
@@ -363,7 +363,7 @@ export function parseSalzburgStatements(html: string, pageUrl: string): LandStat
   for (const [, href, label] of html.matchAll(ATTACHMENT_RE)) {
     const url = safeExternalUrl(new URL(href!, pageUrl).href)
     if (!url) continue
-    out.push(landStatement(namedSubmitter(submitterOfFile(text(label!))), url, pageUrl, out.length + 1))
+    out.push(landStatement(submitterOfFile(text(label!)), url, pageUrl, out.length + 1))
   }
   return out
 }

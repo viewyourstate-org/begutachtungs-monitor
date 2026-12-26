@@ -65,14 +65,26 @@ export function namedSubmitter(submitter: string): string | null {
 /** A file's name that is a number or an id and so tells nobody's name: „10893755", „2026007s13.pdf", „8.646E-4.pdf", a UUID. */
 const NUMBERED_FILE_RE = /^(?:\d+(?:\.\d+)?(?:E-?\d+)?(?:s\d+)?|[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(?:\.pdf)?$/i
 
+/** Whether a name says every word of what the Land wrote: nobody was cut off. */
+function saysAll(name: string, submitter: string): boolean {
+  const words = (text: string) => text.normalize('NFC').toLowerCase().match(/[\p{L}\d]+/gu) ?? []
+  const said = new Set(words(name))
+  return words(submitter).every((word) => said.has(word))
+}
+
 /**
- * A Stellungnahme as a page of the Land lists it, the `n`th of its draft.
- * An organisation is linked to its file. Without a name, the file is linked
- * only where its address is a number; else, and where it has no address of
+ * A Stellungnahme as a page of the Land lists it, the `n`th of its draft,
+ * from whom the Land names as its writer (null where it names none). An
+ * organisation is linked to its file. Without a name, or where the name
+ * leaves something of the Land's text out („Bgm. <Vorname Nachname> Gemeinde
+ * Musterdorf"), the file is linked only where its address is a number: the
+ * file can be named after the person. Else, and where it has no address of
  * its own (`file` null), the link is the Land's page, numbered in the Land's
  * order. The page opens there, and the reader looks for it as for any other.
+ * `label`: the Land's text where the reader took `submitter` out of more.
  */
-export function landStatement(name: string | null, file: string | null, page: string, n: number): LandStatement {
-  const mayLink = file !== null && (name !== null || NUMBERED_FILE_RE.test(new URL(file).pathname.split('/').at(-1)!))
-  return mayLink ? { name, url: file } : { name, url: `${page}#stellungnahme-${n}`, onPage: true }
+export function landStatement(submitter: string | null, file: string | null, page: string, n: number, label = submitter): LandStatement {
+  const name = submitter === null ? null : namedSubmitter(submitter)
+  const tellsNobody = (name !== null && saysAll(name, label!)) || (file !== null && NUMBERED_FILE_RE.test(new URL(file).pathname.split('/').at(-1)!))
+  return file !== null && tellsNobody ? { name, url: file } : { name, url: `${page}#stellungnahme-${n}`, onPage: true }
 }

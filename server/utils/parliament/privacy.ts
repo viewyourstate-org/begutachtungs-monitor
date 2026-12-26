@@ -467,7 +467,8 @@ function leadsWithUnsignedSegment(s: string): boolean {
  */
 function printedName(full: string): string | null {
   const marker = personMarkerAt(full)
-  const s = marker > 0 ? full.slice(0, marker).replace(/[\s,;:–—-]+$/, '') : full
+  // With the word that joined the person cut off: „…, <Vorname Nachname> und" no longer reads as a name.
+  const s = marker > 0 ? full.slice(0, marker).replace(/(?:[\s,;:–—+&/-]|\s(?:und|u\.)(?=\s*$))+$/, '') : full
   const segments = s.split(';').map((t) => t.trim())
   const kept = [withoutPersonPart(segments[0]!)]
   const headCut = kept[0] !== segments[0]
@@ -592,20 +593,24 @@ const FUNCTION_ENDING = '(?:in|innen|Innen|en|e|s|r|n)?'
 /** „stv.", „geschäftsführende": what may stand before the function. */
 const FUNCTION_ATTRIBUTE = '(?:(?:geschäftsführende|stellvertretende|ehemalige)[rn]?|stv\\.|stellv\\.|ehem\\.)'
 
+/** A function in front of a name, with its article and what may stand between. The short forms count here only. */
+const LEADING_FUNCTION =
+  `(?:[Dd](?:er|ie)\\s+)?(?:${FUNCTION_ATTRIBUTE}\\s+)?` +
+  // The first letter in either case, not the flag `i`: the name needs capitals.
+  `(?:\\S*?(?:${[...FUNCTIONS, ...FUNCTIONS_OR_BODIES].map((w) => `[${w[0]!.toUpperCase()}${w[0]!}]${w.slice(1)}`).join('|')})${FUNCTION_ENDING}` +
+  '|BR|NR|LR|HR|GF|KR|MR|LAbg\\.?|Abg\\.|Bgm\\.|Vbgm\\.|Vzbgm\\.|Vizebgm\\.)\\s+'
+
 /**
  * A function followed by a name: „Die Grünen UmweltlandesrätInnen <Vorname
  * Nachname> (Vorarlberg), …", „…; Obmann <Vorname Nachname>". Also inside a
  * compound, and wherever it stands — in the head, where no comma split
  * reaches it. Only with a name after it, so „Leiterin Konzernrecht" is a
- * function, not a name. The short forms count here only: nothing but a
- * name makes „HR" the Hofrat.
+ * function, not a name. Nothing but a name makes
+ * „HR" the Hofrat.
  */
 const FUNCTION_BEFORE_NAME_RE = new RegExp(
-  `(?:^|[\\s,;])(?:[Dd](?:er|ie)\\s+)?(?:${FUNCTION_ATTRIBUTE}\\s+)?` +
-  // The first letter in either case, not the flag `i`: the name needs capitals.
-  `(?:\\S*?(?:${[...FUNCTIONS, ...FUNCTIONS_OR_BODIES].map((w) => `[${w[0]!.toUpperCase()}${w[0]!}]${w.slice(1)}`).join('|')})${FUNCTION_ENDING}` +
-  '|BR|NR|LR|HR|GF|KR|MR|LAbg\\.?|Abg\\.|Bgm\\.|Vbgm\\.|Vzbgm\\.)' +
-  `\\s+(${FULL_NAME}|${NAME_WORD},\\s+${NAME_WORD}(?![\\p{L}.-])|${NAME_WORD}(?=\\s*(?:$|[,;:()])|\\s[-–—]\\s))`,
+  `(?:^|[\\s,;])${LEADING_FUNCTION}` +
+  `(${FULL_NAME}|${NAME_WORD},\\s+${NAME_WORD}(?![\\p{L}.-])|${NAME_WORD}(?=\\s*(?:$|[,;:()])|\\s[-–—]\\s))`,
   'gu',
 )
 
@@ -833,6 +838,89 @@ function organisationOrPerson(name: string | null): SubmitterClassification {
   return name === null ? PERSON : { kind: 'organisation', name }
 }
 
+/** Words of an organisation's own name, never a first name: „Technisches Büro für …", „Katholische Aktion". Without „-er": Fischer. */
+const OPENS_WITH_ADJECTIVE_RE = /^\p{Lu}[\p{L}-]*(?:isch|lich|[^w]ig|ial|ional)es?\s/u
+const LEADING_FUNCTION_RE = new RegExp(`^${LEADING_FUNCTION}`, 'u')
+/** „Vorstand Haus Musterheim Verein Beispiel": the first word may name a body, and what follows it no person. */
+const OPENS_WITH_BODY_RE = new RegExp(`^\\S*(?:${FUNCTIONS_OR_BODIES.join('|')})\\s`, 'i')
+
+/** The person or persons a text consists of, and what leads them: a function, or a title or form of address. Null where it is anything else. */
+function writerIn(text: string): { name: string; led: boolean; inFunction: boolean } | null {
+  const { core, hadTitle } = stripTitles(text)
+  const behindFunction = core.replace(LEADING_FUNCTION_RE, '')
+  const name = behindFunction.replace(/^(?:Frau|Herrn?|Familie|Fam\.)\s+/, '')
+  const led = hadTitle || name !== core
+  const isPerson = isPersonShaped(name, true) || namesJointPersons(name) || leadsWithCouple(name) || (led && isLoneWord(name))
+  return isPerson && !OPENS_WITH_ADJECTIVE_RE.test(name) ? { name, led, inFunction: behindFunction !== core } : null
+}
+
+const inAnyCase = (words: string[]) => words.flatMap((w) => [w, w[0]!.toUpperCase() + w.slice(1), w.toUpperCase()]).join('|')
+/** „<Vorname Nachname> für die Wirtschaftskammer Steiermark": for whom somebody writes. */
+const ON_BEHALF_OF = `f\\. ?(?:d\\.)?|i\\. ?V\\.|iV|${inAnyCase(['für', 'fuer', 'namens', 'im Namen', 'in Vertretung', 'als Vertreter', 'als Vertreterin'])}`
+/** „<Vorname Nachname> vom Verein …": where somebody belongs. */
+const BELONGS_TO = `c/o|p\\. ?A\\.|${inAnyCase(['vom', 'von der', 'von den'])}`
+const WRITES_FOR_RE = new RegExp(
+  `^([^;]+?) (?:(${ON_BEHALF_OF})|${BELONGS_TO}) (?:vo[nm] )?(?:(?:${inAnyCase(['die', 'der', 'das', 'des', 'den', 'dem'])}) )?(.+)$`,
+)
+
+/**
+ * An organisation's name in its plainest form: the word for a kind of body
+ * and one more („Gemeinde Musterdorf"), or a body known by one word, alone
+ * or with its Land. What is longer can hold a second person („WKO Steiermark
+ * und <Vorname Nachname>") or open with something else („Strafrecht
+ * Universität Wien"); any other word behind „Caritas" can be a surname.
+ */
+const PLAIN_BODY_RE = new RegExp(
+  `^(?:(?:WKO|WKÖ|ÖGB|ÖH|AK|ÖAMTC|ARBÖ|SPÖ|ÖVP|FPÖ|KPÖ|NEOS|Caritas|\\p{L}+kammer)(?: (?:${LAENDER}))?` +
+  '|(?:Österreichische[rs]? )\\p{L}+(?:kammer|bund|verband|verein|vereinigung|gesellschaft)' +
+  '|(?:Stadt|Land|\\p{L}*(?:gemeinde|verein|verband|vereinigung|universität|hochschule|institut|gewerkschaft|gesellschaft|genossenschaft|stiftung|ministerium|behörde|gericht|anwaltschaft|partei|feuerwehr))' +
+  ' (?:St\\. )?\\p{Lu}[\\p{L}-]+)$',
+  'iu',
+)
+const isPlainBody = (text: string) => PLAIN_BODY_RE.test(text) && !/(?:^| )\p{Ll}/u.test(text)
+
+/**
+ * What a string says that opens with a person and names, with no separator
+ * between the two, the organisation they write for: „<Vorname Nachname> für
+ * WKO Steiermark", „Bgm. <Vorname Nachname> Gemeinde Musterdorf"
+ * (26.12.2026). No rule read that, and both were published whole. Such a row
+ * is the organisation's, unlike an affiliation („<Nachname>, <Vorname>;
+ * Universität Salzburg"), and its name alone is given back.
+ *
+ * Empty where the string opens that way and no organisation is certain: the
+ * row is a person's then. Null where it does not open that way.
+ */
+function writtenFor(s: string): string | null {
+  const [, before, onBehalf, behind] = s.match(WRITES_FOR_RE) ?? []
+  if (before && behind && writerIn(before)) {
+    // Behind a comma „für" may belong to a function: „…, Beauftragte für …".
+    return onBehalf && !before.includes(',') && isPlainBody(behind) ? behind : ''
+  }
+
+  // With no word between the two, a function has to lead: „Ada Muster ÖGB" and „Aktion Beispiel ÖGB" have one shape.
+  const words = s.split(' ')
+  const bodyAt = words.findIndex((_, i) => i > 0 && isPlainBody(words.slice(i).join(' ')))
+  const writer = bodyAt > 0 ? writerBefore(words.slice(0, bodyAt)) : null
+  if (writer?.inFunction && writer.name.split(' ').length <= 2) {
+    // One word may be half a name („<Vorname> Landkammer") or the organisation's
+    // own („Gemeinderat Musterdorf ÖVP"), and so may a third: „Rektorin
+    // <Vorname Nachname> Technische Universität Wien".
+    return writer.name.includes(' ') && !OPENS_WITH_BODY_RE.test(s) ? words.slice(bodyAt).join(' ') : ''
+  }
+
+  const spaced = s.replace(/[/(]/g, ' ').replace(/ [–—-] /g, ' ').split(/ +/)
+  const signalAt = spaced.findIndex((word) => carriesOrgSignal(`${word} `))
+  const person = signalAt > 0 ? writerBefore(spaced.slice(0, signalAt)) : null
+  // One word behind a function can be a firm's: „Richter Pharma AG".
+  return person?.led && person.name.includes(' ') ? '' : null
+}
+
+/** The writer whom these words name; none where a separator ends them, which the rules below read. */
+function writerBefore(words: string[]): ReturnType<typeof writerIn> {
+  const text = words.join(' ').replace(/ (?:(?:von )?de[rsn]|vo[nm])$/, '')
+  return /[,;:]| [–—-]$/.test(text) ? null : writerIn(text)
+}
+
 /**
  * The name half of the decision: everything that can be read off the string
  * itself. The rule order is GDPR-driven — do not reorder: person patterns
@@ -845,6 +933,10 @@ function classifyByName(s: string): SubmitterClassification {
   const withoutPlz = s.replace(PLZ_SUFFIX_RE, '').trim()
   if (withoutPlz !== s) return PERSON
   if (!withoutPlz) return PERSON
+
+  // A person who writes for an organisation: its name alone, or a person's row.
+  const organisation = writtenFor(withoutPlz)
+  if (organisation !== null) return organisation ? classifyByName(organisation) : PERSON
 
   // A person with an affiliation is a person, whatever the affiliation is.
   if (leadsWithPersonName(withoutPlz)) return PERSON
