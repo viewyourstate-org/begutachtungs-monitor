@@ -27,7 +27,6 @@ import {
 import {
   loadLastGoodStatements,
   saveLastGoodStatements,
-  type LastGoodStatements,
 } from './lastgood'
 import {
   assertListHeader,
@@ -129,9 +128,8 @@ const getStatementsForMe = defineCachedFunction(
     } else {
       stored = sortByDateDesc((await fetchWholeList(body, head, gp, 'ME', inr)).map(mapStoredStatementRow))
     }
-    const result = { items: stored.map(servedStatement), unlisted }
-    await rememberStatements(gp, inr, stored, result)
-    return result
+    await rememberStatements(gp, inr, stored, unlisted)
+    return { items: stored.map(servedStatement), unlisted }
   },
   {
     name: 'statements-me',
@@ -411,59 +409,31 @@ export const getStatementsForItem = defineCachedFunction(
  * kind (`cache/ttl.ts`). Staleness stays visible instead — `staleAsOf`
  * travels to the UI.
  *
- * Two layers over ONE record: this map is the hot path, `lastgood.ts`
- * persists it. The map alone died on every restart and every deploy, so a
- * page that had lost its live data lost its fallback with the next release
- * — and list 142 drops whole MEs for days, not minutes (see lastgood.ts).
- */
-const lastGoodStatements = new Map<string, LastGoodStatements>()
-
-/**
- * Success path, called from inside the leaf cache — i.e. once per real
- * upstream fetch, not once per request, which also makes `fetchedAt` the
- * time the data actually came from upstream.
+ * ONE record, on disk (`lastgood.ts`). Until 26.12.2026 this file kept every
+ * record in memory as well, for the process's lifetime: a crawler that opens
+ * all 4,170 drafts left 33 MB on a heap of 384, for a file read that happens
+ * only when list 142 has just failed.
  *
- * The map gets the rows as served; the disk gets them with the TYP flag,
- * which a later process needs to re-check the names (`lastgood.ts`). This
- * process needs no re-check: it classified them itself, a moment ago.
+ * Written on the success path, called from inside the leaf cache — i.e. once
+ * per real upstream fetch, not once per request, which also makes `fetchedAt`
+ * the time the data actually came from upstream. The rows go with the TYP
+ * flag, which a later process needs to re-check the names (`lastgood.ts`).
  */
 async function rememberStatements(
   gp: string,
   inr: number,
   stored: StoredStatement[],
-  { items, unlisted }: MeStatements,
+  unlisted: number,
 ): Promise<void> {
   // An empty list is never worth remembering, and must never overwrite a
   // real one: "0 rows" is the shape the list-142 outage takes, and a stale
   // zero would render as "Noch keine Stellungnahmen" — the one degraded
   // state that carries no staleness note at all (the UI shows it only for
-  // total > 0). Above the cap `items` are the institutions, and `unlisted`
+  // total > 0). Above the cap `stored` are the institutions, and `unlisted`
   // travels with them: without it a recalled record would present them as
   // the whole list.
-  if (items.length === 0) return
-  const fetchedAt = new Date().toISOString()
-  lastGoodStatements.set(`${gp}-${inr}`, { items, unlisted, fetchedAt })
-  await saveLastGoodStatements(gp, inr, { items: stored, unlisted, fetchedAt })
-}
-
-/**
- * Failure path: memory first, then disk — a disk hit warms the memory. What
- * comes off the disk has been re-checked against today's classifier by the
- * store (`loadLastGoodStatements`), so the map holds only names this process
- * would publish.
- */
-async function recallStatements(
-  gp: string,
-  inr: number,
-): Promise<LastGoodStatements | null> {
-  const key = `${gp}-${inr}`
-  const cached = lastGoodStatements.get(key)
-  if (cached) return cached
-  const stored = await loadLastGoodStatements(gp, inr)
-  if (!stored) return null
-  const record = { items: stored.items, unlisted: stored.unlisted, fetchedAt: stored.fetchedAt }
-  lastGoodStatements.set(key, record)
-  return record
+  if (stored.length === 0) return
+  await saveLastGoodStatements(gp, inr, { items: stored, unlisted, fetchedAt: new Date().toISOString() })
 }
 
 interface StatementsResult extends MeStatements {
@@ -491,7 +461,7 @@ export async function getStatementsWithFallback(
     const { items, unlisted } = await getStatementsForMe(gp, inr)
     return { items, unlisted, staleAsOf: null }
   } catch (err) {
-    const lastGood = await recallStatements(gp, inr)
+    const lastGood = await loadLastGoodStatements(gp, inr)
     if (!lastGood) throw err
     return { items: lastGood.items, unlisted: lastGood.unlisted, staleAsOf: lastGood.fetchedAt }
   }
