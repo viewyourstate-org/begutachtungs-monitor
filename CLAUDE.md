@@ -37,10 +37,10 @@ Why the tool exists and why it should work: `docs/why-this-tool.md`.
 
 ### Private information is never committed
 
-- `private/` is gitignored and exists only on the maintainer's machine: the
-  timeline, the improvements, outreach and correspondence, grant and Verein
-  papers. They stay that way. Nothing from them is copied into code, docs,
-  comments, commit messages or pull requests.
+- `private/` is gitignored and exists only on the maintainer's machine:
+  among other things the timeline, outreach and correspondence, grant and
+  Verein papers. It stays that way. Nothing from it is copied into code,
+  docs, comments, commit messages or pull requests.
 - Public files carry the reasoning, never who said it or how: no names, no
   quotes and no paraphrase that identifies the sender of private
   correspondence or a conversation.
@@ -246,5 +246,5 @@ the maintainer:
 3. Base rates across hundreds of procedures.
 4. Synthesis of statement texts (clustering, summaries).
 
-The maintainer's working list is private. If a task is not clearly ordinary
+What the maintainer plans is private. If a task is not clearly ordinary
 work, ask before building.

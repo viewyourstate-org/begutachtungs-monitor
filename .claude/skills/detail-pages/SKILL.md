@@ -52,8 +52,9 @@ The shared station components serve several families: a change to
 `ParliamentStationSection` lands on the Ministerialentwurf and on the
 Vorlage at once, a change to the Land's equivalent (`LandStationSections`)
 on a Land's draft and a Land's law at once; neither reaches the other side.
-Name both sides. A Land's Landtag motion uses neither: it is changed on its
-own.
+Name both sides. A Land's Landtag motion uses neither, but its section „Im
+Landtag" keeps the row titles and the order of `LandStationSections`: carry
+such a change there by hand.
 
 ## 3. Common changes
 
@@ -103,6 +104,8 @@ site by hand): find live examples through our API, e.g.
 `/api/dashboard/zweite-runde` (an open Regierungsvorlage or motion),
 `/api/laender` and `/api/laender/<land>/…` (a Land's draft with a form,
 with an e-mail address, a closed one with Landtag stations),
+`/api/laender/antraege` (a Landtag motion; one that became a law redirects
+to the law's or the draft's page),
 `/api/anliegen` (an open one with Unterstützen and Stellungnahme), the EU
 endpoints under `server/api/eu*`. Screenshot every family the change
 touches at 1280 and 390 px with

@@ -16,7 +16,7 @@ dist/
 # dev server keeps a vite cache of its own.
 /.nuxtrc
 
-# Private working docs (to-dos, timeline, outreach and correspondence, grant
+# Private working docs (timeline, outreach and correspondence, grant
 # and Verein papers, legal history) — never public. Everything private lives
 # in `private/`; the three old locations stay ignored so that a file created
 # there by habit cannot be committed. CLAUDE.md is public since 13.11.2026
