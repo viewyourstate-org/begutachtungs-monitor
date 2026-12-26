@@ -532,24 +532,26 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
        follows the first, and each other stands here with how far it came.
        No station of the rail (`docs/decisions/ui.md`). -->
   <DetailSection v-for="l in further" :id="l.id" :key="l.id" :heading="LAND_GAP_ROWS_DE.furtherLaw">
-    <FactList :facts="FURTHER_LAW_ROWS">
-      <template #value-gesetz>
-        <ExternalLink :href="l.url" class="link-inline">{{ l.title }}</ExternalLink>
-      </template>
-      <template #value-stand>
-        <p v-if="l.stand">
-          {{ l.stand }}<template v-if="l.lgbl">:
-            <NuxtLink v-if="l.lgbl.path" :to="l.lgbl.path" class="link-inline">{{ l.lgbl.nr }}</NuxtLink><ExternalLink v-else-if="l.lgbl.file" :href="l.lgbl.file" class="link-inline">{{ l.lgbl.nr }}</ExternalLink><template v-else>{{ l.lgbl.nr }}</template><template v-if="l.lgbl.date">, am {{ formatDateDe(l.lgbl.date) }}</template></template>
-          <template v-if="l.vorlage"> · Regierungsvorlage Nr. {{ l.vorlage }}</template>
-        </p>
-        <GapNote v-if="l.gap" :kind="l.gap.kind" :text="l.gap.text" :class="l.stand ? 'text-ink-secondary' : ''" />
-      </template>
-      <template #value-vergleich>
-        <GapNote kind="outOfScope" :text="LAND_GAP_ROWS_DE.furtherLawNotCompared" />
-      </template>
-    </FactList>
-    <SectionCredits :sources="l.lgbl?.path ? [risSource('Landesgesetzblatt')] : []" :marked="false">
-      <span>{{ recordCreditDe }}</span>
-    </SectionCredits>
+    <div>
+      <FactList :facts="FURTHER_LAW_ROWS">
+        <template #value-gesetz>
+          <ExternalLink :href="l.url" class="link-inline">{{ l.title }}</ExternalLink>
+        </template>
+        <template #value-stand>
+          <p v-if="l.stand">
+            {{ l.stand }}<template v-if="l.lgbl">:
+              <NuxtLink v-if="l.lgbl.path" :to="l.lgbl.path" class="link-inline">{{ l.lgbl.nr }}</NuxtLink><ExternalLink v-else-if="l.lgbl.file" :href="l.lgbl.file" class="link-inline">{{ l.lgbl.nr }}</ExternalLink><template v-else>{{ l.lgbl.nr }}</template><template v-if="l.lgbl.date">, am {{ formatDateDe(l.lgbl.date) }}</template></template>
+            <template v-if="l.vorlage"> · Regierungsvorlage Nr. {{ l.vorlage }}</template>
+          </p>
+          <GapNote v-if="l.gap" :kind="l.gap.kind" :text="l.gap.text" :class="l.stand ? 'text-ink-secondary' : ''" />
+        </template>
+        <template #value-vergleich>
+          <GapNote kind="outOfScope" :text="LAND_GAP_ROWS_DE.furtherLawNotCompared" />
+        </template>
+      </FactList>
+      <SectionCredits :sources="l.lgbl?.path ? [risSource('Landesgesetzblatt')] : []" :marked="false">
+        <span>{{ recordCreditDe }}</span>
+      </SectionCredits>
+    </div>
   </DetailSection>
 </template>
