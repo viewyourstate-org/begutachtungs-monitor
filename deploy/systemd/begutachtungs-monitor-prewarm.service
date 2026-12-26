@@ -99,11 +99,11 @@ User=app
 Group=app
 NoNewPrivileges=true
 PrivateTmp=true
-# The unit's own worst case, stated rather than inherited: the sixteen --max-time
-# budgets below add up to 6.660 s, and deploy.sh blocks on this job. (Recounted
-# 16.11.2026: the three EU lists of the same day had left it at „twelve" and
-# 6.180 s, under the 6.540 s the lines then added up to.)
-TimeoutStartSec=6740
+# The unit's own worst case, stated rather than inherited: the eighteen --max-time
+# budgets below add up to 6.780 s, and deploy.sh blocks on this job. (Recounted
+# 26.12.2026: a line added after 16.11.2026 had left it at „sixteen" and 6.660 s,
+# under the 6.720 s they then added up to. Held by tests/prewarmUnit.test.ts.)
+TimeoutStartSec=6800
 # First, and no curl (12.11.2026): the published documents the app keeps on
 # disk (server/utils/cache/documentDriver.ts) — law texts, § versions,
 # Erläuterungen, closed Bundesgesetzblatt years, upstream payloads only and
@@ -208,6 +208,14 @@ ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 60 http://127.0.0.1:3000/ap
 # read at its pace by the Länder call, and a cold Steiermark answers
 # „nicht abrufbar" here within its 2 s budget instead of queueing more pages.
 ExecStart=/usr/bin/curl -fsS -o /dev/null --max-time 300 http://127.0.0.1:3000/api/laender/gesetze
+# Since 26.12.2026: the Landtag motions of Burgenland, Oberösterreich and
+# Vorarlberg, which the restart empties from memory. Their registers are read
+# at one request every five seconds, Burgenland's in some ten minutes, so the
+# first reader after a deploy would find „Gerade nicht abrufbar". The call
+# starts the reads and answers after 8 s with what came; they go on behind it.
+# After the laws, whose indexes the motions are tied to. Without Steiermark:
+# its motions share PALLAST's pace with the drafts, which come first.
+ExecStart=-/usr/bin/curl -fsS -o /dev/null --max-time 60 "http://127.0.0.1:3000/api/laender/antraege?land=bgld,ooe,vbg"
 # Twelfth call since 15.11.2026: the running period's Anliegen an den
 # Nationalrat — the list /bund/anliegen and the homepage's block. Lists 101 and
 # 143, per kind and for the Petitionen an den Bundesrat, side by side; then
