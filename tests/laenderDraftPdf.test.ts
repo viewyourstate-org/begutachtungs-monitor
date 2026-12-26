@@ -861,6 +861,16 @@ describe('the whole law text of a draft, whatever its form (26.12.2026)', () => 
     expect(ids(...NOVELLE, '1. Nach dem IV. Hauptstück wird folgendes IVa. Hauptstück eingefügt:', '„Text.“', '1. Nach § 157o wird folgender § 157p eingefügt:', '„§ 157p Text.“')).toEqual(['Z1', 'Z1#dup'])
   })
 
+  it('reads the lines under a clause that only names the Inhaltsverzeichnis: what comes into force is no list of contents (Steiermark, Salzburg, Burgenland)', () => {
+    const IN_FORCE = ['1. das Inhaltsverzeichnis, § 5 Abs. 2, § 6 Abs. 1 und', '§ 7 Abs. 3 mit 1. Jänner 2025;', '2. § 8 Abs. 1 mit 1. Februar 2025.“']
+    expect(texts(...NOVELLE, '1. § 5 Abs. 2 entfällt.', '2. Dem § 40 wird folgender Abs. 9 angefügt:', '„(9) In der Fassung des Gesetzes LGBl. Nr. 1/2025 treten in Kraft:', ...IN_FORCE).at(-1))
+      .toBe('Z2 Dem § 40 wird folgender Abs. 9 angefügt: „(9) In der Fassung des Gesetzes LGBl. Nr. 1/2025 treten in Kraft: 1. das Inhaltsverzeichnis, § 5 Abs. 2, § 6 Abs. 1 und § 7 Abs. 3 mit 1. Jänner 2025; 2. § 8 Abs. 1 mit 1. Februar 2025.“')
+    // An instruction on the list keeps its entries out, as the Landesgesetzblatt's side does.
+    expect(texts(...NOVELLE, '1. Im Inhaltsverzeichnis lautet der Eintrag zu § 7:', '§ 7 Mitwirkung', '2. § 8 entfällt.')).toEqual(['Z1 Im Inhaltsverzeichnis lautet der Eintrag zu § 7:', 'Z2 § 8 entfällt.'])
+    expect(texts(...NOVELLE, '1. Im Inhaltsverzeichnis wird nach der den § 59 betreffenden Zeile eingefügt', '„§ 59a Befristete Entgelterhöhung für das Pflege- und Betreuungspersonal“', '2. § 60 entfällt.'))
+      .toEqual(['Z1 Im Inhaltsverzeichnis wird nach der den § 59 betreffenden Zeile eingefügt', 'Z2 § 60 entfällt.'])
+  })
+
   it('closes a quote at the English mark too, and knows the verbs „bezeichnet", „gestrichen", „vorangestellt", „ergänzt"', () => {
     expect(ids(...NOVELLE, '1. Im § 86a wird der Verweis „§ 115” durch den Verweis „§ 214” ersetzt.', '3. Im § 117 wird:', '„§ 99”', '5. § 118 entfällt.')).toEqual(['Z1', 'Z3', 'Z5'])
     for (const verb of ['als Abs. 3 bezeichnet', 'gestrichen', 'die Bezeichnung „(1)“ vorangestellt', 'um den Satz „a“ ergänzt']) {
@@ -896,6 +906,8 @@ describe('the whole law text of a draft, whatever its form (26.12.2026)', () => 
       ])
       expect(titles(LANDTAG, '§ 55', 'Zusammensetzung und Aufgaben des Intramuralen Rates in', 'Angelegenheiten der Entschädigung nach Schäden im', 'Zusammenhang mit medizinischer Behandlung', '(1) Der Rat hat fünf Mitglieder.'))
         .toEqual([['§55', 'Zusammensetzung und Aufgaben des Intramuralen Rates in Angelegenheiten der Entschädigung nach Schäden im Zusammenhang mit medizinischer Behandlung']])
+      // A semicolon ends no sentence, „(1)" below the title or not (Burgenland's Landwirtschaftskammerwahlordnung, § 61).
+      expect(titles(LANDTAG, '§ 60', 'Wahlakt', '(1) Text.', '§ 61', 'Zweites Ermittlungsverfahren;', 'Im zweiten Ermittlungsverfahren nehmen alle Gruppen teil.')).toEqual([['§60', 'Wahlakt'], ['§61', 'Zweites Ermittlungsverfahren;']])
       // A line that ends a sentence is the §'s text, „(1)" below it or not.
       expect(titles(LANDTAG, '§ 1', 'Dieses Gesetz gilt für alle Gemeinden.', '(1) Es tritt mit 1. Jänner 2027 in Kraft.')).toEqual([['§1', null]])
     })

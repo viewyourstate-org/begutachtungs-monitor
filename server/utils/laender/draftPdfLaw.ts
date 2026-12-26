@@ -228,6 +228,15 @@ const OPENS_WITH_PLACE_RE = new RegExp(String.raw`^\d+[a-z]?\.\s?(?:(?:${PLACE_L
 /** Whether a paragraph says what it does and where: an instruction by its words alone. */
 const instructs = (para: string): boolean => saysInstruction(para) && NAMES_PLACE_RE.test(para)
 
+/**
+ * Whether a paragraph instructs on the table of contents, whose entries the
+ * lines under it are. One that only names it lists what comes into force,
+ * „1. das Inhaltsverzeichnis, § 5 Abs. 2," / „§ 7 mit 1. Jänner 2025;"
+ * (26.12.2026: 16 drafts of Steiermark, Salzburg and Burgenland had lost up
+ * to 178 words of that list, read as entries).
+ */
+const amendsContents = (para: string): boolean => /Inhaltsverzeichnis/.test(para) && instructs(para)
+
 /** How many quotes a text opens minus how many it closes; a quote can close with the English mark, „…” (26.12.2026: two drafts of Oberösterreich lost instructions behind one). */
 function quoteDepth(text: string): number {
   const open = (text.match(/[„»]/g) ?? []).length
@@ -372,7 +381,7 @@ function titlePlace(law: readonly string[]): TitlePlace {
 
 /**
  * The line under a new law's „§ N" that is the first line of its text, not
- * its title (20.11.2026): a line closed by a full stop, colon or semicolon
+ * its title (20.11.2026): a line closed by a full stop or a colon
  * („Diese Verordnung tritt mit 1. Jänner 2027 in Kraft.", „Im Sinn dieser
  * Verordnung bedeuten die Begriffe:"), or one that fills the measure with no
  * numbered Absatz under it („Für die Ausübung der sicherheitsrelevanten
@@ -389,7 +398,7 @@ function titlePlace(law: readonly string[]): TitlePlace {
  * drafts, most of them Burgenland's on the borders of a Gemeinde).
  */
 const isFirstTextLine = (line: string, place: TitlePlace): boolean =>
-  /[.;:]$/.test(line) || line.length >= (place === 'nowhere' ? UNTITLED_MEASURE : TEXT_MEASURE)
+  /[.:]$/.test(line) || line.length >= (place === 'nowhere' ? UNTITLED_MEASURE : TEXT_MEASURE)
 
 /** As many lines as a title takes at most. */
 const TITLE_LINES = 3
@@ -591,7 +600,7 @@ export function lawBlocksFromPdfPages(pages: readonly string[]): TextBlock[] | n
     }
     // Within an instruction on the table of contents, its § entries.
     const instruction = [...blocks].reverse().find((b) => b.kind === 'novao' || b.kind === 'article')
-    const inToc = (para !== null && NUMBERED_RE.test(para) && /Inhaltsverzeichnis/.test(para)) || (instruction?.kind === 'novao' && /Inhaltsverzeichnis/.test(instruction.text))
+    const inToc = (para !== null && NUMBERED_RE.test(para) && amendsContents(para)) || (instruction?.kind === 'novao' && /Inhaltsverzeichnis/.test(instruction.text))
     if (inToc && TOC_ENTRY_RE.test(line) && !INSTRUCTION_VERB_RE.test(line)) {
       inTocEntry = true
       drop(line)

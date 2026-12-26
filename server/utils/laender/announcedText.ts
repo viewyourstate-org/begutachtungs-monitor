@@ -35,8 +35,14 @@
  * twice for its own two insertions.
  */
 
-/** The words that promise a text after the colon. „“" is Salzburg's typo for the colon („Zeile lautet“ 2.2.", 32706). */
-const ANNOUNCING_RE = /(?:\blautet|\blauten|\beingefügt|\bangefügt|\bersetzt|\bZeilen?|\bEintr(?:ag|agung|äge|agungen)|\bÜberschrift|\bwie folgt)\s*[:“]/g
+/**
+ * The words that promise a text after the colon. „“" is Salzburg's typo for
+ * the colon („Zeile lautet“ 2.2.", 32706). „Im Inhaltsverzeichnis lautet der
+ * Eintrag zu § 20:" names the § before it (26.12.2026: the Landesgesetzblatt's
+ * side drops the entry, and Burgenland's drafts quote it inside the sentence,
+ * so it stood there as struck).
+ */
+const ANNOUNCING_RE = /(?:\blautet|\blauten|\beingefügt|\bangefügt|\bvorangestellt|\bersetzt|\bZeilen?|\bEintr(?:ag|agung|äge|agungen)(?:\s+zu\s+(?:den\s+)?§[^:„“\uE000]{1,40})?|\bÜberschrift|\bwie folgt)\s*[:“]/g
 
 /** A quotation with its marks, balanced; what is left of „“ after masking stands alone. */
 const QUOTED_RE = /„[^„“]*“/g
@@ -57,9 +63,10 @@ export function emptyAnnouncements(text: string, id: string): number {
   const masked = text.replace(QUOTED_RE, MASK)
   // Its own sub-instructions, which open with a word: „2.2. Im …", „2.2 In
   // …", Salzburg's nesting „2.2.1. Nach …"; Oberösterreich's dash items „-
-  // Der Eintrag … wird …". A row of figures is no sub-instruction: „Zeile:
-  // 2.3 43 80 59" is the Abschussplan's Wildregion 2.3 (33884).
-  const ownSub = new RegExp(`^(?:${n}\\.\\d+(?:\\.\\d+)*\\.?\\s+\\p{Lu}|-\\s+(?:Der|Die|Das|Dem|Den|Im|In|Nach|Vor)\\b)`, 'u')
+  // Der Eintrag … wird …"; Burgenland's „b) Der Eintrag zu § 44 lautet:".
+  // A row of figures is no sub-instruction: „Zeile: 2.3 43 80 59" is the
+  // Abschussplan's Wildregion 2.3 (33884).
+  const ownSub = new RegExp(`^(?:${n}\\.\\d+(?:\\.\\d+)*\\.?\\s+\\p{Lu}|-\\s+(?:Der|Die|Das|Dem|Den|Im|In|Nach|Vor)\\b|[a-z]\\)\\s+(?:(?:Nach|Vor)\\s+)?(?:Der|Die|dem|den)\\s+Eintr(?:ag|äge)\\b)`, 'u')
   let empty = 0
   for (const m of masked.matchAll(ANNOUNCING_RE)) {
     const rest = masked.slice(m.index + m[0].length).trimStart()

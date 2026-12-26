@@ -40,6 +40,18 @@ describe('emptyAnnouncements', () => {
     expect(emptyAnnouncements('Im Inhaltsverzeichnis werden folgende Änderungen vorgenommen: - Der Eintrag zu § 4 wird durch folgenden Eintrag ersetzt: - Nach dem Eintrag zu § 8a werden folgende Einträge eingefügt:', 'Z1')).toBe(2)
   })
 
+  it('knows an entry announced by its §, a list of contents set in front, and Burgenland’s lettered items (26.12.2026)', () => {
+    expect(emptyAnnouncements('Im Inhaltsverzeichnis lautet der Eintrag zu § 20:', 'Z1')).toBe(1)
+    expect(emptyAnnouncements('Im Inhaltsverzeichnis lautet der Eintrag zu § 20: „Verarbeitung personenbezogener Daten“', 'Z1')).toBe(0)
+    expect(emptyAnnouncements('Im Inhaltsverzeichnis lauten die Einträge zu den §§ 20 und 21:', 'Z1')).toBe(1)
+    expect(emptyAnnouncements('Dem § 1 wird folgendes Inhaltsverzeichnis vorangestellt:', 'Z1')).toBe(1)
+    expect(emptyAnnouncements('Das Inhaltsverzeichnis wird wie folgt geändert: a) Nach dem Eintrag zu § 43 wird folgender Eintrag eingefügt: b) Der Eintrag zu § 44 lautet: c) Nach dem Eintrag zu § 50 werden folgende Einträge eingefügt:', 'Z1')).toBe(3)
+  })
+
+  it('reads a lettered list that is the announced text itself as filled', () => {
+    expect(emptyAnnouncements('§ 5 Abs. 2 lautet: a) der Name, b) die Anschrift', 'Z3')).toBe(0)
+  })
+
   it('reads no § — a colon before a numbered list is the law’s own text', () => {
     expect(emptyAnnouncements('(1) Folgende Angaben sind zu machen: 1. der Name', '§15')).toBe(0)
   })
