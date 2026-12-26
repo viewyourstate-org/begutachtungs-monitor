@@ -465,12 +465,12 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             für zwei Seiten auf vorarlberg.at, laut je einem Eintrag auf
             data.gv.at: die
             <ExternalLink :href="VBG.href" class="link-inline">Begutachtungsentwürfe</ExternalLink>
-            (<ExternalLink :href="DATA_GV.vbg" class="link-inline">Eintrag</ExternalLink>)
+            (<ExternalLink :href="DATA_GV.vbg" class="link-inline">Eintrag zu den Begutachtungsentwürfen</ExternalLink>)
             und die
             <ExternalLink :href="VBG_PROJECTS.href" class="link-inline">laufenden und kürzlich abgeschlossenen Gesetzesvorhaben</ExternalLink>
-            (<ExternalLink :href="DATA_GV.vbgProjects" class="link-inline">Eintrag</ExternalLink>).
-            Ob das auch für die verlinkten Dokumente gilt, sagen die Einträge
-            nicht. Zum
+            (<ExternalLink :href="DATA_GV.vbgProjects" class="link-inline">Eintrag zu den Gesetzesvorhaben</ExternalLink>).
+            Ob das auch für die Seiten der einzelnen Gesetzesvorhaben und die
+            verlinkten Dokumente gilt, sagen die Einträge nicht. Zum
             <ExternalLink :href="VBG_LANDTAG.href" class="link-inline">{{ VBG_LANDTAG.label }}</ExternalLink>
             siehe
             <a href="#landtag-antraege" class="link-inline">„Anträge in den Landtagen“</a>.
