@@ -958,11 +958,27 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Limit: first lines of 64 to 84 characters are still read as titles; at
   that length a line does not tell its kind.
 - **A sub-instruction of any depth or form is part of its instruction, on
-  both sides** (19.11.2026, `SUB_INSTRUCTION` in `draftPdfLaw.ts`, used by
-  `lgblUnits`): „15.1.1.", „26a.1.", „18.1a.", „2.1 Abs", „19.1.Nach". The
-  §§ such a sub-instruction names before its quoted wording are instructed
-  (`subInstructionHeads`). An ordinal division after the number is an
-  address, not a sub-instruction: „2. 3.Teil Z 16 lautet:" is instruction 2.
+  both sides** (19.11.2026, `SUB_INSTRUCTION` in `draftPdfLaw.ts`; in the
+  Landesgesetzblatt the shared parser joins it, so its reader has no rule
+  for it since 26.12.2026): „15.1.1.", „26a.1.", „18.1a.", „2.1 Abs",
+  „19.1.Nach". The §§ such a sub-instruction names before its quoted wording
+  are instructed (`subInstructionHeads`). An ordinal division after the
+  number is an address, not a sub-instruction: „2. 3.Teil Z 16 lautet:" is
+  instruction 2.
+- **The Landesgesetzblatt is read by what a heading says, not by the type
+  RIS gives it** (26.12.2026, `lgblUnits.ts`, one named pass per habit of a
+  Land). The Länder set their law otherwise than the Bund: Burgenland and
+  Steiermark number a § in an Artikel heading, Vorarlberg types its Artikel
+  as divisions, Kärnten and Salzburg let a § open with a list or a type of
+  paragraph the reader did not know. Such a § was gone or ran into the one
+  before it, and its title stood over the next. Measured over the 775 cached
+  Landesgesetzblätter, 461 of them distinct laws: 20 laws read as nothing, 12
+  more lacked 99 §§ and instructions, and in two six instructions stood under
+  an Artikel the Novelle only quotes; after it, none, and no unit was lost.
+  What a rule needed to stay safe stands at the rule: an Artikel a
+  Novelle quotes needs two signs, an open quotation and a number that breaks
+  the count, because RIS loses closing marks. Rejected: teaching the shared
+  parser the Länder's types, which renamed 105 units of federal drafts.
 - **The signature that closes a Landesgesetzblatt is taken out by one rule,
   anchored to the end** (26.12.2026, `lgblSignature.ts`). RIS has an element
   for it that the parser does not read; Burgenland, Vorarlberg,

@@ -3,35 +3,123 @@
  *
  * PURE MODULE — the XML comes in as text.
  *
- * The federal reader does the reading (`parseLawUnitsFromRis`); what stands
- * here settles, before it, where the Länder set their Landesgesetzblatt
- * otherwise than the Bund its Bundesgesetzblatt.
- *
- * The Landesgesetzblatt sets its Artikel as `<ueberschrift typ="art">`,
- * which the RIS parser does not map — and its quoted divisions too („7b.
- * Abschnitt"). Mapped to `g1`, the parser takes an „Artikel …" for an
- * Artikel and anything else for a section heading, which it drops as
- * payload: both right here. NOT in the federal parser: there RIS types
- * „I. TEIL" of a Verordnung the same way, ahead of any instruction, and
- * as a section heading it became the Artikel's title — 105 units of
- * federal drafts renamed, measured over 245 cached RIS documents on
- * 22.10.2026 (`scripts/corpus/artMapping.ts`). A Novelle of the
- * Landesgesetzblatt has no such heading before its Artikel.
+ * The federal reader does the reading (`parseLawUnitsFromRis`). What stands
+ * here rewrites, before it, what the Länder set otherwise in their
+ * Landesgesetzblatt than the Bund in its Bundesgesetzblatt, one named pass
+ * per habit; `lgblByArticle` is their order. NOT in the federal parser: there
+ * RIS types „I. TEIL" of a Verordnung as the Länder type their Artikel, and
+ * read as one it renamed 105 units of federal drafts (245 cached RIS
+ * documents, 22.10.2026, `scripts/corpus/artMapping.ts`).
  */
+import { decodeEntities } from '../parliament/htmlText'
 import { parseLawUnitsFromRis, type LawUnit } from '../lawtext/lawUnits'
-import { SUB_INSTRUCTION } from './draftPdfLaw'
+import { stripMarkup } from '../lawtext/normalize'
 import { withoutSignature } from './lgblSignature'
 
-/**
- * A NEW law sets „§ 1" inside its § heading („§ 1<br />Ziel und
- * Anwendungsbereich"); the federal XML carries it as `<gldsym>` in the first
- * Absatz, which is where `segmentUnits` opens a §. Moved there — but only in
- * a law without amending instructions: inside a Novelle the same heading is
- * quoted payload, and the PDF side keeps „§ 5 Schlichtungsverfahren" as text.
- */
-const PARA_HEAD_RE = /<ueberschrift typ="para"([^>]*)>\s*(§\s*\d+[a-z]*\.?)\s*(?:<br\s*\/>\s*([\s\S]*?))?<\/ueberschrift>(\s*)<absatz typ="(abs|satz)"([^>]*)>/g
+const HEADING_RE = /<ueberschrift typ="([^"]+)"([^>]*)>([\s\S]*?)<\/ueberschrift>/g
+/** An instruction of a Novelle, as RIS types it. */
+const INSTRUCTION_RE = /<absatz typ="novao[12]"/
 
-const DIVISION_HEAD_RE = /<ueberschrift typ="(?:g1|g1min|g2|art)"[^>]*>(?!\s*(?:<[^>]+>\s*)*Artikel\b)(?:(?!<\/ueberschrift>)[\s\S])*?\b(?:Abschnitt|Unterabschnitt|Teil|Hauptstück|ABSCHNITT|TEIL|HAUPTSTÜCK)\b(?:(?!<\/ueberschrift>)[\s\S])*<\/ueberschrift>/g
+const plainText = (xml: string): string => decodeEntities(stripMarkup(xml.replace(/<nbsp\s*\/>/g, ' '))).replace(/\s+/g, ' ').trim()
+
+interface Heading {
+  typ: string
+  attrs: string
+  inner: string
+  text: string
+  at: number
+  /** The first of what stands under it. */
+  below: string
+}
+
+/** Each heading of the document through `change`, which answers its new element or null for as it is. */
+function mapHeadings(xml: string, change: (heading: Heading) => string | null): string {
+  return xml.replace(HEADING_RE, (element: string, typ: string, attrs: string, inner: string, at: number) =>
+    change({ typ, attrs, inner, text: plainText(inner), at, below: xml.slice(at + element.length, at + element.length + 200) }) ?? element)
+}
+
+/** Without the running head and foot RIS prints on every page: they stand between the law and its Anlagen. The parser drops them as well. */
+export const withoutPageFrame = (xml: string): string => xml.replace(/<(kzinhalt|fzinhalt)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+
+// ---------------------------------------------------------------------------
+// Headings: which is a §'s, which an Artikel's
+// ---------------------------------------------------------------------------
+
+/**
+ * A heading that says „§ 7" is a §'s, whatever RIS types it (26.12.2026).
+ * Burgenland and Steiermark set the number as an Artikel heading (`art`)
+ * and the title below it as a § heading: 1,029 of them in 775 cached
+ * Landesgesetzblätter, and every § of a new law under them read as nothing
+ * (Burgenland LGBl. Nr. 79/2025).
+ */
+function paragraphHeadings(xml: string): string {
+  return mapHeadings(xml, ({ typ, attrs, inner, text }) =>
+    (typ !== 'para' && /^[„"]?\s*§\s*\d/.test(text) ? `<ueberschrift typ="para"${attrs}>${inner}</ueberschrift>` : null))
+}
+
+const ARTICLE_RE = /^Artikel\s+(\d+|[IVXLC]+)(?![\p{L}\d])/u
+
+/** „Artikel 12", „Artikel XII" → 12; null for „Artikel 62a", which follows no count. */
+function articleCount(text: string): number | null {
+  const number = ARTICLE_RE.exec(text)?.[1]
+  if (!number) return null
+  if (/^\d/.test(number)) return Number(number)
+  const values = [...number].map((digit) => ({ I: 1, V: 5, X: 10, L: 50, C: 100 })[digit]!)
+  return values.reduce((sum, value, i) => sum + (value < (values[i + 1] ?? 0) ? -value : value), 0)
+}
+
+/** The types RIS gives an Artikel's heading, and a division's: which one it is, its text says. */
+const DIVISION_TYPES: ReadonlySet<string> = new Set(['art', 'g1', 'g1min', 'g2'])
+
+const openQuotes = (xml: string): number => (xml.match(/„/g)?.length ?? 0) - (xml.match(/[“”]/g)?.length ?? 0)
+
+/**
+ * The Landesgesetzblatt's own Artikel as `g1`, which the parser reads as
+ * one, and an Artikel a Novelle quotes as a quoted § heading, which stays in
+ * its instruction (26.12.2026: Tirol LGBl. Nr. 53/2017 writes a treaty's
+ * Artikel 61 to 63 anew in its Z 9, and Z 10 to 12 stood under „Artikel
+ * 63"). Quoted only where two signs agree, a quotation still open since the
+ * last Artikel and a number that does not continue the count: RIS loses a
+ * closing mark often enough that the open quotation alone took real ones.
+ */
+export function ownArticles(xml: string): string {
+  let last: number | null = null
+  let lastAt = 0
+  return mapHeadings(xml, ({ typ, attrs, inner, text, at }) => {
+    if (!DIVISION_TYPES.has(typ) || !/^Artikel\b/.test(text)) return null
+    const count = articleCount(text)
+    if (last !== null && count !== last + 1 && openQuotes(xml.slice(lastAt, at)) > 0) return `<ueberschrift typ="para"${attrs}>${inner}</ueberschrift>`
+    last = count
+    lastAt = at
+    return `<ueberschrift typ="g1"${attrs}>${inner}</ueberschrift>`
+  })
+}
+
+const DIVISION_RE = /(?<!\p{L})(?:Abschnitt|Unterabschnitt|Teil|Hauptstück|ABSCHNITT|TEIL|HAUPTSTÜCK)(?!\p{L})/u
+
+/**
+ * Every other `art` heading is a division („7b. Abschnitt"): as `g1` the
+ * parser takes it for a section heading, which it drops as payload. But the
+ * title of the § right below it where the § sets its number apart, as Wien
+ * did in LGBl. Nr. 21/2017: thirteen §§ stood without a title (26.12.2026).
+ */
+const otherArtHeadings = (xml: string): string => mapHeadings(xml, ({ typ, attrs, inner, text, below }) => {
+  if (typ !== 'art') return null
+  const isTitle = /^\s*<absatz\b[^>]*>\s*<gldsym>/.test(below) && !DIVISION_RE.test(text)
+  return `<ueberschrift typ="${isTitle ? 'para' : 'g1'}"${attrs}>${inner}</ueberschrift>`
+})
+
+/**
+ * „(Verfassungsbestimmung)" right under the heading of a division or an
+ * Artikel is a note on it, set as a § heading. It goes with that heading,
+ * which a comparison leaves out on both sides (Salzburg LGBl. Nr. 98/2017,
+ * Artikel II Z 21) and the law's page prints; under a §'s title it is the
+ * §'s own and stays (LGBl. Nr. 98/2022, Z 84).
+ */
+const notesOnHeadings = (xml: string): string => xml.replace(
+  /(<ueberschrift typ="(?:g1|g1min|g2)"[^>]*>(?:(?!<\/ueberschrift>)[\s\S])*<\/ueberschrift>\s*<ueberschrift typ=)"para"(?=[^>]*>\s*(?:<[^>]+>\s*)*\((?:Verfassungs|Grundsatz)bestimmung\))/g,
+  '$1"g1"',
+)
 
 /**
  * A § heading that lost its sign (19.11.2026): Salzburg's LGBl. Nr. 82/2025
@@ -41,63 +129,135 @@ const DIVISION_HEAD_RE = /<ueberschrift typ="(?:g1|g1min|g2|art)"[^>]*>(?!\s*(?:
  * `restoreLostSigns`). Read as „§ N" only where it is the next number after
  * the last § heading and the § opens with „(1)" right below it.
  */
-const PARA_NUMBER_HEAD_RE = /<ueberschrift typ="para"([^>]*)>\s*(?:§\s*(\d+)[a-z]*\.?|(\d+))\s*<\/ueberschrift>/g
 function restoreLostSigns(xml: string): string {
   let last: number | null = null
-  return xml.replace(PARA_NUMBER_HEAD_RE, (m: string, attrs: string, signed: string | undefined, bare: string | undefined, at: number) => {
+  return xml.replace(/<ueberschrift typ="para"([^>]*)>\s*(?:§\s*(\d+)[a-z]*\.?|(\d+))\s*<\/ueberschrift>/g, (heading: string, attrs: string, signed: string | undefined, bare: string | undefined, at: number) => {
     if (signed !== undefined) {
       last = Number(signed)
-      return m
+      return heading
     }
-    const opens = /^\s*<absatz typ="abs"[^>]*>\s*\(1\)\s/.test(xml.slice(at + m.length, at + m.length + 200))
-    if (last === null || Number(bare) !== last + 1 || !opens) return m
+    const below = xml.slice(at + heading.length, at + heading.length + 200)
+    if (last === null || Number(bare) !== last + 1 || !/^\s*<absatz typ="abs"[^>]*>\s*\(1\)\s/.test(below)) return heading
     last = Number(bare)
     return `<ueberschrift typ="para"${attrs}>§ ${bare}</ueberschrift>`
   })
 }
 
-/** Without the running head and foot RIS prints on every page: they stand between the law and its Anlagen. The parser drops them as well. */
-const withoutPageFrame = (xml: string): string => xml.replace(/<(kzinhalt|fzinhalt)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+/**
+ * Number and title of a § in two headings („§ 1" | „Geltungsbereich", Tirol
+ * LGBl. Nr. 39/2026, 23.10.2026) as the one the other Länder write,
+ * „§ 1<br />Geltungsbereich".
+ */
+const joinedTitles = (xml: string): string => xml.replace(
+  /<ueberschrift typ="para"([^>]*)>\s*(§\s*\d+[a-z]*)\.?\s*<\/ueberschrift>\s*<ueberschrift typ="para"[^>]*>(?!\s*§)((?:(?!<\/ueberschrift>)[\s\S])*?)<\/ueberschrift>/g,
+  '<ueberschrift typ="para"$1>$2<br />$3</ueberschrift>',
+)
+
+// ---------------------------------------------------------------------------
+// A new law, whose §§ open units
+// ---------------------------------------------------------------------------
+
+const PARAGRAPH_NUMBER_RE = /^§\s*\d+[a-z]*\.?$/
+const LINE_BREAK_RE = /<br\b[^>]*>/
+
+/** The number of a § heading and the title it holds above or below it (Salzburg LGBl. Nr. 108/2024: „Anwesenheitspflicht<br />§ 8"); null for any other heading. */
+function paragraphHeading(inner: string): { number: string; title: string } | null {
+  const lines = inner.split(LINE_BREAK_RE)
+  const at = [0, lines.length - 1].find((i) => PARAGRAPH_NUMBER_RE.test(plainText(lines[i]!)))
+  return at === undefined ? null : { number: plainText(lines[at]!).replace(/\.?$/, '.'), title: lines.filter((_, i) => i !== at).join('<br />') }
+}
+
+/**
+ * A new law sets „§ 1" in its § heading, the federal XML as `<gldsym>` in
+ * the §'s first Absatz, which is where the parser opens a §. Moved into an
+ * Absatz of its own right under the heading, whatever text follows: until
+ * 26.12.2026 it went into the next Absatz of two types, and a § over any
+ * other or over a list ran into the one before it, with its title on the
+ * next (Kärnten LGBl. Nr. 40/2026 § 2), or was gone (Salzburg LGBl. Nr.
+ * 123/2024 § 16). Only in a new law: in a Novelle the same heading is quoted
+ * payload, and the PDF side keeps „§ 5 Schlichtungsverfahren" as text.
+ */
+const openParagraphs = (part: string): string => mapHeadings(part, ({ typ, attrs, inner }) => {
+  const heading = typ === 'para' ? paragraphHeading(inner) : null
+  return heading && `<ueberschrift typ="para"${attrs}>${heading.title}</ueberschrift><absatz typ="abs"><gldsym>${heading.number}</gldsym></absatz>`
+})
+
+/**
+ * A new law's divisions („1. Abschnitt Allgemeine Bestimmungen") would name
+ * the Artikel — the parser takes the first heading after it for its title —
+ * and the PDF side drops them (`draftPdfLaw`).
+ */
+const withoutDivisions = (part: string): string => mapHeadings(part, ({ typ, text }) =>
+  (DIVISION_TYPES.has(typ) && !/^Artikel\b/.test(text) && DIVISION_RE.test(text) ? '' : null))
+
+/**
+ * Whether a part amends a law: an instruction stands before its first §
+ * heading. Not anywhere: Salzburg LGBl. Nr. 83/2026 enacts a Verordnung of
+ * nine §§ and types a line of its Anlage as an instruction, and all nine
+ * read as quoted payload (26.12.2026).
+ */
+function amends(part: string): boolean {
+  const instruction = part.search(INSTRUCTION_RE)
+  if (instruction < 0) return false
+  const paragraph = [...part.matchAll(HEADING_RE)].find((m) => m[1] === 'para' && paragraphHeading(m[3]!))
+  return !paragraph || instruction < paragraph.index
+}
+
+/** „Inhaltsverzeichnis" under an Artikel, which the parser took for its name too (Kärnten LGBl. Nr. 40/2026, Artikel II). */
+const withoutContentsHeading = (part: string): string => part.replace(/<inhaltsvz\b[^>]*>\s*Inhalts(?:verzeichnis|übersicht)\s*<\/inhaltsvz>/g, '')
+
+/** A new law, its §§ opened. */
+const enacted = (part: string): string =>
+  withoutContentsHeading(withoutDivisions(openParagraphs(part.replace(/<absatz typ="novao[12]"/g, '<absatz typ="abs"'))))
+
+// ---------------------------------------------------------------------------
+// The words
+// ---------------------------------------------------------------------------
+
+/**
+ * A word broken over two lines of a table cell („Entlohnungs-" | „stufe"),
+ * closed up (26.12.2026). Lower case on both sides of the hyphen, and not
+ * before „und" or „bis": „Verwendungs-" | „und Entlohnungsgruppe" stays.
+ */
+const closedUpWords = (xml: string): string =>
+  xml.replace(/(\p{Ll})-<\/absatz>\s*<absatz typ="tabtext"[^>]*>(?=\p{Ll})(?!(?:und|oder|bzw|sowie|bis)(?!\p{L}))/gu, '$1')
+
+/** „1. Im Inhaltsverzeichnis lautet der Eintrag zu § 118a:" */
+const INSTRUCTION_LINE_RE = /^\d+[a-z]?\.\s*(?:Im|In)\s.*\slaute[tn]\s[^:]*:$/
+
+/**
+ * An instruction RIS types as a heading (Burgenland LGBl. Nr. 35/2025,
+ * Artikel 4 Z 1) or as a list of one (Niederösterreich LGBl. Nr. 9/2022,
+ * Artikel 6 Z 1), as the instruction it is (26.12.2026). The first was read
+ * as nothing, the second as the end of the instruction before it.
+ */
+function mistypedInstructions(xml: string): string {
+  const instruction = (inner: string): string | null =>
+    (INSTRUCTION_LINE_RE.test(plainText(inner)) ? `<absatz typ="novao1">${inner}</absatz>` : null)
+  return mapHeadings(xml, ({ typ, inner }) => (DIVISION_TYPES.has(typ) ? instruction(inner) : null))
+    .replace(/<liste>\s*<aufzaehlung\b[^>]*>\s*<listelem>((?:(?!<\/?(?:listelem|liste)\b)[\s\S])*)<\/listelem>\s*<\/aufzaehlung>\s*<\/liste>/g, (list: string, inner: string) => instruction(inner) ?? list)
+}
+
+// ---------------------------------------------------------------------------
+
+/**
+ * The Landesgesetzblatt cut at its own Artikel, each part as the federal
+ * parser reads it; the first part is what stands before them, or the whole.
+ *
+ * Per Artikel, not per document: a package can enact a law in Artikel I and
+ * amend another in Artikel II (16087, 16099, 16022 read one to two units of
+ * a whole new law while the gate was the document).
+ */
+function lgblByArticle(xml: string): string[] {
+  const words = closedUpWords(mistypedInstructions(withoutSignature(withoutPageFrame(xml))))
+  const headings = joinedTitles(restoreLostSigns(notesOnHeadings(otherArtHeadings(ownArticles(paragraphHeadings(words))))))
+  return atArticles(headings).map((part) => (amends(part) ? part : enacted(part)))
+}
+
+/** Cut before each Artikel `ownArticles` marked. */
+const atArticles = (xml: string): string[] => xml.split(/(?=<ueberschrift typ="g1"[^>]*>\s*(?:<[^>]+>\s*)*Artikel\b)/)
 
 /** The Kundmachung's units, from the Landesgesetzblatt's RIS XML. */
 export function lgblUnits(xml: string): LawUnit[] {
-  // Per Artikel, not per document: a package can enact a law in Artikel I
-  // and amend another in Artikel II (16087, 16099, 16022 read one to two
-  // units of a whole new law while the gate was the document).
-  // Split at the Artikel only: the Landesgesetzblatt types its divisions
-  // („1. Teil", „2. Abschnitt") as `art` too (LGBl. Nr. 64/2021). Salzburg
-  // types the Artikel itself as `g1` — unsplit, a new law in Artikel I read
-  // as two instructions of Artikel II (LGBl. Nr. 95/2022, 112/2021).
-  // „(Verfassungsbestimmung)" under an Artikel is set as a § heading, and
-  // the reader took it for the Artikel's name: every such Artikel of a
-  // package became one group of that name (LGBl. Nr. 76/2025, Artikel 1 and
-  // 4, 23.10.2026). A note on the Artikel, not a name; the PDF side has none.
-  // Tirol sets a §'s number and its title as two headings („§ 1" |
-  // „Geltungsbereich", LGBl. Nr. 39/2026, 23.10.2026) and every § read as
-  // nothing; joined, they are the „§ 1<br />Geltungsbereich" the other Länder write.
-  const parts = restoreLostSigns(withoutSignature(withoutPageFrame(xml)))
-    .replace(/<ueberschrift typ="para"[^>]*>\s*\((?:Verfassungsbestimmung|Grundsatzbestimmung)\)\s*<\/ueberschrift>/g, '')
-    .replace(/<ueberschrift typ="para"([^>]*)>\s*(§\s*\d+[a-z]*)\.?\s*<\/ueberschrift>\s*<ueberschrift typ="para"[^>]*>(?!\s*§)((?:(?!<\/ueberschrift>)[\s\S])*?)<\/ueberschrift>/g, '<ueberschrift typ="para"$1>$2<br />$3</ueberschrift>')
-    .split(/(?=<ueberschrift typ="(?:art|g1)"[^>]*>\s*(?:<[^>]+>\s*)*Artikel\b)/)
-  const doc = parts.map((part) => /<absatz typ="novao[12]"/.test(part)
-    ? part
-    : part
-        .replace(PARA_HEAD_RE, (_m, attrs: string, sym: string, title: string | undefined, gap: string, typ: string, absAttrs: string) =>
-          `<ueberschrift typ="para"${attrs}>${title ?? ''}</ueberschrift>${gap}<absatz typ="${typ}"${absAttrs}><gldsym>${sym.endsWith('.') ? sym : `${sym}.`}</gldsym>`)
-        // A new law's divisions („1. Abschnitt Allgemeine Bestimmungen")
-        // would name the Artikel — the parser takes the first heading after
-        // it for its title — and the PDF side drops them (`draftPdfLaw`).
-        .replace(DIVISION_HEAD_RE, ''))
-    .join('')
-  return parseLawUnitsFromRis(doc
-    .replace(/<ueberschrift typ="art"/g, '<ueberschrift typ="g1"')
-    // A sub-instruction („2.2. Im Abs 2 lautet …", Salzburg) is part of its
-    // instruction: as plain text it joins it, as the PDF side reads it.
-    // Of any depth and form (19.11.2026, `SUB_INSTRUCTION`): „15.1.1.",
-    // „26a.1.", „18.1a.", „2.1 Abs", „19.1.Nach" opened a unit of their own.
-    .replace(new RegExp(String.raw`<absatz typ="novao[12]"([^>]*)>(\s*(?:<[^>]+>\s*)*${SUB_INSTRUCTION})`, 'g'), '<absatz typ="abs"$1>$2')
-    // RIS writes „&" as an element (`Land<amp />Forst`). The shared reader
-    // keeps it too since 22.10.2026 (`risXml.ts`); this pass is older and
-    // harmless twice.
-    .replace(/<amp\s*\/>/g, '&'))
+  return parseLawUnitsFromRis(lgblByArticle(xml).join('')).map((unit) => ({ ...unit, text: unit.text.trim() }))
 }
