@@ -146,7 +146,7 @@ const DAY_MS = 86_400_000
  * claimed another draft's, and nothing on the Land's pages contradicts a
  * wrong find. A second round of the same Verordnung then keeps the
  * Landesgesetzblatt for one of its two drafts, and the other says „keine
- * Kundmachung gefunden", the weaker claim (`docs/decisions/laender.md`).
+ * Kundmachung gefunden", the weaker claim.
  */
 const ONE_DRAFT_PER_LGBL: readonly LandCode[] = ['ooe']
 

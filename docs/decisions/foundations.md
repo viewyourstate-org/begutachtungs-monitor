@@ -89,14 +89,19 @@ Land is read from: the head of its file in `server/utils/laender/`.
   the exclusion is meant for search engines and AI bots, and allowed the
   monitor to fetch the documents (auf Anfrage, 11.12.2026) on that one
   condition, which keeps a version it has replaced from spreading.
-  - The reader takes the URL from the list as last read (`sources.ts`),
-    never from a stored one, and a draft gone from the list is gone here
-    too. The list is at most half an hour old, up to three and a half hours
-    for a visitor served while it is renewed; within that window a URL the
-    Land has just unlinked can still be fetched once.
+  - A draft's page takes its documents' URLs from the project's page, at
+    most half an hour old and never served older (`fetchVbgProject`). Nothing
+    fetches a document by a URL of the held list, which serves the project
+    pages up to a day old.
+  - For a draft that only the page of running Begutachtungen has, the URLs
+    come from that list as last read (`sources.ts`), never from a stored one,
+    and a draft gone from there without a project page is gone here too. That
+    list is at most half an hour old, up to three and a half hours for a
+    visitor served while it is renewed; within that window a URL the Land has
+    just unlinked can still be fetched once.
   - It binds the scripts too (maintainer): `corpus:eu-laender` fetches a
-    document only when the list fetched in the same run links it. So will a
-    reader of the page per Gesetzesvorhaben.
+    document only when the draft's own answer, fetched in the same run, links
+    it, never from a list or from an earlier run's answer.
   - Whether the content may be reused the answer leaves open.
 - **The archive job obeys `robots.txt`, whatever a reader may do**
   (maintainer; `deploy/bin/laender-archive.mjs`). It is a robot beyond

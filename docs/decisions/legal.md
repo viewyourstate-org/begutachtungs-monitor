@@ -77,9 +77,19 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   (`server/utils/laender/statements.ts`, which every Land's reader goes
   through). A Land tells who wrote a Stellungnahme in two more places:
   - **The file's address.** Kärnten, Burgenland and Vorarlberg name the file
-    after the submitter. A row „Ohne Namen" links the file only where its
-    address is a number or an id (Salzburg, Wien, Oberösterreich, Tirol's
-    open data); else it leads to the Land's page and says „Beim Land".
+    after the submitter, and the files of Oberösterreich's
+    Verordnungsentwürfe carry a name in words too. A row „Ohne Namen", and
+    one whose name leaves out a word of the Land's text (a person was cut off
+    it), links the file only where its address is a number or an id
+    (Salzburg, Wien, Oberösterreich's Landtag, Tirol's open data); else it
+    leads to the Land's page and says „Beim Land".
+  - **A named organisation's file can say more than its row,** for it can
+    name the person who wrote for it. In Vorarlberg the row links the file
+    only where every word of the file's name stands in the printed one
+    (`saysMore` in `vbgVorhaben.ts`). Not in Burgenland: its whole archive
+    was read for it, and the file names differ from the rows by abbreviations
+    and file numbers alone, so the check would take 575 links away and
+    protect nobody.
   - **A document's title.** Steiermark and Tirol file Stellungnahmen among
     the draft's documents, told apart by the title alone, and the word is
     often mistyped (`STATEMENT_WORD_RE`). In Steiermark a file therefore
@@ -112,6 +122,16 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   in `ORG_ALLOWLIST`. A word that makes a part a department (`SUBJECT_RE`) is
   never itself a reason to print. What counts as a name (`FULL_NAME`) and as
   a function (`FUNCTIONS`) is written once and read in every position.
+- **A person who writes for an organisation, with nothing between the two,
+  is not named; the organisation is** (maintainer; `writtenFor`): „<Vorname
+  Nachname> für WKO Steiermark", „Bgm. <Vorname Nachname> Gemeinde
+  Musterdorf". The organisation is printed only in its plainest form
+  (`PLAIN_BODY_RE`), and only where the words say for whom somebody writes;
+  in every other case the row is a person's. Tried: printing whatever stood
+  behind the writer. That printed a second person („… für WKO Steiermark und
+  <Vorname Nachname>"), a cause („für Kinderschutz") or half a name. The
+  price: an organisation whose own name opens like a person's („Team Zukunft
+  c/o Verein …") is hidden until it stands in `ORG_ALLOWLIST`.
 - **An office beside a bare name is a person** (maintainer), in whatever
   order the two stand: „Landesvolksanwältin <Vorname Nachname>" is withheld,
   while „Landesumweltanwalt Tirol" is the office and is named. Only the word
@@ -124,7 +144,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   persons and law firms under a lawyer's name. `P` hides a name, `I` alone
   publishes nothing, and `ORG_ALLOWLIST` outranks the flag: it is a person's
   statement that a name is an organisation whose staff registered privately.
-- **What no rule recognises** (25.12.2026; made-up shapes, no row of list 142
+- **What no rule recognises** (26.12.2026; made-up shapes, no row of list 142
   has one):
   - a surname alone before a dash („<Nachname> - <Verein …>") or behind an
     organisation, since organisations write their short name there
@@ -132,7 +152,14 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   - a surname alone behind a department („Sektion Bildung <Nachname>");
   - a surname and a first name as two bare comma parts behind an organisation
     („<Verein>, <Nachname>, <Vorname>"), which read like a list of places;
-  - a name in lower case behind a function.
+  - a name in lower case behind a function;
+  - a bare name with nothing before it and no „für" („<Vorname Nachname> WKO
+    Steiermark"), which „Aktion Beispiel Österreich" is too, and a surname
+    alone before „für";
+  - a name behind a function no rule knows („Obfraustv."), or before one
+    („<Vorname Nachname> Obfrau des Vereins …");
+  - an organisation whose last word is a surname („Verein Beispiel"), which
+    is printed like any other.
 - **A change to `privacy.ts` is validated by a corpus comparison, not by
   tests.** Tests alone have missed real leaks.
   1. Classify every list-142 row with HEAD's `privacy.ts` (a copy in the

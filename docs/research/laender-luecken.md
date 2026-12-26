@@ -16,7 +16,7 @@ Gesetzesentwürfe (seit 26.12.2026) liest der Monitor nicht mehr
 
 | Was | Oberösterreich | Salzburg | Wien | Kärnten | Tirol |
 |---|---|---|---|---|---|
-| Abgeschlossene Entwürfe | seit 2020 (Gesetze) | seit 2004 | höchstens 1 Jahr | seit 2021 | keine; die Liste hält einen Entwurf nur Wochen |
+| Abgeschlossene Entwürfe | Gesetze seit 2020, Verordnungen seit 2017 | seit 2004 | höchstens 1 Jahr | seit 2021 | keine; die Liste hält einen Entwurf nur Wochen |
 | Textgegenüberstellung | 73 von 90 Gesetzesentwürfen | 151 von 357 Gesetzesentwürfen seit Mitte 2014 | in der Entwurfs-PDF | 121 von 138 Entwürfen; rechts stehen die Anweisungen der Novelle, nicht die neue Fassung | bei 10 Entwürfen |
 | Allgemeiner Teil der Erläuterungen | 89 von 90 | 119 von 120 (ab 2018) | ja | ja (2 geprüft) | ja (2 geprüft) |
 | Begründung am geänderten § | 88 % | 65 % | ja | nicht gemessen | nicht gemessen |
@@ -85,15 +85,12 @@ der Bund seine Begutachtungsentwürfe schon hat.
 
 ### 5. Verordnungen (Oberösterreich)
 
-Oberösterreichs Register nennt bei Verordnungsentwürfen kein Beginndatum
-und nichts danach; der Landtag ist nicht befasst. Ohne Datum lässt sich die
-Kundmachung nicht entscheiden (der eine Fund der Titelsuche — ein Entwurf
-von 2020 gegen ein Landesgesetzblatt von 2024 — wird nicht verglichen).
-Stand 26.12.2026: Aus dem Archiv seit 2017 findet die Titelsuche für 112 der
-134 Entwürfe mit Frist das Landesgesetzblatt; es wird gezeigt, aber weiter
-nicht verglichen.
-
-Was im Archiv sonst fehlt (gelesen am 26.12.2026):
+Oberösterreich nennt bei Verordnungsentwürfen kein Beginndatum und nichts
+danach; der Landtag ist nicht befasst. Die abgeschlossenen stehen seit 2017 in
+einem Archiv, das der Monitor seit 26.12.2026 liest. Für 112 der 134 Entwürfe
+mit Frist findet die Suche über den Titel das Landesgesetzblatt; der Monitor
+zeigt es, vergleicht die Texte aber nicht. Was im Archiv fehlt (gelesen am
+26.12.2026):
 
 - **14 der 148 Entwürfe nennen auch keine Frist** (2017 und 2018). Sie stehen
   in keinem Zeitraum, und nach ihrem Landesgesetzblatt kann der Monitor nicht

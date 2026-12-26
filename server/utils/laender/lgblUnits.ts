@@ -261,7 +261,9 @@ const holdsText = (xml: string): boolean => risPlainText(xml.replace(HEADING_RE,
  * above it runs two, the one that takes out the signature and the one that
  * tells the law's own Artikel from a quoted one. A § or an Artikel only where
  * text stands under it („§ 12 entfällt" has none to read), a § only before
- * the first instruction, behind which it is quoted.
+ * the first instruction, behind which it is quoted. Not a witness by the
+ * instructions' numbers: the Länder themselves leave some out (Salzburg
+ * LGBl. Nr. 61/2024, Z 38 to 40).
  */
 export function namedInHeadings(xml: string): { article: string | null; paragraphs: string[] }[] {
   return atArticles(markOwnArticles(withoutSignature(xml))).flatMap((part) => {

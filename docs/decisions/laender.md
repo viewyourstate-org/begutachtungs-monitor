@@ -4,7 +4,7 @@ paths:
   - "server/api/laender/**"
   - "app/components/land/**"
   - "app/utils/{landLaw,landReasons,landUnchecked,landWithheld}.ts"
-  - "shared/utils/{laender,laenderCoverage,closedSources,landRecent,pageNumbers}.ts"
+  - "shared/utils/{laender,laenderCoverage,closedSources,landRecent,landUnreadEntries,pageNumbers}.ts"
   - "scripts/harness/land*.ts"
 ---
 
@@ -41,7 +41,9 @@ How a reader works: its header in `server/utils/laender/`. All areas:
   whole, although the Verordnungsentwürfe stand under CC BY 4.0; and
   `outOfScope` beside rows, which every caller reads as „no rows".
 - **A sentence about all nine Länder leaves out by name each Land it is not
-  true of** (`laenderReadDe`, `EXCEPT_CLOSED_DE`, `laenderListedDe`).
+  true of** (`laenderReadDe`, `EXCEPT_CLOSED_DE`, `laenderListedDe`). What
+  says of a Land that it has none asks `landsNotWhole`, never `state` alone:
+  a Land can be read while its archive or single pages of it are not.
 - **What was read of a closed Land leaves every store and every harness too**
   (`isClosedLandKey`, `isLandDraftClosed`). A store keeps a draft's fact until
   a new reading replaces it, and of a closed Land none comes; a harness leaves
@@ -114,7 +116,8 @@ Begründungen".
 ## What a Landesgesetzblatt changed
 
 At the heads of `landKonsLaws.ts`, `landLawChanges.ts` and
-`landLawChangesService.ts`.
+`landLawChangesService.ts`. How a Landesgesetzblatt itself is read:
+`lgblUnits.ts`, `lgblText.ts`, `lgblSignature.ts`.
 
 ## Land by Land
 
@@ -139,7 +142,9 @@ Its drafts are read by an exception, and only while their Begutachtung runs:
 
 ### Oberösterreich
 
-Its committee's report carries the law text: `LAND_COMMITTEE_TEXT` in
+Its Verordnungsentwürfe and their archive: `ooeVerordnungen.ts`; their
+Landesgesetzblatt: `ONE_DRAFT_PER_LGBL` in `lgblSearch.ts`. Its committee's
+report carries the law text: `LAND_COMMITTEE_TEXT` in
 `shared/utils/laender.ts`.
 
 ### Steiermark
@@ -154,7 +159,9 @@ What is read once the Land agrees: the head of `tirol.ts`.
 
 ### Vorarlberg
 
-The condition its documents are fetched under: `foundations.md`.
+Its pages per Gesetzesvorhaben: `vbgVorhaben.ts`; how they are asked and
+held: `sources.ts`. The condition its documents are fetched under:
+`foundations.md`.
 
 ### Wien
 

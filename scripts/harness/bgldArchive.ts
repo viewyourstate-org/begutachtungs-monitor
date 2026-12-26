@@ -49,9 +49,10 @@
  *    replaced (`--texts`): each replacement holds 0.69–0.90 of the draft's
  *    five-word runs, the number the Land names at most 0.22.
  *  - Entwurf → Landesgesetzblatt (`--details`, then `landStations.ts
- *    --server`), the drafts whose PDF is on disk: 121 of 205 pairs compared,
- *    72 without a § read in the Landesgesetzblatt, 12 without one on the
- *    draft's side; the draft's signature shown as struck in 64 units.
+ *    --server`), the drafts whose PDF is on disk: 205 of 205 pairs compared;
+ *    units 2,844: 1,084 unchanged, 1,296 changed, 289 new, 175 gone. Two
+ *    random samples of 20 pairs, read by eye against both documents: in the
+ *    first four with a false mark, two of them cured since; in the second two.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'

@@ -174,7 +174,10 @@ beschlossenen Text als PDF.
   aus. Dass der Monitor die Dokumente trotzdem lesen darf, und unter welcher
   Bedingung, hat das Land am 11.12.2026 beantwortet
   (`docs/decisions/foundations.md`). Der Archivlauf hält sich an die Datei und
-  ruft dort nichts mehr ab.
+  ruft dort nichts mehr ab. Dieselbe Fassung schließt auch die Liste der
+  Gesetzesvorhaben (`/laufende-gesetzesvorhaben`) und die Seiten der einzelnen
+  Vorhaben (`/-/…`) nicht aus (26.12.2026, an der gespeicherten Datei geprüft:
+  `tests/fixtures/robots/vorarlberg-2026-12-05.txt`).
 
 ### Impressen zur Weiterverwendung (gelesen 05.12.2026)
 

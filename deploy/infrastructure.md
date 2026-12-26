@@ -11,7 +11,7 @@ is [README.md](README.md).
 | Server | netcup ([customercontrolpanel.de](https://www.customercontrolpanel.de)) | VPS pico G11s 12M, Nuremberg (DE) | €1.85/month (incl. 20% AT VAT), 12-month term |
 | E-mail | INWX | a mailbox: `kontakt@gesetzgebungsmonitor.at` (since 25.12.2026); the former domain's address is a forwarding ("Mail Easy") | the forwarding €0.29/month, 12-month term; the mailbox: INWX panel |
 | TLS | Let's Encrypt via Caddy | auto-issued, auto-renewed | free |
-| Uptime monitoring | GitHub Actions (`.github/workflows/uptime.yml`) | probes `/` from GitHub's runners, by the schedule twice an hour and in practice about three times a day ("Timing" under "Uptime: current state" below), for HTTP 200 + keyword "Begutachtung", then the data canary: `/bund/entwuerfe/XXVIII/8` must still name the Österreichischer Rechtsanwaltskammertag among its Stellungnahmen — the silent failure where every submitter degrades to "Privatperson". On failure opens one issue labelled `downtime` and @mentions the handle in the repository variable `ALERT_MENTION` (fallback: the repository owner, which notifies nobody when that is an organisation) — GitHub mails it —, closes it on recovery. Three further canaries open issues of their own: `land-quelle` where a Land's source cannot be read (one issue per Land), `eu-quelle` where the Commission's portal or the register of the European Citizens' Initiative cannot, `volksbegehren-wortlaut` where the reader refused a Volksbegehren's demand in its Beilage. No account, no server component | free (public repo) |
+| Uptime monitoring | GitHub Actions (`.github/workflows/uptime.yml`) | probes `/` from GitHub's runners, by the schedule twice an hour and in practice about three times a day ("Timing" under "Uptime: current state" below), for HTTP 200 + keyword "Begutachtung", then the data canary: `/bund/entwuerfe/XXVIII/8` must still name the Österreichischer Rechtsanwaltskammertag among its Stellungnahmen — the silent failure where every submitter degrades to "Privatperson". On failure opens one issue labelled `downtime` and @mentions the handle in the repository variable `ALERT_MENTION` (fallback: the repository owner, which notifies nobody when that is an organisation) — GitHub mails it —, closes it on recovery. Three further canaries open issues of their own: `land-quelle` where a Land's source cannot be read (one issue per Land; its closed drafts, asked once a day, as an issue „<land>-archiv"), `eu-quelle` where the Commission's portal or the register of the European Citizens' Initiative cannot, `volksbegehren-wortlaut` where the reader refused a Volksbegehren's demand in its Beilage. No account, no server component | free (public repo) |
 | **Total** | | | **≈ €41/year**, plus the present domain and its mailbox |
 
 Both providers are EU-owned — INWX (Berlin, DE); netcup (Karlsruhe, DE,
@@ -125,8 +125,8 @@ bootstrap.sh, because their unit files live in git
 - **`begutachtungs-monitor-laender-archive.timer`** — daily 05:40 UTC, keeps
   the app's `/api/laender?status=all` as one gzipped file a day and every
   document it names, except those the Land keeps in an archive of its own
-  (Oberösterreich's closed Verordnungsentwürfe), fetched once and stored by hash, in
-  `/var/lib/begutachtungs-monitor/laender/`. Several Länder take their drafts
+  (Oberösterreich's closed Verordnungsentwürfe), fetched once and stored by
+  hash, in `/var/lib/begutachtungs-monitor/laender/`. Several Länder take their drafts
   offline after the Frist or the Beschluss; this is the copy that outlives
   them. Started 02.11.2026, no planned end; `deploy/bin/laender-archive.mjs`
   has the layout and the reasoning.

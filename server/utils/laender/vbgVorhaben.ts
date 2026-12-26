@@ -28,6 +28,10 @@
  *
  * A PROJECT WITHOUT A DRAFT, from a Selbstständiger Antrag, had no
  * Begutachtung: it is read and brings no row.
+ *
+ * REJECTED: the Stellungnahmen by the folder they lie in, since the Land
+ * files some in the draft's folder and some in another; a file on disk for
+ * the list, since a cold read takes a minute.
  */
 import type { LandConsultation, LandDocument, LandLandtag, LandLawOfDraft, LandProcedureStep, LandStatement } from '#shared/types'
 import { todayIso } from '#shared/utils/format'

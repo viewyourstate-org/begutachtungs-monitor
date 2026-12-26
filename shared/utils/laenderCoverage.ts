@@ -39,8 +39,9 @@ const LAND_LIST_GAP_DE: Readonly<Partial<Record<LandCode, string | readonly stri
     gapDe('outOfScope', 'Verordnungsentwürfe aus Vorarlberg. Das Veröffentlichungsportal, auf dem Vorarlberg einige Verordnungsentwürfe vier Wochen lang zeigen muss, liest der Monitor nicht.'),
   ],
   ktn: gapDe('notPublished', 'das Datum der Gesetzesentwürfe, deren Begutachtung in Kärnten seit 2022 zu Ende ging. Ein solcher Entwurf ohne Regierungsvorlage steht in keinem Zeitraum.'),
-  // 26.12.2026: 14 of the archive's 148 Verordnungsentwürfe, 13 of 2017 and one of 2018
-  // (docs/decisions/laender.md).
+  // 26.12.2026: 14 of the archive's 148 Verordnungsentwürfe, 13 of 2017 and one of 2018. No day
+  // is guessed from the archive's year: it is the year the Land filed the draft under, and a
+  // Frist of November 2024 stands under 2025.
   ooe: gapDe('notPublished', 'Beginn und Frist einiger Verordnungsentwürfe aus Oberösterreich aus den Jahren 2017 und 2018. Ein solcher Entwurf steht in keinem Zeitraum.'),
   t: gapDe('outOfScope', 'ältere Gesetzesentwürfe aus Tirol. Ein Tiroler Gesetzesentwurf steht einige Wochen auf der Website des Landes Tirol, danach nur in der Landtagsevidenz. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.'),
   w: gapDe('notPublished', 'ältere Entwürfe. Wien nimmt einen Entwurf mit dem Beschluss vom Netz, spätestens nach einem Jahr.'),

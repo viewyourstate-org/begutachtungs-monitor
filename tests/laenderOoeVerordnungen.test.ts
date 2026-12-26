@@ -1,7 +1,7 @@
 /**
  * Oberösterreich's Verordnungsentwürfe, the running list and the archive
  * (`ooeVerordnungen.ts`), on the pages served on 26.12.2026, cut down to the
- * entries the cases need. The whole archive: docs/decisions/laender.md.
+ * entries the cases need.
  */
 import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'

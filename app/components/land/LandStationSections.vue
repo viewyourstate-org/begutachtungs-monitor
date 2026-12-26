@@ -161,7 +161,7 @@ const kundmachung = computed(() => props.view.lgbl?.kundmachung ?? null)
 const lgblAtLand = computed(() => kundmachung.value?.from === 'land')
 /* RIS did not answer: what only it could say is „gerade nicht abrufbar", never the Land's gap. */
 const risUnread = computed(() => props.lgblSearch === 'nicht-abrufbar')
-/* Where the days stand that the Land's page of the draft does not give (`docs/decisions/laender.md`, Vorarlberg). */
+/* Where the days stand that the Land's page of the draft does not give (Vorarlberg): the row links there, for a day one click away is no gap (`docs/decisions/ui.md`, „What exists elsewhere is a row of the facts frame, not a gap sentence"). */
 const landtagRecord = computed(() => {
   const { landtag }: LandAddresses = LAND_ADDRESSES[props.land]
   return landtag ?? null
@@ -530,7 +530,9 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
 
   <!-- One Begutachtung, several laws (Vorarlberg, 26.12.2026): the page
        follows the first, and each other stands here with how far it came.
-       No station of the rail (`docs/decisions/ui.md`). -->
+       No station of the rail, where a second „Im Landesgesetzblatt" would
+       read as a step after the first; and last, since it tells a way of its
+       own from the Vorlage on. -->
   <DetailSection v-for="l in further" :id="l.id" :key="l.id" :heading="LAND_GAP_ROWS_DE.furtherLaw">
     <div>
       <FactList :facts="FURTHER_LAW_ROWS">

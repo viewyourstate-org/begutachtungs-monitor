@@ -376,7 +376,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   // abgeschlossene Gesetzesvorhaben" (vorarlberg.at/laufende-gesetzesvorhaben), with the draft,
   // „Externe Stellungnahmen", Regierungsvorlage, Gesetzesbeschluss and Landesgesetzblatt. Read
   // since 26.12.2026 (`vbgVorhaben.ts`); the counts below are that day's 35 pages, 30 with a
-  // Begutachtung (`docs/decisions/laender.md`).
+  // Begutachtung.
   vbg: {
     // datenlage-pruefung.md, „Erhebung 04.12.2026" 3: Raumplanungsgesetz § 6 Abs. 5–6 and
     // Gesetz über Naturschutz und Landschaftsentwicklung § 46a Abs. 2 require drafts of

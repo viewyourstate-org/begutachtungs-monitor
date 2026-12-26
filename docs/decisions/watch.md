@@ -45,8 +45,10 @@ by** is what would tell us in production:
 - *Uptime* (`uptime.yml`) asks the start page; the Stellungnahmen canary
   (`/bund/entwuerfe/XXVIII/8` names the Rechtsanwaltskammertag); each Land's
   `state` in `/api/laender`, which is `ok` whenever its `current()` read did
-  not throw; the two EU lists, for `initiatives: null` only; and the Wortlaut
-  of every Volksbegehren of the running period.
+  not throw, and once a day the same of `all()` with the single pages that did
+  not read (`unreadEntries`; when, and how late a break shows: the workflow's
+  head); the two EU lists, for `initiatives: null` only; and the Wortlaut of
+  every Volksbegehren of the running period.
 - *Drift* (`annex-drift.yml`, weekly) holds the Bund's annexes against a
   baseline. Its cache hides a document changed after its first fetch.
 - *Calibration* (`route-calibration.yml`, weekly): the motion matcher, running
@@ -94,7 +96,8 @@ by** is what would tell us in production:
 | `burgenland.ts` `parseBgldPage`, `niederoesterreich.ts` `parseNoeList` | One entry in a new form beside readable ones is skipped | – |
 | `burgenland.ts` `OUTCOME_RE` | A line on the outcome that names neither Beschluss nor LGBl leaves the draft to the title search | By hand: `pnpm harness:bgld-archive` |
 | `oberoesterreich.ts` | Changed section ids on the Landtag's page empty the Stellungnahmen and the steps | – |
-| `salzburg.ts` register and grouping | The register's refusal is swallowed in `current()`; an annex titled anew („… - Anlage/TGÜ") becomes a draft of its own | – |
+| `ooeVerordnungen.ts` | A file overwritten by a draft no page lists any more is shown as the older draft's; a revised version whose „Hinweis" is worded anew stands as a draft of its own | – |
+| `salzburg.ts` grouping | An annex titled anew („… - Anlage/TGÜ") becomes a draft of its own | – |
 | `steiermark.ts` `STATEMENT_WORD_RE`, `OFFICIAL_RE` | A changed scheme of labels miscounts Stellungnahmen (no submitter's title is shown: an unknown label is „Weitere Beilage"); without `datEvaluation` running drafts turn `fristUnknown` | – |
 | `stmkLandtag.ts` `LAW_TEXT_RE` | The Beilage „Gesetzestext" renamed: the step loses its link, and the text the Landtag passed drops out of the comparison | – |
 | `tirol.ts` Verordnungen (data.gv.at) | A renamed keyword or office shortens the list | – |
