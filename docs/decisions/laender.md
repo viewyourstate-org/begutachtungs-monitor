@@ -990,7 +990,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   the page: it still leaves out, as before, the tables of contents and the
   division headings of a new law.
 - **What of a Landesgesetzblatt was not read is named, by its own headings**
-  (26.12.2026, `namedInHeadings`, `lgblText`). The §§ and Artikel its
+  (26.12.2026, `namedInHeadings`, `lgblReading`). The §§ and Artikel its
   headings name are read off RIS's XML apart from the reader's rules and held
   against what was read; missing ones stand first in the fold („Nicht lesbar:
   Artikel I § 28. …") and over every comparison with the Landesgesetzblatt,

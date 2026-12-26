@@ -35,7 +35,7 @@ import { createSlots } from '../upstream/slots'
 import { upstreamText } from '../upstream/fetch'
 import { fetchLgblIndex, lgblRecord, type LgblRecord } from './lgblIndex'
 import { landLawsOfLgbl } from './landKonsLaws'
-import { lgblText } from './lgblText'
+import { lgblReading } from './lgblText'
 import { fetchLandPage, landJoins } from './sources'
 import { ooeBeilagePdf } from './oberoesterreich'
 import { pdfPages, TEXT_POLICY } from './texts/read'
@@ -207,10 +207,13 @@ export async function readLandLaws(gp: string, window: { from: string; to: strin
  * One law's page
  * ------------------------------------------------------------------ */
 
-/** The law text as promulgated, from RIS's XML (`lgblText`), and what of it was not read — held a week, a failed read nowhere. */
+/** The law text as promulgated, from RIS's XML (`lgblReading`), and what of it was not read — held a week, a failed read nowhere. */
 const landLawText = defineCachedFunction(
-  async (xmlUrl: string) => lgblText(await upstreamText(xmlUrl, TEXT_POLICY)),
-  // -3 since 26.12.2026: `lgblText`, with the §§, Artikel and quoted headings the reader before it left out.
+  async (xmlUrl: string) => {
+    const { text, unread } = lgblReading(await upstreamText(xmlUrl, TEXT_POLICY))
+    return { text, unread }
+  },
+  // -3 since 26.12.2026: `lgblReading`, with the §§, Artikel and quoted headings the reader before it left out.
   { name: 'land-law-text-3', base: DERIVED_CACHE, getKey: storageKeyOf, maxAge: SETTLED_TTL_S, swr: false },
 )
 

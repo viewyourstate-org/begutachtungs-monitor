@@ -10,8 +10,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import type { LawUnit } from '../../lawtext/lawUnits'
 import { UpstreamRefusedError, upstreamBytes, upstreamText, type UpstreamPolicy } from '../../upstream/fetch'
 import { landDraftUnits } from '../landLawDiff'
-import { lgblText } from '../lgblText'
-import { lgblUnits } from '../lgblUnits'
+import { lgblReading } from '../lgblText'
 import { isStmkDocumentUrl, stmkDocumentBytes } from '../steiermark'
 import { documentLinkParts } from '../session'
 import { STATEMENT_WORD_RE } from '../statements'
@@ -36,7 +35,7 @@ export interface ReadText {
   document?: LandTextDocument
   /** Pages with text a reader cut after the text's end (`withoutCertification`): said as the pages not read (`droppedPages`). */
   droppedPages?: number
-  /** What a Landesgesetzblatt's own headings name and `units` lack (`lgblText`); absent where nothing is. */
+  /** What a Landesgesetzblatt's own headings name and `units` lack (`lgblReading`); absent where nothing is. */
   unread?: LandLawUnread[]
   /** Every page is a scan's text recognition, which the reader does not compare (`plenumSource`): the gap names the scan. */
   scanned?: true
@@ -349,8 +348,8 @@ export async function readPdf(url: string, pagesOf: PagesReader = pdfPages): Pro
 export async function readLgbl(xmlUrl: string | null): Promise<ReadText> {
   if (!xmlUrl) return { units: null, text: '' }
   const xml = await upstreamText(xmlUrl, TEXT_POLICY)
-  const { unread } = lgblText(xml)
-  return { units: lgblUnits(xml), text: xml.replace(/<[^>]+>/g, ' '), ...(unread.length ? { unread } : {}) }
+  const { units, unread } = lgblReading(xml)
+  return { units, text: xml.replace(/<[^>]+>/g, ' '), ...(unread.length ? { unread } : {}) }
 }
 
 export function pdfSource(label: string, url: string, publisher: string, pagesOf?: PagesReader): TextSource {

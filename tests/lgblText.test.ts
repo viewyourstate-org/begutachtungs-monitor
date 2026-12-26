@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lgblText } from '../server/utils/laender/lgblText'
+import { lgblReading } from '../server/utils/laender/lgblText'
 
 /**
  * The text a law's own page prints (`lgblText.ts`), and the parts it names
@@ -10,7 +10,7 @@ const abs = (text: string, typ = 'abs') => `<absatz typ="${typ}">${text}</absatz
 const enacting = abs('Der Landtag hat beschlossen:', 'promkleinlsatz')
 const changes = abs('Das Erste Gesetz, LGBl. Nr. 1/2020, wird wie folgt geändert:', 'promkleinlsatz')
 const doc = (...xml: string[]) => `<abschnitt>${xml.join('')}</abschnitt>`
-const print = (...xml: string[]) => lgblText(doc(...xml)).text
+const print = (...xml: string[]) => lgblReading(doc(...xml)).text
 
 describe('the text of the law', () => {
   it('prints an Artikel without a § or an instruction under its number and title', () => {
@@ -18,6 +18,29 @@ describe('the text of the law', () => {
       { article: 'Artikel I', units: [{ id: 'Z1', heading: null, text: '§ 5 entfällt.' }] },
       { article: 'Artikel II – Inkrafttreten', units: [{ id: null, heading: null, text: 'Dieses Gesetz tritt am 1. Jänner 2027 in Kraft.' }] },
     ])
+  })
+
+  it('numbers the instruction under an Artikel whose clause stands above it, as a comparison does (Kärnten LGBl. Nr. 52/2025)', () => {
+    const { units, text } = lgblReading(doc(changes, head('g1', 'Artikel I'), abs('§ 5 entfällt.', 'novao1'), head('g1', 'Artikel II'), abs('In Kraft.')))
+    expect(units.map((u) => u.id)).toEqual(['Z1'])
+    expect(text).toEqual([
+      { article: 'Artikel I', units: [{ id: 'Z1', heading: null, text: '§ 5 entfällt.' }] },
+      { article: 'Artikel II', units: [{ id: null, heading: null, text: 'In Kraft.' }] },
+    ])
+  })
+
+  it('keeps each instruction\'s text to itself where two read alike', () => {
+    const text = print(changes, abs('1. Im § 5 wird geändert:', 'novao1'), abs('1.1. Abs. 3 entfällt.', 'novao2'), abs('2. Abs. 3 entfällt.', 'novao1'), abs('2a. Abs. 3 entfällt.', 'novao1'))
+    expect(text[0]!.units).toEqual([
+      { id: 'Z1', heading: null, text: 'Im § 5 wird geändert: 1.1. Abs. 3 entfällt.' },
+      { id: 'Z2', heading: null, text: 'Abs. 3 entfällt.' },
+      { id: 'Z2a', heading: null, text: 'Abs. 3 entfällt.' },
+    ])
+  })
+
+  it('prints every instruction where the count starts anew (Burgenland LGBl. Nr. 92/2020)', () => {
+    const units = print(changes, abs('1. § 5 entfällt.', 'novao1'), abs('2. § 6 entfällt.', 'novao1'), abs('1. § 7 entfällt.', 'novao1'))[0]!.units
+    expect(units.map((u) => [u.id, u.text])).toEqual([['Z1', '§ 5 entfällt.'], ['Z2', '§ 6 entfällt.'], ['Z1#dup', '§ 7 entfällt.']])
   })
 
   it('prints a law of one sentence, without the line that enacts it', () => {
@@ -49,6 +72,7 @@ describe('the text of the law', () => {
     ['a division\'s heading with the note on it', '1. Vor § 5 wird eingefügt:', head('g1', '„2. Abschnitt') + head('para', '(Verfassungsbestimmung)“'), 'Vor § 5 wird eingefügt: "2. Abschnitt (Verfassungsbestimmung)"'],
     ['a line of the table of contents', '1. Im Inhaltsverzeichnis lautet der Eintrag zu § 5:', '<inhaltsvz typ="eintrag">„§ 5 Verfahren“</inhaltsvz>', 'Im Inhaltsverzeichnis lautet der Eintrag zu § 5: "§ 5 Verfahren"'],
     ['the law\'s title', '1. Der Titel lautet:', head('titel', '„Zweites Gesetz“'), 'Der Titel lautet: "Zweites Gesetz"'],
+    ['a §\'s heading, its marks off as a comparison takes them', '1. Nach § 5 wird eingefügt:', head('para', '„§ 5a<br />Neues“') + abs('Erstens.'), 'Nach § 5 wird eingefügt: § 5a Neues Erstens.'],
     ['a § whose number RIS sets apart (Wien)', '1. Nach § 5 wird eingefügt:', abs('<gldsym>„§ 5a.</gldsym> Neu.“'), 'Nach § 5 wird eingefügt: "§ 5a. Neu."'],
   ])('prints what an instruction quotes: %s', (_what, instruction, quoted, text) => {
     expect(print(changes, abs(instruction, 'novao1'), quoted, abs('2. § 6 entfällt.', 'novao2'))[0]!.units.map((u) => u.text)).toEqual([text, '§ 6 entfällt.'])
@@ -63,21 +87,21 @@ describe('what of it was not read', () => {
   const lost = (n: number) => `<ueberschrift typ="erll">§ ${n}. Titel<br />Untertitel</ueberschrift>`
 
   it('is nothing where every § and every Artikel is there', () => {
-    expect(lgblText(doc(head('g1', 'Artikel I'), enacting, head('para', '§ 1<br />Ziele'), abs('Erstens.'), head('g1', 'Artikel II'), abs('In Kraft.'))).unread).toEqual([])
+    expect(lgblReading(doc(head('g1', 'Artikel I'), enacting, head('para', '§ 1<br />Ziele'), abs('Erstens.'), head('g1', 'Artikel II'), abs('In Kraft.'))).unread).toEqual([])
   })
 
   it('names a § by its number, and by its Artikel', () => {
-    expect(lgblText(doc(enacting, head('para', '§ 1<br />Ziele'), abs('Erstens.'), lost(2), abs('Zweitens.'))).unread).toEqual([{ article: null, id: '§2' }])
-    expect(lgblText(doc(head('g1', 'Artikel I'), abs('Erstens.'), head('g1', 'Artikel II'), head('para', '§ 1<br />Ziele'), abs('Erstens.'), lost(2), abs('Zweitens.'))).unread).toEqual([{ article: 'Artikel II', id: '§2' }])
+    expect(lgblReading(doc(enacting, head('para', '§ 1<br />Ziele'), abs('Erstens.'), lost(2), abs('Zweitens.'))).unread).toEqual([{ article: null, id: '§2' }])
+    expect(lgblReading(doc(head('g1', 'Artikel I'), abs('Erstens.'), head('g1', 'Artikel II'), head('para', '§ 1<br />Ziele'), abs('Erstens.'), lost(2), abs('Zweitens.'))).unread).toEqual([{ article: 'Artikel II', id: '§2' }])
   })
 
   it('names a § and an Artikel whose text stands in an element the parser does not know', () => {
-    const unread = (below: string) => lgblText(doc(head('g1', 'Artikel I'), head('para', '§ 1<br />Ziele'), abs('Erstens.'), head('para', '§ 2<br />Karte'), below, head('g1', 'Artikel II'), below)).unread
+    const unread = (below: string) => lgblReading(doc(head('g1', 'Artikel I'), head('para', '§ 1<br />Ziele'), abs('Erstens.'), head('para', '§ 2<br />Karte'), below, head('g1', 'Artikel II'), below)).unread
     expect(unread('<neu>Zweitens.</neu>')).toEqual([{ article: 'Artikel I', id: '§2' }, { article: 'Artikel II', id: null }])
     expect(unread('')).toEqual([])
   })
 
   it('names no § a Novelle quotes', () => {
-    expect(lgblText(doc(changes, abs('1. Nach § 5 werden eingefügt:', 'novao1'), head('para', '„§ 5a<br />Neu'), abs('Erstens.'), head('para', '§ 5b<br />Neuer'), abs('Zweitens.“'))).unread).toEqual([])
+    expect(lgblReading(doc(changes, abs('1. Nach § 5 werden eingefügt:', 'novao1'), head('para', '„§ 5a<br />Neu'), abs('Erstens.'), head('para', '§ 5b<br />Neuer'), abs('Zweitens.“'))).unread).toEqual([])
   })
 })

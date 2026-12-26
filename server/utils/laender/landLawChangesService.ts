@@ -40,8 +40,7 @@ import {
   shiftedRecord,
   type LandKonsVersion,
 } from './landLawChanges'
-import { lgblText } from './lgblText'
-import { lgblUnits } from './lgblUnits'
+import { lgblReading } from './lgblText'
 import { TEXT_POLICY } from './texts/read'
 
 const MAX_PARAGRAPHS = 150
@@ -103,8 +102,7 @@ export async function compareLandLawChanges(land: LandCode, nr: string, lgblXmlU
   if (byKey.size > MAX_PARAGRAPHS) return off(gapDe('outOfScope', `ein Vergleich für ein Landesgesetzblatt, das mehr als ${MAX_PARAGRAPHS} Paragraphen ändert.`))
 
   const laws = [...new Set(versions.map((v) => v.law))]
-  const lgbl = lgblUnits(lgblXml)
-  const { unread } = lgblText(lgblXml)
+  const { units: lgbl, unread } = lgblReading(lgblXml)
   const instructions = lgblInstructedParagraphs(lgbl)
   const lawKeys = instructionLawsOf(versions, lgbl, lgblXml)
   const renumbered = lgblRenumbered(lgbl)

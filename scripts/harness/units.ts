@@ -62,8 +62,8 @@
  *     engine's input) and whole (`parseLawUnitsFromRis`, the bgbl station);
  *   · RIS Begut XML of the drafts, the same two ways (the Lesefassung, the
  *     annex and the me station);
- *   · Landesgesetzblatt XML, per Artikel, raw — production's `lgblUnits`
- *     (`laender/landLawDiff.ts`) prepares it first, so this is the reader's
+ *   · Landesgesetzblatt XML, per Artikel, raw — production's `lgblBlocks`
+ *     (`laender/lgblUnits.ts`) prepares it first, so this is the reader's
  *     robustness, not the Land page;
  *   · Parliament's law-text HTML (ME, RV, Ausschuss, Beschluss), whole
  *     (`parseLawUnits`, every Parliament station);

@@ -3,15 +3,17 @@
  *
  * PURE MODULE — the XML comes in as text.
  *
- * The federal reader does the reading (`parseLawUnitsFromRis`). What stands
- * here rewrites, before it, what the Länder set otherwise in their
+ * The federal reader does the reading (`parseRisXml`, `segmentUnits`). What
+ * stands here rewrites, before it, what the Länder set otherwise in their
  * Landesgesetzblatt than the Bund in its Bundesgesetzblatt, one named pass
- * per habit; `lgblByArticle` is their order. NOT in the federal parser: there
+ * per habit; `lgblBlocks` is their order. NOT in the federal parser: there
  * RIS types „I. TEIL" of a Verordnung as the Länder type their Artikel, and
  * read as one it renamed 105 units of federal drafts (245 cached RIS
  * documents, 22.10.2026, `scripts/corpus/artMapping.ts`).
  */
-import { parseLawUnitsFromRis, type LawUnit } from '../lawtext/lawUnits'
+import { segmentUnits, type LawUnit, type TextBlock } from '../lawtext/lawUnits'
+import { parseRisXml } from '../lawtext/risXml'
+import { leadingArticleKey } from '../text/designation'
 import { withoutSignature } from './lgblSignature'
 import { openQuotes, risPlainText } from './lgblXml'
 import { raisedPowers } from './raisedPowers'
@@ -36,9 +38,6 @@ function mapHeadings(xml: string, change: (heading: Heading) => string | null): 
     change({ typ, attrs, inner, text: risPlainText(inner), at, below: xml.slice(at + element.length, at + element.length + 200) }) ?? element)
 }
 
-/** Without the running head and foot RIS prints on every page: they stand between the law and its Anlagen. The parser drops them as well. */
-export const withoutPageFrame = (xml: string): string => xml.replace(/<(kzinhalt|fzinhalt)\b[^>]*>[\s\S]*?<\/\1>/g, '')
-
 // ---------------------------------------------------------------------------
 // Headings: which is a §'s, which an Artikel's
 // ---------------------------------------------------------------------------
@@ -55,16 +54,8 @@ function paragraphHeadings(xml: string): string {
     (typ !== 'para' && /^[„"]?\s*§\s*\d/.test(text) ? `<ueberschrift typ="para"${attrs}>${inner}</ueberschrift>` : null))
 }
 
-const ARTICLE_RE = /^Artikel\s+(\d+|[IVXLC]+)(?![\p{L}\d])/u
-
-/** „Artikel 12", „Artikel XII" → 12; null for „Artikel 62a", which follows no count. */
-function articleCount(text: string): number | null {
-  const number = ARTICLE_RE.exec(text)?.[1]
-  if (!number) return null
-  if (/^\d/.test(number)) return Number(number)
-  const values = [...number].map((digit) => ({ I: 1, V: 5, X: 10, L: 50, C: 100 })[digit]!)
-  return values.reduce((sum, value, i) => sum + (value < (values[i + 1] ?? 0) ? -value : value), 0)
-}
+/** „Artikel II" of the heading „Artikel II Änderung des …": what an Artikel is told by. */
+export const articleDesignation = (heading: string): string | null => /^Artikel\s+(?:\d+|[IVXLC]+)[a-z]?(?![\p{L}\d])/u.exec(heading)?.[0] ?? null
 
 /** The types RIS gives an Artikel's heading, and a division's: which one it is, its text says. */
 const DIVISION_TYPES: ReadonlySet<string> = new Set(['art', 'g1', 'g1min', 'g2'])
@@ -78,14 +69,14 @@ const DIVISION_TYPES: ReadonlySet<string> = new Set(['art', 'g1', 'g1min', 'g2']
  * last Artikel and a number that does not continue the count: RIS loses a
  * closing mark often enough that the open quotation alone took real ones.
  */
-export function ownArticles(xml: string): string {
-  let last: number | null = null
+function markOwnArticles(xml: string): string {
+  let last: string | null = null
   let lastAt = 0
   return mapHeadings(xml, ({ typ, attrs, inner, text, at }) => {
     if (!DIVISION_TYPES.has(typ) || !/^Artikel\b/.test(text)) return null
-    const count = articleCount(text)
-    if (last !== null && count !== last + 1 && openQuotes(xml.slice(lastAt, at)) > 0) return `<ueberschrift typ="para"${attrs}>${inner}</ueberschrift>`
-    last = count
+    const number = leadingArticleKey(text)
+    if (last !== null && Number(number) !== Number(last) + 1 && openQuotes(xml.slice(lastAt, at)) > 0) return `<ueberschrift typ="para"${attrs}>${inner}</ueberschrift>`
+    last = number
     lastAt = at
     return `<ueberschrift typ="g1"${attrs}>${inner}</ueberschrift>`
   })
@@ -244,23 +235,23 @@ function mistypedInstructions(xml: string): string {
 // ---------------------------------------------------------------------------
 
 /**
- * The Landesgesetzblatt cut at its own Artikel, each part as the federal
- * parser reads it; the first part is what stands before them, or the whole.
+ * The Landesgesetzblatt as the federal parser's blocks.
  *
- * Per Artikel, not per document: a package can enact a law in Artikel I and
- * amend another in Artikel II (16087, 16099, 16022 read one to two units of
- * a whole new law while the gate was the document).
+ * What is a new law is decided per Artikel, not per document: a package can
+ * enact a law in Artikel I and amend another in Artikel II (16087, 16099,
+ * 16022 read one to two units of a whole new law while the gate was the
+ * document).
  */
-export function lgblByArticle(xml: string): string[] {
-  const words = raisedPowers(closedUpWords(mistypedInstructions(withoutSignature(withoutPageFrame(xml)))))
-  const headings = joinedTitles(restoreLostSigns(notesOnHeadings(otherArtHeadings(ownArticles(paragraphHeadings(words))))))
-  return atArticles(headings).map((part) => {
+export function lgblBlocks(xml: string): TextBlock[] {
+  const words = raisedPowers(closedUpWords(mistypedInstructions(withoutSignature(xml))))
+  const headings = joinedTitles(restoreLostSigns(notesOnHeadings(otherArtHeadings(markOwnArticles(paragraphHeadings(words))))))
+  return parseRisXml(atArticles(headings).map((part) => {
     const from = amendsFrom(part)
     return enacted(part.slice(0, from)) + part.slice(from)
-  })
+  }).join(''))
 }
 
-/** Cut before each Artikel `ownArticles` marked. */
+/** Cut before each Artikel `markOwnArticles` marked. */
 const atArticles = (xml: string): string[] => xml.split(/(?=<ueberschrift typ="g1"[^>]*>\s*(?:<[^>]+>\s*)*Artikel\b)/)
 
 /** Whether anything but headings stands in it, in an element of whatever name. */
@@ -268,14 +259,14 @@ const holdsText = (xml: string): boolean => risPlainText(xml.replace(HEADING_RE,
 
 /**
  * What the headings of a Landesgesetzblatt name, read off RIS's XML as it
- * comes, with none of the passes above but the one that tells its own
- * Artikel from a quoted one: the witness `lgblText` holds the reading
- * against. A § or an Artikel only where text stands under it („§ 12
- * entfällt" has none to read), a § only before the first instruction, behind
- * which it is quoted.
+ * comes: the witness `lgblReading` holds the reading against. Of the passes
+ * above it runs two, the one that takes out the signature and the one that
+ * tells the law's own Artikel from a quoted one. A § or an Artikel only where
+ * text stands under it („§ 12 entfällt" has none to read), a § only before
+ * the first instruction, behind which it is quoted.
  */
 export function namedInHeadings(xml: string): { article: string | null; paragraphs: string[] }[] {
-  return atArticles(ownArticles(withoutSignature(withoutPageFrame(xml)))).flatMap((part) => {
+  return atArticles(markOwnArticles(withoutSignature(xml))).flatMap((part) => {
     const instruction = part.search(INSTRUCTION_RE)
     const headings = [...part.matchAll(HEADING_RE)].map((m) => ({ lines: m[3]!.split(LINE_BREAK_RE).map(risPlainText), at: m.index }))
     const numbered = headings.flatMap(({ lines, at }) => {
@@ -283,12 +274,13 @@ export function namedInHeadings(xml: string): { article: string | null; paragrap
       return number && (instruction < 0 || at < instruction) ? [{ id: `§${number}`, at }] : []
     })
     const paragraphs = numbered.filter(({ at }, i) => holdsText(part.slice(at, numbered[i + 1]?.at))).map(({ id }) => id)
-    const article = /^Artikel\s+[\dIVXLC]+[a-z]?/.exec(headings[0]?.lines[0] ?? '')?.[0] ?? null
+    const article = articleDesignation(headings[0]?.lines[0] ?? '')
     return paragraphs.length || (article && holdsText(part)) ? [{ article, paragraphs }] : []
   })
 }
 
+/** Its units: of the whole document, since a clause can stand above „Artikel I" and open the instruction under it (Kärnten LGBl. Nr. 52/2025). */
+export const unitsOfLgbl = (blocks: readonly TextBlock[]): LawUnit[] => segmentUnits(blocks).map((unit) => ({ ...unit, text: unit.text.trim() }))
+
 /** The Kundmachung's units, from the Landesgesetzblatt's RIS XML. */
-export function lgblUnits(xml: string): LawUnit[] {
-  return parseLawUnitsFromRis(lgblByArticle(xml).join('')).map((unit) => ({ ...unit, text: unit.text.trim() }))
-}
+export const lgblUnits = (xml: string): LawUnit[] => unitsOfLgbl(lgblBlocks(xml))
