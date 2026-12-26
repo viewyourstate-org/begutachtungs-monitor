@@ -106,8 +106,9 @@ usePageSeo({
 
 const contact = useContact()
 const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
-/* The Länder whose own pages name who sent a Stellungnahme, as far as they are read (`LAND_DRAFTS_CLOSED`). */
-const STATEMENT_LANDS: readonly LandCode[] = ['bgld', 'ktn', 'sbg', 't', 'w']
+/* The Länder whose own pages name who sent a Stellungnahme, as far as they are read (`LAND_DRAFTS_CLOSED`).
+   Tirol's stand at its Verordnungsentwürfe, which come from data.gv.at: the sentence names that source by itself. */
+const STATEMENT_LANDS: readonly LandCode[] = ['bgld', 'ktn', 'sbg', 'w']
 const statementLands = listDe(STATEMENT_LANDS.filter((land) => !LAND_DRAFTS_CLOSED.includes(land)).map((land) => LAND_NAME[land]))
 /* The Landtage whose pages are read and hold names: three for the drafts'
    way through the Landtag (Salzburg's its documents), and those whose
@@ -467,7 +468,8 @@ const landtageRead = listDe(LAND_CODES
           class="link-inline"
         >parlament.gv.at</ExternalLink>), von den Seiten der Länder
         {{ statementLands }}, der Landtage
-        {{ landtageRead }} und vom Portal „Ihre Meinung zählt“
+        {{ landtageRead }}, vom Datenportal data.gv.at (Verordnungsentwürfe
+        aus Tirol) und vom Portal „Ihre Meinung zählt“
         der Europäischen Kommission; die Adressen stehen unter
         <NuxtLink to="/quellen" class="link-inline">Quellen und Lizenzen</NuxtLink>.
       </p>
@@ -509,7 +511,7 @@ const landtageRead = listDe(LAND_CODES
 
     <ProseSection id="version" heading="Stand">
       <p>
-        25. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
+        26. Dezember 2026. Ändert sich etwas an der Verarbeitung, wird diese
         Erklärung vorher angepasst.
       </p>
     </ProseSection>

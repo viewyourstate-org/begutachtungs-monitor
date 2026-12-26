@@ -255,9 +255,13 @@ holds, and the other areas: `docs/decisions.md`.
   Gesetzesentwürfe on `www.tirol.gv.at`, for whose reuse the Land's terms
   demand an application beforehand, until the Land agrees (maintainer,
   26.12.2026). That list had been left on two days earlier until the Land
-  was asked, since switching it off empties Tirol of its running drafts; a
-  source whose terms demand consent first is no exception to a rule that
-  says so. Tirol's Verordnungsentwürfe come from data.gv.at under CC BY 4.0
+  was asked, since switching it off empties Tirol of its running drafts.
+  **One exception** (maintainer, 26.12.2026): the Land Niederösterreich's
+  drafts on `www.noe.gv.at` go on being read, though its Impressum demands a
+  written permission without exception. It has been asked since the beginning
+  of December and told that the monitor reads the page, and has not
+  objected; Tirol had not been asked when its list was closed. `/quellen`
+  says so. It is decided anew if no answer comes. Tirol's Verordnungsentwürfe come from data.gv.at under CC BY 4.0
   and go on (`laender.md`, „A Land whose Gesetzesentwürfe alone are not
   read"). Oberösterreich's
   Landtagsinformationssystem and Salzburg's Landtag PDFs on

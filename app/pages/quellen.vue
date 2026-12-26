@@ -340,8 +340,9 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
         Schritte im Landtag samt den Abstimmungen, wo die Quelle sie nennt,
         von den Initiativanträgen
         {{ landtageDe(LAND_ANTRAEGE_READ) }}
-        Titel, Nummer, Daten, Stand, Ausschuss und die Klubs, die sie
-        eingebracht haben, und die Namen der Organisationen, die Stellung genommen haben, in Oberösterreich auch
+        Titel, Nummer, Daten, Stand, Ausschuss und, wo das Register sie nennt,
+        die Klubs, die sie eingebracht haben, und die Namen der Organisationen,
+        die Stellung genommen haben, in Oberösterreich auch
         die Kurzinformation des Landes. Aus Entwurf, Erläuterungen,
         Textgegenüberstellung, Vorlage, Ausschussbericht und dem Text, den
         der Landtag beschlossen hat, zeigt er Stellen im Wortlaut, jeweils
@@ -384,8 +385,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             <ExternalLink :href="OOE.terms" class="link-inline">Nutzungsbedingungen des Landes</ExternalLink>
             stehen Informationen, Daten und Dokumente auf
             <ExternalLink :href="OOE.land.href" class="link-inline">{{ OOE.land.label }}</ExternalLink>
-            kostenlos zur Weiterverwendung bereit, mit Quellenangabe und
-            soweit bei der einzelnen Information nichts anderes festgelegt
+            kostenlos zur Weiterverwendung bereit, mit Quellenangabe, unter
+            Wahrung der Rechte Dritter und soweit bei der einzelnen Information nichts anderes festgelegt
             ist. Auf dieselben Bedingungen verlinken auch die Seiten im
             <ExternalLink :href="OOE.landtag.href" class="link-inline">{{ OOE.landtag.label }}</ExternalLink>.
           </dd>
@@ -471,6 +472,9 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
               (<ExternalLink :href="land.href" class="link-inline">{{ land.label }}</ExternalLink><template v-if="land.also">
                 und
                 <ExternalLink :href="land.also.href" class="link-inline">{{ land.also.label }}</ExternalLink></template>)</template>.
+            Das Land Niederösterreich verlangt für die Weiterverwendung eine
+            schriftliche Genehmigung. Der Monitor hat im Dezember 2026 darum
+            gebeten, eine Antwort steht aus.
             <GapNotes :notes="LAND_DRAFTS_MISSING_GAPS_DE" />
           </dd>
         </div>

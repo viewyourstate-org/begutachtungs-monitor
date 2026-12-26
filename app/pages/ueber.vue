@@ -73,7 +73,7 @@ const contact = useContact()
       <p>
         Alle Daten stammen aus amtlichen Quellen: vom Parlament, aus dem
         Rechtsinformationssystem des Bundes, von den Seiten einiger Landtage
-        und {{ laenderReadDe('gen') }}, aus EUR-Lex und von der Europäischen Kommission.
+        und {{ laenderReadDe('gen') }}, vom Datenportal data.gv.at, aus EUR-Lex und von der Europäischen Kommission.
         Der Monitor ruft sie bei Bedarf ab und hält sie kurz im
         Zwischenspeicher; eine eigene Datenbank gibt es nicht. Was sonst auf
         dem Server liegt, steht in der
