@@ -1,689 +1,886 @@
 # Upstream APIs: Parliament, RIS and the EU Cellar
 
 How the official interfaces behave: endpoints, field maps and the traps that
-return a wrong answer without an error. Everything here was measured live;
-each figure carries the day it was measured. None of the interfaces needs a
-key. Rules that follow from these findings are in `docs/decisions.md`; the
-code that reads each interface is named where it matters.
+return a wrong answer without an error. A date says when something was
+measured or read; the interfaces change without notice. None of them needs a
+key.
 
-The section numbers are referenced from code comments. Keep them.
+What the monitor makes of the sources is in `docs/decisions/`; the readers
+are in `server/utils/{parliament,ris,eu,laender}/`. Code comments cite this
+file by heading, so rename a heading only together with them
+(`rg "api-exploration"`).
+
+Described elsewhere: the Commission's portal and the register of the European
+Citizens' Initiative (`docs/research/eu-zyklus.md`, 1.2 and 1.3), and the
+Länder's registers (`docs/research/landtagsregister.md`,
+`docs/research/laender-luecken.md`).
+
+## The traps every interface shares
+
+1. **An unknown filter key is ignored, not rejected.** A typo returns the
+   whole data set with HTTP 200, at Parliament and at RIS alike. Check the
+   count, and check every row against what was asked for.
+2. **An unknown filter value returns zero.** At Parliament zero can mean
+   „wrong list" or „wrong value" as well as „none".
+3. **A list can be cut off or incomplete without a sign.** Compare the rows
+   received with the total the answer names.
+
+A check that is meant to find nothing needs a control that is meant to find
+something: a zero in the control is the alarm.
 
 ---
 
-
-## 1. Parliament filter API
+## The filter lists of Parliament
 
 ```
-POST https://www.parlament.gv.at/Filter/api/filter/data/{listeId}
+POST https://www.parlament.gv.at/Filter/api/filter/data/{listId}?js=eval&showAll=true
 Content-Type: application/json
+
+{"GP_CODE":["XXVIII"],"AKTIV":["J"]}
 ```
 
-- **No auth, no cookies, CORS `access-control-allow-origin: *`** — usable directly from the browser.
-- **Body** = filter dimensions as `{"FELD":["wert",...]}`. Multiple keys are AND-combined, values within an array OR-combined. `{}` matches everything.
-- **Query params:** `pagesize=N`, `page=N` (1-based), `sortrnr=<header-rnr>`, `ascDesc=ASC|DESC`. `showAll=true` returns all matches in one response — **but only when `pagesize` is absent** (an explicit `pagesize` always wins). Default without either: 20 rows. `js=eval` is optional (identical response without it).
-- **Response:** `{pages, count, lastSync, header:[...], rows:[[...]]}`. Rows are **positional arrays**; column meaning comes from the `header` array (rnr N = array index N−1), indices differ per list.
-- **`lastSync` is not a freshness marker for the data you asked for.** Measured 18.09.2026: one global value, identical across lists 81, 142 and 101 *and* across GP XXVIII, XXV and XX — the 1995–1999 period reports the same timestamp as today's. It tracks when the search index last ran, was under a minute old when sampled, and stayed put over two minutes. It can therefore never read "old", whatever the state of a given dataset. Do not surface it as a Datenstand.
+- No login and no cookie; CORS is open (`*`).
+- **Body:** `{"FIELD":["value", …]}`. Several fields are combined with AND,
+  the values of one field with OR. `{}` matches everything.
+- **Parameters:** `pagesize`, `page` (from 1), `sortrnr` (a column number of
+  the header, from 1), `ascDesc=ASC|DESC`, `showAll`. `js=eval` changes
+  nothing.
+- **Answer:** `{pages, count, lastSync, header: […], rows: [[…]]}`. A row is
+  a positional array. What a column means stands only in `header`: `label`,
+  and for the filterable columns `feld_name`.
 
-### ⚠️ The two most dangerous properties
+| Trap | What happens |
+|---|---|
+| Columns differ per list | Index 6 is the ministry's code in list 81 and the title in list 101. Read with the wrong map, a comparison returns a clean zero. The positions the monitor reads are asserted against the header (`listHeaders.ts`) |
+| `showAll` counts by its presence | `showAll=false` returns everything too. `pagesize` wins over it. Without either come 20 rows and `count`, the cheap way to size a list |
+| **`showAll` stops at 100,000 rows** | No error and no mark. The `A` statements of GP XXVII name `count: 180709` and deliver 100,000 rows; 164/ME of GP XXVII has 106,183. Compare `count` with `rows.length`. Where only a total is needed, ask per item without `showAll` and read `count` |
+| No sort, no order | Paging without `sortrnr` can repeat or skip rows. List 81: `sortrnr=11&ascDesc=DESC` |
+| `lastSync` is no date of the data | One value for every list and every period: the last run of the search index, under a minute old when read (18.09.2026) |
+| Dates come twice | Read the sort columns (`Datesort`, `Fristsort`, `DATUM_SORT`), never the display text `dd.mm.yyyy` |
 
-1. **Unknown filter keys are silently ignored** — a typo returns the unfiltered full dataset, not an error. Always cross-check via `count` that the filter took effect.
-2. **Unknown filter values silently return `count=0`** — zero can mean "wrong list/wrong value", not "no data".
+**Finding a list.** Every list page of the website takes `?json=True` and
+answers with its own configuration:
+`/recherchieren/gegenstaende/ministerialentwuerfe?json=True` →
+`{bez:"ME_81", listeId:81}`. An item's record carries the ready-made query of
+its own lists (`content.statements.filter.data.definition`,
+`content.approvals.filter.data.definition`).
 
-Also: without `sortrnr` the order is not deterministic — paginating without sorting risks duplicates/gaps. On list 81 always `sortrnr=11&ascDesc=DESC`.
+**RSS and CSV are no change feed** (28.09.2026). Both run the same query:
 
-### List 81 — Ministerialentwürfe (THE Begutachtung list)
+- `GET /Filter/api/filter/rss/81?GP_CODE=XXVIII&SORTRNR=11&ASCDESC=DESC` (a
+  POST returns no items). An item has `title`, `description` (the citation),
+  a site-relative `link` and `pubDate`, the day of arrival in ISO. It has no
+  guid, no Frist, no `AKTIV` and no counts. List 142's RSS titles each item
+  with the submitter's name, private persons included: not for use here.
+- `POST /Filter/api/filter/csv/81?sortrnr=11&ascDesc=DESC` with the JSON body
+  (GET answers 405): UTF-8 with BOM, semicolons, one header row, the same
+  rows. `data/81?export=true` is the JSON as a download.
+- No ETag, `Last-Modified` or `Cache-Control` on any of them; a conditional
+  request gets a full 200. A moved Frist or a grown count shows only in a
+  comparison of two snapshots (`deploy/bin/list81-snapshot.sh`).
 
-Found via the SSR configuration of the website itself: `/recherchieren/gegenstaende/ministerialentwuerfe?json=True` → `{bez:"ME_81", listeId:81}`. This `?json=True` trick works on every list page of the website and is the way to discover further list IDs.
+**Limits.** None are documented. Sessions of about 40 requests ran without
+throttling; a 502 occurs now and then.
 
-**All currently open consultations** (on 2026-08-15: 8 of them):
+### List 81
+
+The Ministerialentwürfe, that is, the federal Begutachtungen. Filter keys in
+use: `GP_CODE`, `AKTIV` (`J`/`N`), `MIN` (`["BMJ"]`).
 
 ```bash
+# every open Begutachtung
 curl -s -X POST "https://www.parlament.gv.at/Filter/api/filter/data/81?js=eval&showAll=true&sortrnr=11&ascDesc=DESC" \
   -H "Content-Type: application/json" -d '{"AKTIV":["J"]}'
 ```
 
-`AKTIV` (J/N) is **computed server-side from the deadline** — no client-side date arithmetic needed.
-
-Confirmed filter keys: `GP_CODE` (e.g. `["XXVIII"]`), `AKTIV`, `MIN` (ministry short code, e.g. `["BMJ"]`). Presumably the complete set per header `feld_name`: additionally `ITYP`, `INR`, `DOKTYP` — untested on list 81; `ITYP` and `DOKTYP` are verified on list 101 (below, 14.11.2026).
-
-**Row format (18 elements, 0-based):**
-
-| Index | Content | Example (133/ME) |
+| Index | Content | Example |
 |---|---|---|
-| 0 | GP_CODE | `"XXVIII"` |
-| 1 | ITYP | `"ME"` |
-| 2 | INR | `133` |
-| 3 | Arrival (display) | `"03.08.2026"` |
-| 4 | Subject | … |
-| 5 | Citation | `"133/ME"` |
-| 6 | Ministry short code | `"BMF"` |
-| 7 | Detail path | `"/gegenstand/XXVIII/ME/133"` |
-| 8 | **Frist** (end of Begutachtung, display) | `"24.08.2026"` |
-| 9 | Doktyp | `"MEG"` |
-| 10 | Datesort (ISO) | — |
-| 11 | **AKTIV** | `"J"` / `"N"` |
-| 12 | "Engagement" (meaning unclear, 0 everywhere) | `0` |
-| 13 | **Statement count** | `450` (126/ME) |
-| 14 | Fristsort (`yyyymmdd`) | `20260824` |
-| 15 | sortinr | — |
-| 16 | Ministry (full name) | — |
-| 17 | wentry_id | — |
+| 0, 1, 2 | `GP_CODE`, `ITYP`, `INR` | `"XXVIII"`, `"ME"`, `133` |
+| 3 | Einlangen (display) | `"03.08.2026"` |
+| 4 | Betreff | |
+| 5 | citation | `"133/ME"` |
+| 6 | `MIN`, the ministry's code | `"BMF"` |
+| 7 | path of the item | `"/gegenstand/XXVIII/ME/133"` |
+| 8 | end of the Frist (display) | `"24.08.2026"` |
+| 9 | `DOKTYP` | `"MEG"` |
+| 10 | `Datesort`, Einlangen in ISO | |
+| 11 | `AKTIV`, computed by Parliament from the Frist | `"J"` |
+| 12 | „Engagement", 0 on every row, meaning unknown | `0` |
+| 13 | number of Stellungnahmen | `450` |
+| 14 | `Fristsort` | `20260824` |
+| 15, 16, 17 | sort number, ministry in full, entry id | |
 
-Always parse date fields from `Datesort`/`Fristsort`, never from the `dd.mm.yyyy` display strings.
+- **A draft several ministries send out together stands once per ministry.**
+  GP XXVII has 353 rows and 350 drafts (302, 266 and 114/ME are double).
+  `foldJointDraft` (`draftList.ts`) makes one of them.
+- The list holds 4,204 rows back to 05.01.1979 (August 2026). GP XIV and XV
+  are stubs, see „How far back the chain reaches".
 
-**⚠️ Lists do not share a column layout, and the collision is silent.** In list 81 the title is index **4** and index **6** is the ministry code; in list 101 index **6** is the title. Reading one list with the other's indices compares law titles against `BMJ`/`BMF` and returns a confident, clean zero — no error, no empty field, just a wrong answer that looks like a real one (`docs/research/begutachtung-uebersprungen.md` §2). Two habits that would have caught it: take titles from the detail JSON rather than the row where the cost allows, and give every matching pass a control that is *supposed* to produce hits — a zero in the control is the alarm.
+### List 142
 
-**History:** 4,204 MEs in total, back to GP XIV (oldest: 1/ME, arrived 1979-01-05). GP XXVIII: 132 MEs (as of 2026-08-15); front-runners by volume: 88/ME 707 SN, 44/ME 616, 32/ME 572, 126/ME 450.
-
-The list configuration names export formats `json`, `rss`, `csv`. **Measured 2026-09-28: none of them is a change feed.** All three run the same filter query as `data/{listId}`, serialised differently:
-
-- **RSS** — `GET /Filter/api/filter/rss/81?GP_CODE=XXVIII&SORTRNR=11&ASCDESC=DESC` (a POST returns 0 items). The filter dimensions apply as in the JSON (`AKTIV=J` → the open ones; a repeated key is an OR), and unknown keys are ignored silently, the same trap. An item carries `title`, `description` (the citation, „139/ME"), a site-relative `link` and `pubDate` — the Einlangen date at 00:00, in ISO rather than RFC 822. No guid, no Frist, no AKTIV, no counts.
-- **CSV** — `POST /Filter/api/filter/csv/81?sortrnr=11&ascDesc=DESC` with the JSON body (GET → 405): UTF-8 with BOM, semicolons, one header row of the column labels, the same rows as the JSON field for field. The website only offers it where a page config lists it; the endpoint answers regardless.
-- **`data/81?export=true`** is the JSON with an attachment header.
-- **No conditional requests anywhere:** no ETag, Last-Modified or Cache-Control on data, rss or csv, and `If-None-Match`/`If-Modified-Since` still return a full 200.
-
-So a new Begutachtung shows in the RSS as a new item — exactly what list 81 already shows — while a Frist change or statement growth needs the snapshot diff either way (`deploy/bin/list81-snapshot.sh`). The RSS of list 142 works too but titles each item with the submitter's name, private persons included — not for use here (GDPR: no name-level republication of private persons).
-
-### Detail JSON of an item
+The Stellungnahmen of every kind of item, addressed through the **parent**:
 
 ```bash
-curl -s "https://www.parlament.gv.at/gegenstand/XXVIII/ME/88?json=True"
-```
-
-Works on every `/gegenstand/{GP}/{ITYP}/{INR}` (also `?json=true`). Payload under `.content`:
-
-- **Nothing marks a draft as dead.** `content.vhg_fertig` (and `vhg_fertig_docs`, `process`, `approvalstate`) is `J` / identical on every ME sampled across GP XXVI–XXVIII, running Frist included (2026-09-08). A draft of an ended period can still get its Regierungsvorlage in the next one, linked in the old draft's own stage list (209, 326, 351, 352/ME of GP XXVII); the base rates are in `docs/decisions.md`, section 2.
-- **The Begutachtung deadline is NOT structured here** — it only exists as German prose in `.content.stages[].text` ("Ende der Begutachtungsfrist 08.04.2026"). Structured deadline ⇒ list 81 (index 8/14).
-- **Ministry:** `.content.names[]` with `funktext: "Übermittelt von"` (minister + `ltext` = ministry).
-- **Draft documents:** `.content.documents[]` — Kurzinformation, Begleitschreiben, Gesetzestext, Vorblatt/WFA, Erläuterungen, Textgegenüberstellung. **Gesetzestext and Erläuterungen exist as PDF and HTML**, the rest PDF only. Links are site-relative.
-- **Filing open or closed:** `.content.statementsstate` is `"1"` while the item takes Stellungnahmen and `"0"` afterwards — on a Ministerialentwurf while the Frist runs, on a Regierungsvorlage for the whole parliamentary procedure — through the Bundesrat's phase (list-101 status `4`) until the procedure ends (status `5`), as Parliament describes the window (parlament.gv.at, „Stellung nehmen zu Gesetzesinitiativen") and § 23b Abs. 1 GOG-NR provides (verified 2026-09-15: 132/ME with running Frist `"1"`, the six newest GP-XXVIII Vorlagen `"1"`, the enacted 2238 d.B. and the closed 95/ME `"0"`). `.content.statements.new` mirrors it as 1/0. No deadline is published for the Vorlage; the form closes with the end of the parliamentary procedure. The monitor shows the Vorlage's door from this flag (`enactment.filingOpen`), gated on the GP still running.
-- **Process history:** `.content.stages[]` — arrival → deadline end → transmission → "Regierungsvorlage (`<a href="/gegenstand/XXVIII/I/474">474 d.B.</a>`)". The RV link is an href inside HTML text (regex-parseable). It is a second, independent path for the ME→RV join, which today runs off the Regierungsvorlage's `preconst`. **But it only ever names a Regierungsvorlage:** on GP XXVIII, 96 of 132 drafts carry a forward pointer and all 96 point at an `I`, none at an `A`. A draft that resurfaces as an Initiativantrag has no forward link at all, and its Antrag does not mention it either — that path has to be recovered from the text (`scripts/corpus/meAntragJoin.ts`, `docs/research/begutachtung-uebersprungen.md` §4a).
-- **The Vorlage's Verlauf, phase by phase:** `.content.phase[]` — `{ name, stages[] }`, each stage `{ date: "dd.mm.yyyy", text, priority }`, the text HTML with links. After the Ausschuss: „Plenarberatungen NR" ends with „Beschluss im Nationalrat `<a …>48/BNR</a>`" and „Übermittlung des Beschlusses an den Bundesrat"; „Einlangen BR" with „Einlangen im Bundesrat (Frist: dd.mm.yyyy)" and „Mitwirkungsrecht des Bundesrates"; „Ausschussberatungen BR" with the Bundesrat committee's report; „Plenarberatungen BR" with „…: Antrag, keinen Einspruch zu erheben, `<b>angenommen</b>`" and „Beschluss im Bundesrat `<a …>48/BNR</a>`". Read by `findHouseDecisionDate`, `findBundesratArrival`, `findBundesratDecisionDate` (2026-10-03).
-- **A Gesetzesbeschluss that was not promulgated:** a further stage, in the observed case in „Plenarberatungen BR" after the Bundesrat's Beschluss: „Keine Kundmachung des Gesetzesbeschlusses aufgrund eines Formalfehlers sowie Einbringung eines neuen Antrages (416/A) (`<a …>615/GO</a>`)" (80 d.B., GP XXVIII, dated 2025-09-24; the named Antrag carries its own `bgbllinks`). Not every such case is recorded: XXVII/1435 d.B., decided in both chambers in June 2022 and never promulgated, has no stage after the Bundesrat's Beschluss. Read by `findNoPromulgation` (2026-10-03).
-- **Proposers with their club:** `.content.names[]` with `funktext: "Eingebracht von"` carries `frak_code` (`V`, `S`, `F`, `G`, `N`) on Anträge. Named proposers only — the "Kolleginnen und Kollegen" of the motion text are not enumerated, so any count is over the named ones.
-- **The movers of an Abänderungsantrag, by Klub:** the motion's own record `GET /gegenstand/<GP>/AA/<nr>?json=True` (`ityp` and `doktyp` „AA") carries `.content.names[]` with `funktext: "Eingebracht von"` and `frak_code`, as an Antrag does (XXVIII/AA/19: `V`, `S`, `N`). The Vorlage's Verlauf names the motion („`<a …/AA/19>AA-19</a>`") and its movers by person only. Over every Abänderungsantrag adopted in the deciding plenary session of a RV/RVS of GP XXVIII and XXVII (`findPlenaryAmendments`): 29 and 73 motions, every code of all 102 named by `CLUB_NAMES`; one adopted motion per Vorlage in all but one case (101 Vorlagen). Read by `amendmentMoverClubsOf` (2026-12-05). **Licence:** Parliament's page for the dataset Anträge (`/recherchieren/open-data/daten-und-lizenz/antraege/index.html`, read 2026-12-05): „Bei selbständigen Anträgen, unselbständigen Entschließungsanträgen, Abänderungsanträgen und selbständigen Anträgen von Ausschüssen sind die Ergebnislisten der Filter und der API als Open Data unter der Lizenz CC BY 4.0 zur Verwendung freigegeben"; the documents are free works; Stellungnahmen excluded, as everywhere.
-- **The Bundesrat's decision and its vote:** in „Plenarberatungen BR" a stage „980. Sitzung: Antrag, keinen Einspruch zu erheben, `<b>angenommen</b><br>`Dafür: ÖVP, SPÖ, NEOS, dagegen: FPÖ, GRÜNE" (XXVIII/I/129); „dagegen: -" is nobody. The vote stands as „Einstimmig", „Einhellig", „mehrstimmig" (with or without a remark „(dafür: V, F, G, tlw. A; …)") or „Namentliche Abstimmung (…)" instead. Over the RV/RVS records with that phase (137 of GP XXVIII, 440 of XXVII): a canonical decision on 137 and 423 — „keinen Einspruch zu erheben" on 137 and 422, „Zustimmung in Angelegenheiten des selbständigen Wirkungsbereiches der Länder" 12 and 29, „Zustimmung zu Verfassungsgesetzen bzw. -bestimmungen" 6 and 8, „Zustimmung zur Frist für die Erlassung der Ausführungsgesetze" 1 and 1, „Zustimmung zu erteilen" 0 and 2, a treaty's „keinen Einspruch zu erheben: Erfüllungsvorbehalt" beside the first. Every decision in the club shape on 84 and 172 records; in XXVII the line names „OF" (members of the Bundesrat without a Klub) on 162 of the 172, 166 times, always on one side only, in XXVIII never. Its letter code is „A": the „mehrstimmig" remarks put it where the club lines put „OF", and list 101 writes „OF" for the presenters of PET-BR 23, 24 and 40 whose `frak_code` is „A". „OF" stands in no Nationalrat vote: not in `content.vote.result[]` of any RV/RVS of GP XXVII/XXVIII, nor in any „Dafür: …" line of the cached Petitionen, Bürgerinitiativen and Volksbegehren of GP XXII–XXVIII and the Bundesrat's Petitionen. The word after „angenommen" changed from „Einhellig" (every Bundesrat sitting up to the 944th) to „Einstimmig" (from the 946th), never both in one sitting: one word renamed. Since 2026-12-05 both read as „einstimmig" where they stand alone, and „OF" as „Bundesräte ohne Klub" on its side: the row „Bundesrat" gains a vote phrase on 48 of the 137 records of GP XXVIII (60 decisions „einstimmig", none „ohne Klub"; every decision with a phrase on 84 → 132) and on 376 of the 423 of XXVII (242 decisions „einstimmig" on 214 records, 166 „ohne Klub" on 162; 10 → 383). Still without one: 5 decisions in XXVIII, 41 in XXVII („mehrstimmig", namentlich, a word with a remark such as „Einstimmig (dafür: V, tlw. S, F, G, A; dagegen: tlw. S)", XXVII/I/1847). Of the „keinen Einspruch" without a club list: XXVIII 48 „Einstimmig", 3 namentlich, 2 the club shape with a remark; XXVII 143 „Einhellig", 71 „Einstimmig", 36 „mehrstimmig", 1 namentlich. The 17 records without one: 16 „Fristablauf im Bundesrat" (10 after a rejected „keinen Einspruch"), one Einspruch. The members' own motions („Antrag der Bundesräte …, keinen Einspruch zu erheben (…/GO-BR/…)") and the „Unselbständige Entschließungsanträge" of the same phase name persons and are not the decision. Read by `findBundesratDecisions` (2026-12-05).
-- **The Parlamentskorrespondenz's articles:** `.content.correspondence[]` — `{ additional, title, date: "dd.mm.yyyy", url: "/aktuelles/pk/jahr_2021/pk1022#XXVII_I_01042" }`; the anchor is the article's section about this item. Each phase may carry its own `correspondence[]`, a subset of the item's (none outside it): Parliament's placing of the article at a step. Not placed by any phase: mostly the arrival's „Neu im …ausschuss", and summaries after the procedure („Ab Oktober in Kraft: …"). 43 % of the articles cover several items and the title can be about another (`docs/research/debatte-um-entwuerfe.md` §5.1). `additional` is `false` on every link in the caches (5,817 on 1,357 records of Vorlagen and Anträge, 4,228 on 1,227 Anliegen, 08.12.2026): its meaning cannot be read off the data, and it is not read. Over 744 Vorlagen and 183 Anträge with a Verlauf: 744 and 181 with articles, 4,238 articles, 3,304 placed by a phase; 34 and 3 steps with more than three. Licence: CC BY 4.0, text included (`…/daten-und-lizenz/parlamentskorrespondenz/`). Read by `assignArticles` (2026-12-08). **The article page** (`/aktuelles/pk/jahr_<y>/pk<nnnn>`, HTML, 57 KB on average over 59 articles, at most 90 KB): each item's anchor is an empty `<a id="XXVII_A_04095"></a>`; where its section has a heading, an `<h2>` follows directly (42 of 63 article links of 15 drafts of GP XXVII, 22.12.2026; none after the short „Neu im …ausschuss" notes or where the anchor stands in running text). The page carries itself once more as escaped JSON (`\u003Ca id=…`). That heading names this item where the title names the article's first (PK 790/2024: „Nationalrat: Verschärfung des Qualzuchtverbots …" over the section „Nach 32 Jahren: Neue rechtliche Grundlagen für MTD-Berufe" of 4095/A). Read by `articleSections.ts` (2026-12-22).
-- **The speeches of a debate:** a stage „Wortmeldungen in der Debatte" in „Plenarberatungen NR", „Plenarberatungen BR" or „Erste Lesung NR" carries `reden: { rendertype: "table", data: { header: [4 × { label, … }], rows: [[nameCell, kind, protocolRefs[], video]] } }`. Head „Name und Klub" (Nationalrat) or „Name und Fraktion" (Bundesrat). `nameCell` is HTML, `<a href="/person/5632" target="_blank">MMag. Dr. Agnes Totter, BEd (V)</a>`: club code in brackets, in the Bundesrat club and Land („(V/W)", Land codes B, K, N, O, S, St, T, V, W); titles may carry `<sup>` („Mag.<sup>a</sup>"); members of the government with their office abbreviated before the name (BM, StS, VK, BK; also PRRH and VA for the Rechnungshof's president and a Volksanwältin). `kind` (the „Wortmeldungsart") over 38,922 rows of 5,320 cached records of every kind (08.12.2026): Pro 24,667, Contra 10,329, Regierungsbank 1,698, Wortmeldung 1,143, tatsächliche Berichtigung 1,017, „Regierungsbank Staatssektretär" 41 (sic), Antragsteller 17, Erwiderung auf eine tatsächliche Berichtigung 6, „Regierungsbank ressortfremd" 2, empty 2. Every name cell links `/person/<n>`. `protocolRefs`: `{ gp_code, sitzung_id, fund_von, fund_bis, url: "/dokument/XXVII/NRSITZ/127/fnameorig_1438284.html#RU_253970", title }`, one on 38,364 rows, none on 480, two or three on 78; every table's references name one sitting (2,770 of 2,770). `video`: `{ url: "/aktuelles/mediathek/XXVII/NRSITZ/127?DEBATTE=5&TS=1634222533" }`, on 22,007 of the 38,922 rows (none in older periods). A phase can hold several tables: two sittings (193 d.B. XXVII), the budget by Untergliederung (495 d.B. XXVIII, sixteen). A table in „Ausschussberatungen NR" stands on 2 Anliegen and is no plenary debate. Beside the table the stage „N. Sitzung: Debatte" (Bundesrat) or „N. Sitzung des Nationalrates: Debatte" lists the debate's protocol pages (`fsth[]`, same shape as `protocolRefs`); on 1 of 720 cached Bundesrat plenary phases (630 d.B. XXVII) and 2 of the Nationalrat's (GP XX) only that, without a table. The sitting also stands in the neighbouring stage („Auf der Tagesordnung der `<a …/NRSITZ/127>`127. Sitzung des Nationalrates`</a>`"); in the Nationalrat that stage also links the agenda document („Auf der `<a href="/dokument/XXVII/NRSITZ/127/TO_05360204.html">`Tagesordnung`</a>` der …"), in the Bundesrat only the sitting's page. Several tables of one sitting (17 items in the caches, all budget laws, 15 to 17 tables each) all follow a stage with the same agenda link and differ only by protocol anchor and the video's `DEBATTE` number: the record does not say what each debate was about. Licences: the history page CC BY 4.0, the Stenographische Protokolle free works; the Mediathek's videos have no open licence (linked only). Read by `readDebates` (2026-12-08).
-- **`Gesetzestext` exists as HTML on every type** — ME, Antrag ("Gesetzestext (Arbeitsdokument ParlDion)") and Regierungsvorlage. Comparable across types, which is what makes a text join between them possible; Erläuterungen and Textgegenüberstellung differ in scope between the types and are not comparable.
-- **How the clubs voted:** `.content.vote` on a **Regierungsvorlage** — `result[]` with one entry per Klub (`text`, `infavor`, plus `fraction` = its mandates and a `color`), `infavor` at the top level for whether the vote carried, and `text`/`comment` as upstream's own prose. `null` until the third reading. Where upstream has no club record it ships `result: []` and a word in `text` instead („Namentliche Abstimmung", „mehrstimmig", „Einstimmig"; `code` then starts with `_`: `_namen`, `_mehr`, `_ein`). „Einstimmig" is quoted as the record's word since 2026-12-05 (`parseVote`); in the caches it stands on one Vorlage, XXVI/I/620 (comment „dafür: V, S, F, N, nicht anwesend J"), on none of GP XXVII (361 voted RV/RVS) or XXVIII (124), whose shape 2 is „Namentliche Abstimmung" on 1 and 2. Coverage, the two shapes and what the field does NOT say: List 101 below.
-
-- **Accountability gold mine:** `.content.statements.documents[]` (misleading key!) lists the **text evolution** right on the ME page: "Gesetzestext" → RV document, "Geändert im Ausschuss", "Geändert im Plenum". The diff chain for the accountability layer is delivered for free.
-- **Measured over GP XXVI–XXVIII** (651 Ministerialentwürfe, `pnpm corpus:stationen`, 17.09.2026), because the station selector reads exactly this list:
-  - **The three station titles above are the whole vocabulary** and stable across all three periods. Per period: 112/296/91 drafts carry an RV text, 40/80/40 an Ausschussfassung, 34/59/29 a Plenarfassung.
-  - **Every one of them is published as HTML** — 154 Ausschuss- and 122 Plenarfassungen, not a single PDF-only case. PDF-only is a property of the *draft's own* text in the older periods (77 of 353 in GP XXVII), never of the later stations, and never of the period as such: 276 of those 353 GP-XXVII drafts do offer HTML.
-  - **The list also carries documents that are not versions of the law text:** "Verhältnismäßigkeitsprüfung" (the EU assessment for regulated professions — 171/ME, 309/ME XXVII, 160/ME XXVI) and "Vertragstext" (a Staatsvertrag — 79/ME, 97/ME XXVI). Read as a station, a § parser turns an annex into paragraphs. Hence an exact-title whitelist, the same rule §1 already states for document names and shortinfo headings.
-  - **The draft's own text is titled freely too:** "Gesetzestext" (647×), plus "Gesetzestext (korrigierte Version)" and "(ursprüngliche Version)" on one draft that was corrected mid-Begutachtung (315/ME XXVII), and — the trap — "Gesetzestext, Vorblatt und Erläuterungen" as ONE document on three GP-XXVI drafts. Those three have no isolated law text; a prefix match would compare explanatory prose against law text.
-  - The Plenarfassung is filed under a `/BNR/` document path (Beschluss des Nationalrats), not under the Vorlage's `/I/` — irrelevant for reading it, but it means the URL prefix is not a reliable station signal either.
-- **Topics, Schlagworte, EuroVoc:** `.content.topics`, `.content.headwords` and `.content.eurovoc`, all three in one shape, `{ rendertype: "bubbles", data: { title: "", bubbles: [{ label, link }], pretext: null, subtitle: null } }` — 71/ME XXVI: `topics` one bubble `{ label: "Soziales", link: "/suche?thema=Soziales" }`, `headwords` „Sozialversicherung I. Allgemeine Sozialversicherung", `eurovoc` „soziale Sicherheit". The topics are policy fields (19 in use in GP XXVIII, 1 to 5 per draft, median 1); labels carry spaces and commas („Klima, Umwelt und Energie"). **A new draft arrives without the keys and is tagged days later** (measured 03.12.2026): 169/ME XXVIII, Einlangen 02.12., had no `topics` on 03.12.; a copy of 134/ME read on 17.09., Einlangen 15.09., had none. So a missing key means „not tagged yet", not „unread". How long the gap lasts differs from draft to draft, from a few days to more than 13; read on 23.12.2026 from the records of 167/ME to 175/ME XXVIII, one reading, so each figure is a bound: 175/ME (Einlangen 18.12.) was tagged within 5 days, 173/ME (14.12.) within 9 and 172/ME (10.12.) within 13, while 171/ME, of the same day as 172/ME, still had no `topics` after 13 days and 174/ME (17.12.) none after 6. The monitor reads `topics` only (`topicsOf`, `server/utils/parliament/topics.ts`), through the station map, which holds every draft's record already; `headwords` and `eurovoc` are left out, as terms too fine for a filter.
-- Detail pages are pre-generated/cached (`meta.generationTime`, observed ~2 days old) — fine for a nightly sync.
-
-### List 142 — Stellungnahmen
-
-Dimensioned via the **parent item** (`BEZUG_*`):
-
-```bash
-# All 707 Stellungnahmen for 88/ME:
 curl -s -X POST "https://www.parlament.gv.at/Filter/api/filter/data/142?js=eval&showAll=true" \
   -H "Content-Type: application/json" \
   -d '{"BEZUG_GP_CODE":["XXVIII"],"BEZUG_ITYP":["ME"],"BEZUG_INR":[88]}'
 ```
 
-- Without `BEZUG_INR`: all ME Stellungnahmen of the GP (XXVIII: 5,505). Completely unfiltered: 633,416 (all GPs, all types). Careful: `{"GP_CODE":["XXVIII"]}` is a **different** dimension (GP of the SN itself, all types, 8,513 rows) — not interchangeable with `BEZUG_*`. This is easy to get wrong in a way that still returns plausible data: mixing `GP_CODE` with `BEZUG_ITYP` on 2026-09-16 produced 30 laws / 679 statements where `BEZUG_GP_CODE` gives **43 laws / 960**, a third of the result missing with nothing to indicate it.
-- Row (0-based): `[2]` SNME-INR (→ detail URL), `[4]` date, `[6]` submitter as HTML `<a>` with the name, `[12]` endorsements (int, **approximation only** — list 305 is authoritative, a 5-vs-4 discrepancy was observed), `[15]` citation (`476/SN-88/ME`), `[18]` parent path, `[19]` **`TYP`: `I` for an institution, `P` for a person** (see §4).
-- **`[0]` is the period of the STELLUNGNAHME, not of the draft, and the two part at every change of period.** A consultation running when the new Nationalrat convenes keeps collecting statements, and those rows carry the new GP in `[0]` while `BEZUG_GP_CODE` stays on the old one: XXVII 351/ME (Frist 05.11.2024) answers 17 rows, 14 `XXVII` and 3 `XXVIII` (measured 23.09.2026); 352/ME has 4 such rows, and over all 6,279 SNME rows of GP XXVIII exactly 7 cross the boundary. So the standard sanity check on a filtered list — every row must carry the requested GP in `[0]` — is **wrong on list 142** and returned a 502 for those two drafts; `[18]`, the parent path, is the column that asserts what `BEZUG_*` actually filtered (`server/utils/parliament/list142.ts`). Since the same day the check reads the filter dimensions themselves as well: `[7]`/`[8]`/`[9]` carry `feld_name` `BEZUG_GP_CODE`, `BEZUG_INR`, `BEZUG_ITYP` — strings on all 6,828 saved rows of GP XXVIII (GP `'XXVIII'`, INR without leading zeros, ITYP `'ME'`/`'I'`), never empty, and in 0 rows at odds with `[18]`. Link and columns must name the same parent; a disagreement between them is a failed filter too, and the header asserts all four.
-- Document links are NOT in the row → fetch the SNME detail, one request per Stellungnahme. The monitor resolves only the rows that scroll into view, batched (`POST /api/stellungnahmen/dokumente`) and cached a week: 700 rows in the DOM cost the ten a reader looks at. Measured 2026-09-16 over 60 statements of 132/ME: **14 carry a PDF, 46 none** — a web-form submission has no file and its text sits inline in the detail JSON instead (`content.statement`), so "no document" is an answer, not a gap.
-- **`BEZUG_ITYP` is not limited to `ME`.** `"I"` returns the Stellungnahmen to Regierungsvorlagen (shipped as "Stellungnahmen zur Regierungsvorlage"), and **`"A"` those to Initiativanträge** — the § 23b GOG-NR channel, in force since 01.08.2021, under which parliament publishes *every* Gesetzesinitiative and accepts statements on it for as long as the bill is before the house. GP XXVIII: 781 statements on Anträge, 466 of them on a single one (372/A, Waffengesetz-Novelle); GP XXVII: 96,064 on the COVID-19-Impfpflichtgesetz alone. **The monitor does not cover this channel today** — it is the largest known gap in the corpus (`docs/research/begutachtung-uebersprungen.md` §4c for why it also constrains the wording of "ohne Begutachtung"). Find the referenced bill through the column whose header `label` is `Zu`, not by index.
-- The list definition is embedded in every ME detail under `.content.statements.filter.data.definition`.
-- **Paging:** without `showAll` the API returns one default page of **20 rows** plus `count`, the total — the cheap way to size a list before fetching it. The parameter's *presence* is what counts: `showAll=false` still returns everything (verified 2026-09-15 on 41,376 rows).
-- **And it is not limited to bills either.** `BEZUG_ITYP: "PET"` and `"BI"` return the statements on **Petitionen** and **parlamentarische Bürgerinitiativen**, which accept input and endorsements for as long as the item is before the house — no deadline at all, unlike a Begutachtungsfrist. GP XXVIII: 420 statements on 27 Petitionen, 792 on 36 Bürgerinitiativen. `BEZUG_ITYP: "VBG"` returns 0; Volksbegehren use a different route (`docs/research/volksbegehren.md`). The outcome side is list 101 (`ITYP: "PET"|"BI"`) plus `status.description` on the Gegenstand detail, which spells the result in prose: GP XXVII ended 50 of 74 Bürgerinitiativen and 115 of 148 Petitionen in an `Ausschussbericht … zur Kenntnis genommen`, and a subject committee reported on only 3 and 4 of them respectively. Worth knowing for one structural reason: a Bürgerinitiative that does not conclude is carried into the next GP under § 21 Abs. 1a GOG **with an explicit successor link in `status.description`** (all 18 of GP XXVII's resolve to `XXVIII/BI/1`–`18`) — a real successor pointer of the kind the ME → Antrag route lacks entirely. Petitionen never carry over. Measured 2026-09-16. Revised 2026-11-15: these items are followed since then (`/anliegen`), and `status.description` is NOT an outcome: it is the last stage, and `status.number` 5 stands on items still in deliberation; see „Petitionen, Bürgerinitiativen and Volksbegehren" below.
-- **⚠️ `showAll=true` is capped at 100,000 rows, silently.** GP XXVII with `BEZUG_ITYP:["A"]` reports `count: 180709` and delivers `rows.length === 100000` — no error, no flag, no truncation marker. Counting `rows` there counts 55 % of the data and looks perfectly healthy (measured 2026-09-16; the largest list the project had touched before was 41k, which is why it went unnoticed). **Always compare `count` against `rows.length` after a `showAll` fetch.** Where only totals are needed, ask per parent item *without* `showAll` and read `count`: exact, cap-proof, and a 20-row response per request.
-- **`TYP` is a FILTER dimension, not only a column** (measured live 2026-09-26). The hidden `I`/`P` flag of column 19 can be posted like any other key: `{"BEZUG_GP_CODE":["XXVII"],"BEZUG_ITYP":["I"],"BEZUG_INR":[1289],"TYP":["I"]}` answers **17** rows where the unfiltered query answers 41,376, and `TYP:["P"]` the other **41,359** — the two partition the list exactly. That is what lets a list above `STATEMENTS_CAP` (a Vorlage, and since 2026-10-22 a Ministerialentwurf: 164/ME of GP XXVII answers 117 institutions against 106,183) still name its organisations instead of showing a bare count (`parliament/statements.ts`, `fetchInstitutionStatements`). Two things to keep in mind when using it. **It is not the classifier:** `TYP` records how the submitter REGISTERED, and a non-public submission can sit on either side of it — over the 6,325 SNME rows of GP XXVIII, 955 of the 3,459 `P` rows and 13 of the 2,866 `I` rows read "Nicht-öffentliche Stellungnahme", so `TYP:["P"]` may not be reported as "Privatpersonen". And because **the API silently ignores keys it does not know**, a `TYP` that stopped working would return the whole list under the heading "Organisationen": the monitor therefore asserts the flag on every returned row and refuses anything above the cap.
-- **Header shape:** every entry carries `feldId`, `label` and — for the filterable dimensions only — `feld_name` (`GP_CODE`, `ITYP`, `INR`, `DATUM`, `DATUM_SORT`; the computed columns such as `Von`, `Unterstützungen`, `Nr` have a `label` only). One exception, and it matters: column 19 is hidden and its `label` is literally `"?"`, but it does carry `feld_name: "TYP"` — which is the only identity the header check can assert it by. The monitor asserts the positions it reads against this header on every fetch (`server/utils/parliament/listHeaders.ts`, lists 81 and 142): a reordered column used to degrade silently into "every submitter is a Privatperson", because that is the classifier's safe default.
+| Index | Content | Example |
+|---|---|---|
+| 0, 1, 2 | period, type and number **of the Stellungnahme** | `"XXVIII"`, `"SNME"`, `3699` |
+| 4, 5 | date: display, ISO (`DATUM_SORT`) | |
+| 6 | submitter, HTML `<a>` with the name, or the placeholder „Nicht-öffentliche Stellungnahme" | |
+| 7, 8, 9 | `BEZUG_GP_CODE`, `BEZUG_INR`, `BEZUG_ITYP` of the parent, as strings | |
+| 12 | Unterstützungen, approximate (5 against 4 observed); list 305 is exact | |
+| 15 | citation | `"476/SN-88/ME"`, on a Vorlage `"277139/SN"` |
+| 18 | `Bezug_Link`, the parent's path | `"/gegenstand/XXVIII/ME/88"` |
+| 19 | `TYP`: `I` institution, `P` person. Hidden, label `"?"` | |
 
-**The same list holds the Stellungnahmen on Regierungsvorlagen.** `BEZUG_ITYP: ["I"]` with the RV's INR; the rows have item type `SN` instead of `SNME`, the citation is bare (`277139/SN`, no `-95/ME` tail), `Zu` reads `2238/I`, and the SN page is `/gegenstand/{GP}/SN/{inr}`. The RV detail JSON embeds the ready-made definition under `.content.statements.filter.data.definition`. Header identical to the ME case (same 23 columns). Sizes: GP XXVIII **555 on 68 Regierungsvorlagen**; GP XXVII **92,037 on 174**, dominated by the COVID-era Vorlagen (1289 d.B. alone: 41,376) — which is why the monitor sizes the list with the paging call above and fetches the breakdown only below a cap (`STATEMENTS_CAP`, `parliament/list142.ts`; until 2026-10-22 `RV_STATEMENTS_CAP`, for the Vorlage alone). Odd but real: `[12]` Unterstützungen is populated on SN rows (4 on 277139/SN) although the RV detail's `approvalstate` says no endorsement is possible for the type. Shown as upstream counts it.
+| Parent (`BEZUG_ITYP`) | Type of the Stellungnahme |
+|---|---|
+| `ME` Ministerialentwurf | `SNME` |
+| `I` Regierungsvorlage, and a Volksbegehren (`DOKTYP` `VOLKBG`) | `SN` |
+| `A` Antrag | `SN` |
+| `PET`, `BI` | `SPET`, `SBI` |
+| `PET-BR`, with `BEZUG_GP_CODE` `BR` | `SPET-BR` |
 
-**List 142 can under-deliver silently.** Between 2026-08-27 and 2026-09-01
-its index was incomplete: for GP XXVIII list 81 counted 5,977 Stellungnahmen
-and list 142 returned 2,916 rows. 47 Ministerialentwürfe were absent entirely
-(88/ME: 707 → 0) and 42 were short by more than five. The items themselves
-still resolved, `lastSync` was current, and nothing in the response marked
-the gap, so "0 rows" was indistinguishable from "0 Stellungnahmen". Parliament
-rebuilt the index. The only cross-check is the counter in list 81. The
-monitor therefore throws rather than caching a zero and keeps the last good
-aggregation on disk (`server/utils/parliament/lastgood.ts`).
-If the stored aggregation ever does not suffice, the route to rebuild without
-the list is a date-bounded sweep over the SNME items
-(`/gegenstand/{GP}/SNME/{inr}`): each carries its parent in its citation
-(`476/SN-88/ME`), which makes a few hundred requests where a full sweep would
-take several thousand. Noted during the outage, never built and not verified
-against the live API.
+`BEZUG_ITYP: "VBG"` returns 0: a Volksbegehren is an `I`. A reader that knows
+only `SN` and `SNME` builds wrong links for the other types.
 
-### SNME detail — a Stellungnahme as its own item
+- **`GP_CODE` is another dimension than `BEZUG_GP_CODE`.** It is the period of
+  the Stellungnahme itself. Mixed with `BEZUG_ITYP` it returned 30 laws and
+  679 statements where `BEZUG_GP_CODE` gives 43 and 960 (16.09.2026).
+- **Column 0 parts from the parent's period at every change of period.** A
+  Begutachtung that runs when the new Nationalrat convenes goes on collecting:
+  351/ME of GP XXVII has 14 rows `XXVII` and 3 `XXVIII` (23.09.2026). The
+  columns that prove the filter are 7 to 9 and 18, never 0.
+- **`TYP` is a filter key too.** `"TYP":["I"]` beside the parent returns the
+  institutions of an item too large to read whole: 17 of 41,376 on 1289 d.B.
+  of GP XXVII, 117 of 106,183 on 164/ME. Check the flag on every row, because
+  an ignored key would return everybody. What the flag says and does not say
+  is under „Personal data in the sources".
+- **There is no document link in the row.** It takes the record of each
+  Stellungnahme.
+- **The list can be incomplete without a sign.** From 27.08. to 01.09.2026 it
+  returned 2,916 rows for GP XXVIII where list 81 counted 5,977; 47 drafts
+  were missing altogether (88/ME: 0 instead of 707). The records still
+  resolved and `lastSync` was current. The counter in list 81 is the only
+  cross-check.
+- Unterstützungen stand on `SN` rows as well, although a Vorlage's record says
+  that none are possible.
+- Sizes: Vorlagen 92,037 on 174 items in GP XXVII; Anträge 180,709 rows in GP
+  XXVII, 96,064 of them on the COVID-19-Impfpflichtgesetz.
 
-```bash
-curl -s "https://www.parlament.gv.at/gegenstand/XXVIII/SNME/3262?json=True"
-```
+### List 305
 
-- **Web-form submissions: the full text is INLINE in the JSON** (`.content.statement`, HTML string). Upload submissions: `statement=null`, PDF under `.content.documents[]`. Inline vs. PDF follows the **submission channel**, not the submitter type (organisations can be inline too).
-- Two link shapes for the PDF: `/dokument/XXVII/SNME/81457/imfname_942193.pdf` on a Ministerialentwurf, `/PtWeb/api/s3serv/file/{uuid}` on a Regierungsvorlage (`/gegenstand/XXVII/SN/277139?json=True`) — no extension there, only `type: "PDF"` says what it is. Both are served as `application/pdf`.
-- SNME-INR is a GP-wide sequence, independent of the numbering in the citation (`476/SN-88/ME` has SNME-INR 3699).
-- Non-public submissions appear as the placeholder name `"Nicht-öffentliche Stellungnahme"`.
+The Unterstützungen of one Stellungnahme, one row per person:
+`{"GP_CODE":["XXVIII"],"ITYP":["SNME"],"INR":[3699]}`. `[0]` is the full name,
+`[1]` the postcode, `[2]` the town, `[5]` the date. The header names 16
+columns, a row has 15 values. For a Petition or Bürgerinitiative the same list
+holds the supporters by name, postcode and town; the monitor never reads it
+for them, the number stands in list 143.
 
-### List 305 — endorsements
+### List 143
 
-```bash
-curl -s -X POST "https://www.parlament.gv.at/Filter/api/filter/data/305?js=eval&showAll=true" \
-  -H "Content-Type: application/json" \
-  -d '{"GP_CODE":["XXVIII"],"ITYP":["SNME"],"INR":[3699]}'
-```
-
-One row per endorser: `[0]` full name, `[1]` postal code, `[2]` town, `[5]` date. Definition embedded in every SNME detail (`.content.approvals.filter.data.definition`). Careful: the header declares 16 columns, rows have 15 elements — map by observed position.
-
-The same list holds the supporters of a Petition or Bürgerinitiative by name, postcode and town. The monitor never reads it for them; the number comes from list 143.
-
-### List 143 — participations (Petitionen, Bürgerinitiativen, Volksbegehren)
+„Aktuelle Beteiligungen": one row per Petition, Bürgerinitiative or
+Volksbegehren. Vorlagen, Anträge and committees' motions stand in it as well
+(`docs/research/wege-ausserhalb-der-stationen.md`).
 
 ```bash
 curl -s -X POST "https://www.parlament.gv.at/Filter/api/filter/data/143?js=eval&showAll=true" \
-  -H "Content-Type: application/json" \
-  -d '{"GP_CODE":["XXVIII"],"ITYP":["BI"]}'
+  -H "Content-Type: application/json" -d '{"GP_CODE":["XXVIII"],"ITYP":["BI"]}'
 ```
 
-One row per item. Read by position (`server/utils/parliament/list143.ts`, asserted against the header on every read): `[0]` `GP_CODE`, `[1]` `ITYP`, `[2]` `INR`, `[11]` `DOKTYP`, `[19]` the number of Stellungnahmen, `[20]` the number of electronic Unterstützungen, `[23]` `AKTIV` (whether the item takes them now). Measured 14./15.11.2026:
+`[0]` `GP_CODE` · `[1]` `ITYP` · `[2]` `INR`, padded with zeros (`"00026"`) ·
+`[11]` `DOKTYP` · `[19]` Stellungnahmen · `[20]` electronic Unterstützungen ·
+`[23]` `AKTIV`, whether the item takes them now.
 
-- **Never without `GP_CODE` and `ITYP`.** Unfiltered the list holds 655,099 rows and the answer stops at 100,000 without saying so. A Volksbegehren is `ITYP` `I` with `DOKTYP` `VOLKBG`; the filter ignores keys it does not know, so every row is checked against the requested type.
-- `AKTIV` agreed with the items' own flags on 65 of 65 Petitionen and Bürgerinitiativen of GP XXVIII. It may narrow a list; the item's flags decide.
-- GP XXVIII: Petitionen 444 Stellungnahmen and 30,351 Unterstützungen (median 177, largest 12,582); Bürgerinitiativen 816 and 22,836 (median 189, largest 4,748); Volksbegehren 14 Stellungnahmen and no Unterstützung.
+- **Never ask without `GP_CODE` and `ITYP`:** the whole list has 655,099 rows
+  and stops at 100,000 (14.11.2026).
+- A Volksbegehren is `ITYP` `I` with `DOKTYP` `VOLKBG`.
+- `AKTIV` agreed with the item's own flags on 65 of 65 items of GP XXVIII
+  (15.11.2026). The item's flags decide.
 
-### Petitionen, Bürgerinitiativen and Volksbegehren — the item record
+### List 101
 
-List 101 with `ITYP` `PET`, `BI`, or `I` plus `DOKTYP` `VOLKBG`; the record is `/gegenstand/<GP>/<PET|BI|I>/<nr>?json=True`. Measured over 616 Petitionen and Bürgerinitiativen of GP XXV–XXVIII and all 85 Volksbegehren (15.11.2026, `pnpm corpus:anliegen`; the full findings are in `docs/research/umsetzungsplan-petitionen-volksbegehren.md`, „Step 0, measured"). The traps:
-
-- **`approvalstate`** is the flag of the electronic Unterstützung, beside `statementsstate`: `1` open, `0` closed, and on every Volksbegehren „9 Keine Zustimmung bei dem Doktyp "VOLKBG" möglich". The two never differed on one item (44 × `1 · 1`, 572 × `0 · 0`). Parliament's forms are the item's page with `?selectedStage=103&appForm=1#appForm` (Unterstützung) and `?selectedStage=101&persForm=1#persForm` (Stellungnahme).
-- **`status` is no outcome.** `status.number` 5 stands on 92 items without an ending, and `status.description` is the last stage. One use holds: the carry-over line of a Bürgerinitiative („Verhandlungsgegenstand der nächstfolgenden GP gem. § 21 Abs. 1a GOG (5/BI/XXVI. GP)"), which names the successor; the successor names its predecessor in `reference[]`.
-- **List 101's date column `[4]` is the day of arrival** on 287 of 287 of these items, although Parliament's dataset page calls it the date of the last treatment. The last step needs the record.
-- **The stages are not in order of time:** they come phase by phase. Sort by date, stable.
-- **`names[]` carries private persons:** the „Erstunterzeichnerin/Erstunterzeichner" of a Bürgerinitiative (300 on 298 items), next to „Petition überreicht von" for members of the Nationalrat (464 on 318). The function text decides which it is, not the item's kind.
-- **The stage text names persons too:** the committee's requests for a statement („Antrag auf Einholung einer Stellungnahme von …", 1,796) carry a free-text addressee, 222 with a person behind a „;", others behind „*" or alone.
-- **Before GP XXV the Sammelbericht is a stage of its own,** one link to the Beilage ending in „(N d.B.)", in five spellings („Sammelbericht über die Petitionen Nr. …", „Sammelbericht des Ausschusses … über die Petitionen Nr. …", „SAMMELBERICHT über die …", „SAMMELBERICHT Petitionen Nr. 2-7 … Bürgerinitiativen Nr. …", and without the word), with „Auf der Tagesordnung der N. Sitzung des Nationalrates Miterledigung". One item (80/PET XXII) carries 19 „siehe auch …" media lines with authors' names. Members' names stand in motions („Antrag der Abgeordneten … (N/GO)") in every period, and in two titles of XXII („überreicht vom Abgeordneten …"). Bürgerinitiativen are carried over only from XXIV on. A bare „220. Sitzung des Nationalrates" on five items of XXIV is dated after the period ended and dates nothing.
-- **„Präsidentin".** The forwarding reads „Ersuchen an den Präsidenten" or „… an die Präsidentin um Zuweisung an den …ausschuss"; a pattern on the first alone misses every forwarding of GP XXV.
-- **Votes come in two shapes:** „Dafür: ÖVP, SPÖ, NEOS, dagegen: FPÖ, GRÜNE" („dagegen: -" is nobody), and in GP XXV „mehrstimmig ( dafür S, V; dagegen F, G, N; … )".
-- **The detail endpoint has returned another item of the same number;** assert `ityp` and `doktyp` on every read.
-- **Their statements are items of their own types** in list 142: `SPET` on a Petition (`/gegenstand/XXVIII/SPET/316`, citation „(316/SPET)" behind the name) and `SBI` on a Bürgerinitiative; a Volksbegehren's are `SN`, as on a Vorlage. A mapper that knows only `SN` and `SNME` builds wrong links and leaves the bracket on the name. Classifier over all of GP XXVIII (15.11.2026, `pnpm audit:classifier -- --ityp PET` and `--ityp BI`): 444 and 816 rows, 77 and 116 printed as organisations (100 distinct names, each read, each `TYP` `I`, no person), 0 leak candidates; 4 and 8 rows upstream flags as institutions are counted as persons.
-- **Petitionen to the Bundesrat** (`ITYP` `PET-BR`) sit under `/gegenstand/BR/PET-BR/<nr>` whatever the list's period column says; take the row's own `HIS_URL` (`[14]`). Followed since 15.11.2026. Cited with the year („56/PET-BR/2024"). List 143 answers `{ITYP:['PET-BR']}` with 42 rows, period column „BR", `AKTIV` „N" on all (7,496 Unterstützungen, 1 Stellungnahme). List 142 answers for the parent `BR`/`PET-BR`/`<nr>`; the statement's own type is `SPET-BR` („1/SPET-BR/2024"). Stage vocabulary over all 42: „Einlangen im Bundesrat", „Zuweisung an den … des Bundesrates" (41, one „Neu zugewiesen"), „auf Tagesordnung in der N. Sitzung des Ausschusses", „Vertagung im Ausschuss", „Übermittlung der Petition an …" (31, one without addressee), „Bericht N/BR d.B." (10), „Kenntnisnahme des Berichts angenommen" (10), „Gilt gemäß § 16 Abs. 5 GO-BR als zurückgezogen" (1). „Keine Veröffentlichung der Dokumente" (14) is an archive mark dated 28.08.2014, not a step. `names[]` holds the members who handed it in; stage texts link the Berichterstatter and the movers of an Entschließungsantrag.
-
-### List 101 — Verhandlungsgegenstände (for RV tracking)
-
-**Column 22, `THEMEN`** (read 15.12.2026): Parliament's topics of the item as a JSON array written as a string (`"[\"Bildung\",\"Gesundheit und Ernährung\"]"`), `null` where none is assigned yet (11 of 2,069 `A` and `I` rows of GP XXVIII, 4 of 6,859 of XXVII). Against the `topics` of the items' own records: 574 of 577 the same, the other three with more labels in the list than in records cached weeks before (`topicsOfListCell`). Columns 23 `SW` and 24 `EUROVOC` carry keywords and EuroVoc terms the same way and are not read.
-
-MEs are **not** included here (all type filters with `ME` → `count=0`); the list covers the formal parliamentary procedure (RV, resolutions, …). `{"GP_CODE":["XXVII"]}` filters (388,778 → 76,395 rows).
-
-**Type filter** (`docs/research/volksbegehren.md` §5.1). `ITYP` takes the item type, `VHG` the procedure, and the `ART` column (index 5) separates the subtypes:
+The Verhandlungsgegenstände: Vorlagen, Anträge, reports, Petitionen and the
+rest of the formal procedure. Ministerialentwürfe are not among them (`ME`
+returns 0). Never ask with `GP_CODE` alone: GP XXVII answers about 76,000 rows.
 
 ```bash
-# Every Regierungsvorlage of a period — 117 in GP XXVIII, 365 in GP XXVII:
 curl -s -X POST "https://www.parlament.gv.at/Filter/api/filter/data/101?js=eval&showAll=true" \
   -H "Content-Type: application/json" \
-  -d '{"GP_CODE":["XXVIII"],"ITYP":["I"],"VHG":["RV"]}'
-
-# Every Antrag; ART separates them (GP XXVIII: 164 A, 837 A(E), 4 AMIN):
-  -d '{"GP_CODE":["XXVIII"],"ITYP":["A"]}'
-```
-
-**`DOKTYP` filter — used and verified (14.11.2026).** The production read of a period's items (`getItemsForGp`, `server/utils/parliament/drafts.ts`) is `{GP_CODE, ITYP:["I"], DOKTYP:[…]}` with the values `RV`, `BUA`, `GABR`, `GABR13`, `RVS`, `EBR` (`ITEM_DOKTYPES`, `list101.ts`), and every row's `DOKTYP` (index 11) is asserted against the list asked for. GP XXVIII returned 175 rows: 131 `RV`, 26 `RVS`, 18 `BUA`. Never query `{GP_CODE}` alone: it returns the whole Verhandlungsgegenstände list of the period (about 76,000 rows in GP XXVII, above).
-
-```bash
   -d '{"GP_CODE":["XXVIII"],"ITYP":["I"],"DOKTYP":["RV","BUA","GABR","GABR13","RVS","EBR"]}'
 ```
 
-`VHG` (index 17) refines `RVS`: `RVS15` is an Art.-15a-Vereinbarung, plain `RVS` a Staatsvertrag (2 of 26 in GP XXVIII, 24 of 105 in XXVII; it agreed with the record's Verlauf on all 169 treaties of GP XXVI–XXVIII).
+| Index | Field | Content |
+|---|---|---|
+| 0 | `feld_name` `GP`, filter key `GP_CODE` | period |
+| 1, 2 | `ITYP`, `INR` | |
+| 4 | date | **always the Einlangen**, although the dataset page calls it the last treatment |
+| 5 | `ART` | see below |
+| 6 | Betreff | on an Antrag it ends in the clubs, „(ÖVP, SPÖ, NEOS)" |
+| 7, 8 | citation, `DATUMSORT` (`yyyymmdd`) | `"254 d.B."` |
+| 10 | `STATUS` | see below |
+| 11 | `DOKTYP` | see below |
+| 14 | `HIS_URL` | the item's own path |
+| 17 | `VHG` | finer than `DOKTYP`: `RVS15` is an Art. 15a agreement, `RVS` a treaty |
+| 19 | „Stellungnehmen" | on an Antrag it equals the record's `statementsstate` (1,078 of 1,078, 14.11.2026) |
+| 22 | `THEMEN` | a JSON array **written as a string**, `null` until tagged; 23 `SW` and 24 `EUROVOC` likewise |
+| 30 | `Gruppe` | empty on every Vorlage of GP XXVIII |
+| 31–35 | `VOTE`, `VOTE_YES`, `VOTE_NO`, `VOTE_TEXT`, `VOTE_COMMENT` | third reading, see „How the clubs voted" |
 
-`ART` values: `RV` Regierungsvorlage · `A` selbständiger Antrag on a Bundesgesetz · `A(E)` Entschließungsantrag (a request to the government, never a law) · `AMIN` Ministeranklage. Only `RV` and `A` can reach the Bundesgesetzblatt — the distinction the skipped-consultation base rate rests on (`docs/research/begutachtung-uebersprungen.md`).
+| `DOKTYP` or `ART` | Item |
+|---|---|
+| `RV` | Regierungsvorlage |
+| `RVS` | treaty or Art. 15a agreement |
+| `BUA` | Antrag of a committee |
+| `GABR`, `GABR13` | Gesetzesantrag of the Bundesrat, or of a third of its members |
+| `EBR` | Einspruch of the Bundesrat |
+| `AUB` | Ausschussbericht |
+| `VOLKBG` | Volksbegehren |
+| `A`, `A(E)`, `AMIN` (in `ART`, with `ITYP` `A`) | Antrag for a law, Entschließungsantrag (a request to the government, never a law), Ministeranklage |
 
-**Two columns worth knowing:**
+| `STATUS` | Meaning |
+|---|---|
+| `1` | Einlangen im Nationalrat |
+| `2` | in Behandlung |
+| `3` | zurückverwiesen an den Ausschuss |
+| `4` | decided in the Nationalrat and before the Bundesrat (inferred from four Vorlagen, 03.10.2026) |
+| `5` | finished |
 
-- **`Status` (index 10) ⇔ `statementsstate`.** `2` = still in the house and taking Stellungnahmen, `5` = finished. Verified **117/117** against the detail JSON on GP XXVIII (2026-09-15). That makes "which Regierungsvorlagen currently accept Stellungnahmen" **one list call** instead of a detail fetch per item.
-  - **`4` = observed: Nationalrat Beschluss taken, Bundesrat seized** — an inference from 4 cases, not a documented value (GP XXVIII, 2026-10-03: 539, 589, 590 and 592 d.B., each with „Beschluss im Nationalrat" on 2026-09-23 and „Einlangen im Bundesrat" the day after). All four still carry `statementsstate` `"1"`, and that is the rule, not a lag: the window runs until the end of the parliamentary procedure (Parliament's own description; § 23b Abs. 1 GOG-NR), so the equivalence above reads `1`, `2` and `4` = open, `5` = closed. `1` (Einlangen im Nationalrat) and `3` (zurückverwiesen an den Ausschuss) were read live on 2026-09-23 (`server/utils/parliament/list101.ts`).
-- **Index 19, „Stellungnehmen" (the button), on Anträge ⇔ `statementsstate`.** On the Anträge list (`ITYP` A) the column agreed with each item's `statementsstate` in **1,078 of 1,078** Anträge (GP XXVIII 183, XXVII 895; 14.11.2026). The `Status` column did not: it predicts the flag in 182 of 183 items of a running period but in only 560 of 895 after the period ended. The monitor does not read the column yet: the flag is read per item before a row says „Stellungnahme möglich" (`docs/decisions.md`, „Routes to a norm"). If it is ever used, then to narrow, like `Status`.
-- **`Gruppe` (index 30) is null on all 117 rows**, and `THEMEN` (index 22) does not separate procedure classes: the tag "Budget und Finanzen" covers both the Bundesfinanzgesetz 2026 (exempt from Begutachtung by design) and the Anti-Mogelpackungs-Gesetz (ordinary consumer law). There is **no structured signal for "exempt from Begutachtung"** — it has to be curated by hand.
+The record carries the same code in `content.status.number`. On a Vorlage,
+`1` to `4` mean that Stellungnahmen are open and `5` that they are closed. On
+Anträge of an ended period this holds for only 560 of 895, and on a Petition or
+Bürgerinitiative `5` also stands where no ending is recorded. Use the status to
+narrow a list, and read the item's own flag before saying anything.
 
-- **`VOTE` … `VOTE_COMMENT` (indices 31–35) carry the third-reading vote, club by club**. The header labels them „Abstimmung 3. Lesung", „Dafür", „Dagegen", „Abstimmungstext", „Abstimmungskommentar"; `VOTE` is `1`/`0` for carried/not, `VOTE_YES`/`VOTE_NO` are JSON arrays of club names (`["ÖVP","SPÖ","NEOS"]`), `VOTE_TEXT` upstream's own summary („Dafür: V, S, N, Dagegen: F, G"). The same record sits in each item's detail JSON under `content.vote` (§3), which is where the monitor reads it — no request of its own, since the RV detail is already fetched for the BGBl link.
+No field marks a law that is exempt from the Begutachtung: the topic „Budget
+und Finanzen" covers the Bundesfinanzgesetz and ordinary consumer law alike.
 
-  **Coverage, measured 2026-09-24 over nine periods** (Regierungsvorlagen, `ITYP=I`, `VHG=RV`): of the Vorlagen whose `Status` is `5`, **110 of 111** (GP XXVIII) and **361 of 362** (XXVII) carry a vote — the ones without were still in Behandlung. Club-level arrays are present on 108/110 (XXVIII), 360/361 (XXVII), 107/115 (XXVI), and still 398/423 in GP XX. The residue is upstream's *prose* vocabulary instead of the arrays: „Namentliche Abstimmung" (then `VOTE_COMMENT` has the Ja/Nein counts), „mehrstimmig", „Einstimmig". Nothing is parsed out of that comment — its format shifts between periods and once even misspells itself („abgegene Stimmen", GP XXV).
+### Full-text search
 
-  **What the numbers say, and what they do not.** Only 32 % (XXVIII) / 15 % (XXVII) of Vorlagen passed on coalition votes alone; 26 % / 36 % had no club against them, and the rest carried opposition votes too — so the vote is not derivable from the government of the day. But it is **one vote on the whole bill at the end**, never per §: a club can vote against a law whose Abänderungsantrag it wrote. `VOTE_COMMENT` also shows why the seat counts in `content.vote.result[].fraction` must not be added up into a result — the namentliche Abstimmungen record 176 and 163 votes cast out of 183 mandates.
-
-  The vote is a property of the **Regierungsvorlage**, not of the procedure: the 459 Ausschussberichte of GP XXVIII carry none in this field, and neither do the BNR items (a report states the committee's vote as a stage of its own Verlauf, read since 2026-12-26: `docs/decisions/parliament.md`, „How the committee voted …"); among Anträge only the few voted in plenary directly have one (64 of 1.047 in GP XXVIII).
-
-  **Licence:** Parliament's own dataset page for Regierungsvorlagen puts „die Ergebnislisten der Filter und der API" and the Geschichtsseiten under CC BY 4.0, so this field is covered — it is a station *after* the Begutachtung, outside the open licence question (`docs/decisions.md`, Open questions). The dataset page for Ausschussberichte says the same of their lists and Geschichtsseiten (read 2026-12-04, `app/pages/quellen.vue`, header), and that is where a report's stage with the committee's vote stands.
-
-For the ME→RV direction the detail JSONs via `preconst` remain the better route (§3) — but note `preconst` is **not a universal field**: 126 d.B. carries no `preconst` key at all (and no `stages`), so its absence is not proof of "no Ministerialentwurf" on its own. Cross-check against list 81.
-
-### Full-text search — `filterform/vts` (undocumented)
-
-```
-POST https://www.parlament.gv.at/Filter/api/filterform/vts/data?FBEZ=VTS_01
-Content-Type: application/json
-{"s.sm.query":"Begutachtung"}
-```
-
-The site's own search, found 06.09.2026 and re-checked 25.11.2026. The query is a **string**; an array, as the filter lists take, answers with a Java stack trace. The answer is not the filter list's shape: `{pages, count, meta:{totalHits}, rows:[{…}]}` with objects instead of positional rows (`item_type`, `title`, `link`, `datetime`, `category`, and a `description` of hits marked with `<span class="highlight">`), 20 per page. 25.11.2026: `count` 50,410 for „Begutachtung" against `pages` 500, so not every hit is reachable by paging. Hits mix the Parlamentskorrespondenz (`pk`) with Gegenstände (`PMGesch`). In September it was read as indexing document text, OCR'd scans included, back to GP XX; that was not re-checked.
-
-What it could serve: whether a Regierungsvorlage's Erläuterungen or a committee report mention the Begutachtung input, a question no structured field answers. What it does not: ME→RV is structured (`preconst`, above), and the RIS↔ME join needs metadata, not text. Undocumented, so it may change without notice; nothing in the product uses it.
+`POST /Filter/api/filterform/vts/data?FBEZ=VTS_01` with
+`{"s.sm.query":"Begutachtung"}`, the search of Parliament's own site,
+undocumented. The query is a **string**; an array answers with a Java stack
+trace. The answer has objects for rows (`item_type`, `title`, `link`,
+`datetime`, `category`, `description`), 20 a page, and `pages` stops at 500, so
+not every hit can be reached (50,410 for „Begutachtung", 25.11.2026). It mixes
+the Parlamentskorrespondenz with items. Nothing in the product uses it.
 
 ---
 
-## 2. RIS OGD API — `Applikation=Begut`
-
-```
-GET https://data.bka.gv.at/ris/api/v2.6/Bundesrecht?Applikation=Begut&...
-```
-
-`Begut` is a **parameter of the `Bundesrecht` resource**, not its own endpoint. 4,566 documents (as of 2026-08-15), one `OgdDocumentReference` = **one consultation** (not one file).
-
-### Query parameters (complete per the official example form, all verified live)
-
-| Parameter | Values | Purpose |
-|---|---|---|
-| `Suchworte` | free text | full-text search (452 hits for "Klimaschutz") |
-| `Titel` | free text | title search — **matches loosely**, never use as a join |
-| `InBegutachtungAm` | `yyyy-MM-dd` | deadline covers the reference date (2026-08-15: 13 open) |
-| `EinbringendeStelle` | short code (`BMF`, `BKA`, …) | ministry — codes change with every government, **do not hardcode** (the new BMWKMS is already missing from the official list) |
-| `ImRisSeit` | `EinerWoche`…`EinemJahr` | coarse relative interval |
-| `Seitennummer` | 1-based | paging |
-| `DokumenteProSeite` | `Ten`/`Twenty`/`Fifty`/`OneHundred` | max. 100 ⇒ full sync = ~46 requests |
-| `Sortierung.SortedByColumn` | `Kurztitel`/`EinbringendeStelle`/`EndeBegutachtungsfrist` | + `Sortierung.SortDirection=Ascending\|Descending` |
-
-**Paging is not stable within a sort tie** (measured 18.11.2026). One sort column only, and records with the same `EndeBegutachtungsfrist` change places between two page requests: one pass over 47 pages returned 4,621 documents and 4,602 distinct records, 19 of them twice, each at a page boundary inside a shared day. A full read therefore asks `InBegutachtungAm=<day>` for every day a record came twice for (`begutCollector`, `server/utils/ris/risRecord.ts`); that returned all 19.
-
-**No from/to date range** on the main endpoint. Incremental sync via the history endpoint:
+## The record of an item
 
 ```bash
-curl -s "https://data.bka.gv.at/ris/api/v2.6/History?Anwendung=Begut&AenderungenVon=2026-08-01&DokumenteProSeite=Ten&Seitennummer=1"
+curl -s "https://www.parlament.gv.at/gegenstand/XXVIII/ME/88?json=True"
 ```
 
-(`AenderungenVon`/`AenderungenBis`, optionally `IncludeDeletedDocuments` — deleted behavior untested.)
+Works on every `/gegenstand/{GP}/{ITYP}/{INR}`. The content is under
+`.content`. Links are relative to the site. The pages are generated in advance
+(`meta.generationTime`, seen about two days old).
 
-### Metadata schema (complete, union over 100 records)
+| Field | Content |
+|---|---|
+| `names[]` | who, by `funktext`: „Übermittelt von" (minister, `ltext` the ministry), „Eingebracht von" (with `frak_code`: `V`, `S`, `F`, `G`, `N`; named movers only), and on other items the persons named under „Petitionen, Bürgerinitiativen and Volksbegehren" |
+| `documents[]` | the item's documents, in groups by title |
+| `shortinfo` | the Kurzinformation as HTML (`teil1`, `teil2`) |
+| `statements.documents[]` | the later versions of the law text (sic) |
+| `stages[]` or `phase[].stages[]` | the Verlauf: `{date: "dd.mm.yyyy", text}`, the text as HTML with links |
+| `statementsstate` | `1` while the item takes Stellungnahmen, `0` afterwards, or „9 …" with a reason in words (before 01.08.2021, and on treaties) |
+| `approvalstate` | the same for Unterstützungen |
+| `status` | `number` as in list 101, `description` the last stage as prose with markup and vote lines, `bgbllinks[]` |
+| `preconst[]`, `reference[]` | the items before this one, see „From draft to law" |
+| `vote` | the third reading |
+| `topics`, `headwords`, `eurovoc` | see „Topics" |
+| `correspondence[]` | articles of the Parlamentskorrespondenz |
+
+- **The endpoint has returned another item with the same number.** Check
+  `ityp` and `doktyp` on every read.
+- **A Ministerialentwurf's Frist is not a field here.** It stands only in a
+  stage's sentence („Ende der Begutachtungsfrist 08.04.2026"). The structured
+  one is in list 81.
+- **Nothing marks a draft as dead.** `vhg_fertig` and its neighbours are the
+  same on every draft, a running Frist included (08.09.2026). A draft of an
+  ended period can still get its Vorlage in the next one.
+- **`statementsstate` on a Vorlage stays `1` through the Bundesrat's phase**
+  until the procedure ends (§ 23b Abs. 1 GOG-NR). Parliament publishes no
+  Frist for it. `statements.new` repeats the flag.
+
+### Documents and text versions
+
+- **Titles are free text,** of the documents and of the headings inside the
+  Kurzinformation. Match them exactly or by their beginning, and expect unknown
+  ones.
+- **On a draft** `documents[]` holds Kurzinformation, Begleitschreiben,
+  Gesetzestext, Vorblatt/WFA, Erläuterungen and Textgegenüberstellung.
+  Gesetzestext and Erläuterungen come as PDF and HTML, the rest mostly as PDF
+  only.
+- **The later texts stand in `statements.documents[]`** on the draft's record.
+  Three titles are versions of the law text, and only these (651 drafts of GP
+  XXVI to XXVIII, 17.09.2026): „Gesetzestext" (the Vorlage), „Geändert im
+  Ausschuss", „Geändert im Plenum". Each of the 154 committee and 122 plenary
+  versions was there as HTML. The list also carries
+  „Verhältnismäßigkeitsprüfung" and „Vertragstext", which are not versions.
+- **As long as no Vorlage exists, the list repeats the draft's own
+  Gesetzestext.** Where one draft became several Vorlagen, its list belongs to
+  one of them only (26/ME of GP XXVIII: 128, 129 and 130 d.B.). On 306 records
+  of GP XXVII and on many Anträge the list is missing, which says nothing.
+- **The plenary version's path contains `/BNR/`,** so the path does not name
+  the station.
+- **The draft's own text has several titles:** „Gesetzestext", „Gesetzestext
+  (korrigierte Version)" beside „(ursprüngliche Version)" (315/ME of GP XXVII),
+  and on three drafts of GP XXVI „Gesetzestext, Vorblatt und Erläuterungen" as
+  one document. Match the title exactly, or explanatory prose is compared with
+  law text.
+- **PDF only is a property of old drafts:** 77 of 353 in GP XXVII.
+- **On an Antrag** the text is „Gesetzestext (Arbeitsdokument ParlDion)". The
+  „Initiativantrag (elektr. übermittelte Version)" also holds the reasons. The
+  Bundesrat's motions call it „Gesetzesantrag" or „Antrag".
+- The HTML is Word output in windows-1252 or UTF-8: read the charset from the
+  header, then from the document's own meta tag (`decodeHtml.ts`).
+- Among a draft's annexes `imfname_*.pdf` is a scan, `fname_*.pdf` is not.
+
+### The Verlauf
+
+**A record has one of two shapes.** A Ministerialentwurf and an Ausschussbericht
+carry `stages[]`. An item in the procedure (Vorlage, Antrag, Petition, …) carries
+`phase[]`, each with a `name` and its own `stages[]`. A reader that looks for the
+other shape finds nothing and gets no error.
+
+Eight names of steps occur: Einlangen, Erste Lesung, Ausschussberatungen and
+Plenarberatungen, each with „NR", and all but Erste Lesung with „BR"; an Antrag
+opens with „Einbringung NR". A step can come twice, when an item went back to the
+committee. The stages are therefore **not in order of time**: sort by date and
+keep ties in place.
+
+| Step | Wording of its stages |
+|---|---|
+| draft | „Ende der Begutachtungsfrist …", then „Regierungsvorlage (`<a href="/gegenstand/XXVIII/I/474">474 d.B.</a>`)" |
+| Ausschuss | „23. Sitzung des Nationalrates: Zuweisung an den Budgetausschuss", „Budgetausschuss: Bericht 108 d.B."; written evidence as „… Beschlussfassung auf Einholung schriftlicher Stellungnahmen im Rahmen einer Ausschussbegutachtung" and „Antrag auf Einholung einer Stellungnahme von … - angenommen" |
+| Plenarberatungen NR | „Beschluss im Nationalrat 48/BNR", „Übermittlung des Beschlusses an den Bundesrat" |
+| Einlangen BR | „Einlangen im Bundesrat (Frist: dd.mm.yyyy)", „Mitwirkungsrecht des Bundesrates" |
+| Ausschussberatungen BR | the report, „… des Bundesrates: Bericht 11666/BR d.B." |
+| Plenarberatungen BR | „980. Sitzung: Antrag, keinen Einspruch zu erheben, angenommen", „Beschluss im Bundesrat 48/BNR" |
+
+**A draft's link forward names only Vorlagen.** In GP XXVIII 96 of 132 drafts
+have one, all to an `I`. A draft whose text came back as an Antrag has no link
+in either direction (`docs/research/begutachtung-uebersprungen.md`).
+
+**A decided law that was not promulgated** can have a stage of its own, „Keine
+Kundmachung des Gesetzesbeschlusses aufgrund eines Formalfehlers sowie
+Einbringung eines neuen Antrages (416/A)" (80 d.B. of GP XXVIII). Not every
+case has one: 1435 d.B. of GP XXVII ends with the Bundesrat's Beschluss.
+
+**The committee's vote** stands in the record of its report
+(`/gegenstand/<GP>/I/<n>`, `DOKTYP` `AUB`) as a stage „…ausschuss: Antrag auf
+Annahme des (un)veränderten Gesetzesvorschlags Dafür: …, dagegen: …". The
+report's `vote` is empty. In a report that refuses („Antrag auf Kenntnisnahme
+eines ablehnenden Ausschussberichts") „Dafür" is a vote for the refusal.
+
+**The movers of an Abänderungsantrag** stand in the motion's own record,
+`/gegenstand/<GP>/AA/<nr>?json=True`, with their `frak_code`. The Vorlage's
+Verlauf links the motion and names persons only.
+
+**The Bundesrat's decision and its vote.** The stage reads „980. Sitzung:
+Antrag, keinen Einspruch zu erheben, `<b>angenommen</b><br>`Dafür: ÖVP, SPÖ,
+NEOS, dagegen: FPÖ, GRÜNE" („dagegen: -" is nobody). Measured on the 137
+Vorlagen of GP XXVIII and 440 of XXVII with that step (05.12.2026):
+
+- Beside „keinen Einspruch zu erheben" there are „Zustimmung in Angelegenheiten
+  des selbständigen Wirkungsbereiches der Länder", „Zustimmung zu
+  Verfassungsgesetzen bzw. -bestimmungen", „Zustimmung zur Frist für die
+  Erlassung der Ausführungsgesetze", „Zustimmung zu erteilen" and, on treaties,
+  „… Erfüllungsvorbehalt". One record can carry several.
+- Instead of the clubs a word can stand: „Einstimmig" (up to the 944th sitting
+  „Einhellig"), „mehrstimmig", „Namentliche Abstimmung (…)", each with or
+  without a remark in brackets.
+- **„OF" are members of the Bundesrat without a club,** in remarks also „A". It
+  stands in no vote of the Nationalrat.
+- Sixteen records end with „Fristablauf im Bundesrat" instead of a decision.
+- Motions of single members („Antrag der Bundesräte …, …/GO-BR/…") and
+  Entschließungsanträge stand in the same step, name persons and are not the
+  decision.
+
+**The Einspruch** is „Antrag, Einspruch zu erheben, angenommen", and an item of
+its own (`EBR`). A treaty titled „Einspruch der Republik Österreich gegen …" is
+none.
+
+### How the clubs voted
+
+`content.vote` on a Vorlage, `null` until the third reading: `result[]` with
+one entry per club (`text`, `infavor`, `fraction`), `infavor` for whether the
+bill carried, and `text` and `comment` in Parliament's words. List 101 carries
+the same in the columns 31 to 35.
+
+- **Where there is no record by club,** `result` is empty and `text` holds a
+  word: „Namentliche Abstimmung", „mehrstimmig", „Einstimmig" (`code` then
+  starts with `_`). The comment's format changes between periods; nothing is
+  parsed from it.
+- **It is one vote on the whole bill at the end,** never per §. A club can vote
+  against a law whose Abänderungsantrag it wrote.
+- **`fraction` is the club's seats, not votes cast.** A roll call counted 176
+  and 163 votes of 183 seats: do not add them up.
+- **It belongs to the Vorlage.** Reports and the `BNR` items have none. Among
+  Anträge only those voted on directly in plenary have one. On a treaty and on
+  a refused motion the field is empty; the vote stands in a stage („37. Sitzung
+  des Nationalrates: Genehmigung Dafür: …"). The vote on an Abänderungsantrag and
+  a refusal in the second reading are stages too.
+- Coverage of finished Vorlagen by club (24.09.2026): 108 of 110 in GP XXVIII,
+  360 of 361 in XXVII, 398 of 423 in XX. The vote lines of GP XX and XXI write
+  „F" and „L" for the clubs of that time.
+
+### Topics
+
+`topics`, `headwords` and `eurovoc` share one shape: `{rendertype: "bubbles",
+data: {bubbles: [{label, link}]}}`. Topics are policy fields, 1 to 5 per draft.
+A label can contain a comma („Klima, Umwelt und Energie").
+
+**A new draft arrives without the keys** and is tagged days later: read on
+23.12.2026, one was tagged within 5 days, and another had no topic after 13.
+A missing key means „not tagged yet".
+
+### Speeches
+
+A stage „Wortmeldungen in der Debatte" (steps „Plenarberatungen NR",
+„Plenarberatungen BR", „Erste Lesung NR") carries `reden.data.rows[]` as
+`[nameCell, kind, protocolRefs[], video]`.
+
+- `nameCell` is HTML: a link to `/person/<n>`, the name with titles (sometimes
+  `<sup>`), the club in brackets, in the Bundesrat club and Land („(V/W)", the
+  Länder as B, K, N, O, S, St, T, V, W). Members of the government have their
+  office before the name (BM, StS, VK, BK), others PRRH and VA.
+- `kind`: Pro, Contra, Regierungsbank (also „Regierungsbank Staatssektretär"
+  (sic) and „ressortfremd"), Wortmeldung, tatsächliche Berichtigung, Erwiderung
+  on one, Antragsteller, or empty.
+- `protocolRefs[]`: `{gp_code, sitzung_id, fund_von, fund_bis, url, title}`,
+  usually one, up to three. `video` is missing in older periods.
+- **One step can hold several tables:** two sittings, or a budget's chapters
+  (sixteen on 495 d.B. of GP XXVIII). The record does not say what each debate
+  of one sitting was about.
+- A few debates have only their protocol pages (`fsth[]`) and no table. A table
+  in „Ausschussberatungen NR" is no plenary debate.
+- The stage before links the sitting, in the Nationalrat also its agenda
+  („Auf der Tagesordnung der …").
+
+### Articles of the Parlamentskorrespondenz
+
+`correspondence[]`: `{additional, title, date, url:
+"/aktuelles/pk/jahr_2021/pk1022#XXVII_I_01042"}`. A step's own list is a subset
+of the item's: Parliament's placing of the article. The anchor is the article's
+section about this item. 43 % of the articles cover several items, so **the
+title can be about another one.** `additional` is `false` on every link seen
+(08.12.2026).
+
+On the article's page each item's anchor is an empty `<a
+id="XXVII_A_04095"></a>`, often followed by an `<h2>` that names this item. The
+page repeats itself once as escaped JSON (`\u003Ca id=…`).
+
+### A Stellungnahme's record
+
+`/gegenstand/XXVIII/SNME/3262?json=True`; on a Vorlage `/SN/`, and so on by the
+types under „List 142".
+
+- **A text typed into the web form is inline** (`content.statement`, HTML). An
+  uploaded one has `statement: null` and a PDF in `documents[]`. No document is
+  therefore an answer: of 60 statements on 132/ME, 14 had a PDF (16.09.2026).
+  The channel decides this, not the kind of submitter.
+- Two shapes of the PDF's address: `/dokument/XXVII/SNME/81457/imfname_….pdf`
+  and `/PtWeb/api/s3serv/file/{uuid}`, which has no extension; only `type:
+  "PDF"` says what it is.
+- The number in the address counts through the period and is not the one in the
+  citation: `476/SN-88/ME` is `SNME` 3699.
+
+### Petitionen, Bürgerinitiativen and Volksbegehren
+
+List 101 with `ITYP` `PET` or `BI`, or `I` with `DOKTYP` `VOLKBG`. Measured on
+616 Petitionen and Bürgerinitiativen of GP XXV to XXVIII and all 85
+Volksbegehren (15.11.2026, `pnpm corpus:anliegen`):
+
+- **Open or closed:** `statementsstate` for Stellungnahmen, `approvalstate` for
+  Unterstützungen. On a Volksbegehren the second always reads „9 Keine
+  Zustimmung … möglich". There is no Frist. Parliament's forms are the item's
+  page with `?selectedStage=101&persForm=1#persForm` (Stellungnahme) and
+  `?selectedStage=103&appForm=1#appForm` (Unterstützung).
+- **`status` is no outcome.** `number` 5 stood on 92 items without an ending,
+  and `description` is the last stage. It holds for one thing: a Bürgerinitiative
+  carried over („Verhandlungsgegenstand der nächstfolgenden GP gem. § 21
+  Abs. 1a GOG (5/BI/XXVI. GP)") names its successor, which names it back in
+  `reference[]`. This exists from GP XXIV on. Petitionen are never carried over.
+- **`names[]` carries private persons:** the „Erstunterzeichner(in)" of a
+  Bürgerinitiative, beside „Petition überreicht von" for members of the
+  Nationalrat. The function's text decides which it is, not the item's kind.
+- **Stage texts name persons too:** „Antrag auf Einholung einer Stellungnahme
+  von …" has a free-text addressee, 222 of 1,796 with a person behind a „;".
+  Motions name members of parliament, and old records name journalists („siehe
+  auch …").
+- **Wordings vary.** The forwarding is „Ersuchen an den Präsidenten" or „… an
+  die Präsidentin". Before GP XXV the Sammelbericht is a stage of its own in
+  five spellings. A vote is „Dafür: ÖVP, …, dagegen: …" or, in GP XXV,
+  „mehrstimmig ( dafür S, V; dagegen F, G, N; … )". A bare „220. Sitzung des
+  Nationalrates" on five items of GP XXIV is dated after the period and dates
+  nothing.
+- **Petitionen to the Bundesrat** (`PET-BR`) stand under
+  `/gegenstand/BR/PET-BR/<nr>` whatever the period column says: take `HIS_URL`.
+  Their citation carries the year („56/PET-BR/2024"), their stages have a
+  vocabulary of their own (listed above `BR_ARRIVAL` in `anliegen.ts`), and
+  „Keine Veröffentlichung der Dokumente" is an archive mark of 28.08.2014.
+
+### Licence of Parliament's data
+
+Each dataset page under `/recherchieren/open-data/daten-und-lizenz/` states its
+own terms (read 23.09., 30.09., 14./15.11., 04.12. and 05.12.2026):
+
+- **The stations after the Begutachtung** (Regierungsvorlagen, Anträge,
+  Beschlüsse, Ausschussberichte): „die Ergebnislisten der Filter und der API"
+  and the Geschichtsseiten are **CC BY 4.0**, the documents are „freie Werke".
+  The page on Anträge names Abänderungsanträge and committees' motions
+  expressly.
+- **The data of the Begutachtung itself carries no grant.**
+- **Everything about Stellungnahmen is excluded** („sämtliche Informationen zu
+  Stellungnahmen"), from free use and from the licence alike. „Aktuelle
+  Beteiligungen" (list 143) adds „Ministerialentwürfe und Stellungnahmen fallen
+  nicht darunter".
+- **Petitionen and Bürgerinitiativen:** lists and Geschichtsseiten CC BY 4.0,
+  without the statements. For Volksbegehren no dataset is named.
+- **Parlamentskorrespondenz:** CC BY 4.0, text included. **Stenographische
+  Protokolle:** free works. **Videos of the Mediathek:** no open licence.
+- data.gv.at tags some of these datasets CC BY 3.0 AT (entries of June 2024);
+  Parliament's own pages say 4.0 and are the licensor's word.
+
+What the monitor shows under which licence: `docs/decisions/legal.md` and
+`/quellen`.
+
+---
+
+## RIS
 
 ```
-Technisch:   ID, Applikation="Begut", Organ, ImportTimestamp (always xsi:nil)
-Allgemein:   Geaendert (yyyy-MM-dd), DokumentUrl
+GET https://data.bka.gv.at/ris/api/v2.6/Bundesrecht?Applikation=…
+GET https://data.bka.gv.at/ris/api/v2.6/Landesrecht?Applikation=…
+```
+
+The application is a parameter, not an endpoint. `Bundesrecht` accepts
+`BrKons`, `BgblAuth`, `BgblPdf`, `BgblAlt`, `Begut`, `RegV` and `Erv`.
+
+**Common parameters:** `Suchworte` (full text), `Titel` (loose: finds words,
+never a join), `Seitennummer` (from 1), `DokumenteProSeite`
+(`Ten`/`Twenty`/`Fifty`/`OneHundred`), `ImRisSeit` (`EinerWoche` to
+`EinemJahr`), `Sortierung.SortedByColumn` and `Sortierung.SortDirection`. The
+time an answer takes grows with the hits per page.
+
+**The answer:** `OgdSearchResult.OgdDocumentResults` with `Hits` and
+`OgdDocumentReference[]`. Each document has `Data.Metadaten.{Technisch,
+Allgemein, Bundesrecht | Landesrecht}` and `Data.Dokumentliste.ContentReference[]`
+with the files (`ContentUrl[]`: `DataType` `Xml`, `Html`, `Rtf` or `Pdf`, and
+`Url`).
+
+| Trap | What happens |
+|---|---|
+| **An error comes with HTTP 200** | as `OgdSearchResult.Error`. A deliberately wrong enum value lists the valid ones in the message |
+| **Unknown parameters are ignored** | `Paragraf=9` and `Abkuerzung=GSpG` (BrKons), `Teil` and `Jahrgang` (BgblAuth), `Begut.Gesetzgebungsperiode`: each returns the whole corpus |
+| **An array of one is no array** | `ContentReference` and `ContentUrl` are then a bare object, `item` a bare string: wrap before looping |
+| `Hits` is text | `{"@pageNumber":"1","@pageSize":"10","#text":"4566"}` |
+| A page after the last answers HTTP 500 | count the pages from `#text` |
+| **Paging is not stable within a tie** | records with the same sort value change places between two pages: 47 pages returned 4,621 documents and 4,602 records (18.11.2026). For Begut, ask `InBegutachtungAm=<day>` for each day with a double (`begutCollector`) |
+| An ID holds no data | in `BEGUT_COO_2026_100_2_…` „2026" is no year |
+
+**Documentation:** the help pages are empty. The reference is
+`data.bka.gv.at/ris/api/v2.6/Content/Examples.zip` (with every enum) and the
+XSDs under `data.bka.gv.at/ris/ogd/v2.6/XSD/`.
+
+**What changed:** `GET …/v2.6/History?Anwendung=Begut&AenderungenVon=2026-08-01`
+(`AenderungenBis`, `IncludeDeletedDocuments`). Not used.
+
+**Licence:** the answer states none. The dataset „RIS Daten Version 2.6" of the
+Bundeskanzleramt on data.gv.at puts all its distributions under **CC BY 4.0**
+(read again 04.12.2026).
+
+### Begut
+
+One record is one Begutachtung of the Bund: Gesetze **and** Verordnungen.
+Drafts of the Länder are not in it. 4,574 records on 17.09.2026: 3,012
+Verordnungen (65.9 %), 1,527 Gesetze and 35 without a word for the type in the
+title. The kind is no field and is read from the title. Parliament's list 81
+therefore knows about a third of them. The first records date from December
+2003 (a single one names a Frist that ended on 20.09.2002); old ones stay.
+
+Further parameters: `InBegutachtungAm=yyyy-MM-dd`, `EinbringendeStelle` (the
+ministry's code; it changes with every government, and the official list lags).
+
+```
+Technisch:   ID, Applikation, Organ, ImportTimestamp (always empty)
+Allgemein:   Geaendert, DokumentUrl
 Bundesrecht: Kurztitel, Titel,
-             Begut: EinbringendeStelle, BeginnBegutachtungsfrist*, EndeBegutachtungsfrist*,
-                    Abkuerzung (optional), Schlagworte (optional)
+             Begut: EinbringendeStelle, BeginnBegutachtungsfrist, EndeBegutachtungsfrist,
+                    Abkuerzung, Schlagworte
 ```
 
-\* **The deadline fields are optional** — at least one record has neither, and null sorts first under `EndeBegutachtungsfrist Ascending`. Oldest non-null value: 2002-09-20; practical coverage from ~2004. Historical/closed consultations are retained.
+- **There is no reference to Parliament:** no period, no number, no address.
+- **The Frist can be missing.** Such a record sorts first and is invisible to
+  `InBegutachtungAm`, so a count of open drafts is a lower bound.
 
-There is **no document-type field** (bill draft vs. regulation draft only derivable from the title) and **no parliament reference whatsoever** (no GP, no ME number, no parlament.gv.at URL — verified by grepping full records).
+| `ContentType` | Document |
+|---|---|
+| `MainDocument` | the draft's text, one per record, always with Xml and Html |
+| `Letter` | the Begleitschreiben |
+| `Material` | Erläuterungen, Textgegenüberstellung, Vorblatt/WFA |
+| `Attachment` | annexes |
+| `EmbeddedAttachment` | inline pictures, thousands per hundred records: drop them first |
 
-**The type split, measured 2026-09-17** over all 4.574 records with `classifyRisRecord`: **3.012 Verordnungen (65,9 %)**, 1.527 Gesetze (33,4 %), 35 with no type word in the title (0,8 %). The Verordnungen share sits between 54 % and 75 % in every year since 2016 — Parliament's list 81 therefore knows roughly a third of the pre-parliamentary Begutachtung, and that third is the only part with a Gegenstand, Stellungnahmen and an ME→RV chain.
+**Classify by `ContentType`; within `Material` only the name is left.** It is
+the ministry's free text, with typing errors („TGÜ", „TGG",
+„Textgegenbüberstellung"), abbreviations („Erl", „EB"), bundles („Materialien")
+and letters in decomposed Unicode, which need NFC. The patterns are in
+`server/utils/ris/risRecord.ts`.
 
-### Attached documents
-
-`Data.Dokumentliste.ContentReference[]`, `ContentType`:
-
-- `MainDocument` — exactly 1 per record, `Name="Hauptdokument"` = the draft text. Always Html+Pdf+Rtf+Xml.
-- `Letter` — 1 per record, cover letter. **Sometimes PDF only** (4 of 39 in the verification sample).
-- `Material` — Erläuterungen, Textgegenüberstellung, Vorblatt/WFA. Names are ministries' free text ("Vorblatt und WFA", "WFA samt Vorblatt", "TGÜ") — **classify by ContentType, never by name**. The one exception is *within* `Material`, where the name is all there is: `flattenRisRecord` picks the Erläuterungen and the Textgegenüberstellung by loose name patterns, because `Material` covers both.
-- `Attachment` — annexes.
-- `EmbeddedAttachment` — inline images, massive noise (~5,000 per 100 records), filter out early.
-
-Every format incl. Html/Xml is **optional per file**. URL pattern: `https://www.ris.bka.gv.at/Dokumente/Begut/{ID}/{datei}.{ext}` (PDF download verified: 200, `application/pdf`).
-
-**How often each document is actually there** — whole corpus, 4.574 records, 2026-09-17 (`pnpm corpus:verordnungen`, which runs the shipped mapper rather than a second copy of it):
-
-| | Verordnungen (3.012) | Gesetze (1.527) |
+| Present in (17.09.2026, `pnpm corpus:verordnungen`) | Verordnungen | Gesetze |
 |---|---|---|
-| `MainDocument`, Xml **and** Html | 100 % | 100 % |
-| Erläuterungen | **72,1 %** | 68,2 % |
-| Begleitschreiben (`Letter`) | **79,4 %** | 84,8 % |
-| Textgegenüberstellung | 16,1 % | 44,8 % |
+| Erläuterungen | 72.1 % | 68.2 % |
+| Begleitschreiben | 79.4 % | 84.8 % |
+| Textgegenüberstellung | 16.1 % | 44.8 % |
 
-So a Verordnungsentwurf is **not** the thin record it looks like from one
-sample — it carries Erläuterungen slightly *more* often than a
-Gesetzesentwurf. Only the Gegenüberstellung is genuinely rarer, and for a
-sound reason: many Verordnungen are new instruments with no standing text to
-hold against.
+**The Begleitschreiben says where to send a Stellungnahme** and for a
+Verordnung is the only place that does. It is mostly a scan: 34 of 40 had no
+text layer, and the readable ones name an official's work e-mail address. It is
+linked, not read.
 
-**The Begleitschreiben is the Einreichweg, and it is mostly a scan.** For a
-Verordnungsentwurf it is the only published answer to "where do I send my
-Stellungnahme?" — there is no parliamentary form. Reading it out is not
-viable: in a sample of 40 records **34 cover letters had no text layer at
-all** (pure images), and the six readable ones name an individual official's
-work e-mail address. Link the document, do not parse it.
+### RegV
 
-### RIS quirks
+The Regierungsvorlagen, 2,685 since 2003 and 198 in GP XXVIII (10.12.2026).
+IDs `REGV_…`; the block `Bundesrecht.RegV` holds `EinbringendeStelle`,
+`Beschlussdatum` (the Ministerrat's day) and `Schlagworte`; the documents are
+built as in Begut. Filter: `BeschlussdatumVon`, `BeschlussdatumBis`.
 
-- **XML-to-JSON trap:** `ContentReference`, `ContentUrl` etc. are an array for several elements, a **bare object for one**. Every parser needs an as-array normalizer.
-- `Hits` is `{"@pageNumber":"1","@pageSize":"10","#text":"4566"}` — numbers as strings.
-- **Errors arrive as HTTP 200** with an `OgdSearchResult.Error` object (SOAP schema message) — check every response for it. Useful: a deliberately invalid enum value returns the valid values in the error text.
-- Record IDs: new `BEGUT_{GUID}`, old `BEGUT_COO_2026_100_2_{n}` — the "2026" is **not a year**, never parse data out of IDs.
-- **`Begut.Gesetzgebungsperiode` is silently ignored** (verified 2026-09-10): `?Applikation=Begut&Begut.Gesetzgebungsperiode=XXVIII` and the same query without it both return 4.570 hits. Unknown filter keys are dropped without an error — the same trap the Parliament API has (§1), and the reason `assertRowsMatchGp` exists there. Consequence for the record: `scripts/harness/annexPdf.ts` passes that parameter and takes the first four pages, so what it labels "GP XXVIII" is really **the 400 most recent Begut records** (default sort is newest first; their Begutachtungsbeginn runs 2024-04-29 … 2026-09-08, so roughly a quarter of them predate GP XXVIII). Corpus figures quoted from that harness — 240 Beilagen, 126 lesbare XML-Tabellen, 114 PDF — carry that caveat. Numbers about *the 132 Ministerialentwürfe* are joined through Parliament's list 81 instead and are exact.
-- Docs: the HTML help pages are empty ASP.NET boilerplate. The real reference: `data.bka.gv.at/ris/api/v2.6/Content/Examples.zip` (→ `begut.html` with all enums) and the XSDs under `data.bka.gv.at/ris/ogd/v2.6/XSD/`.
-- **License:** the response carries no license field; the data.gv.at dataset "RIS Daten Version 2.6" (Bundeskanzleramt) licenses all distributions **CC-BY 4.0**.
+**It carries no number of Parliament's (d.B.).** `Titel` is the long title. The
+join to Parliament's item is `server/utils/search/regvJoin.ts`.
 
+### BgblAuth
 
-## 2a. RIS OGD API — `Applikation=BrKons` (konsolidiertes Bundesrecht)
+The authentic Bundesgesetzblatt since 01.01.2004. The main document is the same
+legislative XML as in Begut (`<absatz typ="novao1">`, `<gldsym>`), so one parser
+reads both.
 
-Same endpoint and version as `Begut`:
+| Field of `Bundesrecht.BgblAuth` | Example |
+|---|---|
+| `Technisch.ID` | `BGBLA_2026_I_69` |
+| `Teil` | `Teil1` laws · `Teil2` Verordnungen · `Teil3` treaties |
+| `Bgblnummer` | `BGBl. I Nr. 69/2026` |
+| `Ausgabedatum` | `2026-07-29` |
+| `Gesetzgebungsperiode` | `XXVIII` |
+| `Regierungsvorlage.item` | `"525"`, one or a list; **absent** on a law from an Antrag. A motion of the Bundesrat stands here too (44/2015: 452) |
+| `Initiativantrag.item` | `408/A` |
+| `AusschussberichtNationalrat` | the only field that names a committee's own motion (156/2024: 14) |
+| `DatumNationalrat`, `DatumBundesrat` | day of the Beschluss |
 
-```
-GET https://data.bka.gv.at/ris/api/v2.6/Bundesrecht?Applikation=BrKons&Titel=…
-```
+- **A year is read with `VonKundmachungsdatum` and `BisKundmachungsdatum`.**
+  `Teil` and `Jahrgang` are ignored: the pages mix all three parts and the
+  first hit is not Teil I. Choose by the ID (`BGBLA_{year}_I_`).
+- **`Bgblnummer` is exact only as the full citation.** `BGBl. I Nr. 44/2025`
+  finds one record, `44/2025` three.
+- **`Suchworte`:** a phrase in double quotes is a phrase, a bare word is one
+  word form (`Grundsatzbestimmung` and `Grundsatzbestimmungen` answer
+  differently), and a document ID finds that document.
+- **The HTML prints each Absatz twice,** once with abbreviations („Abs. 8") and
+  once spelled out for screen readers („Absatz 8").
+- The Frist a law sets the Länder stands only in its text: „Die
+  Ausführungsgesetze der Länder sind binnen … zu erlassen."
 
-**One document per paragraph, not per law.** IDs are `NOR…`, and the metadata
-block `Bundesrecht.BrKons` carries what a lookup needs:
+### BrKons
 
-| Field | Example | Why it matters |
-|---|---|---|
-| `Abkuerzung` | `GSpG` | the join key from a draft's Promulgationsklausel to the law |
-| `ArtikelParagraphAnlage` / `Paragraphnummer` | `§ 0` / `0` | addresses the single § |
-| `Inkrafttretensdatum` | `1990-01-01` | … |
-| `Ausserkrafttretensdatum` | `2026-07-29` | **… together: every historical version is its own document with a validity interval** |
-| `Kundmachungsorgan`, `StammnormBgblnummer` | `BGBl. Nr. 620/1989` | identity of the Stammnorm |
-| `Aenderung` | `BGBl. Nr. 532/1993 (NR: GP XVIII RV 1130 AB 1170 …)` | every amending BGBl **with its Regierungsvorlage number and GP** |
-| `Eli` | `…/eli/bgbl/1989/620/P0/NOR11004660` | stable address |
+The consolidated Bundesrecht: **one document per paragraph and version**, not
+per law. About 441,000 documents.
 
-**Ground truth for an amendment engine.** Because each § version carries
-Inkrafttreten and Außerkrafttreten, the version *before* an amendment and the
-version *after* are both addressable. The engine that applies
-Novellierungsanordnungen is measured against exactly that
-(`pnpm harness:kons`).
+| Field of `Bundesrecht.BrKons` | Example |
+|---|---|
+| `Technisch.ID` | `NOR11004660` |
+| `Gesetzesnummer`, `Abkuerzung` | the law; `GSpG` |
+| `ArtikelParagraphAnlage`, `Paragraphnummer` | `§ 5`, `5` |
+| `Inkrafttretensdatum`, `Ausserkrafttretensdatum` | the days between which this version applies |
+| `StammnormPublikationsorgan`, `StammnormBgblnummer` | the law's own Bundesgesetzblatt |
+| `Kundmachungsorgan` | `BGBl. Nr. 620/1989 zuletzt geändert durch BGBl. I Nr. 187/2022` |
+| `Aenderung` | `BGBl. Nr. 532/1993 (NR: GP XVIII RV 1130 AB 1170 …)`: every amendment with its Vorlage („RV") or motion („IA 951/A") |
+| `Typ` | `BG`, `V`, `K`, `Vertrag – Multilateral`, … |
+| `Eli` | the paragraph's stable address |
 
-**`Aenderung` is a backwards chain.** The tool currently walks ME → RV → BGBl
-forwards. This field walks it back: from a law in force to the
-Regierungsvorlage that changed it, with GP and number. Not needed for the
-diff, but it is the missing direction for "which consultation produced the § I
-am reading".
+**Filters that work:** `Gesetzesnummer`, `Fassung.FassungVom=yyyy-MM-dd` (the
+law as of that day), `Kundmachungsorgannummer`, `Titel`, `Suchworte`. None
+filters by §: `Paragraph` and `Paragraph.Von` are ignored (03.10.2026).
+`Kundmachungsorgannummer` is a number without its Teil: 84/2001 finds one
+law of Teil I and one of Teil III, and one Bundesgesetzblatt often creates
+several laws.
 
-**Gotcha, and it is a silent one:** unsupported query parameters are
-**ignored, not rejected**. `Paragraf=9` and `Abkuerzung=GSpG` both returned
-441.147 hits — the entire corpus — with HTTP 200. Always sanity-check the hit
-count against expectations before treating a result as filtered (the same
-failure class as on Parliament's side, §1).
+- **A day cannot stand for „before" and „after".** Amendments are often
+  retroactive: GSpG § 20 was promulgated on 06.12.2022 and applies from
+  01.01.2022, so the version of the promulgation's day is already the new one.
+  Take the version whose `Kundmachungsorgan` names the law, and the one it
+  replaced.
+- **„zuletzt geändert durch" names the law's latest amendment,** not the author
+  of this paragraph's text. A version can also carry an earlier amendment that
+  took effect on the same day.
+- **Two documents can stand under one label on one day** (ASVG § 615 on
+  10.08.2004; several „Art. 1" of the Bankwesengesetz). A mistyped year can
+  leave a gap between two versions.
+- Versions that are promulgated but not yet in force are in the list, and RIS
+  rewrites versions in place.
+- `Titel` can contain markup („`<br/>`StF: …").
 
-## 2b. RIS OGD API — the other `Bundesrecht` applications
+**Finding an EU act in the law.** `Suchworte="2009/31/EG"` as a phrase,
+`Fassung.FassungVom` and `OneHundred`; each hit is one paragraph, and
+`Hits.#text` says whether there are more. Write the number as the laws do
+(`bundesrechtPhrase`): „2024/1069" since 2015, „94/22/EG" before. Up to 1998 the
+year has two digits and the suffix varies, so search for the number alone. Hits
+of the `Typ` `Vertrag …` and `Vereinbarung …` list acts without transposing
+them, and an ordinary law can merely mention one (`transposesAct`).
 
-The complete list is not in the documentation but falls out of an
-error message: an invalid child element makes the endpoint answer with
-**every** application it accepts.
+### LrKons and LgblAuth
 
-```
-Suchworte, Titel, BrKons, BgblAuth, BgblPdf, BgblAlt, Begut, RegV, Erv
-```
+The Länder's law in force and their Landesgesetzblätter, under `Landesrecht`.
+Parameters as in BrKons and BgblAuth, plus one flag per Land,
+`Bundesland_SucheIn<Land>=true`: `Burgenland`, `Kaernten`, `Niederoesterreich`,
+`Oberoesterreich`, `Salzburg`, `Steiermark`, `Tirol`, `Vorarlberg`, `Wien`.
 
-`RegV` is the one to note: **the RIS also publishes Regierungsvorlagen.** The
-diff layer currently takes them from Parliament HTML (GP XXVIII on) and falls
-back to Begut XML for older periods (`server/utils/diff/lawDiffService.ts`) — `RegV` is an
-untested third path and possibly the better one for old GPs. Not needed for
-what ships today; worth a look before more effort goes into HTML variants.
-
-### `Applikation=BgblAuth` — the authentic Bundesgesetzblatt
-
-18.911 documents (2026-09-08), IDs `BGBLA_<Jahr>_<Teil>_<Nummer>`, e.g.
-`BGBLA_2022_I_187`. Metadata under `Bundesrecht.BgblAuth`: `Bgblnummer`
-("BGBl. I Nr. 187/2022"), `Ausgabedatum`, `Einbringer`.
-
-**The fields the monitor relies on** (read 2026-10-03, `bgblRecordOf` in
-`server/utils/ris/bgblJoin.ts`):
-
-| Field | Example | Used for |
-|---|---|---|
-| `Technisch.ID` | `BGBLA_2026_I_69` | record identity; RIS document page `Dokument.wxe?Abfrage=BgblAuth&Dokumentnummer=<ID>` |
-| `BgblAuth.Teil` | `Teil1` · `Teil2` · `Teil3` | Teil I = laws, Teil II = Verordnungen. The year pages carry all three; RIS ignores a `Teil` filter, so the Teil is filtered after reading |
-| `BgblAuth.Bgblnummer` | `BGBl. I Nr. 69/2026` | the citation, RIS's short form (`bgblLong` writes Parliament's) |
-| `BgblAuth.Ausgabedatum` | `2026-07-29` | issue date — the BGBl station's date |
-| `BgblAuth.Gesetzgebungsperiode` | `XXVIII` | half of the exact Vorlage key |
-| `BgblAuth.Regierungsvorlage.item` | `"525"`, or a list of strings | the other half — the d.B. numbers the law enacts. **Absent** on a law from an Initiativantrag (then `Initiativantrag.item`, e.g. `416/A`) and on records of other kinds: 2025 62 of 121 Teil-I records carry it, 2026 51 of 83 |
-| `BgblAuth.DatumNationalrat` | `2026-07-07` | day of the Nationalrat's Beschluss (stored, not yet used) |
-
-**The Vorlage key is exact.** Period plus Vorlage number reproduced the BGBl
-number Parliament links for 81 of 81 enacted GP-XXVIII Ministerialentwürfe
-(2026-10-03): no second hit, no miss. A shared short title is NOT a key —
-two cases show the same title on a different act: 80 d.B. (XXVIII) vs BGBl.
-I Nr. 65/2025 (from Initiativantrag 416/A), 1435 d.B. (XXVII) vs BGBl. I Nr.
-18/2023 (no Vorlage named); in both, no Teil-I record names the Vorlage.
-
-**The decisive property: the main document is the same legistic XML as
-`Begut`** — `absatz typ="novao1|novao2"`, `<gldsym>`, `ueberschrift
-typ="para"`. So `parseRisXml` + `segmentUnits` read a promulgated amendment
-without a single new line of parsing, and the instructions are the *enacted*
-ones — no drift between draft and law.
-
-Useful filter for a harness: the title of a single-law amendment is
-formulaic, `Bundesgesetz, mit dem das <Gesetz> geändert wird`. Those are the
-cases whose result can be scored against one law.
-
-### `BgblAuth` full-text search and the exact number (06.11.2026)
-
-Read for the Bund-zu-Land map, live:
-
-- **`Suchworte` works in `BgblAuth`** (and in `LgblAuth`): a phrase in
-  quotes is a phrase — `Suchworte="Ausführungsgesetze der Länder"` —, a
-  bare word is a word form (`Grundsatzbestimmung` and
-  `Grundsatzbestimmungen` answer differently). A document ID works as a
-  search word too: `Suchworte=BGBLA_2025_I_44` returns that one record.
-- **`Teil` and `Jahrgang` are ignored** beside `Suchworte`, as on the year
-  pages: `Suchworte="Ausführungsgesetze der Länder"&Teil=1&Jahrgang=2025`
-  answers 61 records from 2004 to 2026. What narrows is
-  `VonKundmachungsdatum`/`BisKundmachungsdatum`; the Teil is filtered after
-  reading.
-- **`Bgblnummer` is exact only in the full citation:** `Bgblnummer=BGBl. I
-  Nr. 44/2025` returns one record, `Bgblnummer=44/2025` three (Teil I, II
-  and III of that number). The services always send the full citation
-  (`fetchBgblByNumber`).
-- **The Frist the Länder are set** stands in the Kundmachung's HTML as
-  „Die Ausführungsgesetze der Länder sind binnen … zu erlassen." — in 44/2025
-  („binnen eines Jahres"), 47/2026 („binnen neun Monaten"), 91/2025
-  („binnen sechs Monaten nach Inkrafttreten der Grundsatzbestimmungen gemäß
-  Absatz 8") and 25/2025 („binnen vier Monaten ab diesem Zeitpunkt"); not
-  in 2/2026 and 117/2025. RIS prints each Absatz twice in the HTML, once
-  with abbreviations („Abs. 8") and once spelled out for screen readers
-  („Absatz 8"); the spelled-out twin is the one without a full stop inside.
-
-Over the window of GP XXVIII (from 2024-10-24) the four searches
-`"Ausführungsgesetze der Länder"`, `Grundsatzbestimmung`,
-`Grundsatzbestimmungen` and `Grundsatzgesetz` together return seven Teil-I
-laws: 2/2026, 25/2025, 44/2025, 47/2026, 50/2025, 91/2025, 117/2025.
-
-### The exact join from a Bundesgesetzblatt to the text it produced
-
-Every consolidated paragraph version (`BrKons`, §2a) carries in
-`Kundmachungsorgan`:
-
-```
-BGBl. Nr. 620/1989 zuletzt geändert durch BGBl. I Nr. 187/2022
+```bash
+curl -s "https://data.bka.gv.at/ris/api/v2.6/Landesrecht?Applikation=LrKons&Bundesland_SucheInKaernten=true&Suchworte=%222000%2F43%2FEG%22&Fassung.FassungVom=2026-09-08&DokumenteProSeite=OneHundred"
 ```
 
-So for a given BGBl number, the version it created and the version it replaced
-are both addressable — which is what makes the verification harness possible.
-The field is in the **list** response, so no per-document fetch is needed to
-find the pair.
+- **The metadata sit elsewhere:** `Metadaten.Landesrecht` with `Kurztitel`,
+  `Bundesland` and the blocks `LrKons` (as `BrKons`; IDs `LKT…`, `LWI…`) or
+  `LgblAuth`. A reader of the Bund's block finds nothing and reports no error.
+- **`Typ` is spelled per Land:** „LG", „Gesetz", „V".
+- **One § has a filter here:** `Gesetzesnummer` with `Abschnitt.Typ`
+  (`Paragraph` or `Artikel`), `Abschnitt.Von` and `Abschnitt.Bis`. They take
+  digits only, so § 5, § 5a and § 5b come together.
+- **LgblAuth:** `Lgblnummer`, `Typ`, `EuropeanLegislationIdentifier`, and above
+  the block `Kundmachungsdatum`. Whether a law names its Vorlage, Antrag,
+  Ausschussbericht or „Materialien" differs per Land, and an absent field says
+  nothing (`LgblLawMeta` and `routeOf` in `server/utils/laender/landLaws.ts`).
+- **Titles are untidy:** they can start with a space or contain a line feed;
+  Kärnten's Kurztitel carry the abbreviation, Tirol puts „Tiroler" last. An old
+  version carries the law's present name.
+- **The head document (`§ 0`) carries the law's EU record:** an
+  „Umsetzungshinweis" and, per Novelle under „Änderung", its Richtlinien, older
+  ones without a CELEX number. **It has no versions:** asked for a day before a
+  Novelle, it lists that Novelle already.
 
-**Two caveats, both learned by getting them wrong first:**
+---
 
-- **Dates cannot substitute for the pair.** Amendments are routinely
-  retroactive: GSpG § 20 was promulgated 2022-12-06 and applies from
-  2022-01-01, so `Fassung.FassungVom` on the promulgation date already returns
-  the *amended* text. Any before/after derived from the Kundmachungsdatum
-  compares the new law against itself.
-- **`zuletzt geändert durch` names the law's most recent amendment, not the
-  paragraph's author.** RIS cuts one consolidated version per effective date,
-  so a version can also carry a long-dated change from an earlier amendment
-  (GSpG § 17 in the 2022-12-07 cut). Ground truth at paragraph level is
-  therefore slightly coarser than the question "what did *this* amendment
-  do".
+## What the ministries attach
 
-## 2c. The official Textgegenüberstellung
+### The Textgegenüberstellung
 
-A `Textgegenüberstellung` is a standard annex to a Ministerialentwurf,
-regulated by a BKA Rundschreiben of 27.03.2002 (GZ 600.824/003-V/2/2001): two
-columns headed **`Geltende Fassung`** and **`Vorgeschlagene Fassung`**, the
-headings repeated on every page, and unchanged text between two changes
-abbreviated as a designation plus three dots ("2. bis 26b. …"). The name
-varies: `Textgegenüberstellung`, `TGÜ`, `TGG` and a misspelt
-`Textgegenbüberstellung`, so matching has to be loose.
+A standard annex, set by a circular of the BKA of 27.03.2002 (GZ
+600.824/003-V/2/2001): two columns, „Geltende Fassung" and „Vorgeschlagene
+Fassung", the headings repeated on every page, unchanged passages shortened to
+a designation and dots („2. bis 26b. …").
 
-**Where it is published.** Measured over all 132 GP-XXVIII Ministerialentwürfe
-on 2026-09-10 (Parliament `content.documents[]`, group title
-`Textgegenüberstellung`, against the joined RIS record):
+**Where it is.** All 132 Ministerialentwürfe of GP XXVIII, 10.09.2026:
 
-| GP XXVIII, 132 MEs | Parliament: PDF **and** HTML | Parliament: PDF only | Parliament: nothing |
+| RIS | Parliament: PDF and HTML | PDF only | nothing |
 |---|---:|---:|---:|
-| RIS XML readable (65) | 64 | 1 | 0 |
-| RIS XML rasterised (44) | 0 | 44 | 0 |
-| RIS without an annex (23, 2 of them without a record) | 9 | 3 | 11 |
+| a readable table (65) | 64 | 1 | 0 |
+| page images (44) | 0 | 44 | 0 |
+| no annex (23) | 9 | 3 | 11 |
 
-- Parliament offers HTML for 73 of the 121 drafts that have an annex at all.
-- Every one of the 44 rasterised RIS annexes is PDF-only at Parliament too.
-  The HTML twin exists exactly where RIS already has a readable table.
-  Parliament marks scans in the file name: `imfname_*.pdf` rather than
-  `fname_*.pdf`.
-- 11 drafts have an annex at Parliament and none in RIS (8 with HTML, 3 as a
-  scan). "No annex in RIS" is therefore not "no annex".
-- No GP-XXVIII draft carries two Textgegenüberstellung documents at
-  Parliament. In RIS, 2 of 240 records with an annex publish it in parts
-  („(Verordnung)" beside „(Anlagen)", „(Artikel1)" beside „(Artikel 2)"); the
-  monitor reads the parts as one annex (`textComparisonParts`,
-  `ris/risRecord.ts`).
+So „no annex in RIS" is not „no annex". Two of 240 RIS records publish it in
+parts („(Verordnung)" and „(Anlagen)"). Vorlagen carry it inconsistently, as
+HTML (518 d.B.), as PDF only (447 d.B.) or not at all (531 d.B.).
 
-**"Available as XML" is not "readable".** RIS's XML rendering of the annex is
-a real table for about 60 % and a series of images
-(`<binary datatype="gif">`) for the rest: 53 of 121 annexes over the twelve
-months to September 2026, 44 of 109 in GP XXVIII. The **PDF of the same
-annex** is Word output with a full text layer: across all 44 rasterised
-GP-XXVIII annexes there is not one image XObject, and there are 955 font
-references. So the annex is read two ways, from the XML table
-(`annex/comparisonRows.ts`) and from the PDF's positioned text runs
-(`annex/annexPdf.ts`: geometry, because a PDF has no row elements and the
-paragraph marker is the only boundary the layout guarantees). For GP XXVIII
-that made 109 of 132 annexes readable on 2026-09-09; current coverage is in
-`docs/decisions.md`, "The consolidated reading and the annex".
-
-**Why some annexes are images.** The ministry that drafts the law makes the
-annex and sends it to RIS, usually as DOCX and sometimes as PDF; the format
-is the ministry's choice, and ministries do not add alternative text. When
-RIS receives only a PDF, it generates the HTML from the PDF, and that HTML is
-one GIF per page with no text (RIS, on request, 24.11.2026; its examples were
+**Why some annexes are images.** The ministry makes the annex and sends it to
+RIS as DOCX or as PDF; the format is its own choice. From a PDF, RIS makes an
+HTML with one GIF per page and no text (RIS, on request, 24.11.2026; examples
 BEGUT_570160E7_BFF5_455F_8FA8_7413FB1C9B5F for a PDF and
-BEGUT_F2F0AF89_6E87_449F_A706_0D66F9C28E4A for a DOCX submission). RIS
-cannot be asked to change it; only a rule for the ministries could.
+BEGUT_F2F0AF89_6E87_449F_A706_0D66F9C28E4A for a DOCX). The same holds for its
+other documents. **The listing tells them apart:** a document made from a DOCX
+has an `Rtf` file, one made from a PDF has not (263 of 263 and 353 of 353,
+24.11.2026). The PDF itself has a full text layer.
 
-The listing tells the two apart before any fetch: a document made from a
-DOCX carries an `Rtf` rendition in `Dokumentliste`, one made from a PDF
-offers only `Xml`, `Html` and `Pdf`. Of the 60 Textgegenüberstellungen with
-the latest Begutachtungsfrist on 24.11.2026, all 27 without `Rtf` were image
-series and all 33 with `Rtf` were text; the same held for every other
-document of the two examples (Erläuterungen, WFA, Begleitschreiben). Over
-the 1000 records with the latest Frist, all 263 annex documents without
-`Rtf` were scans by `isScanned` and all 353 with it were tables. The annex
-reader therefore goes straight to the PDF where `Rtf` is missing
-(`rasterisedInRis` in `ris/risRecord.ts`); a record cached without the
-field is fetched and looked at, as before.
+**The table in the XML:**
 
-**Neither path is trusted on sight.** The left column claims to be the
-standing law, and holding it against RIS Bundesrecht is the check both paths
-get (`annex/verdict.ts`). Of the paragraphs with real prose, the table path
-covers the standing text to 99 % or better in 91.4 % (955 of 1,045,
-2026-09-11), the PDF path in 76.1 % (1,421 of 1,867, 2026-09-10). Where the
-check fails, the row is mis-paired or the ministry quoted a superseded
-version.
+- One `<table>`; the first row is the pair of headings (`<ueberschrift
+  typ="tgue">`), `colspan="2"` spans both columns, an empty left cell is an
+  insertion, an empty right one a deletion.
+- `<gldsym>` holds the § and `<symbol>` the Ziffer. **One row can carry two that
+  differ:** the standing „§ 7." left and the renumbered „§ 8." right.
+- `<span style="background:yellow">` is the ministry's own mark for a change. It
+  is **not complete:** it misses a difference in 1,395 of 8,430 pairs of rows
+  (08.09.2026).
+- The headings vary („Geltender Text", „Geltende Fassung nach Inkrafttreten
+  EuGB-VVG"), or are missing; column widths change within a table.
+- A nested table is mostly one of the law's own (`<absatz typ="tabtext…">`), and
+  rows after an Anlage (`typ="anlage"`) belong to no §.
+- What stands before the first § (table of contents, long title,
+  Promulgationsklausel) has no key that both columns share.
 
-**The right column has references too.** What the annex shows as new must not
-already stand in the § (RIS holds that text), and it must occur in the
-draft's own Gesetzestext, which the same RIS `Begut` record publishes as its
-`MainDocument`: in the Novellierungsanordnungen addressed to that §, because
-the whole draft as one reference is blind to text dragged out of a
-neighbouring §. Over 1,145 GP-XXVIII paragraphs with at least ten new words,
-the share found in the draft's text is 100 % at the median and 98 % at p10.
-Both checks are needed because containment is one-directional: text a parser
-loses on the left passes the RIS check and would then be shown as an
-addition.
+**The PDF:** a page can be rotated in the text matrix while `/Rotate` is 0; the
+columns are justified, and the right one ends well before the paper's edge; a
+reprinted table of contents lists paragraphs the annex never prints; the
+editorial note reads „(Anm. : aufgehoben durch …)" with a space before the
+colon.
 
+**A row that only ends in dots is not an omission:** in the PDF a row is a whole
+paragraph, and many end with an omitted last Absatz.
 
-**Structure of the readable ones** (one `<table>`, 153 `<tr>` in the sample):
+**It is written by hand and has errors of its own:** typing errors against the
+same draft's text, placeholders („BGBl. I Nr. xxx/2025"), other quotation marks,
+sometimes a superseded version on the left.
 
-- row 0 is the header pair, `<ueberschrift typ="tgue">`
-- `<td colspan="2">` spans an Artikel heading over both columns
-- a normal row pairs one cell of current law with one of proposed law
-- an empty left cell is an insertion, an empty right cell a deletion
-- `<gldsym>` gives the § marker, `<symbol>` the Ziffer marker
-- **a row can carry two `<gldsym>`, one per column, and they need not agree**:
-  where the draft renumbers a provision the annex prints the standing "§ 7."
-  on the left and the proposed "§ 8." on the right, in one and the same row
-  (42 rows in GP XXVIII, 2026-09-11)
-- **`<span style="background:yellow">` is the ministry's own change marking** —
-  8.769 of them across 9.142 rows in the sample
+### The Vorblatt and the WFA
 
-That last point is the valuable part: the author marks what changed, so the
-comparison needs no engine and carries no risk of inventing law text.
+A `Material` document, found by its name (`VORBLATT_NAME` in
+`server/utils/eu/vorblatt.ts`). In GP XXVIII 151 of 154 drafts have one, 149
+with text. **Only its PDF has text;** the XML and HTML are page images. Read it
+page by page: the footer „2 von 12" can stand between a heading and its
+sentence.
 
-**What the documents do that a reader must expect** (GP XXVIII, September
-2026; the handling is in `annex/comparisonRows.ts`, `annex/tableElements.ts`,
-`annex/annexPdf.ts` and `annex/annexPdfPages.ts`):
+- **The name also catches Erläuterungen** filed under it, and two PDFs carry a
+  text layer of garbage.
+- **A draft can have several,** one per Artikel or law, and a Sammelgesetz's WFA
+  repeats its sections per part (33 times in 116/ME of GP XXVIII).
+- **A simplified WFA** („Vereinfachte wirkungsorientierte Folgenabschätzung")
+  has no page „Vorblatt" and no section „Wesentliche Auswirkungen".
 
-- **An omitted passage is not a row that ends in three dots.** On the PDF path
-  a row is a whole paragraph, and many end with an omitted last Absatz. A row
-  is an omission only if it consists of nothing but designations, „bis"/„und",
-  ranges, the placeholder „xx" and dots.
-- **The header pair is not spelled uniformly:** „Geltende Fassung nach
-  Inkrafttreten EuGB-VVG", „Geltender Text"/„Vorgeschlagener Text". One of 126
-  readable XML annexes prints no header at all.
-- **A row need not keep the header's column widths** (`colspan="5"` against
-  `1` in the header, `4` against `3` in the body, in one annex).
-- **Nested tables are mostly tables of the law, not comparisons:** 443 of 458
-  sit inside one column. RIS types such cells `<absatz typ="tabtext…">` and
-  never types a provision that way.
-- **An Anlage ends the sequence of paragraphs** (`typ="anlage"`, or by wording
-  where the markup is missing): rows after it do not belong to the last §.
-- **What a column prints before its first § marker** (table of contents,
-  „E n t w u r f", long title, Promulgationsklausel) has no key the two
-  columns share.
-- **PDF: a page can be rotated in the text matrix while `/Rotate` is 0.**
-- **PDF: the columns are justified, and the right one ends well before the
-  paper's edge** (median 84.8 pt), so whether a line wrapped has to be judged
-  against the column's own measured edge.
-- **PDF: a reprinted table of contents lists paragraphs the annex never
-  prints.** A provision has a body, and a body contains a sentence.
-- **PDF: the text layer writes RIS's editorial note as „(Anm. : aufgehoben
-  durch …)",** with a space before the colon, unlike the XML.
+| Section | Form |
+|---|---|
+| „Ziele" (page 1, under „Vorblatt") | „Ziel 1: …", „Ziel 2: …", then „Inhalt" with „Maßnahme 1: …" |
+| „Verhältnis zu den Rechtsvorschriften der Europäischen Union" | one of the WFA tool's fixed sentences (on 146 of 154) |
+| „Wesentliche Auswirkungen" | one of two fixed sentences, below |
 
-**As an oracle for the amendment engine** (2026-09-09):
+**„Wesentliche Auswirkungen"** is a line of exactly these words, followed by
 
-- **The way back from a BGBl to its draft is exact.** `Aenderung` in BrKons
-  names the Regierungsvorlage („BGBl. I Nr. 31/2026 (NR: GP XXVIII RV 447 …)"),
-  and the Vorlage's detail JSON carries the Ministerialentwurf in
-  `content.preconst[]`. Initiativanträge („IA 951/A") and committee motions
-  have no draft and so never an annex: 25 of 54 in the amendment corpus;
-  another 9 Regierungsvorlagen have `preconst: null`.
-- **Regierungsvorlagen carry the annex inconsistently:** as HTML (518 d.B.),
-  as PDF only (447 d.B.), not at all (531 d.B.).
-- **The annex has errors of its own.** It is written by hand: typos against
-  the law text of the same draft („therapeutischem" against
-  „therapeutischen"), placeholders for the later promulgation number („BGBl. I
-  Nr. xxx/2025"), its own quotation marks around quotes. A comparison against
-  it has to tolerate that, and confirms less than it could, never more.
+- „Das Vorhaben hat wesentliche Auswirkungen auf folgende
+  Wirkungsdimension(en):" and one name per line. Ten names occur
+  (`WFA_DIMENSIONS`, `shared/types/wfa.ts`). The WFA-Grundsatz-Verordnung has
+  nine dimensions (§ 6 Abs. 1) beside the financial effects (§ 6 Abs. 2); the
+  tool prints shorter names.
+- „In den Wirkungsdimensionen gemäß § 17 Abs. 1 BHG 2013 treten keine
+  wesentlichen Auswirkungen auf.", often over two lines.
 
+Only this section decides. The sentences also occur in running text, a later
+section can be headed „Unternehmen" although the Vorblatt names nothing, and
+the line after the list can look like a name („Finanzielle Auswirkungen pro
+Maßnahme"). Free text under the heading, as in the Psychotherapiegesetz 2024,
+is neither yes nor no. Of 518 PDFs with text, 250 name a dimension, 222 say
+none, 46 say neither (03.12.2026, `pnpm corpus:wirkungsdimensionen`).
 
-## 2d. EU link: the Vorblatt PDF and the EUR-Lex Cellar (04.11.2026)
+What „wesentlich" means is set in Anlage 1 of the WFA-Grundsatz-Verordnung
+(BGBl. II Nr. 489/2012 idF BGBl. II Nr. 42/2026,
+„Wesentlichkeitskriterien zu Wirkungsdimensionen"), to which § 5 Abs. 7 and 9
+point: a threshold per subdimension, for example „Mindestens 10 000 betroffene
+Unternehmen oder 2,5 Mio. € Gesamtbe- bzw. -entlastung pro Jahr" or
+„Mindestens 1 000 junge Menschen sind betroffen". For the public budgets it is
+„Vorhandensein finanzieller Auswirkungen", which is why 218 of the 250 name
+„Finanzielle Auswirkungen" (read at RIS on 03.12.2026: NOR40276495,
+NOR40276489, NOR40276491).
 
-**The Vorblatt/WFA has a text layer only in its PDF.** Its RIS XML and HTML
-are page images. It is a `Material` document, found by name
-(`VORBLATT_NAME` in `server/utils/eu/vorblatt.ts`: „Vorblatt und WFA“,
-„WFA samt Vorblatt“, „Vorblatt + WFV“, „Ergbnisdokument“ …). In GP XXVIII
-151 of 154 MEs carry one, 149 with text, 146 with the heading
-„Verhältnis zu den Rechtsvorschriften der Europäischen Union“, followed by
-one of the WFA tool's fixed sentences. Read per page (unpdf,
-`mergePages: false`) so the footer „2 von 12“ can be dropped — it can stand
-between heading and sentence.
+---
 
-**Cellar SPARQL** — `GET https://publications.europa.eu/webapi/rdf/sparql?query=…`,
-header `Accept: application/sparql-results+json`, no key. The query the
-site sends (`transpositionQuery`, CELEX validated against
-`^3\d{4}[LRD]\d{4}$` first):
+## The EUR-Lex Cellar
+
+`GET https://publications.europa.eu/webapi/rdf/sparql?query=…` with `Accept:
+application/sparql-results+json`. An answer takes about a quarter of a second.
+The metadata is CC0 1.0 (legal notice read 04.11.2026).
 
 ```sparql
 PREFIX cdm: <http://publications.europa.eu/ontology/cdm#>
@@ -694,261 +891,109 @@ SELECT ?d WHERE {
 }
 ```
 
-- An act with dates: one binding per date, `{"d": {"datatype": "…#date", "value": "2026-05-29"}}`.
-- An act without a date (every regulation): one empty binding `{}`.
-- An unknown CELEX: no binding at all — a citation error in the draft
-  („Verordnung (EU) 2022/689“ for 2022/869).
-- **Several dates, unlabelled:** 50 of the 168 directives with a date
-  (04.11.2026). 2024/1275 → 2025-01-01 and 2026-05-29. Which one is the
-  general deadline the Cellar does not say; the site prints the latest.
-
-Answers in ~0,25 s; ~420 acts in 21 s at two in parallel. The corpus
-script asks two more properties (`resource_legal_date_entry-into-force`,
-`work_date_document`) and the German title.
-
-**Is the act already in Bundesrecht? — BrKons full-text search by phrase**
-(04.11.2026, rule D4 widened). `Applikation=BrKons&Suchworte="2009/31/EG"
-&Fassung.FassungVom=2025-07-07&DokumenteProSeite=OneHundred` — the phrase in
-double quotes, the act's number as the laws write it (`bundesrechtPhrase`:
-„2024/1069" for the form since 2015, „94/22/EG" for the old one, „1907/2006"
-for an old-form regulation). The document type stands at
-`Data.Metadaten.Bundesrecht.BrKons.Typ`: `BG`, `V`, `K`, `Vertrag –
-Multilateral`, … — the Staatsverträge list directives in their annexes
-without transposing any, so only the others count. Probed as of
-2025-07-07: „94/22/EG" 13 hits (8 BG, 5 Vertrag), „2009/31/EG" 18 (16 BG,
-1 V, 1 Vertrag), „2019/944" 5 (BG — among them the Bundesfinanzgesetz 2025,
-which only refers to it), „2024/1069" and „2023/2864" 0. The bare
-year/number phrase cannot collide with a BGBl citation, which runs
-number/year. Through `konsJson`, so a RIS error inside HTTP 200 throws
-(§2a). **Each hit is one Paragraph** (`Metadaten.Technisch.ID` = NOR, its
-XML under `Dokumentliste.ContentReference[MainDocument].Urls.ContentUrl
-[Xml]`), a few KB — so the service reads every hit and asks whether that
-Paragraph transposes the act or only refers to it (`transposesAct`,
-`server/utils/eu/bundesrecht.ts`); the `Hits.#text` total says whether more
-than the page's hundred exist.
-
-**The Länder: LrKons, the same search** (probe 04.11.2026, five Kärnten acts
-of one draft). `GET https://data.bka.gv.at/ris/api/v2.6/Landesrecht?
-Applikation=LrKons&Bundesland_SucheInKaernten=true&Suchworte="2000/43/EG"
-&Fassung.FassungVom=2026-09-08&DokumenteProSeite=OneHundred` — the BrKons
-parameters with `Applikation=LrKons` and one `Bundesland_SucheIn<Land>=true`
-(spelled as `RIS_LAND` in `server/utils/laender/landKons.ts`), the phrase from
-`bundesrechtPhrase` unchanged. Hits: 91/533/EWG 1, 97/81/EG 0, 1999/70/EG 1,
-2000/43/EG 3, 2000/78/EG 1. Each hit is one Paragraph or Anlage, ID
-`LKT…`, its XML under `Dokumentliste.ContentReference` as in BrKons — but
-the metadata sit under `Data.Metadaten.Landesrecht` (`Kurztitel`,
-`Bundesland`, `LrKons.{Typ, ArtikelParagraphAnlage, Paragraphnummer, …}`,
-`Typ` „LG“, „Gesetz“ or „V“), not `Metadaten.Bundesrecht.BrKons`. So
-**`bundesrechtHits` keeps none of them** (`typCountsAsBundesrecht(undefined)`
-is false); `landesrechtHits` (`server/utils/eu/landesrecht.ts`) reads them,
-and `transposesAct` reads the Land XML unchanged. **The nine flags,
-verified one probe each on 04.11.2026** („2006/123/EG“ as of that day,
-every hit's `Landesrecht.Bundesland` the Land asked for):
-`Bundesland_SucheInBurgenland` (13 hits), `…Kaernten` (45),
-`…Niederoesterreich` (9), `…Oberoesterreich` (9), `…Salzburg` (21),
-`…Steiermark` (20), `…Tirol` (14), `…Vorarlberg` (12), `…Wien` (6).
-**The head document** (`ArtikelParagraphAnlage` „§ 0“) carries the law's
-EU record — an „Umsetzungshinweis“ field and, per Novelle in „Änderung“,
-its Richtlinien („LGBl.Nr. 47/2023 (… [CELEX-Nr. 32019L1158])“, older
-entries without CELEX) — and is not versioned: asked with
-`Fassung.FassungVom` before a Novelle, it lists that Novelle already.
-
-**CELEX and ELI from a citation.** CELEX = `3` + four-digit year + `L`
-(Richtlinie) / `R` (Verordnung) / `D` (Beschluss, Entscheidung) + four-digit
-zero-padded number — „Richtlinie (EU) 2024/1069“ → `32024L1069`, „Verordnung
-(EG) Nr. 1907/2006“ → `32006R1907` (number first after „Nr.“), „Richtlinie
-2009/43/EG“ → `32009L0043`. ELI link in German:
-`https://eur-lex.europa.eu/eli/dir/2024/1069/oj/deu` (`reg`, `dec` for the
-others). EUR-Lex pages are behind a bot check for scripted clients; the
-site only links there and never fetches.
-
-**The same Vorblatt, „Ziele"** (05.12.2026, the lead under a RIS record's
-title; `server/utils/wfa/vorblattZiele.ts`). Page 1 opens with a line
-„Vorblatt", directly under it „Ziele" (or „Ziel"), the goals as „Ziel 1:
-…", „Ziel 2: …", a long one wrapped onto the next line, then „Inhalt" with
-„Maßnahme 1: …", then „Wesentliche Auswirkungen". Over the cached corpus of
-records titled „Verordnung": 281 of 301 Vorblätter with a text layer in
-that form; the goals run 43 / 91 / 210 characters (p10 / median / p90),
-539 at most. The 20 others are simplified assessments of 2023–24 that
-open with the title and „Vereinfachte wirkungsorientierte
-Folgenabschätzung" and have no „Vorblatt" page. The „Problemanalyse"
-(„Problemdefinition") stands further down, on page 2 in the simplified
-form; not read yet.
-
-**The same Vorblatt, „Wesentliche Auswirkungen"** (03.12.2026, the row of
-that name; `server/utils/wfa/wirkungsdimensionen.ts`). The statement is a
-section: a line that is exactly „Wesentliche Auswirkungen", directly
-followed by one of two fixed sentences:
-
-- „Das Vorhaben hat wesentliche Auswirkungen auf folgende
-  Wirkungsdimension(en):", then one name per line. Exactly ten names occur:
-  Finanzielle Auswirkungen, Kinder und Jugend, Unternehmen, Umwelt,
-  Gesamtwirtschaft, Klima, Verwaltungskosten, Gleichstellung,
-  Konsumentenschutz, Soziales (`WFA_DIMENSIONS`, `shared/types/wfa.ts`).
-  The WFA-Grundsatz-Verordnung lists nine dimensions (§ 6 Abs. 1) beside
-  the financial effects (§ 6 Abs. 2); the tool prints shorter names.
-- „In den Wirkungsdimensionen gemäß § 17 Abs. 1 BHG 2013 treten keine
-  wesentlichen Auswirkungen auf." — over two lines in 69 of the 222
-  documents that say it.
-
-All 278 positive sentences of the corpus stand directly under the heading,
-and 228 of the 231 negative ones; of 508 heading lines, two are followed by
-something else. Traps, each seen in the corpus:
-
-- A fixed sentence outside the section is body text and not read: twice in
-  the prose of the Wertschöpfungskettenstatistik-Verordnung's WFA, after it
-  named „Finanzielle Auswirkungen", and once under „Sonstige wesentliche
-  Auswirkungen" in a WFA of the ABGB and AVRAG.
-- The line after the list is a body heading: „Finanzielle Auswirkungen auf
-  den Bundeshaushalt und andere öffentliche Haushalte" (129, once with a
-  stray mark after it), „Finanzierungshaushalt für die ersten fünf Jahre:"
-  (114), and „Finanzielle Auswirkungen pro Maßnahme" (6), which looks like
-  a name. The list is the run of lines that equal a name.
-- A Vorblatt that says none can carry a later section headed
-  „Unternehmen" (113/ME XXVIII): only the section's sentence decides, never
-  a heading.
-- The page footer „2 von 12" can stand between the sentence and the list.
-- A Sammelgesetz's WFA repeats the section per part: the
-  Budgetbegleitgesetz 2027-2028 (116/ME XXVIII) 33 times, 29 naming and 4
-  saying none; the Informationsfreiheits-Anpassungsgesetz of the
-  Bundeskanzleramt three times, all none. The parts are combined like
-  several Vorblätter: the union of the names, none only where all say none.
-- A heading followed by free text is an unknown part: the
-  Psychotherapiegesetz 2024 („Die wesentlichen Auswirkungen betreffen …")
-  and the Wasserstoffförderungsgesetz. Both say „In den weiteren
-  Wirkungsdimensionen gemäß § 17 Abs. 1 BHG 2013 treten keine wesentlichen
-  Auswirkungen auf." further down, after a cost table, which is not the
-  fixed sentence and is not read.
-- The simplified WFA („Vereinfachte wirkungsorientierte
-  Folgenabschätzung") has no such section, only „Anmerkungen zu sonstigen,
-  nicht wesentlichen Auswirkungen:".
-- The name pattern `VORBLATT_NAME` also catches Erläuterungen filed under a
-  Vorblatt's name, and two PDFs carry a text layer of garbage that passes
-  `hasTextLayer` (`pdftotext` garbles them too, 70/ME XXVIII).
-- A draft may carry several Vorblätter, one per Artikel or law: in GP
-  XXVIII 14/ME (Art. I none, Art. II „Finanzielle Auswirkungen"), 24/ME
-  three, 96/ME, 117/ME, 135/ME and 138/ME two each, of the 155 drafts the
-  EU corpus's copy of list 81 (04.11.2026) joins to a RIS record.
-
-What „wesentlich" means is set in Anlage 1 of the WFA-Grundsatz-Verordnung
-(BGBl. II Nr. 489/2012 idF BGBl. II Nr. 42/2026, „Wesentlichkeitskriterien
-zu Wirkungsdimensionen"), to which § 5 Abs. 7 and 9 point: per
-subdimension a threshold, „Mindestens 10 000 betroffene Unternehmen oder
-2,5 Mio. € Gesamtbe- bzw. -entlastung pro Jahr", „Mindestens 1 000 junge
-Menschen sind betroffen"; for the public budgets „Vorhandensein
-finanzieller Auswirkungen", which is why 218 of the 250 documents that name dimensions hold
-„Finanzielle Auswirkungen". Read at RIS on 03.12.2026 (NOR40276495,
-NOR40276489, NOR40276491).
-
-The run, `pnpm corpus:wirkungsdimensionen` (03.12.2026): the 523 Vorblatt
-PDFs in `.cache/eu/docs`, the Begutachtungen since 2024, Gesetze and
-Verordnungen, fetched by `pnpm corpus:eu` on 04.11.2026, read from disk.
-
-| Form | Documents |
+| Answer | Meaning |
 |---|---|
-| PDF files | 523 |
-| with a text layer | 518 |
-| named | 250 |
-| none (69 over two lines) | 222 |
-| unknown | 46 |
-| of them without a section | 44 |
-| of them only unknown parts (a heading followed by free text) | 2 |
-| with more than one part (named 1, none 1) | 2 |
-| a read part beside an unknown part | 0 |
-| fixed sentences outside a section, not read | 3, in 2 documents |
+| one binding per date | the transposition dates |
+| one empty binding `{}` | the act exists and names no date (every regulation) |
+| no binding | EUR-Lex knows no such act: usually a wrong citation („2022/689" for 2022/869) |
 
-| Name | Documents |
-|---|---|
-| Finanzielle Auswirkungen | 218 |
-| Kinder und Jugend | 33 |
-| Unternehmen | 33 |
-| Umwelt | 19 |
-| Gesamtwirtschaft | 16 |
-| Klima | 12 |
-| Verwaltungskosten | 12 |
-| Gleichstellung | 11 |
-| Konsumentenschutz | 8 |
-| Soziales | 5 |
+- **Several dates come without a label:** 50 of 168 directives with a date
+  (04.11.2026). 2024/1275 answers 2025-01-01 and 2026-05-29, and the Cellar does
+  not say which one is the general deadline.
+- **Further fields of an act:** `work_date_document` (adopted),
+  `resource_legal_date_entry-into-force`, and the title in German
+  (`expression_title`; only some acts have `expression_title_short`). The full
+  query is `transpositionQuery` in `server/utils/eu/cellar.ts`.
+- **How an act came about** is in its dossier (`dossierQuery` in
+  `cellarDossier.ts`). Act and dossier are linked in one direction or the other,
+  depending on the act's age: ask both. The kind of a date (`EV` in force, `MA`
+  applies, `MA/PART` in part, `PE` takes effect for the addressee) sits on an
+  OWL axiom beside the date. Old acts lack pieces, for example the procedure's
+  number: a missing one is unknown, not „did not happen".
+- **A proposal's `file-status` is no state:** it says PENDING on 22 of 52
+  withdrawn ones. The step `WDW_byCOM` dates a withdrawal (`cellarVorschlag.ts`,
+  15.11.2026).
 
-157 of the 250 name „Finanzielle Auswirkungen" alone, 93 another
-dimension. Against a first reader of the same day, which read a fixed
-sentence anywhere and both sentences in one document as unknown, exactly
-two documents moved, both from unknown to named: the
-Wertschöpfungskettenstatistik-Verordnung („Finanzielle Auswirkungen") and
-the Budgetbegleitgesetz 2027-2028 (the union of its 29 lists: Finanzielle
-Auswirkungen, Soziales, Unternehmen, Kinder und Jugend, Gesamtwirtschaft,
-Gleichstellung, Umwelt, Verwaltungskosten, Klima). Thirty documents, ten
-per class of the first reader drawn at even steps of the sorted file list,
-were checked against an independent `pdftotext -layout` reading: no
-misreading, and none of the thirty moved. The ten unknown were five simplified WFA (one a
-„Digi-Ready-Check"), three Erläuterungen and two garbage text layers.
+**CELEX from a citation:** `3` + year in four digits + `L` (Richtlinie), `R`
+(Verordnung), `D` (Beschluss, Entscheidung) or `F` (Rahmenbeschluss) + number
+in four digits. „Richtlinie (EU) 2024/1069" is `32024L1069`; „Verordnung (EG)
+Nr. 1907/2006" is `32006R1907`, because after „Nr." the number comes first.
+
+**A link for readers:** `https://eur-lex.europa.eu/eli/dir/2024/1069/oj/deu`
+(`reg`, `dec`). EUR-Lex's pages are behind a bot check: they are linked, never
+fetched.
 
 ---
 
-## 2e. Steiermark: PALLAST's REST interface (07.12.2026)
+## Steiermark: PALLAST's REST interface
 
-The Landtag's document system, read for the Land's Begutachtungen since
-07.12.2026 (`server/utils/laender/steiermark.ts`). One OpenAPI 3.0.1
-description (PALLAST 3.11.0) covers every period's instance: `pallast-p`
-(XIX. GP), `pallast-18-p`, `pallast-17-p`. Same host as the web pages,
-`https://pallast2.stmk.gv.at`, same pace (one call every ten seconds).
-The description's `info` names only title and version: no licence and no
-terms of use, as the web pages state none (`/quellen`).
+The document system of Steiermark's Landtag, with an instance per period on
+`https://pallast2.stmk.gv.at`: `pallast-p` (XIX. GP), `pallast-18-p`,
+`pallast-17-p`. The reader is `server/utils/laender/steiermark.ts`. **At most
+one request every ten seconds:** the operator asks for one every 5 to 10, and
+faster reading meets the bot filter (403). The web pages and `robots.txt`
+always answer 403 to a program.
 
 | Call | Answer |
-| --- | --- |
-| `POST /pallast-p/api/pub/materials/documents/search`, JSON body `{type: "BEGUTACHTUNGSVERFAHREN", sortField: "TS_SUBMIT", sortReverse: true}` (no `pageSize`/`first`: the whole period) | a bare array of `{uuid, subject, type: {value, text}, status: {value, text}}` |
-| `GET …/api/pub/materials/documents/{uuid}` | the draft: `uuid`, `subject` (the Betreff), `gz` (Geschäftszahl), `tsSubmit` („eingebracht am", `tt.mm.jjjj hh24:mi:ss`), `tsApproval`, `type`, `status`, `governmentMembers` (name), `attachmentNotes` (HTML), `attachments: [{uuid, label, filename, mimeType, indLaw}]` |
-| `GET …/documents/{uuid}/attachments/{uuid}` | one Beilage: `uuid`, `label`, `filename`, `mimeType`, `indLaw`, and its bytes in `data` as a JSON list of numbers (`[37,80,68,70,…]`), though the description says format `byte`: about 3.7 characters a byte, a 200 KB PDF 750 KB of JSON |
+|---|---|
+| `POST /pallast-p/api/pub/materials/documents/search` with `{"type":"BEGUTACHTUNGSVERFAHREN","sortField":"TS_SUBMIT","sortReverse":true}` | a bare array of `{uuid, subject, type, status}` |
+| `GET …/api/pub/materials/documents/{uuid}` | the document: `subject`, `gz` (Geschäftszahl), `tsSubmit`, `tsApproval`, `datEvaluation` (the Frist), `type`, `status`, `governmentMembers`, `attachmentNotes` (HTML), `attachments: [{uuid, label, filename, mimeType, indLaw}]` |
+| `GET …/documents/{uuid}/attachments/{uuid}` | one file, its bytes in `data` |
 
-Traps, each measured on 07.12.2026:
+Other types: `REGIERUNGSVORLAGE` and `BESCHLUSS`; a search by Einlagezahl is
+`{"ezOz":"1409"}`.
 
-- **No Frist yet.** The web page shows „Frist: 14.03.2025" for the Seveso
-  draft; its answer has no such field. The Frist is `datEvaluation`, which
-  the schema lists and the answer leaves out by mistake; the next version
-  delivers it (auf Anfrage, 07.12.2026). A field without a value is left
-  out of the answer.
-- **No count, for good.** Neither the body nor a header (`X-Total-Count`,
-  `Content-Range`, `Link`) says how many rows the search holds, and the
-  answer's shape will not change. Without `pageSize` and `first` the search
-  answers every row: 40 for the XIX. GP, 90 for the XVII., the same as
-  paged.
-- **`status` is „Abgeschlossen" (`CLOSED`) for every row,** the draft filed
-  on 30.10.2026 included: it is not the Begutachtung's state.
-- **`first` counts rows from 0,** not pages: `pageSize` 2, `first` 1 answers
-  the second and third row.
-- **The path of a draft is `/pub/materials/documents/{uuid}`,** as the
-  description has it, on `pallast2.stmk.gv.at`.
-- **`uuid` is the web page's `ref`** (`/pub/document?ref={uuid}`), and a
-  Beilage's `label` is the name the web page shows for it.
-- **Connections are dropped now and then** without an HTTP answer
-  (ECONNRESET), by the Land's network in front of PALLAST; a retry answers.
-- **`robots.txt` answers 403**, as the web pages do for the monitor.
-- Measured: 40 Begutachtungen in XIX. GP, 82 in XVIII., 90 in XVII.
+- **The bytes are a JSON list of signed numbers** (−75 is 181), about 3.7
+  characters a byte.
+- **There is no count and there will be none.** Without `pageSize` and `first`
+  the search answers the whole period: 40, 82 and 90 Begutachtungen
+  (07.12.2026). `first` counts rows from 0, not pages.
+- **`status` is „Abgeschlossen" (`CLOSED`) on every row,** open drafts included.
+- **A field without a value is left out.** `datEvaluation` („21.04.2026
+  23:59:59") was missing on every draft until the version of December 2026 and
+  is delivered since (3 of 3 on 14.12.2026).
+- `uuid` is the `ref` of the web page (`/pub/document?ref={uuid}`), and a file's
+  `label` is the name shown there. The label of a Stellungnahme names its
+  submitter.
+- Connections drop now and then without an HTTP answer; a retry succeeds.
+- **Licence:** the interface's own description states none; the Landtag's entry
+  on data.gv.at puts it under **CC BY 4.0**.
 
 ---
 
-## 3. Accountability chain: ME → RV → BGBl
+## From draft to law
 
-**Verdict: machine-traversable.** Two real chains traced end to end and re-verified:
+A chain can be followed by program. Example: RIS
+`BEGUT_COO_2026_100_2_1836568` ↔ 95/ME of GP XXVII → 2238 d.B. → 892/BNR → BGBl.
+I Nr. 5/2024 (`BGBLA_2024_I_5`), the Informationsfreiheitsgesetz.
 
-1. **Informationsfreiheitsgesetz:** RIS `BEGUT_COO_2026_100_2_1836568` (BKA, deadline 2021-02-22–2021-04-19) ↔ `95/ME` XXVII (189 SN) → RV `2238 d.B.` → resolution `892/BNR` (NR 2024-01-31, BR 2024-02-15) → **BGBl I 5/2024** = RIS `BGBLA_2024_I_5`.
-2. **Erneuerbaren-Ausbau-Gesetz:** `58/ME` XXVII → RV `471 d.B.` **and** `733 d.B.` → **BGBl I 150/2021**. ⚠️ **ME→RV is 1:n** — never model as 1:1.
+| Step | Key |
+|---|---|
+| Vorlage → draft | `content.preconst[]` = `{gp_code:"XXVII", ityp:"ME", inr:95}` |
+| draft → Vorlage | the link in the draft's stage, or `preconst` read the other way round |
+| Vorlage → law | `content.status.bgbllinks[]`, the entry whose link says `Abfrage=BgblAuth` (a „Kunsttext" stands beside it). Read the number from the link's `Dokumentnummer`; the title can lack the Teil |
+| law → Vorlage | BgblAuth's `Gesetzgebungsperiode` with `Regierungsvorlage.item`: exact on 81 of 81 laws of GP XXVIII (03.10.2026) |
+| paragraph in force → Vorlage | `Aenderung` in BrKons |
+| RIS Begut ↔ draft | **no shared key** |
 
-### The joins, strongest to weakest
+- **One draft can become several Vorlagen:** 58/ME of GP XXVII is 471 and 733
+  d.B.
+- **A missing `preconst` proves nothing.** 32 of 117 Vorlagen of GP XXVIII had
+  none (18.09.2026), 126 d.B. not even the key.
+- **A shared short title is no key.** 80 d.B. of GP XXVIII has the title of
+  BGBl. I Nr. 65/2025, which came from the Antrag 416/A.
+- **RIS Begut ↔ draft is a scored join** over the end of the Frist, its start,
+  the ministry and the title (`server/utils/ris/risJoin.ts`). The start alone
+  agrees in 72 % only: Parliament's Einlangen follows RIS by 1 to 14 days.
+- **25 of 54 amendments sampled came from an Antrag** and so have no draft and no
+  Textgegenüberstellung.
 
-- **RV → ME: fully structured.** `content.preconst[] = {gp_code:"XXVII", ityp:"ME", inr:95, …}` plus `content.reference[]` with the citation. **Recommended crawl direction: harvest RVs (ITYP `I`) and invert `preconst[]`** — yields all ME→RV edges without HTML parsing and handles 1:n naturally.
-- **RV → law: fully structured.** `content.status.bgbllinks[]` contains the RIS link with `Dokumentnummer=BGBLA_2024_I_5`. Select the entry via `Abfrage=BgblAuth` in the link, not blindly `[0]` (a second "Kunsttext" entry exists). Bonus: `content.status.description` contains the voting behavior per party.
-- **BGBl → Parliament: fully structured (reverse direction!).** RIS BgblAuth records carry `Gesetzgebungsperiode`, `Regierungsvorlage` (d.B. number), `AusschussberichtNationalrat`, `DatumNationalrat/Bundesrat` — the last leg is an ID join in both directions. ⚠️ BgblAuth search: `Teil=1` is ignored, `hit[0]` is not part-I-first — always select via the ID prefix `BGBLA_{Jahr}_I_` or the Bgblnummer string.
-- **ME → RV (forward): semi-structured.** Only as an href in `stages[].text` — a one-line regex, or more elegantly via the inverted `preconst` edges. Additionally, the evolved text versions (RV/committee/plenary) sit on the ME page under `.content.statements.documents[]`.
-- **RIS Begut ↔ Parliament ME: a constructed join is required** (no shared key): the end of the Frist, its start, the ministry and the title, scored together. Title search alone never suffices (2–3 loose hits per search term), and the start alone does not either (exact in only 72 %, because Parliament's Einlangen lags RIS by 1–14 days). On all 350 MEs of GP XXVII: 337 unique matches, 0 ambiguous, 12 without any RIS record. Rule and the reasoning behind its weights: `server/utils/ris/risJoin.ts`; figures: `docs/decisions.md`; artefact `data/ris-me-map-gp27.json`.
+### How far back the chain reaches
 
-### How far back the chain actually reaches (measured 18.09.2026)
+Drafts (rows of list 81) and Vorlagen per period, 18.09.2026:
 
-The `stages[]` link that carries ME→RV is **not** present for the whole archive, and the gap is not where one would guess. Corpus counts per Gesetzgebungsperiode, list 81 against list 101 (`{GP_CODE, ITYP:['I'], VHG:['RV']}` — the production filter; `GP_CODE` alone returns the whole Verhandlungsgegenstände list and is useless here):
-
-| GP | MEs | RVs | | GP | MEs | RVs |
-|---|---|---|---|---|---|---|
+| GP | Drafts | Vorlagen | | GP | Drafts | Vorlagen |
+|---|---:|---:|---|---|---:|---:|
 | XIV | 19 | 355 | | XXII | 425 | 374 |
 | XV | 5 | 374 | | XXIII | 233 | 176 |
 | XVI | 297 | 270 | | XXIV | 545 | 496 |
@@ -956,53 +1001,54 @@ The `stages[]` link that carries ME→RV is **not** present for the whole archiv
 | XVIII | 451 | 462 | | XXVI | 163 | 117 |
 | XIX | 114 | 96 | | XXVII | 353 | 365 |
 | XX | 412 | 443 | | XXVIII | 135 | 117 |
-| XXI | 391 | 291 | | **total** | **4 207** | |
+| XXI | 391 | 291 | | | | |
 
-Both corpora are well populated from GP XVI on — **what is missing is the link between them.** Resolved through the production path (`getStationMapForGp`, so this is the whole period, not a sample): **all 297 drafts of GP XVI stop at the Begutachtung**, while list 101 holds 270 Regierungsvorlagen from that same period. GP XX resolves 412/412. Sampled at n=8 per period, RV links first appear in GP XVIII (3/8) and are reliable from GP XX (7/8); a BGBl number first resolves in GP XXII, a RIS draft text likewise.
+**Both corpora are well populated from GP XVI on: what is missing is the link
+between them.** All 297 drafts of GP XVI stop at the Begutachtung, although list
+101 holds 270 Vorlagen of that period. Links appear first in GP XVIII (3 of 8
+sampled) and are reliable from GP XX on (7 of 8). A number in the
+Bundesgesetzblatt and a text in RIS exist from GP XXII on.
 
-Three consequences:
-
-1. **Absence of a Vorlage is only evidence where the period links any at all.** Per draft the two cases are indistinguishable — a GP XVI draft and a genuinely shelved GP XX draft both carry exactly two stage entries. Only the period separates them.
-2. **GP XIV and XV are stubs on the ME side** — 19 and 5 drafts for eight years. Incomplete digitisation, not history.
-3. **A full ME→RV→BGBl chain exists for ~2 183 Verfahren, GP XXII onward.** That is the sample a base-rate claim may be built on, and the boundary it has to name.
-
----
-
-## 4. GDPR findings
-
-Private persons are **fully identifiable on three levels** straight from the
-API: list 142 (last name, first name in the row), the SNME detail (name
-**plus postal code and town**) and list 305 (endorsers with name, postal code
-and town). Web-form statements sit inline in the JSON as full text. The
-transport format decides nothing about what may be republished: the API does
-not help, the pipeline has to enforce the rule itself
-(`server/utils/parliament/privacy.ts`; rules in `docs/decisions.md`,
-Privacy).
-
-**List 142 has a structural organisation/person flag.** Column 19
-(`feld_name: "TYP"`, hidden, label `"?"`) holds `I` for an institution and
-`P` for a person, populated on all 106,626 rows measured (2026-09-16). It
-records **how the submitter registered, not what the name denotes**, and it
-disagrees with the name in both directions:
-
-- **Flag `P`, name reads as an organisation:** a person filing behind an
-  organisation's name („<GmbH>; <Vorname Nachname>", „i.A. <Nachname>,
-  <Verband>"). No name heuristic reaches this class.
-- **Flag `I`, name reads as a person:** mostly real institutions whose staff
-  registered that way (Datenschutzrat, KommAustria, Amnesty International).
-- **It is orthogonal to "nicht öffentlich":** non-public statements sit on
-  both sides, so the placeholder string stays the only source for that.
-
-Hence the flag can withhold a name and never publishes one by itself. How
-often it agrees with the classifier is in `docs/decisions.md`, section 2.
+1. **That a draft has no Vorlage is evidence only where the period links any.**
+   One draft of GP XVI and a shelved one of GP XX look the same.
+2. **GP XIV and XV are incomplete in the list,** with 19 and 5 drafts for eight
+   years.
+3. **A full chain exists for about 2,183 drafts,** from GP XXII on. A rate must
+   name this limit.
 
 ---
 
-## 5. Open questions
+## Personal data in the sources
 
-1. Is `Allgemein.Geaendert` bumped on deadline extensions (is history polling
-   enough)? Does `IncludeDeletedDocuments` return withdrawn drafts?
-2. Rate limits are undocumented; ~40-request sessions ran unthrottled, and
-   occasional 502s occur.
-3. Semantics of list-81 column 12 "Engagement" (0 everywhere) and of
-   `content.status.number` (5 = promulgated?).
+Private persons can be identified on three levels: list 142 (name), the record
+of a Stellungnahme (name, postcode and town) and list 305 (supporters with name,
+postcode and town). Texts typed into the web form are in the answer in full.
+That an interface delivers something says nothing about whether it may be shown.
+The rule is enforced by `server/utils/parliament/privacy.ts` and stated in
+`docs/decisions/legal.md`.
+
+**`TYP` (list 142, column 19) says how somebody registered, not what the name
+is.** It was filled on all 106,626 rows measured (16.09.2026) and disagrees
+with the name in both directions:
+
+- **`P` with an organisation's name:** a person who files behind one („<GmbH>;
+  <Vorname Nachname>"). No reading of the name finds these.
+- **`I` with a person's name:** mostly institutions whose staff registered.
+- **Non-public Stellungnahmen stand on both sides:** 955 of 3,459 `P` rows and 13
+  of 2,866 `I` rows of GP XXVIII. Only the placeholder text marks them, and `P`
+  may not be reported as „Privatpersonen".
+
+So the flag can withhold a name and never publishes one.
+
+Other places with persons' names: `names[]` and stage texts of Petitionen and
+Bürgerinitiativen, the RSS of list 142, Begleitschreiben in RIS (an official's
+e-mail address), and the labels of files in PALLAST.
+
+---
+
+## Not known
+
+- Whether RIS changes `Geaendert` when a Frist is extended, and what
+  `IncludeDeletedDocuments` returns.
+- The rate limits of Parliament and RIS.
+- What column 12 of list 81 („Engagement") counts.
