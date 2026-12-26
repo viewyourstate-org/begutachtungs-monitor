@@ -14,6 +14,7 @@
 import { segmentUnits, type LawUnit, type TextBlock } from '../lawtext/lawUnits'
 import { parseRisXml } from '../lawtext/risXml'
 import { leadingArticleKey } from '../text/designation'
+import { AMENDING_RE } from './draftPdfLaw'
 import { withoutSignature } from './lgblSignature'
 import { openQuotes, risPlainText } from './lgblXml'
 import { raisedPowers } from './raisedPowers'
@@ -176,9 +177,6 @@ const openParagraphs = (part: string): string => mapHeadings(part, ({ typ, attrs
  */
 const withoutDivisions = (part: string): string => mapHeadings(part, ({ typ, text }) =>
   (DIVISION_TYPES.has(typ) && !/^Artikel\b/.test(text) && DIVISION_RE.test(text) ? '' : null))
-
-/** The clause above a law's instructions, as the PDF side knows it (`draftPdfLaw`). */
-const AMENDING_RE = /(?:(?:wie folgt|folgendermaßen) geändert|geändert wie folgt):?$/
 
 /**
  * Where a part begins to amend, or its end where it enacts. At its start

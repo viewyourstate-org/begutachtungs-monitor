@@ -27,6 +27,7 @@
  */
 import type { TextBlock } from '../lawtext/lawUnits'
 import { RUNS_ON_RE } from './landTgu'
+import { SIGNING_OFFICE } from './lgblSignature'
 
 /** Running header and footer lines of the Land's draft template. */
 /* Tirol's running head is its Geschäftszahl and version: „VD-173/2-2026 Fassung vom 9. März 2026" (23.10.2026),
@@ -145,8 +146,7 @@ export const AFTER_LAW_RE = new RegExp(String.raw`^(?:(?:${asHeading('Erläuteru
  * Landesregierung:", „Der Landeshauptmann:", in Vienna two on one line, „Der
  * Landeshauptmann: Der Landesamtsdirektor:" (26.12.2026).
  */
-const OFFICE_SIGNING = String.raw`(?:\p{Lu}\S* )?(?:Landesregierung|Landeshauptmann|Landeshauptfrau|Landesamtsdirektor(?:in)?)`
-const SIGNATURE_RE = new RegExp(String.raw`^(?:(?:(?:Für (?:die|den)|Der|Die) ${OFFICE_SIGNING}:(?: |$))+|Für (?:die|den) ${OFFICE_SIGNING})$`, 'u')
+const SIGNATURE_RE = new RegExp(String.raw`^(?:(?:${SIGNING_OFFICE}:(?: |$))+|(?=Für )${SIGNING_OFFICE})$`, 'u')
 
 /** An Anlage's heading, at the line's start. */
 const ANNEX_LINE_RE = /^(?:Anlagen?|Anhang|Beilagen?)\b/
@@ -181,7 +181,7 @@ const ARTICLE_TITLE_RE = /^(?:Änderung|Inkrafttreten|Außerkrafttreten|Übergan
 /** The clause that turns the paragraphs after it into instructions. */
 /* „wird wie folgt geändert:" (Oberösterreich), „wird geändert wie folgt:"
    (Salzburg) — and without the „wird" a Salzburg draft dropped (31136). */
-const AMENDING_RE = /(?:wird )?(?:(?:wie folgt|folgendermaßen) geändert|geändert wie folgt):?$/
+export const AMENDING_RE = /(?:(?:wie folgt|folgendermaßen) geändert|geändert wie folgt):?$/
 /* „7.§ 13a Abs. 2 lautet:" like „7.Im § 8": the space after a number is lost
    before a § too (26.12.2026: ten drafts of five Länder). */
 const NUMBERED_RE = /^(\d+)[a-z]?\.(?:\s|(?=[\p{Lu}§]))/u

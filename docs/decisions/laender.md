@@ -998,7 +998,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   names under it go: in 162 of the 1,973 cached Land PDFs, every line read.
   Not where law follows, for a form a Novelle quotes has a signature too.
   Kept apart from the Landesgesetzblatt's rule because a PDF gives lines,
-  not elements. An Anlage behind the signature stays in the last § (two
+  not elements; the offices that sign are one list (`SIGNING_OFFICE`). An Anlage behind the signature stays in the last § (two
   drafts have one). The Landesgesetzblatt has it as a document of its own,
   so there it can show as struck; left out, it would be missing and no
   sentence of the page says so.
