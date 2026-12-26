@@ -461,9 +461,10 @@ const landtageRead = listDe(LAND_CODES
           und speichert sie nicht.
         </li>
         <li>
-          Es werden keine Profile gebildet, keine Personen über Verfahren
-          hinweg verknüpft und keine Texte von Stellungnahmen gespeichert
-          oder wiedergegeben.
+          Es werden keine Profile gebildet und keine Personen über Verfahren
+          hinweg verknüpft. Texte von Stellungnahmen gibt der Monitor nicht
+          wieder. Er speichert auch keine, soweit sie als solche bezeichnet
+          sind.
         </li>
       </ul>
       <p>
