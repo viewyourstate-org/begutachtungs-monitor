@@ -14,7 +14,7 @@
  * as changed.
  */
 import type { LawDiffUnit } from '#shared/types'
-import { articlePairs, diffAtSamePlace } from '../diff/lawDiff'
+import { articlePairs, diffAtSamePlace, namesNoLaw } from '../diff/lawDiff'
 import { segmentUnits, type LawUnit } from '../lawtext/lawUnits'
 import { lawBlocksFromPdfPages } from './draftPdfLaw'
 import { printedPowers } from './raisedPowers'
@@ -101,7 +101,7 @@ const SAME_CONTENT_SHARE = 0.5
  * holds them, once the Kundmachung's Artikel II was read as well.
  */
 function landArticlePairs(from: readonly LawUnit[], to: readonly LawUnit[]): { from: string | null; to: string | null }[] {
-  const pairs: { from: string | null; to: string | null }[] = articlePairs(from, to).map((p) => ({ from: p.from, to: p.to }))
+  const pairs = contentOverNumber(articlePairs(from, to), from, to)
   // `articlePairs` returns what it paired; the rest of the earlier text's
   // Artikel stand unpaired — which `packageChanges` reports as dropped.
   const paired = new Set(pairs.map((p) => p.from))
@@ -135,6 +135,64 @@ function landArticlePairs(from: readonly LawUnit[], to: readonly LawUnit[]): { f
     }
   }
   return pairs
+}
+
+/**
+ * The Artikel pairs without the number's guesses that the content refutes
+ * (26.12.2026). Vorarlberg's Artikel carry no title: where the Vorlage took
+ * one out of the package, every later one moved up a number and was held
+ * against its neighbour, and 35 provisions of 30112569 stood as new or gone
+ * that both texts hold word for word. The §§ check of `articlePairs` does not
+ * see it (small Artikel share a § by chance, and a bare numeral of three
+ * letters, „Artikel XXI", pairs as a title).
+ *
+ * Refuted only by an Artikel that is the same law from BOTH sides: half of
+ * the instructions of each stand in the other, word for word. One side alone
+ * is no proof here: the single instruction of a small Artikel („Der § 5
+ * entfällt.") stands in a large one of another law as well. Nor is the line
+ * without the quoted text: „Der § 2 Abs. 1 lautet:" stands in any law. It
+ * speaks for the number's own pair only.
+ */
+function contentOverNumber(named: ReturnType<typeof articlePairs>, from: readonly LawUnit[], to: readonly LawUnit[]): { from: string | null; to: string | null }[] {
+  const guessed = named.filter((p) => p.via === 'number' || (p.via !== 'only' && namesNoLaw(p.from) && namesNoLaw(p.to)))
+  const pairs = named.filter((p) => !guessed.includes(p)).map((p) => ({ from: p.from, to: p.to }))
+  if (!guessed.length) return pairs
+  const usedFrom = new Set(pairs.map((p) => p.from))
+  const usedTo = new Set(pairs.map((p) => p.to))
+  const numberOf = new Map(guessed.map((p) => [p.from, p.to]))
+  const theirs = instructionsByArticle(to)
+  const same = [...instructionsByArticle(from)].filter(([article]) => !usedFrom.has(article))
+    .flatMap(([a, mine]) => [...theirs].filter(([article]) => !usedTo.has(article))
+      .map(([b, other]) => {
+        const byLine = numberOf.has(a) && numberOf.get(a) === b
+        return { from: a, to: b, share: Math.min(shareIn(mine, other, byLine), shareIn(other, mine, byLine)) }
+      }))
+    .filter((p) => p.share >= SAME_CONTENT_SHARE)
+    // The larger share first; on a tie the pair the number made as well.
+    .sort((p, q) => q.share - p.share || Number(numberOf.get(q.from) === q.to) - Number(numberOf.get(p.from) === p.to))
+  for (const p of [...same, ...guessed]) {
+    if (usedFrom.has(p.from) || usedTo.has(p.to)) continue
+    pairs.push({ from: p.from, to: p.to })
+    usedFrom.add(p.from)
+    usedTo.add(p.to)
+  }
+  return pairs
+}
+
+/** Per Artikel its instructions: the whole text, each with its line without the quoted text. */
+function instructionsByArticle(units: readonly LawUnit[]): Map<string | null, Map<string, string | null>> {
+  const out = new Map<string | null, Map<string, string | null>>()
+  for (const u of units) {
+    const known = out.get(u.article) ?? new Map<string, string | null>()
+    out.set(u.article, known.set(clean(u.text).toLowerCase(), u.heading ? clean(u.heading).toLowerCase() : null))
+  }
+  return out
+}
+
+/** What share of one Artikel's instructions the other holds by their whole text, with `byLine` by their line as well (as `landArticlePairs` counts). */
+function shareIn(mine: Map<string, string | null>, other: Map<string, string | null>, byLine: boolean): number {
+  const heads = new Set(byLine ? other.values() : [])
+  return [...mine].filter(([text, head]) => other.has(text) || (head !== null && heads.has(head))).length / mine.size
 }
 
 const PAIR_MARK = 'artikelpaar'

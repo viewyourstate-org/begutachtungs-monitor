@@ -322,7 +322,7 @@ function shortTitleOf(title: string | null): string | null {
 }
 
 /** „Artikel 1", „Artikel II." — a title that is only its own number. */
-function namesNoLaw(title: string | null): boolean {
+export function namesNoLaw(title: string | null): boolean {
   return /^Artikel\s+(?:[Xx]?\d+[a-z]?|[IVXL]+)\.?$/.test(normalizeText(title ?? '').trim())
 }
 

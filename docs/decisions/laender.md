@@ -1112,6 +1112,26 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Bund's does (21.11.2026, `diffLandDraft`): below it changed units stood
   unmarked; at most 70 ms per pair.
 
+- **Untitled Artikel are paired by what they say before their number**
+  (26.12.2026, `landArticlePairs`). A Land's Artikel often carry a number
+  alone. Where the Vorlage takes one out of the package, every later one
+  moves up, and the number pairs each with its neighbour: in Vorarlberg's
+  30112569, 35 provisions stood as new or gone that both texts have word
+  for word. The check on the §§ (`numberHolds`) does not see it, because two
+  small Artikel address the same §§ by chance. A pair made by the number is
+  now a guess the content can refute, but only from both sides: where half of
+  the instructions (`SAME_CONTENT_SHARE`) of each of two Artikel stand in the
+  other, they are one law. The larger share goes first, and the number decides
+  what is left. One side alone refutes nothing: the single instruction of a
+  small Artikel („Der § 5 entfällt.") stands in a large one of another law as
+  well, and the first form of this rule tore two rightly numbered pairs apart
+  there. For an Artikel no rule paired, one side stays enough (33388). A pair
+  by title, by §§ and name, or of the only two stands as before. Every stored
+  comparison of the other Länder that could be read came out as it was, 486 of
+  Burgenland (121), Kärnten (93), Oberösterreich (69), Salzburg (200) and
+  Tirol (3), in 20 of them with Artikel paired by number; Niederösterreich,
+  Steiermark and Wien had none stored.
+
 ### Erläuterungen and the Begründungsvergleich
 
 - **Page furniture in a Land's Erläuterungen is a line at the same place of

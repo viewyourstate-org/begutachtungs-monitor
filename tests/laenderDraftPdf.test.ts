@@ -307,6 +307,39 @@ describe('diffLandDraft — the draft against the Landesgesetzblatt', () => {
     expect(units.map((u) => [u.id, u.change])).toEqual([['Z1', 'unchanged'], ['Z2', 'changed'], ['Z3', 'unchanged']])
   })
 
+  /** A Vorarlberg package: Artikel without a title, each amending one law. */
+  const untitled = (...articles: string[][]) => landDraftUnits([page('Der Landtag hat beschlossen:', ...articles.flatMap((lines, i) =>
+    [`Artikel ${['I', 'II', 'III'][i]}`, 'Das X-Gesetz, LGBl. Nr. 1/2020, wird wie folgt geändert:', ...lines]))])!
+
+  it('pairs untitled Artikel by what they say where one fell out and the later ones moved up (Vorarlberg 30112569, 26.12.2026)', () => {
+    // The two neighbours address the same §§ by chance, so the numbers alone would hold them against each other.
+    const texts = {
+      a: ['1. Im § 3 Abs. 1 wird das Wort „Bescheid“ durch das Wort „Erkenntnis“ ersetzt.', '2. Der § 9 entfällt.'],
+      b: ['1. Im § 3 Abs. 1 wird nach dem Wort „Gemeinde“ die Wortfolge „und das Land“ eingefügt.', '2. Der § 9 Abs. 5 entfällt.'],
+      c: ['1. Im § 3 Abs. 1 wird das Wort „Akteneinsicht“ durch das Wort „Einsicht“ ersetzt.', '2. Im § 9 Abs. 2 wird das Wort „schriftlich“ durch die Wortfolge „in Textform“ ersetzt.'],
+    }
+    const units = diffLandDraft(untitled(texts.a, texts.b, texts.c), untitled(texts.a, texts.c))
+    // The one dropped is gone; the one that moved up is held against itself, not against its neighbour.
+    expect(units.map((u) => u.change)).toEqual(['unchanged', 'unchanged', 'removed', 'removed', 'unchanged', 'unchanged'])
+  })
+
+  it('leaves the numbers their pairs where a small Artikel\'s one instruction also stands in a large one', () => {
+    const large = (last: string) => ['1. Der § 5 entfällt.', '2. Im § 6 wird das Wort „Bescheid“ durch das Wort „Erkenntnis“ ersetzt.', '3. Der § 7 Abs. 2 entfällt.',
+      '4. Im § 8 wird das Wort „schriftlich“ durch die Wortfolge „in Textform“ ersetzt.', last]
+    const units = diffLandDraft(
+      untitled(['1. Der § 5 entfällt.'], large('5. Im § 9 wird die Zahl „30“ durch die Zahl „40“ ersetzt.')),
+      untitled(['1. Der § 5 wird aufgehoben.'], large('5. Im § 9 wird die Zahl „30“ durch die Zahl „50“ ersetzt.')))
+    expect(units.map((u) => [u.article, u.change])).toEqual([['Artikel I', 'changed'],
+      ['Artikel II', 'unchanged'], ['Artikel II', 'unchanged'], ['Artikel II', 'unchanged'], ['Artikel II', 'unchanged'], ['Artikel II', 'changed']])
+  })
+
+  it('does not take an instruction\'s line for the law: „Der § 2 Abs. 1 lautet:" stands in any', () => {
+    const units = diffLandDraft(
+      untitled(['1. Der § 9 entfällt.'], ['1. Der § 2 Abs. 1 lautet:', '„(1) Die Gemeinde hat die Hunde zu erfassen.“']),
+      untitled(['1. Der § 9 entfällt.'], ['1. Der § 2 Abs. 1 und 2 lautet:', '„(1) Die Gemeinde hat die Hunde zu erfassen. (2) Sie führt ein Verzeichnis.“'], ['1. Der § 2 Abs. 1 lautet:', '„(1) Der Campingplatz ist zu bewilligen.“']))
+    expect(units.filter((u) => u.change === 'inserted').map((u) => u.article)).toEqual(['Artikel III'])
+  })
+
   it('pairs „Artikel 1" of the PDF with „Artikel I" of the Landesgesetzblatt (Salzburg 32923)', () => {
     const arabic = landDraftUnits([page('Der Oö. Landtag hat beschlossen:', 'Artikel 1', 'Änderung des Oö. X-Gesetzes', 'Das Oö. X-Gesetz, LGBl. Nr. 1/2020, wird wie folgt geändert:',
       '1. Im § 2 wird das Wort „zugleich Vorsitzende“ durch das Wort „Leiterin“ ersetzt.', '2. § 4 entfällt.')])!
