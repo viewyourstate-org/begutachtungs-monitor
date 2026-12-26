@@ -14,7 +14,7 @@
  * d.B. Parliament's links are not the complete list of what became of a
  * draft; a Vorlage's own words can be the evidence the links lack.
  *
- * THE RULE, all six conditions or nothing (`docs/decisions/parliament.md`):
+ * THE RULE, all six conditions or nothing:
  *  1. closed, no linked Vorlage, a period whose links exist, no
  *     Initiativantrag route, no same-title successor (`mayBeNamed`, and the
  *     index builder for the last two);
@@ -46,6 +46,9 @@
  * WHAT IT DOES NOT CLAIM: that the Vorlage carries the draft whole, or
  * „aufgegangen"/„zusammengeführt" as a state. The page quotes the sentence
  * and shows no § comparison — the Vorlage holds another draft's text too.
+ * For the same reason the draft reaches no later station, and the base rates
+ * (`RV_BASE_RATES`) count Parliament's links only. The words that were
+ * rejected: `docs/decisions/parliament.md`, „Rejected alternatives".
  *
  * Measured with `pnpm corpus:rv-genannt` through this module.
  *

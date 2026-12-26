@@ -20,7 +20,8 @@
  * drawn as a fact. A row the monitor does not
  * follow is still drawn — the law has the path — and says why
  * (`notFollowed`); whether the monitor follows a row is read from the code
- * named at the row.
+ * named at the row. Where the law does not prescribe the Begutachtung
+ * everywhere, a sibling row or a link to `/rechtslage` says so.
  *
  * Left out on purpose, as no route on which anyone can take part: the
  * Notverordnung (Art. 18 Abs. 3–5 B-VG), the Wiederverlautbarung (Art. 49a)

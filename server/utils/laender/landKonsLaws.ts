@@ -17,7 +17,9 @@
  * name: a law whose consolidation RIS has not done yet (days to weeks, „im
  * RIS noch nicht eingearbeitet"). And what the Bund's list pays too
  * (`bgblLaws.ts`, „NO DATE FILTER"): a law a later Landesgesetzblatt
- * repealed is still linked, unless this one created it. Measured per Land.
+ * repealed is still linked, unless this one created it. Of the amending laws
+ * of all nine Länder since 2016, 98.0 % (2,720 of 2,776) have at least one law
+ * here (10.11.2026).
  *
  * PURE but `landLawsOfLgbl`, which fetches.
  */

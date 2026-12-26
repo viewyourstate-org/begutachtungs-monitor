@@ -131,6 +131,14 @@ export async function gesetzCandidates(land: LandCode, startedAt: string, titleN
   return { title, withVorlage: [...candidates.values()].filter((r) => r.vorlageUrl).slice(0, MAX_CANDIDATES) }
 }
 
+/**
+ * The Landesgesetzblatt of a Gesetz, by its candidates' Vorlagen. Each is
+ * scored by its whole PDF, not by its law text alone: the one Vorlage whose
+ * law text was rewritten (Teilhabegesetz, sbg-31514) holds 0.61 of its draft
+ * so and 0.38 in the law text, below the threshold, and its law would no
+ * longer be found. The other 44 drafts measured are decided alike either way
+ * (22.12.2026, `pnpm harness:sbg-vorlage`).
+ */
 async function resolveGesetz(land: LandCode, startedAt: string, titleNr: string, unique: boolean, draft: ReadText, reads: Reads): Promise<Decision | 'widerlegt' | null> {
   const found = await gesetzCandidates(land, startedAt, titleNr, draft.text, reads)
   if (!found) return null

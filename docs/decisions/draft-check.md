@@ -54,6 +54,8 @@ decided it; a session does not move a line of it without asking.
 - **A § the check objects to is shown all the same, with „nicht bestätigt".**
   The page never says whose error it is: two documents may differ, or our
   check may be wrong.
+  That is the Bund's annex alone: a Land's § the check objects to is withheld
+  (`laender/landTguGuard.ts`).
 - **The oracle's confirmation lifts an objection only where it names no
   wording of the draft the column lacks**
   (`OBJECTION_OVER_CONFIRMATION = 'missing'`). The oracle holds the column by

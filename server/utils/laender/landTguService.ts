@@ -498,8 +498,9 @@ const readSteiermarkColour = readOwn<ColourTguPage>({ publisher: 'Land Steiermar
 /**
  * Steiermark prints two forms (23.12.2026): mostly the Bund's two columns
  * (`landTguSteiermark.ts`), else one column in colour. Told by the header
- * pair, as Oberösterreich's: read as one column, the two ran into each other
- * line by line and showed §§ as unchanged that the draft changes.
+ * pair, as Oberösterreich's, never by the document's date: read as one
+ * column, the two ran into each other line by line and showed §§ as
+ * unchanged that the draft changes.
  */
 async function readSteiermark(detail: LandDraftRecord, draftPagesOf?: PagesReader, bytesOf: BytesReader = landPdfBytes): Promise<TguRead | string> {
   const doc = tguDocument(detail)

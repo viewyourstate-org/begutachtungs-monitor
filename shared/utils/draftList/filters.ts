@@ -5,7 +5,9 @@
  * reopen the list the reader shared, so every value the URL can carry must
  * parse back to the value that wrote it, and every default has to stay out
  * of the URL — a filter that excludes nothing does not belong in a link
- * somebody passes on.
+ * somebody passes on. An address in an older shape opens the view it meant
+ * (`viewOfOldAddress`); `tests/draftFacetsOracle.test.ts` holds what each of
+ * them answered.
  *
  * Unknown values fall back rather than erroring: a hand-typed or stale link
  * should show the list everybody means, not a validation message. The

@@ -383,10 +383,6 @@ act. How to change one: skill `detail-pages`.
   reader ask whether they differ. The compound is „Änderungsanweisung"; the
   legal term „Novellierungsanordnung" stays out of reader copy. The
   harness's reason strings keep their words, because no page prints them.
-- **A page's name stands once, in `PAGE_NAME_DE`**
-  (`shared/utils/pageNames.ts`), and every place that names the page reads
-  it there; typed by hand, names had drifted. It imports no page's code,
-  which the footer would carry into every first load.
 - **A page's search title may differ from its name**
   (`PAGE_SEARCH_TITLE_DE`, `WEGE_PAGE.searchTitle`). The `<title>` and the
   link preview say in a reader's words what the page answers, with the

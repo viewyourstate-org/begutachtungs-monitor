@@ -58,6 +58,11 @@
  * „Changed" is neither a failure nor a success: it says the text moved
  * between the stations, and the page is where the reader sees how.
  *
+ * MEASURED. Drafts whose text changed on the way to the Vorlage: XXVII 98.9 %
+ * (274 of 277), XXVI 97.0 % (98 of 101) · 27.09.2026. Share of a draft's own
+ * provisions changed, p25 / median / p75 (`shared/utils/changeShare.ts`):
+ * XXVII 46 / 63 / 77 %, XXVI 35 / 50 / 73 % · 03.10.2026.
+ *
  * `--reasoning` adds a second question on the same diff units
  * („Begründung: das Gesetz zur Passage"): how many Paragraphen the
  * Begründungsvergleich (`explanations/reasoningDiffService.ts`) drops as
@@ -735,7 +740,7 @@ console.log(`    Anteil mit Wortänderung/echt neu/entfallen  p10 ${q(robustShar
     .map((x) => x.share)
   const pctOf = (q: number) => Math.round(quantile(shares, q) * 100)
   console.log(`\n  Basisrate (ownChangeShare, verglichene Entwürfe): n ${shares.length}, p25 ${pctOf(0.25)} %, Median ${pctOf(0.5)} %, p75 ${pctOf(0.75)} %`)
-  console.log(`    für docs/decisions/framing.md („The procedure"): ${gp} ${pctOf(0.25)} / ${pctOf(0.5)} / ${pctOf(0.75)} %, n ${shares.length}`)
+  console.log(`    für den Kopf dieser Datei („MEASURED"): ${gp} ${pctOf(0.25)} / ${pctOf(0.5)} / ${pctOf(0.75)} %, n ${shares.length}`)
 }
 console.log(`\n  ME-Quelle der verglichenen: Parlament ${results.filter((r) => r.stats && r.meSource === 'parlament').length} · RIS ${results.filter((r) => r.stats && r.meSource === 'ris').length}`)
 if (shipped) console.log(`  Kopie ≠ findLawStations: ${results.filter((r) => r.copyMismatch).length + copyMismatches} Abweichungen`)

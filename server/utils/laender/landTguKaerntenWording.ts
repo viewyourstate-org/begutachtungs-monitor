@@ -37,8 +37,8 @@
  * publishes none in the Begutachtung (the Bund's gate has the ministry's
  * Textgegenüberstellung, `kons/konsGate.ts`). Every § shown carries „nicht
  * geprüft" (`noDraftCheck`), as every changed Kärnten § does. The measured
- * reach and its check against the law the Landtag passed: the commit of
- * 13.12.2026 and `docs/decisions/laender.md`.
+ * reach and its check against the law the Landtag passed: the head of
+ * `scripts/harness/ktnWording.ts`.
  */
 import { joinLines, comparableWords } from './landTgu'
 import { bodyText, makeNode, type LawNode } from '../lawtext/konsTree'

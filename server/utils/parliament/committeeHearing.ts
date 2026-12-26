@@ -31,10 +31,11 @@
  *  - the written Ausschussbegutachtung („schriftliche Äußerungen
  *    einholen"), a second Begutachtung at the committee, out of scope here.
  *
- * NO NAME LEAVES THIS MODULE. The guest lists name private persons as often
- * as not, and people heard by a committee hold no office by being heard
- * (`docs/decisions/legal.md`, Privacy): the reading answers yes or no, and
- * which Petitionen and Bürgerinitiativen were heard, by their numbers.
+ * NO NAME LEAVES THIS MODULE, no guest list and no organisation either. The
+ * lists name private persons as often as not, and people heard by a committee
+ * hold no office by being heard (`docs/decisions/legal.md`, Privacy): the
+ * reading answers yes or no, and which Petitionen and Bürgerinitiativen were
+ * heard, by their numbers.
  *
  * PURE MODULE — only relative imports.
  */

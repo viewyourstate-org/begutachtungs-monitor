@@ -17,8 +17,13 @@
  * (`REGEN_RIS_MAP=1 pnpm vitest run tests/risJoin.test.ts`); read that diff
  * before committing, every changed RIS id is a claim that needs a look.
  *
- * WHAT EACH SIGNAL IS WORTH, measured on the 337 true pairs of GP XXVII
- * (results and hand checks: docs/decisions/parliament.md):
+ * WHAT IT REACHES. GP XXVII (06.09.2026): 337 of 350 drafts matched, 1
+ * weakly, none ambiguous, 12 without a RIS record; by hand 25 of 25 matches
+ * were right and 12 of 12 absences confirmed. GP XXVIII (18.11.2026, `pnpm
+ * corpus:tgu-deckung -- --gp XXVIII`): 161 of 163 matched, 1 weakly (11/ME),
+ * 1 without a RIS record (60/ME).
+ *
+ * WHAT EACH SIGNAL IS WORTH, measured on the 337 true pairs of GP XXVII:
  *  - Ende == Frist: equal in 336. The one deviation is a RIS typo one month
  *    off (84/ME), proven by the cover letters. The strongest signal; no
  *    one-sided deadline extension occurred in the whole period.

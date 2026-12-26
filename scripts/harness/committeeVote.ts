@@ -46,6 +46,10 @@
  *  7. the Nationalrat's own vote where the record keeps no third reading
  *     (`findPlenaryDecision`): treaties and motions, by kind, and every
  *     stage whose Klubs are not read.
+ * MEASURED on 26.12.2026, GP XXVII and XXVIII: a vote is shown on 470 of 477
+ * Vorlagen; stage and sentence disagree in 4; in 69 of 444 at least one Klub
+ * stood otherwise at the third reading, so the row says something new.
+ *
  * What the page shows is counted with both halves of its rule: the vote
  * (`committeeVoteOf`) and whether the report is on the item (`voteOnItem`).
  * `--sample <n>` prints n reports drawn by `--seed`, stage, reading and the

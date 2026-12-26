@@ -2,7 +2,8 @@
  * A Regierungsvorlage's Erläuterungen from Parliament's PDF, as the blocks its
  * HTML gives, so one walk reads both (`parseExplanationBlocks`) and a heading
  * means the same in either (23.11.2026). For the 41 Vorlagen of GP XXVI to
- * XXVIII that Parliament publishes this way only, budget laws above all.
+ * XXVIII that Parliament publishes this way only (8 of 117, 21 of 365 and 12
+ * of 155 on that day, all 41 shown), budget laws above all.
  *
  * PURE but for the one function that opens a PDF (`explanationPagesOf`), so
  * the measuring script runs the page's own reading.
@@ -20,6 +21,11 @@
  * at the document's end, under its last §. A document the reader cannot
  * vouch for is refused whole (`isSoundExplanationsRead`): a reasoning shown under the
  * wrong §, or with a page missing, is worse than the gap.
+ *
+ * MEASURED against the HTML reader (23.11.2026) on 200 of the 592 Vorlagen
+ * that have both formats: 195 read, 5 refused. Of 5,556 §§, 3 differed, where
+ * the HTML sets a heading at the end of a paragraph; the HTML reader takes
+ * such a heading off since (`withGluedAddressApart`, `explanationsHtml.ts`).
  */
 import type { TextBlock } from '../lawtext/lawUnits'
 import { fromMacRoman, isMacRomanMisread, uprightRuns } from '../annex/annexPdfPages'

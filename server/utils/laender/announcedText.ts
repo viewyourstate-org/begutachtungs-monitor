@@ -16,6 +16,7 @@
  * „§ 49a Oö. Heizungs- und Klimaanlagendatenbank" as added although the
  * draft quotes it under its instruction. Where both sides lost it, the
  * instruction stood „unverändert", a claim about text neither side read.
+ * The fix at the root, reading tables from the page's geometry, is not built.
  *
  * WHAT IS CHECKED, and only in an instruction (a „Z" unit; in a §, a colon
  * before a numbered list is the law's own text): an announcing word —

@@ -41,6 +41,17 @@
  * `landStations.ts` reads with `--server <dir> --land bgld`: Entwurf →
  * Landesgesetzblatt, under its invariants. The page does not offer this
  * comparison yet (`LAND_LGBL_NOT_COMPARED`); this measures what it lacks.
+ * From when it does: `docs/decisions/laender.md`, „Burgenland".
+ *
+ * MEASURED 26.12.2026, the archive of 2007–2026:
+ *  - the line stands under 1,099 of 1,166 closed drafts, none in a form not
+ *    read; 714 of the numbers are in RIS, 385 are from before 2015. Eight are
+ *    replaced (`--texts`): each replacement holds 0.69–0.90 of the draft's
+ *    five-word runs, the number the Land names at most 0.22.
+ *  - Entwurf → Landesgesetzblatt (`--details`, then `landStations.ts
+ *    --server`), the drafts whose PDF is on disk: 121 of 205 pairs compared,
+ *    72 without a § read in the Landesgesetzblatt, 12 without one on the
+ *    draft's side; the draft's signature shown as struck in 64 units.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'

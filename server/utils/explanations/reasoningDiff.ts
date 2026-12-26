@@ -234,7 +234,7 @@ function ambiguousParagraphs(units: readonly LawDiffUnit[], read: Readings): Set
  * like any other; whether the page sets them apart is not decided here.
  *
  * `drift` is still the share of differing words, for the measurement
- * scripts (`aenderungsrate.ts`); it decides nothing any more.
+ * scripts (`aenderungsrate.ts`); it decides nothing, and no page shows it.
  *
  * „REDAKTIONELL" BY THE LAW COMPARISON'S OWN RULE (22.10.2026): a changed
  * Begründung is editorial where `isEditorialChange` says so of its word diff

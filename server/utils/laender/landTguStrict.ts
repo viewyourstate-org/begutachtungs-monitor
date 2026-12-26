@@ -51,7 +51,8 @@
  * or between two words (`respace`), and what a misread font left of „ß",
  * the umlauts and the quotation marks in two Tirol drafts
  * (`withoutResidue`). Not normalised: any letter, any digit, the order. No
- * threshold and no share: a single word is a finding.
+ * threshold and no share: a single word is a finding. A tolerance of one or
+ * two words is rejected: Wien's fine of „3 000" against „2 500" is one word.
  *
  * MEASURED ON GP XXVIII (20.11.2026, `pnpm harness:land-guard`, 63
  * documents of Oberösterreich, Salzburg, Tirol and Wien, 1,162 §§ changed

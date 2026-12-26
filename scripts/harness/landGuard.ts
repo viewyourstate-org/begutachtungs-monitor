@@ -111,6 +111,11 @@
  * `--baseline-schreiben=<file>` draws it anew from a whole run; the committed
  * one is `landGuardBaseline.json`, drawn from the cached corpus.
  *
+ * STEIERMARK, measured 23.12.2026 over 57 documents (all 36 of the XIX.
+ * period and every sixth older one; more than half of the §§ are from one
+ * package): 1,315 §§ shown, 544 withheld; each of the 3,633 faults injected
+ * into a new text withheld or marked.
+ *
  * The page accounting (20.11.2026), on every run: per document and law,
  * every § `compareTgu` compared ends exactly once — shown or withheld — and
  * nothing is shown that was not compared; a § in both, in neither or shown

@@ -11,7 +11,8 @@
  * XXVII), four at a time, raw JSON cached in `cacheDir` (default
  * `.cache/rv-latency/`) so a rerun is free. `scripts/corpus/stationen.ts`
  * reads the same directory. Output: a summary on stdout and
- * `<cacheDir>/<GP>-lags.json` with one row per draft.
+ * `<cacheDir>/<GP>-lags.json` with one row per draft. The result of each closed
+ * period stands at `RV_BASE_RATES` (app/utils/outcomes.ts).
  *
  * Was plain Node with no dependencies until 22.09.2026, which bought nothing
  * and cost a typecheck: `tsconfig.tools.json` covers every `.ts` under

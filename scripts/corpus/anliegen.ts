@@ -22,6 +22,25 @@
  * included: the line is cut at „von". Members of the Nationalrat in a
  * motion's text are cut too — the vocabulary needs the shape, not who.
  *
+ * MEASURED (15.11. and 12.12.2026; a run to hold the next one against):
+ *  - The two flags never differ from each other (44 open, 572 closed of 616
+ *    items, GP XXV to XXVIII); list 143's `AKTIV` agrees on 65 of 65.
+ *  - The window is closed on exactly the 21 of 65 items (GP XXVIII) whose
+ *    Kenntnisnahme the plenary has taken note of, and open on all 8 forwarded.
+ *  - Stages the reader does not recognise: 2 in 1,100 Petitionen and
+ *    Bürgerinitiativen (GP XXII to XXVIII), 4 in 85 Volksbegehren (all
+ *    periods). Older items read without one: XX 84 of 85, XXI 132 of 132,
+ *    XXII 124 of 124.
+ *  - After an Abstandnahme come the Sammelbericht and the plenary on all 20
+ *    items of XX to XXII, on none of the 7 of XIX.
+ *  - Names of Erstunterzeichner in anything assembled or cached: 0 of 300.
+ *  - In the list's records from GP XX on, no Unterstützung stands before
+ *    17.06.2009 (Bundesrat) and 26.02.2010 (Nationalrat), and no
+ *    Stellungnahme before 11.06.2003.
+ *  - A Volksbegehren's demand and result: both read on 53 of 54 (one is a PDF
+ *    only), the longest demand 1,123 characters; every count equals the
+ *    ministry's table (GP XXII to XXVIII, 08.12.2026).
+ *
  * Reads only. Details are kept under `.cache/anliegen/`; delete the folder
  * to read the corpus again.
  */

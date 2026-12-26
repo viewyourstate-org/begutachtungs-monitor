@@ -92,6 +92,10 @@ export function isDivision(label: string | null | undefined): boolean {
  * exactly one schedule („Z 1 lit. n des Anhangs"). It is a key of its own on
  * purpose: which schedule it is, is the standing text's answer, and the two
  * places that know the law resolve it there.
+ *
+ * The page builds the same key for a block of the annex (`annexUnitId` in
+ * `shared/utils/explanationKey.ts`), lowercased. The two change together, or
+ * an outcome of the Lesefassung meets no block.
  */
 export function unitKey(label: string | null): string | null {
   if (!label) return null

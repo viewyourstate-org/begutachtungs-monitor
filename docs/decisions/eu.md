@@ -109,8 +109,6 @@ The rules for every detail page are in `docs/decisions/ui.md`.
   and the type is missing where it is needed most. An act of the Commission
   has neither this station nor a „Vorschlag"; the page says that the Cellar
   records no procedure between the institutions for it.
-- **Only steps on the allowlist are shown** (`shared/utils/euEvents.ts`);
-  every other step is counted on the page, never taken for „did not happen".
 - **The proposal's day is the document's own** (`work_date_document`); the
   Cellar's adoption step is dated a day later. „In Kraft" is the date typed
   `EV`, „gilt" the one typed `MA` that is not partial, „wirksam" the one
@@ -152,11 +150,6 @@ The rules for every detail page are in `docs/decisions/ui.md`.
   number. With the rows of two in one frame a reader could not tell which
   was whose. Two proposals closing on one day share one card, under the
   later one's list.
-- **Above a door stands the Commission's own sentence for the open stage,
-  verbatim, or none** (`euFeedbackQuote.ts`). The adoption's sentence speaks
-  of the legislative debate, so it is quoted only for feedback on a
-  legislative proposal. The monitor says nothing of its own about what a
-  contribution achieves.
 
 ## The European Citizens' Initiative
 
@@ -207,22 +200,7 @@ The rules for every detail page are in `docs/decisions/ui.md`.
 
 ## Federal law the Länder carry out
 
-- **Bund → Land is keyed by the promulgation (BGBl. I), never by the
-  Ministerialentwurf.** Amendments enter at the Regierungsvorlage, only two
-  Länder write „in Ausführung des …", and reference lists cite everything:
-  BGBl. I Nr. 50/2025 is cited by 26 drafts and carried out by none. The act
-  is read from the sentence that says so (`ausfuehrung.ts`).
 - **Drafts are counted, never Länder.** „0 Länder" is never shown, and a
   Land that was not read is not „without". D6 holds here too: the Frist of a
   Grundsatzgesetz stands only in the act's own words.
 - **No overview page for Grundsatzgesetze:** there are about five a year.
-
-## Measured figures
-
-| What | Value | Sample, date |
-|---|---|---|
-| The Vorblatt carries the EU heading | 94.8 % | 154 ME, GP XXVIII · 04.11.2026, `pnpm corpus:eu` |
-| It says „transposes a directive" / any EU link | 27.9 % / 41.6 % | same |
-| Länder drafts that carry out something federal | about 7 %; 2 of about 35 state the deadline | 489 drafts · 06.11.2026, `pnpm corpus:bund-land` |
-| Land drafts whose EU fact names an act | 50 of 61 | 489 drafts, GP XXVIII · 13.12.2026, `pnpm corpus:eu-laender` |
-| Acts named from one prose sentence (D5, Länder) | 19 sentences in 15 drafts, all read right | same |

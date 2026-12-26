@@ -6,7 +6,10 @@
  * BY TITLE, and measured before it was built:
  * on the 83 Oberösterreich Gesetze whose Landtag record names the LGBl, 77
  * right, 2 wrong, 4 not found; on Salzburg's closed drafts since 2015,
- * 91,5 % found. The rule that carried it:
+ * 91,5 % found. Held against the texts (a law's Regierungsvorlage, which RIS
+ * links, and a Verordnung's own Landesgesetzblatt), the title search is right
+ * on 262 of 267 Salzburg laws and 355 of 357 Verordnungen (22.10.2026). The
+ * rule that carried it:
  *
  * - Candidates: the Land's LGBl of the matching type (a Gesetz is a
  *   Landes(verfassungs)gesetz, a Verordnung a Verordnung or Kundmachung),
@@ -19,7 +22,9 @@
  *   title; the best by F1, and among equals the earliest.
  * - A law the Landtag passed on or before the draft's Frist is not its
  *   outcome (04.12.2026, `lawDecidedAt`): laws only, and only where the
- *   draft has a Frist. Why it stops there: `docs/decisions/laender.md`.
+ *   draft has a Frist. Asked of the rest it removes right finds: Burgenland
+ *   issues Verordnungen before its own Frist ends, and Salzburg's register
+ *   dates some drafts after their law's Beschluss.
  *
  * - Where the Land says so little that a wrong find cannot be told
  *   (Oberösterreich's Verordnungen, 26.12.2026), one Landesgesetzblatt

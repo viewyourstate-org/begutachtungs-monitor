@@ -15,9 +15,10 @@
  *
  * THE STAGE IS READ, THE SENTENCE MAY VETO IT. The two contradict each other
  * in four of 477 reports on a Vorlage (XXVII, XXVIII), and nothing in the
- * report says which one is the slip. Then no vote is shown and the page says
- * why. A sentence that is not found, or states no Klubs (common before GP
- * XXV: „mit Stimmenmehrheit angenommen"), vetoes nothing.
+ * report says which one is the slip. The third reading does not decide it: the
+ * Klubs vote anew there. So no vote is shown and the page says why. A sentence
+ * that is not found, or states no Klubs (common before GP XXV: „mit
+ * Stimmenmehrheit angenommen"), vetoes nothing.
  *
  * A REFUSING REPORT turns the words round. „Antrag auf Kenntnisnahme eines
  * ablehnenden Ausschussberichts Dafür: ÖVP, GRÜNE, dagegen: SPÖ, FPÖ": there

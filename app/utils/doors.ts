@@ -8,7 +8,7 @@
  * 11.12.2026, is two lists under `/bund`'s „Stellung nehmen" now
  * (`parlamentTabPreview`).
  *
- * THE RULES OF A DOOR'S COUNT (docs/decisions/lists.md):
+ * THE RULES OF A DOOR'S COUNT:
  * - shown only once its source answered; while it is on its way the page's
  *   loading words (`blockStateLine`), after a failure a gap sentence
  *   („Gerade nicht abrufbar: …"), never a zero and never silence;

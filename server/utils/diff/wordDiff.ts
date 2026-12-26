@@ -157,9 +157,11 @@ export interface DiffOptions {
    * rows). None reached `MAX_LINEAR_CELLS`.
    *
    * And for the comparison of a Land's stations, which only shows the
-   * segments (`landLawDiff.ts`). Still off for the annex rows, where nobody
-   * has measured it: there a missing diff stays a refusal („Wortdiff zu groß",
-   * `REASON_TOO_LONG`).
+   * segments (`landLawDiff.ts`). Still off for the rows of a
+   * Textgegenüberstellung, the Bund's and a Land's, where nobody has measured
+   * it: there a missing diff stays a refusal („Wortdiff zu groß",
+   * `REASON_TOO_LONG`). The rule for the next caller: what only shows the
+   * diff goes past the limit, what decides on it does so only once measured.
    */
   beyondCeiling?: boolean
 }
@@ -604,6 +606,10 @@ export function renumberingOf(pairs: Iterable<{ fromId: string; toId: string; ar
  * True when every inserted or removed piece is citation, number, date or
  * punctuation. A piece made of connectives alone ("und" → "oder") is a real
  * change; a piece with any ordinary word is a real change.
+ *
+ * **Decided by what changed, never by how much.** A similarity threshold was
+ * tried and is wrong in both directions: of 26 units above 0.95 only 3 were
+ * editorial, and 13 hid a changed term.
  *
  * **A changed cross-reference is editorial only where this comparison itself
  * explains it, since 23.09.2026.** Any citation-adjacent number change used

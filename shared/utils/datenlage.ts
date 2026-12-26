@@ -455,8 +455,8 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>
   ktn: { statementCount: ['none', R.notCounted], eu: ['closed', R.prose] },
   // Niederösterreich: the law text since 13.12.2026 (`enactingLineOf`, its dated clause and its
   // Verordnungen's „…, verordnet:", also wrapped onto a line of its own): all 10 cached drafts
-  // read, 0 before (docs/decisions/laender.md, measured figures). One law text names an act (the
-  // Wolf directive, 2025/1237, in a Verordnung whose „EU-Konformität" reads as a no).
+  // read, 0 before. One law text names an act (the Wolf directive, 2025/1237, in a Verordnung
+  // whose „EU-Konformität" reads as a no).
   noe: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
   ooe: { statementCount: ['none', R.notCounted], eu: ['published', 'in Abschnitt V und je Bestimmung'] },
   sbg: { statementCount: ['none', R.notCounted], eu: ['published', R.ownHeading] },
@@ -495,10 +495,10 @@ const LAND_VOTE: Record<LandCode, StateAndText> = {
   // Ltg.-992/XX), „Antrag angenommen : Zustimmung ÖVP, FPÖ, SPÖ, NEOS, Ablehnung GRÜNE".
   // Not read by the monitor. `way`: the Land does not link a draft to its Vorlage there.
   noe: ['publishedNone', 'die Seite der Sitzung im Register des Landtags nennt bei jedem Punkt die Abstimmung: „einstimmig angenommen“ oder die Klubs dafür und dagegen; gelesen an zwei Gesetzen. Den Entwurf verknüpft das Land nicht mit seiner Vorlage dort'],
-  // `oberoesterreich.ts` (the vote after „Antrag angenommen"); docs/decisions/laender.md,
-  // „Landtag votes read": 81 of 81 Beschlüsse in the cache, 64 naming the Klubs, 17
-  // „mehrstimmig" alone. „Veröffentlicht": that the 17 lack the Klubs is the record's; the
-  // Wortprotokolle are not read, so it is no proof that the Land publishes them nowhere.
+  // `oberoesterreich.ts` (the vote after „Antrag angenommen"): 81 of 81 Beschlüsse in the
+  // cache (05.12.2026), 64 naming the Klubs, 17 „mehrstimmig" alone. „Veröffentlicht": that the
+  // 17 lack the Klubs is the record's; the Wortprotokolle are not read, so it is no proof that
+  // the Land publishes them nowhere.
   ooe: ['published', 'im Verzeichnis des Landtags nach „Antrag angenommen“, meist mit den Klubs'],
   // `salzburgLandtag.ts` (`voteOf`): from the committee's report, which RIS links at the law,
   // so only once it is promulgated (as „Weg"); 53 of 54 reports read, 6 of 374 laws with a
@@ -509,7 +509,8 @@ const LAND_VOTE: Record<LandCode, StateAndText> = {
   // the chain finds under the Vorlage's EZ (`stmkLandtag.ts`), gives the vote — „Der Beschluss
   // wurde einstimmig angenommen." (EZ 363/3), „… mehrheitlich (mit den Stimmen von FPÖ und ÖVP)
   // angenommen." per part of the law where the Landtag voted the parts apart (EZ 1409/6). On the
-  // draft's page only, as the Beschluss. Until then „publishedNone": landtagsregister.md,
+  // draft's page only, as the Beschluss. Both recorded Beschlüsse are read (17.12.2026), the
+  // rest is not measured. Until then „publishedNone": landtagsregister.md,
   // „Abstimmungen" (05.12.2026), the stenographic protocol gives it too.
   stmk: ['published', 'im Beschluss des Landtags in PALLAST: „einstimmig“ oder mit den Klubs, die zustimmen, bei getrennter Abstimmung je Teil des Gesetzes; der Monitor liest sie, wo er den Beschluss zum Entwurf findet'],
   // `tirol.ts` (`tirolCommitteeVote`): the Landtagsevidenz gives the vote in the committee's
@@ -580,7 +581,7 @@ const BUND: DatenlageSource = {
     statementCount: { source: 'partial', monitor: 'all', text: 'zu Gesetzesentwürfen; Stellungnahmen zu Verordnungen zählt niemand' },
     // api-exploration, „The Verlauf" and „From draft to law". `partial` since datenlage-pruefung.md
     // (14.11.2026): two known gaps of the source, and „veröffentlicht“ has none by the rule (vision.md).
-    // A merged draft without the link: 44/ME and 93/ME (parliament.md); in the multi-draft
+    // A merged draft without the link: 44/ME and 93/ME (`parliament/namedInRv.ts`); in the multi-draft
     // Vorlagen of the cache every draft carries it (14.12.2026), so „manchmal".
     way: { source: 'partial', monitor: 'all', text: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament manchmal nur einen mit der Vorlage' },
     // api-exploration, „Documents and text versions"; so-funktionierts #vergleich.
@@ -600,7 +601,7 @@ const BUND: DatenlageSource = {
     texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Nationalrat, Gesetz' },
     // api-exploration, „From draft to law" (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
     // Verordnungen: RIS's Begut record has no BGBl field, and Parliament names none
-    // (14.12.2026); the monitor's search finds 263 of 304 (the figure).
+    // (14.12.2026); the monitor's search finds 263 of 304 (`scripts/corpus/bgbl2.ts`).
     kundmachung: { source: 'partial', monitor: 'all', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },
   },
 }

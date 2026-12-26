@@ -26,7 +26,8 @@
  * have to change something. A slip is none: one case, or one or two of more
  * than a hundred, without a pattern. The answer then stands as given, and
  * its words name the case. Every answer's evidence names how many cases it
- * rests on, and where they were one or two the words say so.
+ * rests on: all of them where the monitor holds the whole set, else about ten
+ * of different years. Where only one or two could be read, the words say so.
  *
  * NO RANKING. The rows stand in the order of `LAND_CODES`, no row is
  * summed, and no Land is named as the bad example (`docs/decisions/framing.md`).

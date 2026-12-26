@@ -36,7 +36,8 @@
  * throws), through the harness fetch cache (`HARNESS_CACHE`, default
  * `.harness-cache`), one request after the other. `--cached-only`: nothing
  * leaves the machine; what the cache lacks fails as RIS failing would, and
- * the run counts it as unreached.
+ * the run counts it as unreached. So a § never compared before, of a law
+ * matched only now, shows in a run against RIS alone.
  *
  * THE INVARIANT: every § RIS ties to the Landesgesetzblatt (named last in
  * its Kundmachungsorgan, or repealed by it — `namesAsLast`, `repealedBy`)

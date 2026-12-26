@@ -1,8 +1,8 @@
 /**
  * A Land's motions joined to the laws they became (19.12.2026): the one
  * place the join is made, on the server, where each reader's
- * `idOfRoute` runs. Never by title (`docs/decisions/lists.md`, „One row
- * per item" of the Länder's motions).
+ * `idOfRoute` runs. Never by title
+ * (`docs/decisions/parliament.md`, „Never link a chain by short title").
  *
  * Three ties, in this order: the motion RIS's route of a law names
  * (`LandLawRoute`, read through the reader's `idOfRoute` with the law's

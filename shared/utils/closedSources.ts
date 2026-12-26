@@ -19,7 +19,9 @@
  * `visionHaekchen.ts`, `WODURCH` in `visionPrompt.ts`). And
  * `landtagsevidenz-t` is a lock on an address alone: its reader and the
  * sentences on Tirol's Landtag are changed by hand
- * (`docs/decisions/laender.md`, Tirol).
+ * (`docs/decisions/laender.md`, Tirol). Before an entry goes, its reader is
+ * held against the source's pages as they are then, and gets its row back in
+ * `docs/decisions/watch.md`.
  *
  * Two locks read it. By address (`isClosedUrl`): the upstream client
  * refuses the address before anything is sent, under every policy and on
@@ -66,7 +68,8 @@ export interface ClosedSource {
 }
 
 export const CLOSED_SOURCES: readonly ClosedSource[] = [
-  // The Tiroler Landtag's Landtagsevidenz, by its operator's word.
+  // The Tiroler Landtag's Landtagsevidenz, by its operator's word (15.12.2026): no automated access, the petition
+  // overview included.
   { key: 'landtagsevidenz-t', host: 'lte.tirol.gv.at', why: 'refused', since: '2026-12-15' },
   // Kärnten's drafts, their documents and what became of them: all of it stands on this one
   // host. Its robots.txt excludes programs, and its Impressum asks for a written permission.

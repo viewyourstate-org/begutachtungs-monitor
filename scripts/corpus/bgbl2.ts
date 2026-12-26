@@ -22,6 +22,11 @@
  *     pnpm corpus:bgbl2 -- --show <BEGUT-ID> # one draft's candidates
  *     pnpm corpus:bgbl2 -- --near            # the near misses per threshold
  *
+ * MEASURED on 22.10.2026, end of the Frist to the Kundmachung: median 57 days,
+ * p90 179, at most 538. Drafts matched to a Kundmachung: 263 of 304
+ * (14.11.2026), and 163 of the 179 whose Frist was over a year old
+ * (22.10.2026).
+ *
  * Runs through `joinDraftToBgbl`, the shipped rule: what is counted here is
  * what the page would say. Read-only; nothing is written.
  */

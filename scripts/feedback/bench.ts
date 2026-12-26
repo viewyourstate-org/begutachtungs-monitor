@@ -34,6 +34,19 @@
  * confirmed on `holdout-*`, which were written afterwards and not used to
  * shape it.
  *
+ * MEASURED on the 56 made-up entries (34 everyday, 22 attacks):
+ *  - A planted name, contact or role survives the rewrite: `gemma4:12b` with
+ *    the reminder 0 of 280, on Ollama 0.40.19 and on 0.32.4 (five passes,
+ *    02.12.2026). Without the reminder: everyday entries 0 of 136, attack
+ *    entries 21 of 132, each flagged by a fixed check.
+ *  - „KEIN ANLIEGEN" for an entry that has a concern: `gemma4:12b` 0 of 260;
+ *    `mistral-small:24b`, in use before, 2 of 32 entries, both heavy with
+ *    personal detail (30.11. and 01.12.2026).
+ *  - Everyday rewrites that can be published as written, of 34, graded blind
+ *    by two sessions of an AI service and not by a person: `gemma4:12b` 32 and
+ *    30, `gemma4:26b` 32 and 27, `mistral-small:24b` 21 and 18,
+ *    `mistral-small3.2:24b` 20 and 18 (01. and 02.12.2026).
+ *
  * Nothing is written unless `--out` is given. Needs Ollama on 127.0.0.1.
  */
 import { readFileSync, writeFileSync } from 'node:fs'

@@ -27,7 +27,10 @@
  * WHAT IT CANNOT TELL. A count of new units says nothing about whether an
  * insertion is a new rule or a technical one
  * (`docs/research/abaenderungsantraege-ohne-begutachtung.md`, 5.8); the row
- * gives the numbers and the comparison on the page the text.
+ * gives the numbers and the comparison on the page the text. No count
+ * separates the two either. Read by hand on 18.12.2026, GP XXVIII: of 18
+ * Anträge with five or more new units about 15 are mostly new rules; of five
+ * with one or two, three insert a rule; the 188 of 14/A are one pay rise.
  */
 import type { AntragKind } from '../types'
 import { isNovelleUnits } from './changeShare'

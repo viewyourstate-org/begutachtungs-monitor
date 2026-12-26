@@ -13,7 +13,8 @@
  *  - several Länder, no Bund — or one Land whose calendar is empty → the
  *    Bund's spans by their dates alone, no period name. That third case is
  *    the permanent answer for a Land whose periods are not verified, not a
- *    stub: the dates say exactly what the filter does.
+ *    stub: the dates say exactly what the filter does. A period selector
+ *    per Land there would be ten controls for one question.
  *
  * Pure module (auto-imported; vitest imports it relatively). Every function
  * takes the calendars as an argument with `LAND_PERIODS` as its default, so

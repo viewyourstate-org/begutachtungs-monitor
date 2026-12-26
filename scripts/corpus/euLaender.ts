@@ -40,6 +40,10 @@
  * probed in RIS's consolidated Landesrecht (`Applikation=LrKons`), to know
  * whether rule D4 (`bundesrecht.ts`) generalises to the Länder.
  *
+ * MEASURED on 489 drafts of GP XXVIII, 13.12.2026: 50 of 61 drafts with an EU
+ * fact name an act. One prose sentence names it in 15 drafts (19 sentences,
+ * rule D5), all read right.
+ *
  * THE RULES ARE THE PRODUCT'S: every reading goes through
  * `server/utils/eu/` and `server/utils/laender/`; this file fetches, counts
  * and prints. Where a module misreads Land text the run shows it — the

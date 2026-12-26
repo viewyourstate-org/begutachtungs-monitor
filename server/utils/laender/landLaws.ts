@@ -13,7 +13,7 @@
  * (`matchLgbl`), and every consulted law it misses would read as
  * unconsulted. Salzburg's Regierungsvorlagen close the general part of their
  * Erläuterungen with „Ergebnis(se) des Begutachtungsverfahrens" — on 264 of
- * 264 Vorlagen of laws the title search joined to a draft. So:
+ * 264 Vorlagen of laws since 2016 the title search joined to a draft. So:
  *
  *  - consulted: a draft joins (the Land's record or the title search), or
  *    the Vorlage carries the heading;
@@ -25,7 +25,9 @@
  *    that could not be read, a law RIS gives no route for.
  *
  * Under-claiming is the point: a wrong „ohne Begutachtung" is the worst
- * outcome this layer can produce, a missing one costs a sentence.
+ * outcome this layer can produce, a missing one costs a sentence. Over GP
+ * XXV–XXVIII the rule says it of 41 of Salzburg's 452 laws, all of them
+ * Initiativanträge (10.11.2026).
  */
 import type { LandCode, LandConsultation, LandLandtag, LandLaw, LandLawBegutachtung, LandLawLinkedDoc, LandLawRoute, LandProcedureStep } from '#shared/types'
 import { lgblParts } from '#shared/utils/laender'

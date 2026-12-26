@@ -38,9 +38,9 @@ conclusions, so it is a warning and not a forecast for Austria.
 Here the same pressure could mean bargaining earlier and informally, thinner
 Erläuterungen, or skipping the Begutachtung. The route exists regardless of
 the monitor: 62 of 205 federal laws of the current period had no Begutachtung
-(28.11.2026), and 42 of 140 expired drafts without a Regierungsvorlage became
-law as an Initiativantrag (GP XXVI–XXVIII; both in
-`docs/decisions/parliament.md`, „Measured figures").
+(28.11.2026, `shared/data/bedingungen.json`), and 42 of 140 expired drafts
+without a Regierungsvorlage became law as an Initiativantrag (GP XXVI–XXVIII,
+30.09.2026, `shared/utils/motionPath.ts`).
 
 **Answer:** keep listing the laws without a Begutachtung. Their share per
 period is the early warning. It cannot prove that the monitor caused a change.

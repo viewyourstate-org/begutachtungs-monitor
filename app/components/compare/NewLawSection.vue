@@ -9,6 +9,10 @@
  * and print its „unavailable" sentence above the law. What the two share is
  * the law's rendering (`NewLawGroup`) and the placement of the Begründung.
  *
+ * Not on the page of a Vorlage or an Antrag without a Begutachtung: the text
+ * of those has not been measured in this print, and it would need
+ * Parliament's credit, not RIS's.
+ *
  * **Open, unlike a comparison's groups.** There a closed header is the survey
  * of many laws; here the law is the section's whole content (one law in 51
  * of 53 drafts). The cut after 30 units stays, with „Alle N anzeigen": it

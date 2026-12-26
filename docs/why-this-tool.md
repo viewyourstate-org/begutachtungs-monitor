@@ -96,8 +96,8 @@ period (28.11.2026), and 8 more with a consultation by the committee only.
 - No account, no e-mail address, no tracking, no cookies.
 
 How often the comparisons hold is measured and shown on `/genauigkeit`, the
-conditions for taking part on `/zahlen`; where a rule stands on a figure, its
-day and its script are in `docs/decisions/`, under „Measured figures".
+conditions for taking part on `/zahlen`. Other figures stand with their day at
+the script that measures them (`scripts/corpus/`, `scripts/harness/`).
 
 ## Why it should work
 
@@ -132,8 +132,8 @@ interfaces and adds what follows the consultation.
 - **E-mail alerts.** They need stored addresses and consent, and someone to
   operate them. The calendar and the feed are the substitute.
 - **A statistics view across procedures.** How often drafts change and how
-  long each station takes is measured (`docs/decisions/framing.md`,
-  „Measured figures") and has no page of its own. The conditions for taking
+  long each station takes is measured (`scripts/corpus/aenderungsrate.ts`,
+  `rvLatency.ts`, `bgbl2.ts`) and has no page of its own. The conditions for taking
   part have one (`/zahlen`, „Begutachtung im Bund in Zahlen"): whether there
   was a Begutachtung, how long the Frist was, and whether the
   Regierungsvorlage says what it took up.

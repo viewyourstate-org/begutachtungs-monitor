@@ -23,14 +23,14 @@ law's text on its draft page.
 ## Stations and pairs
 
 - **Each comparison runs between adjacent stations by default,** so that every
-  change belongs to one actor: ministry, committee, plenary. There is no pair
-  Plenarfassung → Bundesgesetzblatt, because nobody changes the text between
-  them (`shared/utils/lawStations.ts`).
-- **Stations are recognised by a measured whitelist of exact document
-  titles,** never by keyword (`diff/stationDocuments.ts`).
-- **Each side of a comparison carries its own licence credit.** RIS documents
-  are CC BY 4.0, parliamentary documents free works; the Ministerialentwurf
-  carries no licence claim (`app/utils/lawDiffCredits.ts`).
+  change belongs to one actor: ministry, committee, plenary. No pair runs from
+  the Plenarfassung to the Bundesgesetzblatt, because nobody changes the text
+  between them (`shared/utils/lawStations.ts`).
+- **Each side of a comparison carries its own licence credit.** The line names
+  who published each document, and the claim follows from publisher and
+  station (`shared/utils/provenance.ts`): RIS documents are CC BY 4.0,
+  parliamentary documents free works, a Ministerialentwurf read at Parliament
+  carries no claim.
 - **The draft's text is read from Parliament's HTML first, from the RIS XML
   only where that is missing** (`readDraftUnits`). The later stations exist
   only as Parliament's HTML; XML against HTML shows differences the format
@@ -91,11 +91,6 @@ law's text on its draft page.
   compared text, so a renumbered § counts as unchanged. Nor are Artikel paired
   by the Stammnorm's BGBl number alone: one BGBl often creates several laws,
   and the cited numbers contain typos.
-- **Every instruction line lands in exactly one unit** (`lawUnits.ts`,
-  `pnpm harness:units`). A dropped line is on no side of the comparison and in
-  no list of the engine, and can make a kept line look removed. A number the
-  source gives twice is kept as `#dup`: a key, never a designation, so pages
-  print `displayId`.
 - **Both readers (Parliament's HTML, RIS's XML) make the same units of the
   same text:** Artikel line and name as two blocks, a schedule's designation
   as text, images as „[Abbildung]", signs read in `stripMarkup`. What only one
@@ -107,45 +102,20 @@ law's text on its draft page.
   witnesses, never by the address alone** (`pairSameInstruction`): alike
   wording (0.8 or more), the same §§ edited, one Artikel and one candidate
   each. Crossing is checked among the new pairs only.
-- **What the comparison cannot carry is said at the unit:** a table read as
-  running text (`TABLE_AS_TEXT_DE`), an image, whose change it does not see
-  (`figureMark.ts`). A text that parses into no § is „Nicht lesbar", asked
-  before the cut to the draft's laws, which may rightly empty a side.
 
 ## The verdict
 
-- **„Redaktionell" is decided by what changed, never by how much**
-  (`isEditorialChange` in `diff/wordDiff.ts`). Editorial are punctuation, an
-  article's form, the same day written differently, a filled blank and a
-  renumbered reference. „und" → „oder", „6 Wochen" → „4 Wochen" and a moved
-  date are not. A similarity threshold was tried: of 26 units above 0.95 only
-  3 were editorial, and 13 hid a changed term.
 - **A changed reference is editorial only where this comparison itself paired
   the old and the new number.** Taking every changed number beside „§" or
   „Abs." for a renumbering hid changes of the norm, such as § 48 → § 48a BAO.
-- **The comparison key may fold typography, the displayed text never does.**
-  One function decides what is only spacing, for the key and for the badge
-  (`foldSpacing` in `lawtext/normalize.ts`). A minus sign and a separator
-  between two digits are not: „-18 °C" is not „18 °C", „1 3" not „13".
 - **A changed sign is a changed word** (`WORD_SIGN_RE`): „5 %" → „5 ‰" and
   „> 50 mg" → „< 50 mg" are no editorial changes.
 - **A blank filled with its number is editorial** („LGBl. Nr. […]",
   „xxx/2025"; `isPlaceholder`), **a blank filled with a written-out date is
   not:** in 53/ME § 6 the committee chose the day of entry into force there.
-- **Long texts: what only shows the word diff goes past its size limit, what
-  decides on it does so only once measured** (`beyondCeiling` in
-  `diff/wordDiff.ts`). The § comparisons, the Lesefassung, its guard and its
-  oracle do. The rows of a Textgegenüberstellung, the Bund's and a Land's, do
-  not: there a missing diff stays a refusal. Where no word diff exists, the
-  change stands unmarked and says why (`NO_WORD_DIFF_DE`), never with both
-  versions marked as wholly changed.
 
 ## The Begründungen
 
-- **The Begründungen are compared only from the Entwurf to the
-  Regierungsvorlage, and only where both sides give one.** „Unchanged" means
-  the same words in the same order; there is no percentage
-  (`explanations/reasoningDiff.ts`).
 - **A Begründung is attached to a § only where the law is certain: a wrong
   one is worse than none.** A passage under another law's Artikel is left out.
   A heading over several laws counts for each of them where the Begründungen
@@ -169,11 +139,6 @@ law's text on its draft page.
   never „nicht veröffentlicht"** (`explanationsMissingNote`). Parliament's
   record proves only what it lists; a Vorlage may carry them inside its one
   document.
-- **Erläuterungen that exist only as a PDF are read from it, and refused whole
-  where the reading cannot be vouched for** (`explanationsPdf.ts`): no text, a
-  font without letters, a page without text between others. Only a Vorlage's
-  are read; an Antrag's Begründung and a draft's PDF at Parliament are not.
-  The credit is „freies Werk".
 
 ### What the Erläuterungen say about the Begutachtung
 
@@ -202,24 +167,9 @@ law's text on its draft page.
 
 ## A new law's text
 
-- **A draft that creates a law shows that law's text by § on its page**
-  (`NewLawSection`, `enactedText.ts`), because none of those drafts has a
-  readable Textgegenüberstellung. Vorlagen and Anträge without a Begutachtung
-  are not in it: their text has not been measured, and they need Parliament's
-  credit.
-- **The print is a layer over the parse, and the parse does not move for it.**
-  `segmentUnits` drops the structure's headings and reads a schedule as text
-  of the last § on purpose: every comparison is keyed on that.
+- **A new law's print is a layer over the parse, and the parse does not move
+  for it.** `segmentUnits` drops the structure's headings and reads a schedule
+  as text of the last § on purpose: every comparison is keyed on that.
 - **A table prints as a table only where each block of the parse is one of its
   cells** (`risTables`); otherwise the cells run on under „Nicht lesbar". An
   empty cell carries meaning: it says which column a value stands in.
-
-## Measured figures
-
-| What | Value | Sample, date |
-|---|---|---|
-| Vorlagen whose Erläuterungen are a PDF only | XXVIII 12 of 155, XXVII 21 of 365, XXVI 8 of 117; all 41 shown | 23.11.2026 |
-| The PDF reader against the HTML reader | 200 of 592 Vorlagen with both formats: 195 read, 5 refused; of 5,556 §§, 3 differ | 23.11.2026 |
-
-The figures of the § comparison and its fault injection come from the
-measuring round (`shared/data/genauigkeit.json`, skill `harness-round`).

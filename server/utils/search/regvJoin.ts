@@ -4,9 +4,10 @@
  * `regvSearchService.ts`.
  *
  * WHY A JOIN AT ALL: a RegV record carries no d.B. number, only the
- * government's long title (`Titel`), the day the
- * Ministerrat decided it (`Beschlussdatum`) and the ministry. RIS's full
- * text finds the Vorlage; the monitor's page is Parliament's item.
+ * government's long title (`Titel`; its `Kurztitel` is only sometimes the
+ * short name), the day the Ministerrat decided it (`Beschlussdatum`) and the
+ * ministry. RIS's full text finds the Vorlage; the monitor's page is
+ * Parliament's item.
  *
  * ONLY AN EXACT TITLE, never a similar one (`parliament.md`, „Never link a
  * chain by short title"; a positive from a constructed join is shown only
@@ -23,7 +24,9 @@
  *     Ministerrat, and only where exactly one has that title.
  *
  * A record neither step joins has no page here and is no row: the search
- * counts it and says so (`BegutSearchResponse.vorlagenUnjoined`).
+ * counts it and says so (`BegutSearchResponse.vorlagenUnjoined`). Both steps
+ * together joined 186 of the 198 (10.12.2026); six of the other twelve are
+ * Verordnungen of the Bundesregierung, which have no page.
  */
 import type { BgblRecord } from '../ris/bgblJoin'
 import type { RisDocumentFormats } from '#shared/types'

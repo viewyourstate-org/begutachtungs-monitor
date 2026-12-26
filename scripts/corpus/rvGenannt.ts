@@ -17,6 +17,9 @@
  * the hits the window rejects. The accepted list is the same either way:
  * a verdict reads only the Vorlagen inside its own window.
  *
+ * MEASURED on 14.11.2026: one draft in GP XXVIII (44/ME, in 298 d.B.), one in
+ * XXVII (93/ME, in 945 d.B.), none in XXVI.
+ *
  * What the page adds at request time is not decided here: the Frist must be
  * over (it is for every accepted draft, whose Vorlage came after it) and the
  * period's links must exist — printed once as „Verknüpfungen".

@@ -123,7 +123,9 @@ function centres(item: TguItem, glyphs: { text: string; widths: number[] }, curs
  * Amtsgeheimnis" (2025-16094), „Geheimhaltungsverpflichtungt", and „Z 3, 4
  * und 4" for „Z 3, 4 und 5" beside the struck „Abs. 2 Z 3 und 4"
  * (2026-16115) — a wrong number. Found by holding the right column word for
- * word against the draft (`landTguStrict.ts`).
+ * word against the draft (`landTguStrict.ts`). Rejected: computing the spaces
+ * from the run's leftover width, and anchoring at the ends of the rules; each
+ * broke a § the estimate has right.
  */
 function placedCentres(item: TguItem, boxes: readonly { u: string; x: number; w: number }[]): number[] | null {
   const chars = [...item.s]

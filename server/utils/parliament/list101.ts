@@ -151,7 +151,8 @@ export function withoutClubs(title: string): string {
  * name their movers). A set, each Klub once, in German collation („NEOS,
  * ÖVP, SPÖ" for „(ÖVP, SPÖ, NEOS)", `sortKlubs`), as `/zahlen` groups the
  * movers of the record's „Eingebracht von" (`moverClubsOf`); measured
- * against those records on 17.12.2026 (`docs/decisions/lists.md`). Null
+ * against those records on 17.12.2026: the same set on 183 of 183 Anträge of
+ * GP XXVIII and on 895 of 895 of GP XXVII (records cached 14.11.2026). Null
  * where the Betreff ends in no such list: the row then names no Klub.
  */
 export function clubsOfBetreff(title: string): string[] | null {

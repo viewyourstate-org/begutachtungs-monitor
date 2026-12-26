@@ -303,6 +303,10 @@ function quoteShift(text: string): { flips: number; depth: number } {
  * Blocks → units. A Stammgesetz yields one unit per §; a Novelle yields one
  * unit per Novellierungsanordnung (Z1, Z2, …) with the quoted § text inside.
  * Articles of a package reset the numbering, so the key is (article, id).
+ *
+ * Every instruction line lands in exactly one unit (`pnpm harness:units`): a
+ * line in none is on no side of a comparison and in no list of the engine,
+ * and can make a kept line look removed.
  */
 export function segmentUnits(blocks: readonly TextBlock[]): LawUnit[] {
   const units: LawUnit[] = []

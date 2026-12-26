@@ -43,7 +43,7 @@ export const MIN_JUDGED_SHINGLES = 60
  * carried 94/ME, off its draft.
  */
 export const STRONG_SHARE = 0.55
-/** The floor under every match: below it a share is evidence for nothing, whatever the corpus offers. */
+/** The floor under every match: below it a share is evidence for nothing, whatever the corpus offers. From here to „belegt" it is a doubt: a part of the text may have been consulted. */
 export const FLOOR_SHARE = 0.25
 /**
  * Words in a row two texts must share for one to carry the other: a

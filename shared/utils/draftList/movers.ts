@@ -141,8 +141,7 @@ export function committeeMoverDe(v: Pick<OpenVorlage, 'kind' | 'committee'>): st
  * null): their rows name no mover, and of the Klub select's values they
  * stand under „Kein Klub genannt" alone. Said once, never left to silence,
  * where the select stands. None in GP XXVIII (183 of 183 named, measured
- * 17.12.2026 over the cached records of 14.11.2026;
- * `docs/decisions/lists.md`).
+ * 17.12.2026 over the cached records of 14.11.2026, `clubsOfBetreff`).
  */
 export function antragMoversGapDe(items: readonly (Partial<Pick<AntragRow, 'moverClubs'>> & Pick<AntragRow, 'kind'>)[]): string | null {
   // An answer from before the field (no key) is not counted as unread; a

@@ -26,9 +26,12 @@
  * runs through RIS's amendment history (`loadOracle`), so that is after RIS
  * has consolidated the law, and it is the first comparison with RIS: the text
  * is composed before anyone could correct the engine on it. That holds only
- * while no one runs the bench on a law newer than the last round outside a
- * round. Only drafts all of whose laws were published on or after `since`
+ * while NO ONE RUNS THE BENCH ON A LAW NEWER THAN THE LAST ROUND OUTSIDE A
+ * ROUND. Only drafts all of whose laws were published on or after `since`
  * are kept; every law before is in the figures after the fixes.
+ *
+ * NOT ON THE PAGE YET: about three drafts a month come in, so the figure
+ * stays off `/genauigkeit` until it covers enough of them.
  *
  * NEVER EDITED BY HAND. The builder (`scripts/harness/genauigkeit.ts`) appends
  * what a round kept, and only after the round passed. A draft leaves only

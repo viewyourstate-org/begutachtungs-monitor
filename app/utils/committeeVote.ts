@@ -32,7 +32,7 @@ export const COMMITTEE_VOTE_DE = {
   pro: (klubs: string) => `Für den Antrag: ${klubs}.`,
   contra: (klubs: string) => `Gegen den Antrag: ${klubs}.`,
   allKlubs: 'alle Klubs',
-  /** The committee voted on the item in parts: each result once, and what the record leaves open. */
+  /** The committee voted on the item in parts: each result once, and what the record leaves open. Never „teils ÖVP dafür", which reads as a part of the ÖVP. */
   split: (results: string) => `Über Teile getrennt abgestimmt, mit diesen Ergebnissen: ${results}. Welches Ergebnis zu welchem Teil gehört, nennt das Parlament nicht.`,
   /** What is missing, and why (docs/decisions/ui.md, „Gaps that stand together …"). */
   gapObject: 'wie der Ausschuss abgestimmt hat.',

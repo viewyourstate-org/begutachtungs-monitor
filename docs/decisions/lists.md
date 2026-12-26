@@ -113,13 +113,6 @@ and the search answer. How a list loads and words its notes:
   so the Länder's lists have no such column, no order by it and no ranking. A
   list that mixes Bund and Länder (an EU act's drafts) keeps the column, and a
   Land's row there says „nicht gezählt".
-- **A level's tile states the number its page states, by the same function**
-  (`homeEuStatus`, `homeBundStatus`, `homeLaenderStatus`; the rules in
-  `app/utils/doors.ts`). A number stands only once its source answered; before
-  that the loading words, after a failure a gap sentence, never a zero. „Keine
-  offen" is not said while a part is missing. The numbers at the choice „Land"
-  are the same set (`/api/laender` without parameters); a Land that was not
-  read has none.
 - **Rows are named by what they are** (`rowNounDe`): one kind by its own word,
   a mix as „Einträge". An Antrag is no Entwurf.
 
@@ -150,12 +143,6 @@ and the search answer. How a list loads and words its notes:
   unavailable: what only an answer can tell stays enabled until the answer is
   there. An answer still pending after the last retry reads „gerade nicht
   abrufbar", since nothing comes without a reload (`settledGap`).
-- **An address reopens the list it was copied from, and an old one opens the
-  view it meant** (`draftUrlQuery`, `viewOfOldAddress`, `listPathOfSources`,
-  `homeTopicRedirect`). Several values repeat the parameter and are never
-  joined, since topic labels carry commas. The kinds are `wer=`, because
-  `von=` is the start of a span. `tests/draftFacetsOracle.test.ts` holds what
-  the old addresses answered.
 - **The page, not the endpoint, filters by topic and by „Setzt EU-Recht um"**
   (`topicMatches`, `implementsEuLaw`). An endpoint asked with the filter drops
   the drafts nobody knows it of together with those it does not apply to, and
@@ -225,9 +212,6 @@ and the search answer. How a list loads and words its notes:
   (maintainer; `openMotionsPreview`): it holds every open Initiativantrag and
   every open committee's motion (`framing.md`, „A Klub is named where the
   source names it").
-- **A draft stands under „Klubs" by an inferred fact, the only one the list
-  filters on** (`antragRouteCitation`, `motionPath.ts`), so its row states the
-  route itself. The committee's route is matched for the running period only.
 - **On the Länder's lists „Klubs" goes by the route RIS names or by the motion
   a law came as** (`LAND_ROUTE_IN_RIS`, `landLawFacetsOf`). Laws for which
   neither is known stand under no kind and are counted in one „Nicht im
@@ -252,7 +236,7 @@ and the search answer. How a list loads and words its notes:
 - **The select sets no threshold, and nothing is ordered by these counts**
   (maintainer; `shared/utils/draftList/afterMoving.ts`). „Mit neuen
   Bestimmungen" is one new unit or more: no official body set a yardstick, and
-  the count cannot tell a rule from a technicality (figures below).
+  the count cannot tell a rule from a technicality (`antragAfterMoving.ts`).
   „Unverändert" stands beside it, so that standstill is as findable as change.
   Motions no value can place are counted, each with its lead word. `/bund`
   links the one value „mit neuen Bestimmungen" (maintainer): the list behind
@@ -285,15 +269,6 @@ and the search answer. How a list loads and words its notes:
 - **Under „Ohne Entwurf" and „Ohne zugeordneten Entwurf" stand only the
   motions that became a law.** Whether a Land's draft stood behind any other
   is not read, and one sentence says so (`landAntragOhneGapDe`).
-- **A motion is tied to its law by a number, never by title**
-  (`server/utils/laender/antraege/join.ts`): the motion RIS's route names, the
-  one motion carrying a key the route names (two carrying it tie neither), or
-  the Landesgesetzblatt the register names, and only to a law RIS holds.
-- **Each Land whose motions are missing is named once, with its reason**
-  (`landAntraegeGapNotesDe`). Which registers are read is decided in
-  `shared/utils/closedSources.ts`. A state word the reader does not know is
-  shown verbatim, never interpreted. RIS's index of Landesgesetzblätter not
-  read is a gap of its own, never a silent empty join.
 
 ## The span select
 
@@ -301,12 +276,6 @@ and the search answer. How a list loads and words its notes:
   names it** (`gpWindow`). The Länder have periods of their own, so a Land's
   draft falls into the span in which its Begutachtung began, both ends
   inclusive.
-- **Which spans are offered follows the page**
-  (`shared/utils/periodCalendar.ts`): the Bund's periods on its list; a Land's
-  own Landtag periods on that Land's, then the Bund's spans its calendar does
-  not reach; on `/laender/alle` the Bund's spans by their dates alone. A
-  period selector per Land there would be ten controls for one question. A
-  value the page does not offer falls to the running span.
 - **A date enters the Landtage's calendar only with two agreeing sources**
   (`docs/research/landtagsperioden.md`). For a Land without verified periods
   the dates alone are the permanent behaviour, no stub.
@@ -322,12 +291,6 @@ and the search answer. How a list loads and words its notes:
 
 ## Topics
 
-- **A Ministerialentwurf's topic is Parliament's tag, and it has three
-  states** (`shared/utils/topics.ts`): unknown (no `topics` on the row), not
-  tagged yet (`[]`), or the labels. Unknown is never shown or counted as „Noch
-  ohne Thema" and matches no topic. The tag comes days after the draft (171/ME
-  had none after 13 days, 23.12.2026), so the newest drafts are often
-  untagged.
 - **Under a topic stand the Ministerialentwürfe, the open Vorlagen and the
   Initiativanträge** (maintainer; `topicsOfListCell`, `TOPIC_SCOPE_DE`). The
   latter two carry their topics in list 101, which is read anyway.
@@ -353,11 +316,6 @@ and the search answer. How a list loads and words its notes:
 
 ## Search
 
-- **The list search finds a row by what the row prints**
-  (`shared/utils/searchHaystack.ts`), on the page and in the endpoints by one
-  predicate per row kind, without a request per term. The ministry's code is
-  searched, its name is not: the name carries the whole portfolio and matched
-  rows that did not show why.
 - **The full text searches the period in view: its Begutachtungen, open and
   closed, and its Regierungsvorlagen** (maintainer; `begutSearchService.ts`,
   `regvSearchService.ts`). RIS does the searching, so a law whose words stand
@@ -366,20 +324,6 @@ and the search answer. How a list loads and words its notes:
   span of the reader's own, a set of Klubs, „Setzt EU-Recht um" or a view none
   of its hits can belong to; the page then says that only the titles were
   searched (`fullTextAppliesTo`).
-- **Full-text hits are never pooled with the list's rows**
-  (`useFullTextSearch`): another rule, another set, another price. A hit whose
-  row the list shows lends that row its passage; the others stand in a box of
-  their own, cut by the list's own predicates and never by a second set of
-  rules (`app/utils/fullTextHits.ts`). A hit only in a ministry's name is
-  labelled and sorted last, not deleted.
-- **A Regierungsvorlage in RIS is joined to its page by exact long title
-  only** (`regvJoin.ts`): RIS gives it no d.B. number, and its `Kurztitel` is
-  only sometimes the short name. What joins to no page, could not be searched
-  or was cut is said (`FullTextGapNotes`), and „kommt nicht vor" stands only
-  where every part was searched (`fullTextComplete`).
-- **RIS pages the Begutachtungen unstably within one Frist day:** a record
-  sent twice marks a day on which another was skipped, and that day is asked
-  again (`begutCollector`).
 - **The site search answers per list, by level, with no total and no ranking
   across lists** (`SEARCH_GROUPS`). Each group's rows come from its list's own
   code; a count that differs from the list behind its link is a defect. A list
@@ -408,24 +352,10 @@ and the search answer. How a list loads and words its notes:
   `SubscribeLinks`, `feedOffer.ts`). So the calendar's line opens with „Alle
   Fristen" as soon as a filter stands that the calendar does not follow. A
   closed span has no feed, which is no gap and gets no lead word.
-- **`/abonnieren` offers the ministries that sent a draft within the last
-  twelve months** (`subscribeMinistries.ts`): a period's list still names the
-  ministries of the government before, whose feeds stay empty. A ministry has
-  one feed, the Bund's list filtered to it; `/feed.xml?ressort=` goes on
-  answering for its subscribers, and no page offers it.
 - **Parliament's open items have two feeds, by what an item is, never by its
   station** (`VORLAGEN_FEED_PARTS`). Split by station, a Vorlage the plenary
   has debated would arrive in the other feed as new. They have no calendar,
   since no Frist is published.
-
-## Measured figures
-
-| What | Figure | Day and source |
-|---|---|---|
-| Klubs in list 101's Betreff against the records' „Eingebracht von" | same set on 183 of 183 Anträge (GP XXVIII), 895 of 895 (XXVII) | 17.12.2026, records cached 14.11.2026; `clubsOfBetreff`, `moverClubsOf` |
-| Topics in list 101 against the items' own records | 574 of 577 the same, three with more labels in the list | 15.12.2026; `topicsOfListCell` |
-| Regierungsvorlagen in RIS joined to a page, GP XXVIII | 186 of 198; six of the others are Verordnungen of the Bundesregierung, which have none | 10.12.2026; `regvJoin.ts` |
-| New units read by hand, GP XXVIII | of 18 Anträge with five or more, about 15 are mostly new rules; of five with one or two, three insert a rule; 14/A's 188 are one pay rise | 18.12.2026; the counts per period are in the committed file |
 
 ## Rejected alternatives
 

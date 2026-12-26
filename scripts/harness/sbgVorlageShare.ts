@@ -25,9 +25,10 @@
  * the harness fetch cache (`HARNESS_CACHE`, default `.harness-cache`);
  * nothing is fetched. A read not on disk counts the draft as missing.
  *
- * Measured 22.12.2026 (`docs/decisions/laender.md`, Measured figures and
- * Rejected alternatives): 45 drafts, the right Vorlage holds 0.61–0.96 of
- * the whole PDF, every other candidate at most 0.08.
+ * Measured 22.12.2026 over 45 drafts: the right Vorlage's whole PDF holds
+ * 0.61–0.96 of the draft (median 0.87), every other candidate's at most 0.08.
+ * Why the law text alone is not what is scored: `resolveGesetz` in
+ * `texts/kundmachung.ts`.
  */
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'

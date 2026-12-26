@@ -88,7 +88,7 @@ export const T = {
       case 'empty': return 'Das Modell hat nichts geantwortet.'
       // Not „Vorschlag: verwerfen" (01.12.2026): measured, the model finds
       // no concern in about one real entry in sixteen, the ones heavy with
-      // personal detail (`docs/decisions/legal.md`, „Measured figures").
+      // personal detail (the head of `scripts/feedback/bench.ts`).
       case 'no-concern': return 'Das Modell sieht kein Anliegen zur Website. Bitte am Original prüfen: Zwischen vielen persönlichen Angaben übersieht es manchmal eines.'
     }
   },

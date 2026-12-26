@@ -87,11 +87,6 @@ section („Einschätzung") says what is left and what each waits for.
   route not followed is a row marked „nicht im Monitor" with its reason.
   Routes that pass only „Kundgemacht" (Notverordnung, Wiederverlautbarung,
   Aufhebung by the VfGH) are no rows: nobody can take part on them.
-- **The graphic follows the law, not the code.** Every cell of
-  `app/utils/wege.ts` names in a comment the provision it rests on. What the
-  memo lists as „Offen" is grey or left out, never blue. Only whether a row
-  is followed is read from the code. Where the law does not prescribe the
-  Begutachtung everywhere, a sibling row or a link to `/rechtslage` says so.
 - **A blue mark is a promise that one can take part**
   (`app/utils/wegeMarks.ts`, `WegCell`).
   - A station is an ink dot, grey where it is passed only in some cases; a

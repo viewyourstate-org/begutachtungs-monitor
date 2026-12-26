@@ -137,7 +137,9 @@ const marked = computed(() => markedStation(props.stations))
  * (`trail`): the path did not run through it (pale, `not-walked`), or
  * nobody can tell whether it did (pale and dashed, `unknown`). The dashed
  * one is a 2px left border on the same 2px-wide box, so the rail keeps its
- * geometry; every other station's line is drawn as before.
+ * geometry; every other station's line is drawn as before. Neither takes a
+ * warning colour, because „ohne Begutachtung" is a fact of the procedure and
+ * no reproach, and neither says it alone: the facts and `trailWord` do.
  */
 function railOf(s: Station, next: Station): string {
   if (s.trail === 'not-walked') return 'bg-hairline'

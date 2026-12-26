@@ -86,13 +86,6 @@ sources is the last section. What an entry holds, and the other areas:
 
 ## What an answer and a tick stand on
 
-- **An answer is published, a proven gap, or closed to programs, and each has
-  its row of evidence** in the memo: section 3 for the inventory
-  (`visionBestand.ts`), section 5 for the boxes that ask something else or
-  more strictly (`VISION_EIGENES`). State, words and row change together. The
-  row names how many cases it rests on, counted where the monitor holds the
-  whole set, else about ten of different years. Where one or two are all
-  there is to read, the page's words say so.
 - **What was not checked is not on the page,** so nothing there says „nicht
   geprüft". „Not found" alone is no gap, nor is a page of the site that
   answers with an error, nor a missing annex, since the text itself answers
@@ -210,11 +203,6 @@ sources is the last section. What an entry holds, and the other areas:
 
 ## Our proposal, and what it does not ask for
 
-- **No new standard** (`visionDatenstruktur.ts`). It takes the RIS's fields,
-  adds what is missing, and says at every entry whether the RIS has it today:
-  an empty cell was read as „gibt es schon", and a „ja" at a draft as all
-  ten's, so there it says „nur beim Bund". An entry has one name in the list
-  and in the proposal, which is the list's yardstick.
 - **The text's structure is the „RIS‑Format"; Akoma Ntoso comes from it.** The
   RIS holds every Gesetzblatt in its format already and could give out the
   international one once for all ten. No publisher is asked to deliver it.

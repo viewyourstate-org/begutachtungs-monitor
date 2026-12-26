@@ -101,8 +101,9 @@ export async function readAndCheck(
   /**
    * Our Lesefassung of the same draft (`kons/konsService.ts`), whose oracle
    * may confirm a § word for word (`annexMark.ts`) — asked only once the
-   * annex is read. Null where there is none to ask: the annex of a Vorlage
-   * without a Begutachtung, or Parliament's copy; then the draft check
+   * annex is read, and waited for: the Vermerk needs its word. Null where
+   * there is none to ask: the annex of a Vorlage without a Begutachtung, or
+   * Parliament's copy; then the draft check
    * stands alone. A run that fails costs the reader the oracle, not the
    * annex (23.11.2026; until then the whole section went): the marks are
    * built without it, which can only mark more, never clear a §. The answer

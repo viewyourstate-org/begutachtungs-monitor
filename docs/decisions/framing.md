@@ -149,9 +149,9 @@ holds, and the other areas: `docs/decisions.md`.
   a colour, a mark or an order by them (`lists.md`, „Gesetzestext seit der
   Einbringung").
 - **No change figure is read as the effect of a Stellungnahme.** Nearly every
-  draft changes between Begutachtung and Vorlage („The procedure", below), and
-  committees change texts with or without statements, so a change rate
-  separates nothing. No page measures a weight or effect of statements or
+  draft changes between Begutachtung and Vorlage
+  (`scripts/corpus/aenderungsrate.ts`), and committees change texts with or
+  without statements, so a change rate separates nothing. No page measures a weight or effect of statements or
   counts the drafts „changed after the Begutachtung". Where the Vorlage was
   tabled on or before the end of the Frist, the page says so: temporal, not
   causal (`tabledBeforeFristEnd`).
@@ -351,28 +351,11 @@ holds, and the other areas: `docs/decisions.md`.
   the ministries were sent stays as sent. A class links the list only where a
   filter holds exactly its drafts.
 
-## Measured figures
+## The conditions for taking part, GP XXVIII
 
-### The procedure
-
-| What | Value | Sample, date, how to measure |
-|---|---|---|
-| Text changed between draft and Vorlage | XXVII 98.9 %, XXVI 97.0 % | 274 of 277, 98 of 101 · 27.09.2026 · `pnpm corpus:aenderungsrate` |
-| Share of a draft's own provisions changed, p25 / median / p75 | XXVII 46 / 63 / 77 %, XXVI 35 / 50 / 73 % | 03.10.2026 · same script |
-| Drafts with a later text in Parliament after the Vorlage | 52 of 91 | GP XXVIII, September 2026 |
-| Ordinance, Fristende to BGBl. II | median 57 days, p90 179, max 538 | 22.10.2026 · `pnpm corpus:bgbl2` |
-
-Three more stand at their constants, each with day and script: the length of
-the Frist per period (`FRIST_PRACTICE`), Fristende to the first Vorlage
-(`RV_BASE_RATES`), decision to promulgation (`PROMULGATION_WINDOW_DAYS`).
-
-### The conditions for taking part, GP XXVIII
-
-Counted on 28.11.2026. The figures are in `shared/data/bedingungen.json`,
-`bedingungen-gesetze.json` and `data/bedingungen-gp28-klassen.json`; the raw
-rows come from `pnpm corpus:bedingungen -- --gp XXVIII` and `pnpm
-corpus:ohne-begutachtung -- XXVIII`. What each figure counts, and what it
-leaves out:
+What each figure on `/zahlen` counts, against which yardstick, and what it
+leaves out. The figures themselves: `shared/data/bedingungen.json` and
+`bedingungen-gesetze.json`, written by `pnpm corpus:bedingungen-record`.
 
 - **Whether there was a Begutachtung**: the Bundesgesetze of the period in
   BGBl. I, by the production classification
@@ -384,9 +367,7 @@ leaves out:
   weeks, against § 9 Abs. 3 WFA-Grundsatz-Verordnung: „Im Regelfall soll den
   zur Begutachtung eingeladenen Stellen eine Begutachtungsfrist von mindestens
   sechs Wochen zur Verfügung stehen". The record keeps the count from
-  Einlangen beside it (`byArrival`), because outside counts are made that way:
-  the APA's of 27.11.2026 (21 % at six weeks) agrees with ours from Einlangen
-  (20.9 %), and from the ministry's start the same drafts give 24.7 %.
+  Einlangen beside it (`byArrival`), because outside counts are made that way.
 - **The Vorlage on or before the end of the Frist**: the drafts that have a
   Vorlage, by dates alone (`tabledBeforeFristEnd`). It may have been tabled
   before the Frist began, on its first day or while it ran, and only the

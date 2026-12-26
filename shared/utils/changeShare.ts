@@ -7,7 +7,7 @@
  * the period's middle half. The row repeated what the comparison's legend
  * counts per kind, and the range (46–77 %) was too wide to place a single
  * draft, least of all one of three Paragraphen. The measure stays for the
- * corpus; the measured values are in `docs/decisions/framing.md`, „The procedure".
+ * corpus; the measured values stand at the head of that script.
  *
  * WHY THIS MEASURE, measured 27.09.2026 over the comparable drafts of GP
  * XXVII and XXVI. „Changed yes/no" separates nothing: 280 of 283 drafts were

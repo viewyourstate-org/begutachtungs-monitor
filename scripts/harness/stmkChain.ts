@@ -30,6 +30,12 @@
  * the title check, the Stücke of the other Begutachtungen of its Akt, and
  * its title — for reading samples by hand.
  *
+ * MEASURED 17.12.2026 over the XVII., XVIII. and XIX. period: 175 of 213 find
+ * their Vorlage (both routes 120, the title alone 19, the Akt alone 36), 2
+ * find two equally good, 32 none, 4 carry no readable Geschäftszahl; no
+ * Vorlage is given to two drafts. By the Akt alone 156 would, one of them the
+ * wrong one.
+ *
  * Never a Stellungnahme: Begutachtungen and Vorlagen are asked for their
  * own answers only, never for a Beilage.
  */

@@ -23,7 +23,9 @@
  * WHAT FAILED IS NOT KEPT (25.10.2026, `gathered.ts`): an answer resting on
  * a read that failed — a RIS read of the Textgegenüberstellung's check, the
  * Land's record of drafts sharing the Kundmachung — goes out, and is not
- * held for the day.
+ * held for the day, nor for minutes (`keepIncompleteFor`): the page would say
+ * „nicht geprüft" after RIS is back. What that costs the Land:
+ * `texts/tguBytesService.ts`.
  */
 import { gapDe } from '#shared/utils/gaps'
 import type { LandCode, LandDraftDetail, LandLawDiffResponse, LandTextDocument, LandTextStation, LawDiffUnit } from '#shared/types'

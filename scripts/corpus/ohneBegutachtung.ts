@@ -41,6 +41,11 @@
  * and this script prints them row by row, with every day the two sources
  * disagree on.
  *
+ * MEASURED for GP XXVII on 12.11.2026: 320 of 923 laws „ohne Begutachtung",
+ * 8 more with an Ausschussbegutachtung. Laws from an Ausschussantrag were not
+ * classified yet, so a new run finds more. GP XXVIII stands in
+ * `shared/data/bedingungen.json`.
+ *
  * ONE DIFFERENCE FROM THE ENDPOINT, on purpose: the chain's Kundmachung of a
  * Vorlage (the `bgbl` signal) needs the Vorlage's own record and RIS, i.e.
  * the whole station map; the script reads the Vorlage links only and the

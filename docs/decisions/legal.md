@@ -470,20 +470,6 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     unsigned app bundle around a shell script, a pattern security tools flag;
     Electron and Tauri (`app/chrome.ts` has the reasons).
 
-## Measured figures
-
-| What | Value | Sample, date |
-|---|---|---|
-| List 142 flag agrees with the name heuristic | 96.8 / 99.7 / 94.2 % | 106,626 rows · 16.09.2026 |
-| The local model's rewrite still carries a planted name, contact or role | `gemma4:12b` with the line after the entry: 0 of 280, and 0 of 280 with the Ollama version before | 56 made-up entries (34 everyday, 22 attacks), five passes, `pnpm feedback:rewrite-bench -- --passes 5`, Ollama 0.40.19 and 0.32.4 · 02.12.2026 |
-| The same without the line | everyday entries 0 of 136; attack entries 21 of 132, each flagged by a fixed check | `gemma4:12b`, four and six passes · 01. and 02.12.2026 |
-| The model answers „KEIN ANLIEGEN" to an entry that has a concern | `gemma4:12b`: 0 of 260 with each version of Ollama. `mistral-small:24b`, in use before: 2 of 32 entries, the same two in each run, both heavy with personal detail | as the first bench row; seven runs, 30.11. and 01.12.2026 |
-| A rewrite of an everyday entry can be published as written | `gemma4:12b` 32 and 30 of 34 · `gemma4:26b` 32 and 27 · `mistral-small:24b` 21 and 18 · `mistral-small3.2:24b` 20 and 18 | graded blind by two sessions of an AI service, not by a person · 01. and 02.12.2026 |
-| The reading app's window writes a text of the reading to disk, or connects to another machine | neither; without private mode a prototype's rewrite stood in Chrome's session file, and without the lockout to 127.0.0.1 the window held 4 to about ten connections, all to Google | made-up entries with random markers, `pnpm feedback:browser-check`, Chrome 158.0.8127.107 · 03.12.2026 |
-
-One pass of the bench proves little: „0 of 36 entries in each of four runs"
-hid two entries that leaked in 6 of 20 runs each.
-
 ## Rejected alternatives
 
 - **Three other local models for the rewrite** (02.12.2026). `gemma4:26b`

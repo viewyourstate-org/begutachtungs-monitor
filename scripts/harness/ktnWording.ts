@@ -6,15 +6,17 @@
  *
  *   npx vite-node -c vitest.config.ts scripts/harness/ktnWording.ts -- --out <dir> [--corpus <dir>] [--draft <id>] [--oracle [--ris]]
  *
- * Until this file the figures in `docs/decisions/laender.md` came from two
- * scratch scripts of the branch that built the engine path; this is them,
- * with the product's own hook (`WordingTrace`) as the one way in.
+ * MEASURED 13.12.2026 (`--oracle`) over 121 cached documents: 838 §§ composed
+ * and shown, 419 withheld as `wording`. Every composed § that differs from
+ * RIS's later versions was read by hand: eight were our misreadings and are
+ * refused since.
  *
  * THE PIPELINE IS THE PRODUCT'S: `pagesOf` reads each PDF, `amendedLawsOf`
- * its title, `ktnTguReading` the document, and its `trace` hands over every
- * § the engine was asked to compose with its instructions and what became
- * of it (`WordingResult`: the lines shown, `body` the same without the
- * heading, or the refusal). This file counts and compares.
+ * its title, `ktnTguReading` the document, and its `trace` (`WordingTrace`,
+ * the one way in) hands over every § the engine was asked to compose with
+ * its instructions and what became of it (`WordingResult`: the lines shown,
+ * `body` the same without the heading, or the refusal). This file counts
+ * and compares.
  *
  * THE POPULATION is the corpus directory (default
  * `$HARNESS_CACHE/ktn-tgu`): `entries.json`, the drafts with their titles,

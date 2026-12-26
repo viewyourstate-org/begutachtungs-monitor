@@ -14,6 +14,9 @@
  *     pnpm corpus:bund-land -- --prototype <reader.out.json>   # disagreements with the measurement's prototype
  *     pnpm corpus:bund-land -- --show <land>-<number>          # every finding of one draft, with its sentence
  *
+ * MEASURED on 489 Land drafts, 06.11.2026: about 7 % carry out something
+ * federal, and 2 of about 35 of them state the deadline.
+ *
  * Runs with `-c vitest.config.ts`: `texts/read.ts` imports `#shared`.
  */
 import { createHash } from 'node:crypto'

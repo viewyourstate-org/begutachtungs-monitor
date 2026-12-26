@@ -26,6 +26,11 @@
  * (14.11.2026): 35 Einsprüche since GP XXII, 29 ended in a
  * Beharrungsbeschluss, 1 in a changed text, 5 undecided at the period's end.
  *
+ * AN EVENT, NO BESCHLUSS. The Einspruch stands at the station Parlament, as
+ * what happened and when. The Bundesrat did not agree to the text, so no
+ * sentence says „Nationalrat und Bundesrat haben den Text beschlossen", and
+ * none says „nicht kundgemacht" while the Einspruch is undecided.
+ *
  * Enrichment like everything after the Vorlage: a list past its budget adds
  * nothing, an EBR whose record does not answer leaves the outcome `unknown`
  * and says so on the page.

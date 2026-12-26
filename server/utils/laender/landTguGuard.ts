@@ -9,9 +9,9 @@
  * this module nothing held the other side, the one the page presents as „so
  * würde es lauten", against anything. A Land's Textgegenüberstellung is its
  * reading aid as the Bund's is the ministry's, and the Bund's measured 10–13 %
- * of proposed versions that differ from the draft itself is why the rule
- * exists there (docs/decisions/annex.md, „The annex confirms text, it never
- * supplies it").
+ * of proposed versions that differ from the draft itself
+ * (`scripts/harness/me.ts`) is why the rule exists there
+ * (docs/decisions/annex.md, „The annex confirms text, it never supplies it").
  *
  * WHAT IS CHECKED: the words a § SHOWS AS NEW — the inserted segments of the
  * word diff between the two sides, or the whole new side of a § printed as
@@ -315,7 +315,9 @@ export function withoutDraftRules(units: readonly LawDiffUnit[]): { law: string 
  * of them: it passes a wrong word, a changed number and a lost sentence by
  * construction. Every § where the draft yields no law text (`read` false).
  * Not a § the rules withhold — it is not shown — nor one shown unchanged
- * or removed, which neither rule is asked of.
+ * or removed, which neither rule is asked of. „Nicht bestätigt" is the mark
+ * of the Bund's annex alone, which shows a § the check objects to; a Land's
+ * is withheld.
  */
 export function notHeld(guard: TguGuard): Map<number, LandDraftUncheckedReason> {
   const off = undrafted(guard)

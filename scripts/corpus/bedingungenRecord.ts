@@ -21,7 +21,9 @@
  * the ministry recorded in RIS where RIS has the draft, else from
  * Parliament's Einlangen, to Parliament's Fristende (decided 28.11.2026; the
  * reason stands in `bedingungen.ts`). `byArrival` keeps the count from
- * Einlangen (`fristDaysByArrival`) for comparison with counts made that way.
+ * Einlangen (`fristDaysByArrival`) for comparison with counts made that way:
+ * the APA's of 27.11.2026 (21 % at six weeks) agrees with 20.9 % from
+ * Einlangen, and from the ministry's start the same drafts give 24.7 %.
  * A week bin is whole weeks of `fristDays`, the last one six weeks and more —
  * the Regelfall of § 9 Abs. 3 WFA-Grundsatz-Verordnung, asserted equal to the
  * drafts the production `fristClassOf` called 'full'. A median is of the

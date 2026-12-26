@@ -188,7 +188,7 @@ bei jedem Umbau einer Website: der Aufwand der Länder ohne deren Ertrag.
 4. **C3 in kleiner Form:** am Schritt des Ausschusses die Tatsache, dass er
    Auskunftspersonen beigezogen hat, mit Link auf den Bericht; keine
    Gästeliste. Sagt der Bericht nichts, steht nichts
-   (`docs/decisions/parliament.md`).
+   (`server/utils/parliament/committeeHearing.ts`).
 5. **Ministerrat nicht:** Er brächte einen Tag, der meist ein bis zwei Tage
    vor dem Einlangen im Parlament liegt, für einen Abgleich nach Titel gegen
    eine Website ohne Schnittstelle, deren Betreiber nur das Verlinken

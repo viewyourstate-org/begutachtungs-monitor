@@ -77,13 +77,6 @@ Textgegenüberstellung (the annex). The annex's readers:
   the annex check leaves it unchecked.
 - **A BGBl citation never loses its Teil:** 84/2001 is one law in Teil I and
   another in Teil III.
-- **RIS files a schedule under digits only, and all its parts share the
-  number** („Anhang XIV" is „Anl. 14", „Anlage A/m1" is „Anl. 1/m1"; a bare
-  „Anl." is a law's only schedule). `shared/utils/scheduleNumber.ts` is the
-  one reader of a schedule's number. A lettered, dotted or slashed
-  designation is read whole and then ends in a refusal, on purpose: cut to
-  its digits it would meet the first of several parts, and a letter alone the
-  law's only schedule.
 
 ## Reading an Anweisung
 
@@ -119,12 +112,6 @@ documented at their functions in `kons/novao.ts` and held by
   Whether „Anlage zu § 4 Z 3" means the schedule of § 4 Z 3 or its Ziffer 3
   the line cannot tell; the applier asks the standing text and refuses where
   both or neither fit (`ownerOrSchedule`).
-- **A § of or in a schedule is refused and named** (`paragraphOfSchedule`,
-  `SCHEDULE_CLAUSE_PARAGRAPH_RE`). The Sparkassengesetz's „Anlage zu § 24" has
-  §§ of its own, and such lines used to land on the law's § 1. RIS files the
-  schedule as one document without a key per §, so it is changed only as a
-  whole or by a phrase found in it (`section` in `lawtext/konsTree.ts`,
-  `scheduleRefusal`).
 - **New text that opens an Artikel as a unit is refused,** and the Artikel is
   counted and withheld under its own number (`ARTICLE_IN_PAYLOAD`). Carrying
   it out needs a payload reader for Artikel, which is not built: two drafts
@@ -132,11 +119,6 @@ documented at their functions in `kons/novao.ts` and held by
 
 ## Applying it
 
-- **A unit is looked up by number, kind and Artikel; a number several units
-  carry names none of them, unless the run says which** (`ofAddress`,
-  `sharedNumber` in `kons/lawApply.ts`). RIS gives „Art. 1" and „§ 1" of one
-  law the same bare id. Taking the first one repealed § 1 where „Artikel 1
-  entfällt" was meant.
 - **A refused line locks every § it names or would create** (`refusedUnits`,
   `lockedForms`), a schedule also under the number alone, as RIS files it. A
   lock too many withholds one §; a lock too few shows a § as clean that is
@@ -144,36 +126,24 @@ documented at their functions in `kons/novao.ts` and held by
 - **§§ the annex is silent on are still loaded.** Skipping them to save budget
   was tried and lowered coverage: Anweisungen need them as anchors.
 
-## Units and their words
-
-- **One reader decides which unit an annex row is, for the oracle and the
-  page** (`shared/utils/explanationKey.ts`). A form one side learns goes into
-  the shared reader, never into a pattern of one side; otherwise the outcome
-  stands at the wrong block. The key of a schedule is still built twice
-  (`unitKey` on the server, `annexUnitId` on the page) and has to agree.
-- **A sentence about a unit takes that unit's word,** „Paragraph" or
-  „Artikel" (`shared/utils/unitWord.ts`), and only `articleUnitLaws` decides
-  which. No sentence reads it off a designation.
-
 ## The oracle
 
 Its checks, and what each cannot see, are documented in `kons/tguOracle.ts`.
 
 - **„(Anm. N)", „Beachte für folgende Bestimmung" and a dated version label
-  are RIS's notes, no text on either side.** `lawtext/konsTree.ts` and the
-  annex gate read them alike and change together, or the annex check loses
-  §§.
+  are RIS's notes, no text of the law on either side.** Three readers drop
+  them, each what its source carries: `lawtext/konsTree.ts` for the standing
+  text, `annex/annexText.ts` for the gate, `kons/tguOracle.ts` for the oracle.
+  A note one of them learns is checked in the other two; dropped on one side
+  alone, it costs sound §§.
 - **Where a § is too long to compare in full, the oracle contradicts instead
   of confirming unchecked** (`MAX_LINEAR_CELLS`, 30 million token pairs). Up
-  to there it compares past the display ceiling; which readers do so is in
-  `docs/decisions/comparison.md`.
+  to there it compares past the display ceiling; which readers do so stands at
+  `beyondCeiling` in `diff/wordDiff.ts`.
 - **The oracle and fault injection do not prove that the output is free of
   error.** Only the BGBl test bench has ground truth: RIS's text after entry
   into force. The engine was tuned on 60 of its Gazettes; over the 140 before
   them, 304 of 308 were identical.
-- **A confirmed § has to carry the law's designations, not only its words**
-  (`markerSequence` in `scripts/harness/kons.ts`). The word comparison does
-  not see „(2)", „3." or „b)", and the page shows them.
 - **A heading at the foot of a §'s new text has to be the following §'s**
   (`isFollowingHeading`); otherwise the § is a contradiction. No looser
   reading.

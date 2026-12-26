@@ -185,7 +185,7 @@ Petitionen an den Bundesrat. What an entry holds, and the other areas:
   so it names the kind of item, not its subject. An item that carries it
   alone has no topic.
 - **A hearing counts for an item only where the Sammelbericht names it**
-  (`reportHearingOf`; the reading: `parliament.md`). A Sammelbericht covers
+  (`reportHearingOf`; the reading: `committeeHearing.ts`). A Sammelbericht covers
   up to 21 items and its hearing paragraph names the ones heard: 16 of 222
   in GP XXVII and XXVIII. Later Sammelberichte repeat a hearing, once with
   another number, so the page follows the item's own report.
@@ -217,16 +217,3 @@ Petitionen an den Bundesrat. What an entry holds, and the other areas:
   (maintainer). Rejected: the sitting's page, which is CC BY 4.0 but costs
   one more request per sitting, and whose list is not checked against the
   item's; and showing none until Parliament answers.
-
-## Measured figures
-
-| What | Value | Sample, date |
-|---|---|---|
-| The two flags, and list 143's `AKTIV` | the flags never differ from each other (44 open, 572 closed); `AKTIV` agrees on 65 of 65 | 616 items, GP XXV–XXVIII; GP XXVIII · 15.11.2026 |
-| When the window closes | closed on exactly the 21 whose Kenntnisnahme the plenary has taken note of; open on all 8 forwarded | 65 items, GP XXVIII · 15.11.2026 |
-| Stages the reader does not recognise | 2 in 1,100 Petitionen and Bürgerinitiativen (the Abstandnahme is read since), 4 in 85 Volksbegehren | GP XXII–XXVIII, Volksbegehren of all periods · 15.11.2026 |
-| Items read without an unread stage | XX 84 of 85, XXI 132 of 132, XXII 124 of 124 | `pnpm corpus:anliegen -- --gp XX` … · 12.12.2026 |
-| What follows an Abstandnahme | on all 20 items of XX–XXII the Sammelbericht and the plenary; on none of the 7 of XIX | `.cache/anliegen` · 12.12.2026 |
-| Erstunterzeichner names in anything assembled or cached | 0 of 300 | 701 records · 15.11.2026 |
-| First Unterstützung and first Stellungnahme in the records | none before 17.06.2009 (Bundesrat) and 26.02.2010 (Nationalrat); none before 11.06.2003 | the list's records from GP XX · 12.12.2026 |
-| A Volksbegehren's demand and result | both read on 53 of 54 (one is a PDF only), all pass the guards, the longest 1,123 characters; each count equals the ministry's table | GP XXII–XXVIII · 08.12.2026 |

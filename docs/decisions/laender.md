@@ -12,7 +12,7 @@ paths:
 
 The nine Länder: their drafts, Textgegenüberstellungen, Erläuterungen,
 Landtage and Landesgesetzblätter. First the rules that hold for all nine,
-then each Land on its own, then the figures.
+then each Land on its own.
 
 Elsewhere: when a source may be read, and what a block means
 (`foundations.md`); licences, and whom a page names (`legal.md`); the draft
@@ -42,16 +42,10 @@ How a reader works: its header in `server/utils/laender/`. All areas:
   `outOfScope` beside rows, which every caller reads as „no rows".
 - **A sentence about all nine Länder leaves out by name each Land it is not
   true of** (`laenderReadDe`, `EXCEPT_CLOSED_DE`, `laenderListedDe`).
-- **What was read of a closed Land leaves the server's stores too**
-  (`isClosedLandKey` in `eu/euMapStore.ts`). The EU map and the Bund-zu-Land
-  map keep a draft's fact until a new reading replaces it, and of a closed
-  Land none comes. The harnesses leave the Land out as well, also from copies
-  saved before.
-- **Removing its entry in `closedSources.ts` switches a source on again;**
-  reader, fixtures and tests stay for that day. What it does not switch
-  stands in that file's header. Before that, the reader is held against the
-  source's pages as they are then and gets its row back (`watch.md`, „A closed
-  source has no row").
+- **What was read of a closed Land leaves every store and every harness too**
+  (`isClosedLandKey`, `isLandDraftClosed`). A store keeps a draft's fact until
+  a new reading replaces it, and of a closed Land none comes; a harness leaves
+  the Land out also from copies saved before.
 - **A Land that failed says whose failure it was** (maintainer; `gate.ts`).
   Where the reader recognised the list and an entry on it could not be read
   (`LandEntryError`), the sentence opens „Nicht lesbar". Every other failure
@@ -82,43 +76,24 @@ How a reader works: its header in `server/utils/laender/`. All areas:
 
 ## From the draft to the Landesgesetzblatt
 
-- **The title search takes no law passed on or before its draft's Frist**
-  (`lawDecidedAt` in `lgblSearch.ts`): a Landtag does not pass the outcome of
-  a Begutachtung still running. For laws with a Frist only. Asked of
-  Verordnungen, or of drafts without a Frist, the rule removed right finds:
-  Burgenland issues Verordnungen before its own Frist ends, and Salzburg's
-  register dates some drafts after their law's Beschluss. A find stands with
-  its link; a miss reads „keine Kundmachung gefunden", never „nicht
-  kundgemacht".
 - **A text is compared with a Landesgesetzblatt only where that one is
-  certain:** named by the Land, confirmed by the texts, or the one law RIS
-  dates to the Landtag's Beschluss whose title holds the draft's or the
-  Vorlage's words (Steiermark, Kärnten; no text is compared for it)
-  (`LandStage.certainBy`, `texts/kundmachung.ts`, `lgblOfBeschluss`). The title
-  search's single candidate passes only where nothing in the two texts speaks
-  against it. Held against the wrong law, a comparison reports a whole draft
-  rewritten, and one in which no unit pairs is not shown.
-- **Where the Landtag publishes the text it passed, the Vorlage is held
-  against that text, not against the Kundmachung** (`LAND_PLENUM_TEXT`,
-  `texts/stations.ts`; today Steiermark). The Kundmachung mixes the Landtag's
-  changes with the editing for publication. One pair, never both beside each
-  other, and no Plenarfassung → Kundmachung, which would show the editing
-  alone. Anlagen the record files apart are linked under a „Nicht im
-  Monitor" note and not compared.
+  certain** (`LandStage.certainBy`): named by the Land; confirmed by the
+  texts; the title search's one candidate with nothing in the texts against
+  it; or the one law RIS dates to the Landtag's Beschluss whose title holds
+  the draft's or the Vorlage's words. Held against the wrong law, a comparison
+  reports a whole draft rewritten.
 - **A scanned text is „Nicht lesbar", and nothing takes its place**
   (maintainer; `isOcrPage`). A scanner's invisible text recognition showed 21
   of 30 units changed for misread letters. The gap names the scan; falling
-  back to the Kundmachung would mix the editing in. Asked of the decided text
-  only: elsewhere it is not measured.
-- **Whether a law without a joined draft had a Begutachtung is stated for
-  Salzburg alone** (`classifyLandLaw` in `landLaws.ts`), in this order. It
-  had one where the Vorlage's Erläuterungen carry „Ergebnis(se) des
-  Begutachtungsverfahrens" and do not also say there was none. Silence for a
-  budget law, a law older than the register's reach, a draft with a similar
-  title, a document not read, no route in RIS. „Ohne Begutachtung" comes last
-  and only on full evidence: the Vorlage read whole without the heading, or
-  the Initiativantrag read whole without the word „Begutachtung", and no
-  committee report that names one except to say there was none.
+  back to the Kundmachung would mix in the editing for publication. Asked only
+  of the text a Landtag passed: elsewhere it is not measured.
+- **„Ohne Begutachtung" stands at a Land's law only on full evidence, and so
+  far for Salzburg alone** (`classifyLandLaw`, which holds the order of the
+  questions): the Vorlage read whole without the heading „Ergebnis(se) des
+  Begutachtungsverfahrens", or the Initiativantrag read whole without the word
+  „Begutachtung"; no draft with a similar title; no committee report that
+  names one except to say there was none. Anything less is „nicht
+  feststellbar" with its reason.
 - **Every other Land says „nicht feststellbar", and why:** its register keeps
   drafts too briefly to prove that none existed, or the Landtag documents are
   not read for this question. Rejected for Burgenland, whose register does
@@ -139,11 +114,6 @@ How a reader works: its header in `server/utils/laender/`. All areas:
   vote with any word that is no vote word, no Klub and no name of a deputy
   without a Klub reads „Mehrstimmig" alone (`checkedVote`). When a deputy is
   named at all: `legal.md`.
-- **A Landtag's motions are read once per Landtag period, and every window
-  cuts from those reads** (`antraege/antraegeService.ts`). A cache per span
-  asked sent a register up to 95 requests every half hour. Motions move at
-  the pace of the sittings, so three hours are fresh enough. A new Landtag
-  period is read only once it stands in `LAND_PERIODS`.
 - **A motion's state passes only in the forms read, as a vote does.** An
   adjournment is „Im Ausschuss vertagt", without the committee's reason. A
   word the reader does not know stands verbatim with the state `unknown`,
@@ -171,18 +141,6 @@ How a reader works: its header in `server/utils/laender/`. All areas:
   Gesetzestext the § is withheld, said as the monitor's own finding, by the
   Bund's thresholds. Extraction noise is answered in the Land's reader, never
   by loosening them.
-- **The right column is held word for word where the draft quotes the
-  wording** (`landTguStrict.ts`). A word bag cannot see a wrong figure or a
-  lost sentence. One word or number off is a finding: the § is withheld as
-  `draftDiffers`, without saying whose deviation it is. A § that cannot be
-  held this way never counts as held; the bag rule decides it and it carries
-  „nicht geprüft". Rejected: a tolerance of one or two words; a Wien fine of
-  „3 000" against „2 500" is one word. Blind spots: the module's header.
-- **A § shown although the draft check could not hold its new text carries
-  „nicht geprüft"** (`notHeld` in `landTguGuard.ts`), and so does one that
-  strikes words no instruction names. An unread draft marks every changed §.
-  „Nicht bestätigt" is the Bund's alone: what the check objects to is
-  withheld here.
 - **„Entfallen" only where the draft says so:** an empty right column can be
   text the reader missed. The one-column forms of Oberösterreich, Tirol and
   Vorarlberg are not asked, because they strike the text visibly: every
@@ -193,46 +151,18 @@ How a reader works: its header in `server/utils/laender/`. All areas:
   a law the comparison holds: one it has nothing of may be printed under a
   new name. A missing Textgegenüberstellung is „Nicht im Monitor" with what
   was searched, never „Nicht veröffentlicht" on titles alone.
-- **A one-column Textgegenüberstellung shows the changes as the Land marks
-  them** (`landTguMarks.ts`), where the marks rebuild both texts word for
-  word. A word diff of our own showed kept words as new. Inside a stretch
-  struck and written anew it still says which words differ; the marks taken
-  as blocks put „nicht geprüft" on 21 sound §§.
 - **A division heading at the start of a §'s new text is shown without a
   Vermerk, though nothing holds it** (maintainer;
   `LawDiffUnit.leadingDivision`). The draft's reader leaves quoted division
   headings out, and the § was withheld for its heading alone.
-- **A § is asked of the law the document files it under, and of no other**
-  (`attribute` in `landTguService.ts`). The sentence that designations of
-  persons hold for all genders stands word for word in dozens of laws, and
-  trying the package's other laws showed §§ under laws they do not belong to.
 - **A document a Land files as the draft but that is not one is not read as
   the draft;** the page says so. Among several files the content decides, not
   the title (`draftByContent`, at most eight; how far a file may be opened:
   `legal.md`). Kärnten and Tirol list the Vorlage's Erläuterungen in the
   draft's record; they are not the draft's (`draftExplanationsDocument`).
-- **A comparison that rests on a failed read goes out and is not kept**
-  (`onlyComplete`). The document's bytes are, for a day
-  (`texts/tguBytesService.ts`), so that a RIS outage costs the Land one
-  request per document and not one per view. The address always comes from
-  the list as last read, never from this cache (Vorarlberg's condition,
-  `foundations.md`). Rejected: keeping the incomplete comparison for minutes,
-  which shows „nicht geprüft" after RIS is back.
 
 ## Reading a Land's PDFs
 
-- **A text that a reader lost is withheld, not compared as missing**
-  (`announcedText.ts`). A PDF sets an announced table row or contents entry
-  elsewhere in its text layer, and it then read as new or gone. Withheld where
-  one side lacks it; where both do, the rest is compared and a „Nicht lesbar"
-  line names it. The real fix, reading tables from the page's geometry, is
-  not built.
-- **What looks like law text and is not:** a bare number at a page's edge
-  (elsewhere it is a table's value and stays, `pageLines`); Kärnten's
-  „REG.SITZG." at a page's head; Steiermark's upright signature stamp in the
-  margin, which lands inside the last sentence (`texts/signatureStamp.ts`);
-  „Das verfassungsmäßige Zustandekommen wird beurkundet." and what follows it
-  (`withoutCertification`).
 - **What looks like structure and is text:** „§ 8." alone on a line after one
   that runs on is the end of a citation (`RUNS_ON_RE`; testing the number's
   order failed on contents lists). „des I. Teiles" and „I. Dienstklasse" are
@@ -247,9 +177,6 @@ How a reader works: its header in `server/utils/laender/`. All areas:
   not the law's wording.
 - **An omission is read as the Land prints it:** „…" and „[…]" everywhere,
   a bare „(1) (2)" or „1. 2." for Salzburg only.
-- **An address is normalised in the guard, never in the draft reader**
-  (`readableBlocks` in `landTguGuard.ts`): the station pages hold the
-  reader's text against the Landesgesetzblatt, which prints „§ 24 b" too.
 
 ## Erläuterungen and the Begründungsvergleich
 
@@ -259,9 +186,6 @@ How a reader works: its header in `server/utils/laender/`. All areas:
   § above only where every such heading stands under one titled by § alone
   (`ziffernOfParagraphs`, decided per document). „Zu Abs …" under a § entry
   belongs to it; „§§ a bis b" names every § of the range.
-- **Wien's headings are told by bold type, no other Land's**
-  (`texts/styledPages.ts`): by text alone they were mostly wrong, and the
-  others set letterheads and table rows bold.
 - **In a package of laws a Begründung stands only at its own law's §.** One
   with no known law attaches nowhere and is listed at the end, „Ohne
   Zuordnung zu einem Gesetz".
@@ -277,13 +201,6 @@ How a reader works: its header in `server/utils/laender/`. All areas:
   filtered by the Landesgesetzblatt** (`Kundmachungsorgannummer`), never from
   a title or an Artikel heading: declined names and Sammelnovellen would
   need guessing.
-- **A § is compared only where three sources agree** (`landLawChanges.ts`):
-  RIS ties the new version to this Landesgesetzblatt, the old version ended
-  the day before, and an instruction of the Landesgesetzblatt names the §.
-  Everything else is counted and named with its reason, never dropped, and
-  above 150 §§ the page points to the Landesgesetzblatt. The instructions are
-  a guard, not content: the page shows RIS's two versions. Rejected: old
-  against new as one set per law; the sets matched in 57 of 176 laws.
 - **An Artikel is matched to a law only where each is the other's one
   candidate** (`instructionLawsOf`); two candidates, or none, stay
   `lawUnmatched`.
@@ -320,17 +237,10 @@ line here and its row there change together. A draft the Land took down answers
 - **An abbreviated submitter is written out only where the meaning is certain**
   (`BGLD_SUBMITTERS`), and the full name must still pass the privacy
   classifier. An unclear one stays „Ohne Namen".
-- **Burgenland's own line says what became of a draft, held against the
-  titles** (`bgldKundmachung.ts`: „Beschluss des Landtags, vom …, LGBl. Nr.
-  …"). Eight of 714 lines name another draft's number. A line gives way only
-  where a rival's title fits better, and a tie is the Land's. The other
-  Landesgesetzblätter of that day are rivals only where the named one is
-  about another matter; without that, two right lines were replaced. A
-  replacement is the monitor's finding, and the page names the Land's number
-  too.
-- **A line that cannot be resolved is `unknown`, never „no Kundmachung".** The
-  Land adds lines months after the Kundmachung, so a draft without one keeps
-  the title search.
+- **Where the archive's line on what became of a draft cannot be resolved, the
+  draft's stage is `unknown`, never „no Kundmachung"** (`bgldKundmachung.ts`).
+  The Land adds lines months after the Kundmachung, so a draft without one
+  keeps the title search.
 - **Only what a source names is a station here.** The shared rule that a
   Kundmachung implies a Vorlage does not hold: some drafts came to the
   Landtag as an Initiativantrag, and a Verordnung passes no Landtag. What RIS
@@ -339,9 +249,11 @@ line here and its row there change together. A draft the Land took down answers
 - **RIS holds no Burgenland Landesgesetzblatt before 2015:** the page shows
   the Land's number and file and names what is missing.
 - **Entwurf → Landesgesetzblatt is not offered yet, and the page says so**
-  (`LAND_LGBL_NOT_COMPARED`): in a third of the pairs the reader finds no §
-  in RIS's form. The harness still compares them, so the entry goes when the
-  figures allow it.
+  (`LAND_LGBL_NOT_COMPARED`): the reader does not know the form RIS files
+  Burgenland's Landesgesetzblätter in well enough. The entry goes once at most
+  one pair in 20, read by eye against both documents, shows a false mark. The
+  harness compares them already; the last figures stand at the head of
+  `scripts/harness/bgldArchive.ts`.
 
 ### Kärnten
 
@@ -381,10 +293,6 @@ line here and its row there change together. A draft the Land took down answers
   2017.
 - **The committee's report carries the law text,** so the Vorlage is held
   against it (`LAND_COMMITTEE_TEXT`).
-- **Its underlines and strikes are read where the page puts each letter**
-  (`placedCentres` in `landTgu.ts`). Computing the spaces from a run's
-  leftover width, and anchoring at the ends of the rules, each broke a §. An
-  underlined internet address is a link, not an addition.
 
 ### Salzburg
 
@@ -393,13 +301,6 @@ line here and its row there change together. A draft the Land took down answers
   alone. Its unanswered `robots.txt`: `foundations.md`.
 - **Not read:** the register of motions (`/lpi` on the same host), until the
   maintainer has decided.
-- **The Land names no Kundmachung; the draft's text decides it.** Of the
-  candidates, the Landesgesetzblatt whose Regierungsvorlage holds the draft's
-  wording wins (`resolveGesetz` in `texts/kundmachung.ts`). Its „Entwurf" can
-  be another document, so nothing is refuted before the draft reads as law.
-  The draft is scored against the whole Vorlage PDF: against its law text
-  alone the one Vorlage that was rewritten fell below the threshold and its
-  law was lost, and nothing else changed.
 
 ### Steiermark
 
@@ -441,11 +342,6 @@ line here and its row there change together. A draft the Land took down answers
   `text/docxText.ts`). Only the body is read: the properties name the
   authors. A document whose paragraphs Word numbers itself is refused whole,
   because without its „1." an instruction pairs with the wrong one.
-- **The Textgegenüberstellung comes in two forms, told by the header pair,
-  never by the date:** the Bund's two columns (`landTguSteiermark.ts`) and one
-  column in colour (Vorarlberg's reader). Read as one column, the two ran
-  together and changed §§ came out „unverändert". In two columns „§ 5 Titel"
-  on one line is a contents entry or a citation, never a §.
 - **The prewarm asks for the running drafts' comparisons,** which take half a
   minute cold. Every Land's are fresh for 20 hours, not a day, so that the
   nightly run finds something to refresh.
@@ -477,9 +373,6 @@ line here and its row there change together. A draft the Land took down answers
   public page of its own links it (`foundations.md`).
 - **Not read yet:** the page per Gesetzesvorhaben with Vorlage, Beschluss and
   Landesgesetzblatt, and Verordnungsentwürfe, whose place was never checked.
-- **Its Textgegenüberstellung („Kunsttext") is read by colour and rule**
-  (`landTguColour.ts`), the form decided once per document. A third colour is
-  another draft's change: the § is withheld as `foreign`.
 
 ### Wien
 
@@ -491,28 +384,6 @@ line here and its row there change together. A draft the Land took down answers
   the Infodat is among them is open.
 - **The Textgegenüberstellung stands at the end of the draft's PDF,** not in
   a file of its own.
-
-## Measured figures
-
-What the round measures of the Textgegenüberstellungen and the station pairs
-stands in `shared/data/genauigkeit.json` and on `/genauigkeit`.
-
-| What | Value | Sample, date |
-|---|---|---|
-| Title search against Oberösterreich's own record | 77 of 83 right, 2 wrong; all 83 laws passed after their draft's Frist, the nearest 13 days after | `tests/laenderLgbl.test.ts` · 22.10. and 04.12.2026 |
-| Salzburg title search against the Land's own link | laws 262 of 267, Verordnungen 355 of 357 | 22.10.2026 |
-| Salzburg: how much of a draft its Vorlage's whole PDF holds | the right one 0.61–0.96 (median 0.87), every other candidate at most 0.08 | 45 Gesetze, GP XXVIII, `pnpm harness:sbg-vorlage` · 22.12.2026 |
-| Salzburg „ohne Begutachtung" | 41 of 452 laws, all Initiativanträge | GP XXV–XXVIII · 10.11.2026 |
-| Salzburg Vorlagen joined by title that carry the heading | 264 of 264 | laws since 2016 · 10.11.2026 |
-| Burgenland's line on Beschluss and Landesgesetzblatt | under 1,099 of 1,166 closed drafts, none in an unread form; 714 of the numbers in RIS, 385 before 2015; 8 replaced, each replacement holding 0.69–0.90 of the draft, the named one at most 0.22 | archive 2007–2026, `pnpm harness:bgld-archive -- --texts` · 26.12.2026 |
-| Burgenland Entwurf → Landesgesetzblatt, not shown | 121 of 205 pairs compared; 72 without a § read in the Landesgesetzblatt, 12 on the draft's side; the draft's signature shown as struck in 64 units | `landStations.ts --server` · 26.12.2026 |
-| Steiermark: Begutachtung → Vorlage (`stmkVorlageOf`) | 175 of 213 (both routes 120, title alone 19, Akt alone 36), 2 ambiguous, 32 none, 4 without a readable Geschäftszahl; no Vorlage given twice. The Akt alone: 156, one wrong | GP XVII–XIX of the Landtag, `pnpm harness:stmk-chain` · 17.12.2026 |
-| Steiermark Textgegenüberstellung | 1,315 §§ shown, 544 withheld; every fault injected into a new text (3,633) withheld or marked | 57 documents, more than half of the §§ from one package · 23.12.2026 |
-| Tirol: Vorlage → Plenarfassung, not read now | 17 of 20 pairs compared, 5 of 944 units changed; 14 of these records against the Kundmachung: 20 changed, 2 new, 14 removed | cached Landtag records · 12.12.2026 |
-| Kärnten §§ composed by the engine, not read now | 838 shown, 419 withheld; every § that differs from RIS's later versions read by hand, eight were ours and are refused since | 121 documents, `scripts/harness/ktnWording.ts --oracle` · 13.12.2026 |
-| Landtag votes read | Oberösterreich 81 of 81 Beschlüsse, 17 „mehrstimmig" without Klubs; Salzburg 53 of 54 reports; Tirol's plenary 0 of 20 and Kärnten 0 of 35 name none; Steiermark 2 of 2 recorded, the rest unmeasured | the caches · 05. and 17.12.2026 |
-| Niederösterreich: a draft's law text found | 10 of 10 | cached drafts · 13.12.2026 |
-| Amending Land laws of which RIS's consolidated Landesrecht holds a changed law | 98.0 % (2,720 of 2,776) | all nine Länder since 2016 · 10.11.2026 |
 
 ## Rejected alternatives
 

@@ -3,9 +3,8 @@
 **As of 16.09.2026: built.** The site lists these laws and counts them on
 `/zahlen`, with a newer and stricter count (62 of 205 laws of GP XXVIII without
 a Begutachtung and 8 with an Ausschussbegutachtung, 28.11.2026;
-`docs/decisions/parliament.md`, „Measured figures"). This memo is the first
-measurement, its method and the reasons for the wording; its shares are not
-the ones to quote.
+`shared/data/bedingungen.json`). This memo is the first measurement, its
+method and the reasons for the wording; its shares are not the ones to quote.
 
 The question: the monitor shows what happens *inside* the Begutachtung. How
 much lawmaking happens entirely *outside* it?

@@ -351,10 +351,10 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
  *  - `t` — the Landtag's record lists „Gesetz nach Beschlussfassung im
  *    Landtag am …" with 20 of the 25 Vorlagen of 2025–2026 that carry a
  *    Regierungsvorlage document (15.11.2026). Measured against the
- *    Vorlage: 17 of 20 compared
- *    (docs/decisions/laender.md, „Measured figures", the row „Tirol: Vorlage
- *    → Plenarfassung"); the two scans read as pages without text and are
- *    said as „Nicht lesbar" (`isOcrPage`, `withoutOcr` in
+ *    Vorlage over the cached records (12.12.2026): 17 of 20 compared, 5 of
+ *    944 units changed; 14 of these records against the Kundmachung: 20
+ *    changed, 2 new, 14 removed. The two scans read as pages without text
+ *    and are said as „Nicht lesbar" (`isOcrPage`, `withoutOcr` in
  *    `server/utils/laender/texts/read.ts`). Without effect since
  *    15.12.2026: nothing reads Tirol's record any more, so no step links
  *    the text (`server/utils/laender/tirol.ts`); kept, with the record's
@@ -572,11 +572,12 @@ export const LAND_NAMES_LGBL: readonly LandCode[] = ['bgld', 'ooe']
 
 /**
  * The Länder whose Landesgesetzblatt is known for a draft and not held
- * against it yet: too many pairs still show as changed what both documents
- * print. Burgenland, measured 26.12.2026 over 205 drafts
- * (`docs/decisions/laender.md`, „Measured"): all are read on both sides, and
- * 2 of 20 pairs read by eye carry a false mark, where one is the limit. The
- * page says so; the harness still compares them (`bgldArchive.ts --details`).
+ * against it yet: the reader does not know the form RIS files its text in
+ * well enough. Burgenland's reads without a § in many Landesgesetzblätter, and
+ * the signature of the draft shows as struck law. From when a Land leaves
+ * this list: `docs/decisions/laender.md`, „Burgenland". The page says that
+ * nothing is compared; the harness still compares them and holds the last
+ * figures (`scripts/harness/bgldArchive.ts --details`).
  */
 export const LAND_LGBL_NOT_COMPARED: readonly LandCode[] = ['bgld']
 

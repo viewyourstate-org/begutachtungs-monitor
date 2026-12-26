@@ -10,24 +10,25 @@ paths:
 # The ministry's annex (Textgegenüberstellung)
 
 The ministry's Textgegenüberstellung: what it may be used for, the gate that
-decides what is shown of it, and its PDF, table and Word readers. The engine
-and the oracle: `docs/decisions/lesefassung.md`; the check of its columns
-against the draft: `docs/decisions/draft-check.md`.
+decides what is shown of it, and its PDF reader. The engine and the oracle:
+`docs/decisions/lesefassung.md`; the check of its columns against the draft:
+`docs/decisions/draft-check.md`.
 
 ## Principles
 
 - **The annex confirms text, it never supplies it.** It is the ministry's
-  reading aid: 10–13 % of its proposed versions differ from the draft itself,
-  and its column of the law in force differs from RIS in 7.3 % of the §§.
+  reading aid: its proposed versions differ from the draft, and its column of
+  the law in force from RIS, too often to print either as the law (figures:
+  `scripts/harness/me.ts`).
 - **What changed is computed by our own word diff.** The ministry's yellow
-  highlighting misses a difference in 1,395 of 8,430 row pairs.
-- **Licence decides the source order, not completeness.** RIS publishes the
-  annex as CC BY and is read. Parliament's copy of a draft's annex is only
-  linked, although it is the more complete one (`READ_PARLIAMENT_COPY`).
-  Neither moves while the licence question is open
-  (`docs/decisions/legal.md`). The annex of a Vorlage or an Antrag is another
-  matter: it is read from Parliament, as „freies Werk", never as CC BY
-  (`parliament/vorlageTexts.ts`).
+  highlighting leaves many differences unmarked (figures:
+  `annex/comparisonRows.ts`).
+- **Licence decides the source order, not completeness.** RIS publishes a
+  draft's annex as CC BY and is read; Parliament's copy is only linked,
+  although it is the more complete one (`READ_PARLIAMENT_COPY`). Neither moves
+  while the licence question is open (`docs/decisions/legal.md`). The annex of
+  a Vorlage or an Antrag is read from Parliament, as „freies Werk", never as
+  CC BY (`parliament/vorlageTexts.ts`).
 - **Only a firmly matched RIS record shows an annex.** The check against RIS
   cannot catch a wrong match: another draft's annex quotes the law in force
   just as faithfully.
@@ -42,10 +43,6 @@ against the draft: `docs/decisions/draft-check.md`.
   never „Nicht veröffentlicht": a list of documents proves no absence. Drafts
   without one are almost all new laws, which need none (circular of the
   Verfassungsdienst, 10.12.2015).
-- **The annex section waits for the Lesefassung of the same draft**
-  (`readAndCheck`), because its Vermerk needs the oracle's word. The two are
-  joined in one place, `shared/utils/annexOutcomes.ts`, and a § counts as
-  confirmed only where every printed row of it is.
 - **The drift baseline is compared for equality, moves in the commit that
   moves it, and is never rewritten by CI**
   (`tests/fixtures/annex-baseline.json`). A baseline that updates itself
@@ -66,11 +63,6 @@ The rules stand at `annex/verdict.ts` and in the files it asks.
 - **Words in front of an omission mark are law unless they can only be its
   label** (`withoutHead`). Cut more freely, a citation the draft changes was
   lost, and the oracle could not see it.
-- **A § is shown as repealed only where the draft repeals it**
-  (`annex/repeals.ts`), by itself, in a range, or with a division whose whole
-  path is proven. An empty right column is also what a misreading leaves, and
-  the left check passes it. A draft that could not be read switches the rule
-  off.
 - **A § with no standing text is held against the whole draft, not against
   the Anweisungen for that §.** Per § it withheld 12, 5 of them sound. With
   too few new words to judge (`MIN_NEW_WORDS`) it stays „nicht geprüft".
@@ -80,9 +72,6 @@ The rules stand at `annex/verdict.ts` and in the files it asks.
   and the oracle see a word the column misreads, not a sentence it lost: that
   is noticed only where the word diff then shows the standing text as new. A
   sentence both columns lack is invisible. Current rates: `/genauigkeit`.
-- **On the table path a withheld § names our own filing as a possible cause
-  too** (`annexNotes.ts`): the cells are the ministry's, but which § a row
-  belongs to can be our reading.
 
 ## The PDF reader
 
@@ -104,32 +93,6 @@ Each rule of the geometry is documented at its function in
 - **A difference before a law's first § is said, not shown as a row**
   (`frontMatterDiffers`). An annex that prints amending instructions in its
   right column would otherwise set an old § against an instruction.
-- **Parliament's stamps in the margin are removed before the geometry reads a
-  page** (`parliamentPdfStamps.ts`), and only where text and place are exactly
-  a stamp's.
-
-## The Word reader
-
-- **Parliament's copy of an annex is translated into RIS's spelling at the
-  door** (`annex/wordTemplate.ts`), not taught to each rule: the path behind
-  it is the one the corpus has measured. A cell belongs to the column its
-  middle stands in, because Word's own column numbers mean nothing. A document
-  without the template's classes passes through unchanged, so no RIS annex can
-  move.
-
-## Measured figures
-
-| What | Value | Sample, date |
-|---|---|---|
-| Proposed versions that differ from the draft | 10–13 % | 1,337 §§ in 78 drafts · 06.10.2026 |
-| Current-law column that differs from RIS | 7.3 % | same |
-| Differences the yellow highlighting misses | 1,395 of 8,430 row pairs | 08.09.2026 |
-
-How many annexes are read, shown and marked, and what fault injection finds:
-the measuring round (`shared/data/genauigkeit.json`). It reads drafts only. A
-Vorlage's annex read from Parliament's PDF is measured by
-`pnpm corpus:vorlage-pdf` alone (25 documents; §§ shown / withheld XXVIII
-333 / 11, XXVII 215 / 34 · 23.11.2026).
 
 ## Known limits
 

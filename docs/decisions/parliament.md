@@ -18,9 +18,10 @@ traps: `docs/api-exploration.md`.
 ## Ohne Begutachtung
 
 - **„Ohne Begutachtung" is said only on evidence, and never as a reproach.**
-  It is a procedural fact per law: no total beside the list's own count, no
-  ranking, no filter by Ressort (over these rows it would be that ranking).
-  A missing, late or failed read is silence, never „keine".
+  It is a procedural fact per law: no warning colour, no total beside the
+  list's own count, no ranking, no filter by Ressort (over these rows it
+  would be that ranking). A missing, late or failed read is silence, never
+  „keine".
 - **Every federal law gets one of four classes, in this order**
   (`server/utils/ris/skippedLaws.ts`):
   1. *consulted*: a draft's stage record links its Vorlage, a draft's chain
@@ -67,10 +68,6 @@ traps: `docs/api-exploration.md`.
   earlier year reads as empty, not as missing. A period that ended before it
   answers `beforeSource`; one that began before it keeps its rows and says
   that earlier laws are missing (`periodAgainstSource`).
-- **The page says it once, as the first station of the card, without a warning
-  colour.** Pale where none took place, pale and dashed where it cannot be
-  told. The shape never says it alone: the words and a screen-reader word
-  („nicht erreicht", „unbekannt") carry it (`SpineRail.vue`).
 
 ## Joins
 
@@ -79,11 +76,11 @@ traps: `docs/api-exploration.md`.
   filter.** At 85 to 92 % coverage one row in twelve would be wrong, in the
   direction that sounds like an accusation. This holds for BGBl II and for
   the Länder, whose § comparison needs a certain Kundmachung (`laender.md`).
-- **Never link a chain by short title.** From a Vorlage or motion to its law
-  the key is RIS's: period and item number on the Teil-I record
-  (`bgblVorlage.ts`). The same short title can stand on another act (80 d.B.
-  XXVIII and BGBl. I Nr. 65/2025). Laws in BGBl I are ordered by BGBl number,
-  not by the day of the Beschluss.
+- **Never link a chain by short title.** The same short title can stand on
+  another act (80 d.B. XXVIII and BGBl. I Nr. 65/2025). A Vorlage or motion
+  reaches its law by RIS's own key, the period and the item number on the
+  Teil-I record (`bgblVorlage.ts`), a Landtag's motion by a number too
+  (`laender/antraege/join.ts`).
 - **The RIS↔ME join weighs the end of the Frist highest and never trusts its
   start alone** (`server/utils/ris/risJoin.ts`). The two sources share no
   identifier. The end is equal in 336 of 337 true pairs; the start lags by 1
@@ -104,12 +101,6 @@ traps: `docs/api-exploration.md`.
   Frist end change places between two page requests, so one comes twice and
   another not at all. A repeat is the sign, and its day is asked for whole.
   Another sort column does not help: the others tie far more.
-- **In the BGBl II join a shared name ranks before the title score**
-  (`bgblJoin.ts`, `isNamed`). An amendment always names the Verordnung it
-  amends and can outscore the Verordnung itself, so a Kundmachung with the
-  draft's Kurztitel or Abkürzung and of the same kind (both amend, or neither)
-  is preferred. The name only orders candidates above `BGBL_ACCEPT`; it admits
-  none. „Änderung der …" and a running number are no names.
 
 ### A draft whose text came as a motion
 
@@ -120,20 +111,13 @@ traps: `docs/api-exploration.md`.
   Regierungsvorlage" while its text is law. The running period is matched as
   laws arrive, on top of the measured table (`antragPathTable.ts`, generated);
   closed periods read the table alone, which holds Initiativanträge only.
-- **A route is „belegt" from a share of 0.55 of the shorter text and a passage
-  of 50 words both share word for word** (`STRONG_SHARE`, `SHARED_PASSAGE` in
-  `lawtext/textMatch.ts`). A law passed every year on one template, the
-  IFI-Beitragsgesetz, reaches the share alone. From 0.25 to „belegt" it is a
-  doubt: a part of the text may have been consulted. The frame every Novelle
-  shares (title, „Der Nationalrat hat beschlossen", the law's name with its
-  citation) is cut before comparing, or two Novellen to one law match on
-  nothing else.
 - **A draft took the motion's route only where half of its own text stands in
   the motion** (`carriesDraft`); otherwise the page names the motion and the
   draft's station stays. A committee's motion is called „Ausschussantrag"
   wherever a route is named, never an Initiativantrag.
 - **One motion can carry several drafts** (`carriedDrafts`): each that is
-  „belegt" on its own and stands apart from the others. Every draft is held
+  „belegt" on its own (`STRONG_SHARE`, `SHARED_PASSAGE` in
+  `lawtext/textMatch.ts`) and stands apart from the others. Every draft is held
   against a motion, also one with a Vorlage: a motion whose best draft became
   a Vorlage is the route of none. What is carried whole and what in part are
   said in separate sentences.
@@ -151,27 +135,13 @@ traps: `docs/api-exploration.md`.
   alarm names is read by a person and entered in `JUDGED_PAIRS` with the
   reason.
 
-### „In 298 d.B. genannt"
-
-- **A draft Parliament links to no Vorlage may be „genannt" in another
-  draft's** (`server/utils/parliament/namedInRv.ts`). A ministry can fold one
-  draft into the Vorlage of another, and Parliament links that Vorlage to the
-  other only (44/ME XXVIII, 93/ME XXVII). All six conditions in the module's
-  header hold, or no state: among them that exactly one Vorlage within 180
-  days of the Frist names the title, and that the sentence does not speak of a
-  pending „Entwurf". The page quotes the sentence and links the document. No
-  § comparison and no later station stands on the draft, the base rates count
-  Parliament's links only, and a partly built index claims nothing.
-
 ## Parliament's items and how they are read
 
 - **An item's state is read from its own record, never from the list's status
-  alone.** After a period's end the status predicts whether an Antrag takes
-  Stellungnahmen in only 560 of 895 cases, so „Stellungnahme möglich" stands
-  only on the item's own flag. An item whose record did not answer is counted
-  and said, never dropped (`DashboardSecondRound.unread`), and no zero is
-  stated meanwhile. „Miterledigt mit Bericht 565 d.B." is an outcome of its
-  own, never „ohne Beschluss" (`miterledigung.ts`).
+  alone.** The status does not say whether an Antrag still takes
+  Stellungnahmen (`docs/api-exploration.md`, „List 101"), so „Stellungnahme
+  möglich" stands only on the item's own flag. An item whose record did not
+  answer is counted and said, never dropped, and no zero is stated meanwhile.
 - **An item's kind comes from its `DOKTYP`, and its address names the kind**
   (`pageKindOf`): Regierungsvorlage, Initiativantrag, Ausschussantrag,
   Gesetzesantrag of the Bundesrat or of its members, Staatsvertrag,
@@ -208,15 +178,6 @@ traps: `docs/api-exploration.md`.
   Nationalrat. The two numbers say different things,
   and the group's heading says which it is; the number itself reads
   „Stellungnahmen" only (`compareRowsByStatements`).
-- **The Bundesrat's Einspruch is an event of the station Parlament**
-  (`bundesratObjection.ts`). „Antrag, keinen Einspruch zu erheben, angenommen"
-  stands on almost every law; a motion of members carries a GO number, not the
-  Einspruch's; and a title is never read, since treaties are called „Einspruch
-  der Republik Österreich gegen …". The Einspruch is no Beschluss of the
-  Bundesrat: no „Nationalrat und Bundesrat haben beschlossen", and no „nicht
-  kundgemacht" while it is undecided. What followed is read only in the
-  measured wording; anything else is „unknown" and says so. The page says what
-  happened and when, never why.
 - **A treaty's Kundmachung: RIS's key first, Parliament's link as fallback**
   (maintainer; `resolveTreatyBgbl`). Parliament's link can be wrong: 1041 d.B.
   XXVII links an unrelated law. No title join. A treaty never gets the 120-day
@@ -238,43 +199,6 @@ traps: `docs/api-exploration.md`.
   is kept of the article's page; one that comes late or not at all leaves the
   title alone.
 
-### Committee and plenary
-
-- **Whether the committee heard Auskunftspersonen is read from its report's
-  prose, yes or no** (`committeeHearing.ts`); no field carries it. A failed
-  motion for a hearing, § 40 GOG-NR alone, the written Ausschussbegutachtung,
-  a law's own text and the Untersuchungsausschuss do not count. Where the
-  report says nothing, the page says nothing, never „keine Anhörung". No name,
-  guest list or organisation is read out or kept, since the lists name private
-  persons as often as not: the report is fetched uncached and only the reading
-  is stored. Only the Nationalrat's reports were measured, so only they are
-  read.
-- **How the committee voted is read from its report's record, and the report's
-  text may veto it** (`committeeVote.ts`). Where the two state different votes
-  neither is shown, and the third reading does not decide it: the Klubs vote
-  anew there. The page never sets the two votes against each other in words:
-  why a Klub voted otherwise in plenary is not in the data.
-  - A closed grammar reads the whole vote or none: a remark beside the Klubs
-    („nicht anwesend: N") leaves a gap.
-  - A vote in parts shows each result once and says that Parliament does not
-    say which part it belongs to; „teils ÖVP dafür" would read as a part of
-    the ÖVP.
-  - A refusing report turns the words round: its „Dafür" is for refusing. The
-    page gives the vote on the motion and names it, „Für den Antrag: …";
-    „Abgelehnt: SPÖ und FPÖ dafür" would read as for the refusal.
-  - Only a report on this very item gives a vote (`voteOnItem`). A committee
-    that passed the item on did not vote: no row and no gap.
-- **A report's record is filled in over some days** (`committeeReportService.ts`).
-  A reading that lacks its vote, its item or a readable text is asked again
-  after a day; a record that lists no document yet is an answer and is kept
-  for half an hour, not fetched on every view.
-- **Where there is no third reading, the Nationalrat's vote is read from the
-  Verlauf** (`plenaryDecision.ts`): a treaty's one vote, „Genehmigung", and the
-  vote on taking note of a report that refuses a motion. The second is never
-  turned round into a vote on the motion, since nothing in the record says so.
-  A bill refused in the second reading is not read: its stage explains the
-  vote in free words.
-
 ### Which law an item changes
 
 - **„Neues Gesetz" needs positive evidence** (`createsNewLawFrom`): no law
@@ -283,39 +207,19 @@ traps: `docs/api-exploration.md`.
   lesbar", never „neues Recht". The sentence at a new law says nothing about
   law in force: at least 14 of the 53 new laws of GP XXVII and XXVIII repeal
   one.
-- **A law is named from a title or a clause only by an exact match**
-  (`titleLaws.ts`): every piece of „…, mit dem das X und das Y geändert wird"
-  is the Kurztitel or Abkürzung of exactly one consolidated law in RIS, all
-  pieces or none. An EU act is never a law of ours. Rows are merged only when
-  they resolve to the same RIS law, never because they share a Stammnorm: FPG,
-  NAG and AsylG 2005 are all BGBl. I Nr. 100/2005.
 - **„idF" never names a Novelle published after the reference date**
   (`latestAmendmentOf`). RIS rewrites some § versions in place, so a version in
   force on the date can carry a later „zuletzt geändert durch". An unknown date
   gives no „idF": a citation without it is incomplete, one with the wrong
   Novelle is wrong.
 
-## Measured figures
-
-| What | Value | Sample, date |
-|---|---|---|
-| RIS↔ME join, GP XXVII | 337 of 350 matched, 1 weakly, 0 ambiguous, 12 without a RIS record; by hand 25 of 25 matches right, 12 of 12 absences confirmed | 06.09.2026 |
-| RIS↔ME join, GP XXVIII | 161 of 163 matched, 1 weakly (11/ME), 1 without a RIS record (60/ME) | `pnpm corpus:tgu-deckung -- --gp XXVIII` · 18.11.2026 |
-| Verordnungsentwürfe matched to a BGBl. II | 263 of 304 | 14.11.2026; 163 of 179 where the Frist was over a year old, 22.10.2026 (`pnpm corpus:bgbl2`) |
-| Drafts that reach a Regierungsvorlage (`RV_BASE_RATES`) | XXVII 296 of 353 (84 %), XXVI 114 of 163 (70 %); within 180 days of the Frist 89.5 % and 91.2 % | `pnpm corpus:rv-latenz` · 08.09.2026 |
-| Drafts open at a period's end that got a Vorlage in the next | XXVII 4 of 61, XXVI 14 of 63 | 08.09.2026 |
-| Expired drafts without a Vorlage that became law as an Initiativantrag | 42 of 140 | GP XXVI to XXVIII, share of the text from 0.6 on, `pnpm corpus:me-antrag` · 30.09.2026 |
-| Drafts „genannt" in another draft's Vorlage | XXVIII 1, XXVII 1, XXVI 0 | `pnpm corpus:rv-genannt` · 14.11.2026 |
-| Reports that tell of an oral hearing | XXVII 160 of 2,096, XXVIII 33 of 459 | `pnpm corpus:anhoerungen` · 08.12.2026 |
-| Committee's vote shown on a Regierungsvorlage | 470 of 477; stage and sentence disagree in 4; at least one Klub stood otherwise at the third reading in 69 of 444, so the row repeats nothing; the count is ours and stands on no page | `pnpm harness:committee-vote`, GP XXVII and XXVIII · 26.12.2026 |
-| Bund laws „ohne Begutachtung" + „Ausschussbegutachtung" | XXVIII 62 + 8 of 205; XXVII 320 + 8 of 923 | XXVIII: 28.11.2026, `shared/data/bedingungen.json`, which `/zahlen` shows; XXVII: 12.11.2026, `pnpm corpus:ohne-begutachtung`, today's rules find more |
-
 ## Rejected alternatives
 
 - **Building the station map from the Vorlage via `preconst`.** 32 of 117
   Vorlagen of GP XXVIII carry no such pointer, and each would become a false
   „keine Regierungsvorlage".
-- **„Aufgegangen in" or „zusammengeführt mit" for a draft that is „genannt".**
+- **„Aufgegangen in" or „zusammengeführt mit" for a draft that is „genannt" in
+  another draft's Vorlage (`namedInRv.ts`).**
   The Erläuterungen name the draft's title, not how much of it the Vorlage
   carries. Nor is „liegt keine Regierungsvorlage vor" weakened on every draft
   because of the few: for the others it is true of Parliament's record.

@@ -51,19 +51,8 @@ Land is read from: `laender.md`.
   against it. Our reading, no legal advice; what it leaves open stands in
   `legal.md`, „Open questions".
 - **What is not read stands in one list, `shared/utils/closedSources.ts`,**
-  each entry with its reason. State of 26.12.2026:
-
-  | Not read | Why | Until |
-  |---|---|---|
-  | Tirol's Landtagsevidenz (`lte.tirol.gv.at`) | the Landtag said no on 15.12.2026: no automated access, the petition overview included | the Landtag allows it |
-  | Tirol's list of Gesetzesentwürfe (`www.tirol.gv.at`) | the Land's terms demand an application before any reuse | the Land agrees |
-  | Kärnten's drafts, all on `www.ktn.gv.at` | `robots.txt` excludes programs, and the Impressum demands a written permission for every use | the Land allows it |
-  | Niederösterreich's register of motions | the Landtag's Impressum demands a written permission | the permission is there |
-  | Wien's register of motions (Infodat) | the city's Impressum demands consent; whether its exemption covers the Infodat is open | the consent is there |
-  | Salzburg's register of motions (LPI) | not decided: its terms demand no consent and state that its pages are protected by copyright (`legal.md`) | the maintainer has decided |
-
-  Tirol's Verordnungsentwürfe (data.gv.at, CC BY 4.0) and Kärnten's laws
-  (RIS) go on.
+  each entry with its reason. Read all the same, from elsewhere: Tirol's
+  Verordnungsentwürfe (data.gv.at, CC BY 4.0) and Kärnten's laws (RIS).
 - **One exception: the Land Niederösterreich's drafts on `www.noe.gv.at` are
   read, though its Impressum demands a written permission without exception**
   (maintainer). The Land has been asked since the beginning of December 2026
@@ -153,12 +142,6 @@ Land is read from: `laender.md`.
   08.12.2026, with programs already at their draft pages, only Steiermark
   answered a list read with a 403. Decided anew when Steiermark is read
   without a pace, or when another Land starts to refuse.
-- **Every upstream read ends at its deadline, the wait for a slot included**
-  (`readDeadlineOf`; the header of `upstream/fetch.ts` has the rules). A
-  stalled Parliament once held every slot while each retry queued again at
-  the back; the lists waited minutes and the watchdog restarted a healthy
-  app. A read that dies in our own queue says „Warteschlange", so the queue
-  never makes a source look slow and never hides that it was.
 - **Parliament's records hold at most 12 of its 16 slots**
   (`LANE_CONCURRENCY`), so four stay free for the lists every page waits on.
   The cap sits in the client: a pool in a caller does not hold these reads,
@@ -359,11 +342,6 @@ Land is read from: `laender.md`.
 
 ## Operations
 
-- **The Lesefassung and the comparisons are deliberately not prewarmed:**
-  they load on the client near the viewport (`useNearViewportSection`), and
-  warming them per open draft would make every deploy longer each month. One
-  exception, without the deploy waiting: Steiermark's running drafts, whose
-  site is read at a pace (`prewarm-pages.sh`).
 - **Bundle size is measured after a clean install.** `node_modules` keeps
   orphaned packages and Nitro's trace picks them up: 13.8 MB against 5.26 MB
   for one commit.

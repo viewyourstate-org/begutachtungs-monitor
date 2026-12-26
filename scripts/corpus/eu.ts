@@ -45,6 +45,10 @@
  * patterns (`HAND_LAW`, `HAND_ERL`) for the comparison, and the Cellar
  * query, which asks for more than the page needs (entry into force, title).
  *
+ * MEASURED on 154 Ministerialentwürfe of GP XXVIII, 04.11.2026: the Vorblatt
+ * carries the EU heading in 94.8 %, says „transposes a directive" in 27.9 %,
+ * and names any link to EU law in 41.6 %.
+ *
  * Reads only. Every document, every PDF and every SPARQL answer is cached
  * under `.cache/eu/`, so the second run makes no request; the cost section
  * reads the fetch times the first run recorded beside each document.

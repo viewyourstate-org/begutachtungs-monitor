@@ -67,7 +67,7 @@ Beschlusses, den der Titel des Gesetzes trägt:
 
 Ein vierter lag in Burgenland (LGBl. Nr. 49/2022: beschlossen am 05.05.2022,
 Frist bis 30.05.2022). Seither prüft die Titelsuche den Tag
-(`docs/decisions/laender.md`, „From the draft to the Landesgesetzblatt").
+(`server/utils/laender/lgblSearch.ts`).
 
 ### 2. Steiermark · Texte
 
@@ -279,7 +279,8 @@ stehen kann. Geöffnet wurde einer der 12, die Novelle des Hundeabgabegesetzes
 ## Erhebung 16.12.2026: Steiermarks Weg durch den Landtag
 
 Gelesen über PALLASTs Schnittstelle. Was der Monitor daraus macht, und wie oft
-es trägt: `docs/decisions/laender.md`, „Steiermark" und „Measured figures".
+es trägt: `docs/decisions/laender.md`, „Steiermark", und der Kopf von
+`scripts/harness/stmkChain.ts`.
 
 **Weg: die Geschäftszahl, mit einer späteren Nummer.** Die Vorlage nennt die
 Begutachtung nicht, und die Begutachtung keine Vorlage. Beide liegen aber in

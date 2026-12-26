@@ -38,7 +38,12 @@
  * Run it after a Chrome update and after any change to `app/chrome.ts`,
  * `app/guard.ts` or the window's storage. Every reading also searches its
  * own window's profile for its texts (`app/run.ts`); this search is the
- * wider one. The figures: `docs/decisions/legal.md`, „Measured figures".
+ * wider one.
+ *
+ * MEASURED on 03.12.2026, Chrome 158.0.8127.107: no text on disk, no peer
+ * elsewhere. Without private mode a prototype's rewrite stood in Chrome's
+ * session file; without the lockout to 127.0.0.1 the window held 4 to about
+ * ten connections, all to Google.
  */
 import { execFileSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'

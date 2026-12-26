@@ -158,7 +158,7 @@ function queryWith(next: QueryChange): Record<string, string | string[]> {
   if (sort !== 'stand') query.sort = sort
   if (next.reversed ?? reversed.value) query.reverse = '1'
   if (searchTerm.value) query.q = searchTerm.value
-  // Repeated, never joined: labels carry commas (`docs/decisions/lists.md`, „Topics").
+  // Repeated, never joined: labels carry commas (as on the drafts' list, `draftUrlQuery`).
   const topics = next.thema ?? thema.value
   if (topics.length) query.thema = topics
   return query

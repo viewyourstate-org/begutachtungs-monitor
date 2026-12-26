@@ -46,10 +46,6 @@ round: skill `harness-round`.
 - **A Vorlage published as HTML and as PDF is a free control of both
   readers.** It found a list lost from the PDF (630 d.B.) that reading by eye
   had missed.
-- **The harness cache never answers the Begut list** (`isBegutSearch` in
-  `harnessCache.ts`). Served from disk it freezes every round, and the weekly
-  drift alarm cannot see a new draft, the only thing that shows a ministry's
-  new layout.
 - **A law's two RIS answers come from one state of RIS**
   (`searchContradictedByHistory`). The §§ in force on a day and the law's
   history are separate requests; combined across a correction in RIS, a sound
@@ -80,57 +76,29 @@ round: skill `harness-round`.
   law joins is counted and said; it is „nicht Gesetz geworden" only on proof
   (`noArticleFor`). The second witness's figure is no evidence for drafts: on
   the bench it reads a Bundesgesetzblatt against itself.
-- **What the page composed for a new law is kept at first sight and scored as
-  it was** (`firstSight.ts`, `firstSight.json`). Once a round's faults are
-  fixed, how often the page is right on a law nobody corrected it on cannot be
-  measured any more. So only the builder writes the file, and no bench runs on a
-  law newer than the last round outside a round. The figure stays off the page
-  until it covers enough drafts (about three a month, so half a year).
-  Rejected: a weekly job on rules frozen at a tag; it watches code that does not
-  run.
 - **A bench keys a unit as the page does** (`unitKey`, `unitsByKey`).
 - **A new gate rule is trusted only after fault injection**
-  (`faultInjection.ts`). A corpus shows what a rule fires on, never what it lets
-  through: the left check alone passed 93 % of lost sentences.
-  - A fault is judged through the whole chain the page runs (`judgeChain`). A
-    class is held to 95 % where the chain can reach it (`CHAIN_FLOORED`); every
-    other class carries its reason (`CHAIN_NOT_FLOORED`).
-  - A fault builder builds what its name says: a figure, not a label; placed by
-    the diff's word index, not at the first occurrence of the text.
-  - „Nicht anwendbar" (no site for the fault on this path) is not „nicht
-    gehalten" (fewer than 20 tries). „Lücke" stays under 20 on the PDF path;
-    trying every skipped unit would clear the floor without more evidence, so
-    the round is written with `--erlaube-ungehalten=Lücke`.
+  (`faultInjection.ts`; its header has the classes and which are held to
+  95 %). A corpus shows what a rule fires on, never what it lets through: the
+  left check alone passed 93 % of lost sentences. A fault is judged through
+  the whole chain the page runs, and one that is not held to the floor says
+  why.
 - **A figure about the mark reads `markedParas`,** what the page marks;
   `uncheckedParas` is every unchecked verdict.
-- **`station.ts` holds the § comparison's invariants for every pair.** A residue
-  of a null comparison that is not editorial carries its reason in
-  `stationBaseline.json`: a line to explain or fix, never an accepted one. With
-  `--mutationen` a change of substance may never come out „unverändert",
-  „redaktionell" or without a marked run. The drafts an Initiativantrag carries
-  are measured apart, outside the published figures; a breach there still fails
-  the run.
 - **`bgblReach.ts` holds which law an item reaches.** `station.ts` and the bench
   start from drafts and cannot see a motion that carries none.
 - **The Länder's harnesses fail as the Bund's do** (`landStations.ts`,
   `landGuard.ts`). A hit that is the documents' own fault stands with its reason
   in `landStationsAccepted.json`; an entry whose hit is gone fails the run too.
-- **`landLawChanges.ts` cannot read a § never compared before from the cache
-  alone:** a newly matched law shows only in a run against RIS.
 
 ## From a round to `/genauigkeit`
 
-- **The figures come out of a round, never out of a hand.**
-  `scripts/harness/genauigkeit.ts` reads the round's records and writes
-  `shared/data/genauigkeit.json` with the day and the commit;
-  `shared/utils/genauigkeit.ts` puts them into words. Not in CI: the accounting
-  asks a running server.
-- **A round that misses a gate is not published** (`genauigkeitRound.ts` names
-  every reason). The gates: all records there, of one day, one clean commit, one
-  period and the whole corpus; every account balanced; no failed invariant, no
-  Länder hit; the floor held with at least 20 tries a class; no confirmed § under
-  a wrong number. Two exceptions, by name only and written into
-  the record: `--erlaube-ungehalten` and `--erlaube-gemischt`.
+- **The figures come out of a round, never out of a hand, and a round that
+  misses a gate is not published** (`scripts/harness/genauigkeit.ts` writes
+  `shared/data/genauigkeit.json`; `genauigkeitRound.ts` names every gate a
+  round missed). A figure typed into copy goes stale without anyone noticing.
+  The two gates that can be opened are opened by name and written into the
+  record.
 - **A round is cut to one period by us** (`--nur-periode`). RIS ignores the
   period filter, so „the 400 newest" reach into the period before.
 - **The record counts what the page shows, not the gate's verdict**
@@ -151,11 +119,6 @@ round: skill `harness-round`.
   since the bare figure for the comma reads as „commas almost never go missing".
   Each share at the top says what it is not or what remains: read bare, a share
   reads as „error-free" or „drafts pass unchanged".
-- **No fault class is left out.** Each stands in exactly one group
-  (`tests/genauigkeit.test.ts`), and a blind spot by construction is a row of its
-  own, never dropped from a range. „Fast immer gefangen" means at least 95 %, in
-  the row's weakest class too (`FAST_IMMER`); every other row has a sentence of
-  what it means for a reader (`FaultBar.why`) and names its weakest class.
 - **Rounding never flatters** (`shareDe`, `partDe`, `largestRemainder`). A catch
   rate is rounded down, a part of a whole to the nearest tenth, parts of one whole
   so that they add up to 100. „Unter 1" stands where one fault was missed, never

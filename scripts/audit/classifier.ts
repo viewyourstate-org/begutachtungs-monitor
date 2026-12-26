@@ -40,7 +40,8 @@
  * the latter. Both findings became rules in `privacy.ts`. The `TYP` flag was
  * found on 2026-09-16 and closed a class neither list could see: a person
  * standing BEHIND an org-shaped naming segment, which list 2 looks straight
- * past. Nothing here writes anywhere.
+ * past. The flag agrees with the name heuristic on 96.8, 99.7 and 94.2 % of
+ * the rows (GP XXVIII/ME, XXVII/ME, XXVIII RV; 106,626 rows, 16.09.2026). Nothing here writes anywhere.
  *
  * Until 30.09.2026 list 2 read the RAW string and classified it after
  * stripping the „(PLZ Ort)" suffix itself — so it judged a row the page

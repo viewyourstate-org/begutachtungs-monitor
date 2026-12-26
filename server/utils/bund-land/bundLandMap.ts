@@ -1,7 +1,10 @@
 /**
  * The Bund-zu-Land map: per Grundsatzgesetz — keyed by its Kundmachung in
  * BGBl I, never by the Ministerialentwurf — the Land drafts of the window
- * that carry it out.
+ * that carry it out. The Ministerialentwurf is no key: amendments enter at
+ * the Regierungsvorlage, and only two Länder write „in Ausführung des …",
+ * so what a Land carries out is read from the sentence that says so
+ * (`ausfuehrung.ts`), never from a list of citations.
  *
  * PURE MODULE — the stored findings, the Länder' list and the federal acts
  * in; the map out. Relative imports only.

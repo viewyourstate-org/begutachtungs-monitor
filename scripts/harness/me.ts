@@ -38,6 +38,12 @@
  * What the oracle confirms is confirmed, what it does not is unknown, and a
  * number that blurred the two would be the harness reporting its own
  * coverage as accuracy.
+ *
+ * What it says of the annex instead, and why the annex confirms text and never
+ * supplies it (06.10.2026, the 1,337 §§ in 78 drafts with a clean text of ours
+ * and a word of the annex): its column of the law in force differs from RIS in
+ * 7.3 %, its proposed version from the draft in 15.4 %. A sample of 40 read by
+ * hand puts 10–13 % of the §§ down to a real difference of the wording.
  */
 import { applyNovelle, instructionsFromUnits, renamedOrigins, type StandingLaw } from '../../server/utils/kons/lawApply'
 import { plainText, type LawNode } from '../../server/utils/lawtext/konsTree'
@@ -205,7 +211,7 @@ async function fetchDraft(id: string): Promise<Draft | null> {
  * RIS Begut id → the Ministerialentwurf Parliament files it under.
  *
  * Built from the committed GP-XXVIII fixtures through the production join
- * (`ris/risJoin.ts`, 99 % precision on the GP-XXVII corpus test, `docs/decisions/parliament.md`),
+ * (`ris/risJoin.ts`, 99 % precision on the GP-XXVII corpus test; the hand checks: its header),
  * so this costs no requests and is reproducible offline. The fixtures were
  * taken on 07.09.2026: drafts published after that have no entry and fall
  * back to the RIS annex, which is the safe direction — a missing join reads

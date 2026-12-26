@@ -20,6 +20,10 @@
  *
  * Writes `<out>/<gp>.json` (one record per Vorlage) and `<out>/<gp>-<inr>.rows.json`
  * (the shown §§ as the page gets them, for reading against the PDF).
+ *
+ * Measured 23.11.2026 over 25 documents, §§ shown / withheld: XXVIII 333 / 11,
+ * XXVII 215 / 34. This run alone measures them: the round behind
+ * `/genauigkeit` reads drafts only.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

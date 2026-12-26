@@ -2,9 +2,9 @@
  * What the corpus says about "bisher keine Regierungsvorlage" — the base
  * rates behind the wording on the detail page.
  *
- * Measured with `scripts/corpus/rvLatency.ts` from the Parliament API: every
- * Ministerialentwurf of a closed Gesetzgebungsperiode, Fristende → first
- * Regierungsvorlage linked in its stage record. Hand-copied constants, not a
+ * Measured on 08.09.2026 with `scripts/corpus/rvLatency.ts` from the
+ * Parliament API: every Ministerialentwurf of a closed Gesetzgebungsperiode,
+ * Fristende → first Regierungsvorlage linked in its stage record. Hand-copied constants, not a
  * live query — the numbers move only when a GP closes, and no page may
  * depend on 350 upstream fetches. Re-run the script and add a row when GP
  * XXVIII ends.

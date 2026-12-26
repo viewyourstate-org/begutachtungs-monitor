@@ -325,7 +325,7 @@ export interface FaultBar {
    * ministry's annex since 22.11.2026): everywhere else caught is withheld.
    */
   withheld?: number
-  /** A blind spot by construction: the page sets it apart under „Was die Prüfung nicht fängt". */
+  /** A blind spot by construction: a row of its own under „Was die Prüfung nicht fängt", never dropped from a range. */
   blind?: boolean
   /** Caught means shown as a change (`station.ts --mutationen`), not withheld or marked: the note says so. */
   shownAsChange?: boolean
