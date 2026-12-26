@@ -468,7 +468,16 @@ sie „Gerade nicht abrufbar", nie „keine Petitionen". Ohne gefundene
 Beantwortung heißt es nie „unbeantwortet": Art. 64 verlangt eine Antwort, ihr
 Fehlen im Register ist kein Beleg. Aus dem Schreiben kommen Sitzungen,
 Abstimmung und Ergebnis, für die Zeit vor Mai 2023 nur „beantwortet", mit
-dem Grund.
+dem Grund. Die Liste wird einen Tag gespeichert, vorgewärmt nur die laufende
+Periode.
+
+**Oberösterreich, die Seite.** Eine Leiste mit mindestens „Eingebracht" und
+„Beantwortet"; die Pflicht steht dort im Wortlaut („in Behandlung zu nehmen
+und zu beantworten", Art. 64 Oö. L-VG), nie eine versäumte Frist. Dass es
+keine elektronische Unterstützung gibt, sagt eine Zeile, keine leere Zahl.
+`/wege` und `/quellen` ändern sich in derselben Änderung. Der frühere,
+längere Plan vom 15.11.2026, in Teilen überholt:
+`git show 585a4a8c:docs/research/umsetzungsplan-petitionen-laender.md`.
 
 **Namen.** Der Titel wird auf dem Server gekürzt („Petition betreffend …"),
 bevor er in Speicher oder Payload kommt; im Zweifel ist, wer einbringt, eine
