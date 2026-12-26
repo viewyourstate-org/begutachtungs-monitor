@@ -94,10 +94,16 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   the Bundeskanzleramt as the one who can move the most, and 114 entries the
   Bund or a Land can add alone. It was hard to read, and it answered who has
   to do what, the third part's question, before the page had explained an
-  entry or the RIS. All of it stands on the third part; that it can be done
-  is said where the proof is, under the two pictures of the data structure
-  („Bei den fertigen Gesetzen ist es schon so"). The third part's lead keeps
-  the two things, in plain words, because it is sent on its own.
+  entry or the RIS. Who has to do what stands on the third part: the two
+  agreements with who they take, the RIS first because it closes the most
+  gaps, and at each list how many boxes that one can fill alone. The sum of
+  114 is in the memo only. That it can be done is said where the proof is,
+  under the two pictures of the data structure („Bei den fertigen Gesetzen
+  ist es schon so"), and the RIS is spelled out where the first part first
+  names it. The third part's lead keeps the two things, in plain words,
+  because it is sent on its own. It says „vom ersten Entwurf oder Antrag an",
+  not „als Entwurf": a law from members of parliament begins with an Antrag,
+  and the Bund's Anträge and enacted texts are missing in the RIS too.
 - **A mark means one thing on all three parts** (24.12.2026; `VisionMark`):
   ink is there, an empty frame is missing in whole or in part, a dashed one
   waits for a solution for all ten, struck through is closed to programs. The

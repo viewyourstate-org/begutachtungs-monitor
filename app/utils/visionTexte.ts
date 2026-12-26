@@ -92,7 +92,7 @@ export const VISION_TEILE_DE = {
     // For who comes here first, by a link sent to a ministry or a Landtag: the aim, who can do what, and that nobody gives anything up.
     lead: [
       'Vom Entwurf bis zum Gesetzblatt sollte man den Weg jedes Gesetzes verfolgen können. Wer sieht, was die anderen vorbereiten, kann sich mit ihnen abstimmen, bevor etwas beschlossen ist. Dafür müssten Bund und Länder dieselben Angaben in derselben Ordnung veröffentlichen, in einer gemeinsamen Datenstruktur.',
-      'Bund und Länder müssten gemeinsam festlegen, welche Angaben dazugehören. Und jedes Gesetz sollte schon als Entwurf im RIS stehen, dem Rechtsinformationssystem des Bundes. Von den Ländern steht dort heute erst das fertige Gesetz. Anstoßen kann das jede Stelle, und vieles andere kann sie sofort bei sich ergänzen. Verantwortung gibt dabei niemand ab: Jede entscheidet und veröffentlicht weiter selbst.',
+      'Bund und Länder müssten gemeinsam festlegen, welche Angaben dazugehören. Und jedes Gesetz sollte vom ersten Entwurf oder Antrag an im RIS stehen, dem Rechtsinformationssystem des Bundes, nicht erst, wenn es fertig ist. Anstoßen kann das jede Stelle, und vieles andere kann sie sofort bei sich ergänzen. Verantwortung gibt dabei niemand ab: Jede entscheidet und veröffentlicht weiter selbst.',
     ],
   },
 } as const
@@ -217,7 +217,7 @@ const VISION_FUNDE: readonly { heading: string; funde: readonly VisionFund[] }[]
           { label: 'Liste mit Links', href: 'https://www.bundeskanzleramt.gv.at/agenda/verfassung/legistik/aktuelle-begutachtungsverfahren-links.html' },
           ' zu allen zehn.',
         ],
-        ziel: 'Die Entwürfe aller zehn stehen mit denselben Angaben im RIS, wie heute schon ihre Gesetze. Die des Bundes stehen dort seit 2004.',
+        ziel: 'Die Entwürfe aller zehn stehen mit denselben Angaben im RIS, dem Rechtsinformationssystem des Bundes, wie heute schon ihre Gesetze. Die des Bundes stehen dort seit 2004.',
       },
       {
         heading: 'Der Weg hat Lücken',

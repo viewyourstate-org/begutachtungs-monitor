@@ -1078,6 +1078,12 @@ describe('the page\'s rules for its words', () => {
     expect(all).not.toMatch(/fordern|muss endlich|verlangen wir/)
   })
 
+  it('says what the RIS is where the first part first names it', () => {
+    // In the page's order (`app/pages/vision/index.vue`), up to the section that names it.
+    const ersterTeil = JSON.stringify([TEXTE.VISION_DE.lead, TEXTE.VISION_BEISPIEL_DE, TEXTE.VISION_WARUM_DE])
+    expect(ersterTeil.slice(ersterTeil.search(/\bRIS\b/))).toMatch(/^RIS, dem Rechtsinformationssystem des Bundes/)
+  })
+
   it('says nothing it has not checked, and keeps the gap words to the monitor\'s own gaps', () => {
     expect(all).not.toMatch(/nicht geprüft|vermutlich|wahrscheinlich/)
     // „Nicht im Monitor" names a gap of ours; this page is about what is published.
