@@ -197,7 +197,7 @@ describe('Salzburg Landtag motions: an ended period', async () => {
   })
 
   it('keeps motions found by their text alone and by their title alone, with their Klubs', () => {
-    expect(byId.get('16-3-191')).toMatchObject({ title: 'Verlängerung der Nichteinrechnung der Wohnbeihilfe als Einkommen in der Bedarfsorientierten Mindestsicherung', clubs: ['Die Grünen'] })
+    expect(byId.get('16-3-191')).toMatchObject({ title: 'Verlängerung der Nichteinrechnung der Wohnbeihilfe als Einkommen in der Bedarfsorientierten Mindestsicherung', clubs: ['GRÜNE'] })
     expect(byId.get('16-1-1')?.title).toBe('Gesetz, mit dem das Landtags-Geschäftsordnungsgesetz geändert wird')
     expect(byId.get('16-2-308')?.state).toBe('committee')
   })

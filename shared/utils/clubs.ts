@@ -88,6 +88,25 @@ export const WITHOUT_KLUB_CODE = 'OF'
  */
 export const WITHOUT_KLUB_LETTER = 'A'
 
+/**
+ * Other spellings a Landtag's register of motions prints for a Klub, each to
+ * the name the site gives it (`CLUB_NAMES`), so that one Klub is never two.
+ * Only spellings read in a register: Vorarlberg's „VP" (beside „ÖVP" in the
+ * same line, „VP; FPÖ; ÖVP"), „Die Grünen" (Vorarlberg, Salzburg) and
+ * „Grüne" (Steiermark). A vote's words stay the record's own
+ * (`docs/decisions/laender.md`).
+ */
+const KLUB_SPELLINGS: ReadonlyMap<string, string> = new Map([
+  ['VP', 'ÖVP'],
+  ['Die Grünen', 'GRÜNE'],
+  ['Grüne', 'GRÜNE'],
+])
+
+/** A Klub as a Landtag's register writes it → the site's name for it; any other name as it stands. */
+export function klubNameOf(name: string): string {
+  return KLUB_SPELLINGS.get(name) ?? name
+}
+
 /** Klub names in German collation: FPÖ, GRÜNE, NEOS, ÖVP, SPÖ. */
 export function sortKlubs(klubs: readonly string[]): string[] {
   return [...klubs].sort((a, b) => a.localeCompare(b, 'de'))

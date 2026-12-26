@@ -159,7 +159,7 @@ describe('Vorarlberg: a motion\'s page', () => {
       period: '32. Landtagsperiode',
       title: 'Gesetz über eine Änderung des Bezügegesetzes 1998',
       date: '2025-09-25',
-      clubs: ['FPÖ', 'ÖVP', 'VP'],
+      clubs: ['FPÖ', 'ÖVP'],
       state: 'promulgated',
       stateLabel: 'Angenommen',
       stateDate: '2025-11-12',
@@ -210,6 +210,17 @@ describe('Vorarlberg: a motion\'s page', () => {
   it('carries the period in the id, for the numbers that restart with it', () => {
     expect(entry('F35448A08570A27CC1258BF00045F0C2')).toMatchObject({ id: '32-22-2024', number: 'Beilage 22/2024/XXXII. GP', date: '2024-12-11', lgbl: { number: 92, year: 2024 } })
     expect(entry('4ECF64D961A158CDC1258A380031D7F9')).toMatchObject({ id: '31-139-2023', period: '31. Landtagsperiode', lgbl: { number: 7, year: 2024 } })
+  })
+
+  it('names each Klub once, where the register prints two spellings of one', () => {
+    // The four motions of the 32nd period whose line reads „VP; FPÖ; ÖVP" (134/2025, 94/2025, 22/2024, 23/2024).
+    for (const unid of [BEZUEGE_2025, 'C8D917BFDD111B1BC1258C980043CB41', 'F35448A08570A27CC1258BF00045F0C2', 'B9FC7A658A2FC0C3C1258BF000460960']) {
+      expect(read(`${unid}.html`)).toContain('Fraktion(en): VP; FPÖ; ÖVP')
+      expect(entry(unid).clubs).toEqual(['FPÖ', 'ÖVP'])
+    }
+    // The 31st period's line: the Greens under the site's one name for them.
+    expect(read('4ECF64D961A158CDC1258A380031D7F9.html')).toContain('Fraktion(en): VP; Die Grünen; ÖVP')
+    expect(entry('4ECF64D961A158CDC1258A380031D7F9').clubs).toEqual(['GRÜNE', 'ÖVP'])
   })
 
   it('names the Fraktionen, never a person', () => {

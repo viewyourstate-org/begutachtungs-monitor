@@ -355,6 +355,11 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   without one is `unknown` with the register's last word, never „erledigt"
   at the period's end; Wien reads the next period's Gesetzesentwürfe for a
   period it reads, where a motion's outcome can stand.
+- **A motion's Klub has one name on the site, whatever its register writes**
+  (26.12.2026, `klubNameOf` in `shared/utils/clubs.ts`): Vorarlberg's
+  register prints „VP; FPÖ; ÖVP", and the Greens stand as „Die Grünen",
+  „Grüne" and „GRÜNE" across the Länder. A spelling is mapped only once it
+  has been read in a register; a vote's words stay the record's own.
 - **Landtag motions name the party only where the committee report does;**
   the members who move them are not named: a motion is a group's act
   (§12.61; since 08.12.2026 the rule for every Landtag document is `legal.md`,

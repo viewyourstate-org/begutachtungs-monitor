@@ -13,6 +13,7 @@
  * Deliberately free of Nitro globals.
  */
 import type { LandAntrag, LandCode, LandLawRoute } from '#shared/types'
+import { klubNameOf } from '#shared/utils/clubs'
 import { LAND_PERIODS, landPeriodWindow, landPeriodsOf, type LandPeriodCalendars } from '#shared/utils/periodCalendar'
 import { decodeEntities } from '../../parliament/htmlText'
 import { landDate } from '../draftKind'
@@ -188,8 +189,8 @@ export function isoDay(d: string, m: string, y: string): string | null {
   return landDate(`${d}.${m}.${y}`)
 }
 
-/** The Klubs as a register names them, deduplicated, in German collation; null for none. */
+/** The Klubs a register names, each under the site's one name (`klubNameOf`), deduplicated, in German collation; null for none. */
 export function clubsOf(names: readonly string[]): string[] | null {
-  const out = [...new Set(names.map((n) => n.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'))
+  const out = [...new Set(names.map((n) => klubNameOf(n.trim())).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'))
   return out.length ? out : null
 }

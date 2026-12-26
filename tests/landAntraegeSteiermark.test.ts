@@ -123,6 +123,8 @@ describe('Steiermark\'s motions: the row', () => {
   })
   it('reads only the Klub of a mover, and only a Klub the period names', () => {
     expect(stmkClubsOf('ÖVP', [{ displayName: 'Abg. Max Muster (SPÖ)' }, { displayName: 'Abg. Max Muster (Wahlkreis Graz)' }, { displayName: 'Abg. Max Muster' }], known)).toEqual(['ÖVP', 'SPÖ'])
+    // PALLAST writes „Grüne"; the site's name for the Klub is „GRÜNE".
+    expect(stmkClubsOf('Grüne', [{ displayName: 'Abg. Max Muster (Grüne)' }], new Set(['Grüne']))).toEqual(['GRÜNE'])
     const r = row(rowsXviii, 2688)
     const d = parseStmkAntrag(detail('xviii-2688-1'), r, new Set(rowsXviii.flatMap((x) => (x.fraction ? [x.fraction] : []))))
     expect(d).toMatchObject({ date: '2022-11-29', clubs: ['ÖVP', 'SPÖ'], committee: 'Klimaschutz', carriesLaw: true })
