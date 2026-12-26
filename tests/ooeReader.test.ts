@@ -6,7 +6,8 @@
  */
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { OOE_GESETZE, OOE_GESETZE_ARCHIV, OOE_VERORDNUNGEN } from '../server/utils/laender/oberoesterreich'
+import { OOE_GESETZE, OOE_GESETZE_ARCHIV } from '../server/utils/laender/oberoesterreich'
+import { OOE_VERORDNUNGEN, OOE_VERORDNUNGEN_ARCHIV, parseOoeArchivYears } from '../server/utils/laender/ooeVerordnungen'
 
 vi.mock('../server/utils/laender/lgblIndex', () => ({ fetchLgblIndex: vi.fn(async () => []), lgblXmlUrl: vi.fn() }))
 vi.mock('../server/utils/laender/texts/kundmachung', () => ({
@@ -27,10 +28,15 @@ vi.stubGlobal('defineCachedFunction', <A extends unknown[], T>(fn: (...args: A) 
 const { readLaenderInWindow } = await import('../server/utils/laender/sources')
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}-2026-10-22.html`, import.meta.url), 'utf8')
+const VERORDNUNGEN_ARCHIV = readFileSync(new URL('./fixtures/laender/ooe-verordnungen-archiv-2026-12-26.html', import.meta.url), 'utf8')
 const LISTS = new Map([
   [OOE_GESETZE, fixture('ooe-gesetze')],
   [OOE_GESETZE_ARCHIV, fixture('ooe-gesetze-archiv')],
   [OOE_VERORDNUNGEN, fixture('ooe-verordnungen')],
+  [OOE_VERORDNUNGEN_ARCHIV, VERORDNUNGEN_ARCHIV],
+  // The archive's years, without an entry: these tests are about the Gesetze.
+  ...parseOoeArchivYears(VERORDNUNGEN_ARCHIV, '2026-12-26').map(({ year, url }) =>
+    [url, `<h1>${year}</h1><p>Archiv der Begutachtungsentwürfe von Landesverordnungen im Jahr ${year}</p>`] as const),
 ])
 const RECORD = fixture('ooe-detail-16121')
 
@@ -48,13 +54,13 @@ vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request, init?: Reques
 }))
 
 /** The list as the page asks for it, and the seconds it took. */
-async function readList() {
+async function readList(status: 'open' | 'all' = 'all') {
   const from = Date.now()
   let done = false
-  const reading = readLaenderInWindow({ from: '2000-01-01', to: null }, 'all', ['ooe']).finally(() => { done = true })
+  const reading = readLaenderInWindow({ from: '2000-01-01', to: null }, status, ['ooe']).finally(() => { done = true })
   while (!done) await vi.advanceTimersByTimeAsync(100)
-  const gesetze = (await reading).items.filter((d) => d.kind === 'gesetz')
-  return { gesetze, seconds: (Date.now() - from) / 1000 }
+  const { items, sources } = await reading
+  return { gesetze: items.filter((d) => d.kind === 'gesetz'), state: sources[0]!.state, seconds: (Date.now() - from) / 1000 }
 }
 
 describe('Oberösterreich\'s list and the Landtag\'s pages behind it', () => {
@@ -85,5 +91,15 @@ describe('Oberösterreich\'s list and the Landtag\'s pages behind it', () => {
     expect(seconds).toBeLessThan(35)
     // Two attempts for each page of the first portion, and no page begun after them.
     expect(asked).toBeLessThanOrEqual(48)
+  })
+
+  it('keeps the open Begutachtungen where the Verordnungen\'s archive fails, and calls the whole list unread', async () => {
+    answer = async () => new Response(RECORD)
+    const archive = LISTS.get(OOE_VERORDNUNGEN_ARCHIV)!
+    LISTS.set(OOE_VERORDNUNGEN_ARCHIV, '<html>Wartung</html>')
+    const states = [(await readList('open')).state, (await readList()).state]
+    LISTS.set(OOE_VERORDNUNGEN_ARCHIV, archive)
+    expect(states).toEqual(['ok', 'unavailable'])
+    expect((await readList()).state).toBe('ok')
   })
 })

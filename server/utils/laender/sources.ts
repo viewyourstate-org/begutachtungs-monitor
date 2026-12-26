@@ -49,16 +49,23 @@ import {
   OOE_GESETZE,
   OOE_GESETZE_ARCHIV,
   OOE_GESETZ_ID_RE,
-  OOE_VERORDNUNGEN,
-  OOE_VERORDNUNG_ID_RE,
   ooeDetailUrl,
   ooeFormUrl,
   parseOoeDetail,
   parseOoeGesetze,
-  parseOoeVerordnungen,
   ooeLandtagOf,
   ooeStageOf,
 } from './oberoesterreich'
+import {
+  OOE_VERORDNUNGEN,
+  OOE_VERORDNUNGEN_ARCHIV,
+  OOE_VERORDNUNG_ID_RE,
+  ooeVerordnungDrafts,
+  parseOoeArchivYear,
+  parseOoeArchivYears,
+  parseOoeVerordnungen,
+  type OoeVerordnungEntry,
+} from './ooeVerordnungen'
 import {
   KTN_CURRENT,
   KTN_FILING_EMAIL,
@@ -425,12 +432,70 @@ const OOE_ARCHIV_HEADING = /Archiv der Begutachtungsentw/
  */
 const OOE_RECORDS_AT_ONCE = 24
 
+const ooeGesetzeListed = async () => parseOoeGesetze(await fetchLandPage(OOE_GESETZE), OOE_GESETZE_HEADING)
+const ooeVerordnungenListed = async () => parseOoeVerordnungen(await fetchLandPage(OOE_VERORDNUNGEN))
+
 async function ooeCurrent(): Promise<LandConsultation[]> {
-  const [gesetze, verordnungen] = await Promise.all([
-    fetchLandPage(OOE_GESETZE).then((html) => parseOoeGesetze(html, OOE_GESETZE_HEADING)),
-    fetchLandPage(OOE_VERORDNUNGEN).then(parseOoeVerordnungen),
+  const [gesetze, verordnungen] = await Promise.all([ooeGesetzeListed(), ooeVerordnungenListed()])
+  return [...gesetze, ...ooeVerordnungDrafts(verordnungen).map((v) => v.draft)]
+}
+
+/**
+ * A past year of the Verordnungen's archive, parsed and held a week, as
+ * Burgenland's (`bgldPastYear`): the page passes its gate before it is kept.
+ */
+const ooePastYear = defineCachedFunction(
+  async (year: number, url: string): Promise<OoeVerordnungEntry[]> => parseOoeArchivYear(await upstreamText(url, LAND_POLICY), year, url),
+  { name: 'land-ooe-past-year', base: DERIVED_CACHE, getKey: (_year: number, url: string) => storageKeyOf(url), ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S) },
+)
+
+/**
+ * The archive of Verordnungsentwürfe, one page after the other: eleven
+ * requests cold. The Land moves a draft there months after its Frist (one of
+ * November 2024 stands under 2025), so the year just past is read like the
+ * running one, hours old.
+ */
+async function ooeVerordnungArchiv(): Promise<OoeVerordnungEntry[]> {
+  const today = todayIso()
+  const out: OoeVerordnungEntry[] = []
+  for (const { year, url } of parseOoeArchivYears(await fetchLandRecord(OOE_VERORDNUNGEN_ARCHIV), today)) {
+    out.push(...(year < Number(today.slice(0, 4)) - 1 ? await ooePastYear(year, url) : parseOoeArchivYear(await fetchLandRecord(url), year, url)))
+  }
+  return out
+}
+
+/**
+ * Each Gesetz's station from its Landtag page (`ooeStageOf`) — at most
+ * one page per draft on the Land's lists, 91 on 22.10.2026, cached like
+ * every page. A page that fails leaves the station unknown, never the
+ * first one. Verordnungen have no Landtag page: the title search finds
+ * their Kundmachung (`withLgblSearch`).
+ *
+ * The same page dates the Begutachtung's start (its first document, as
+ * in `current`), taken along since 06.11.2026: until then only a
+ * running Gesetz had it, under the garnish budget, and the EU map drew
+ * every Upper Austrian lane from its end alone — six of six, while
+ * each draft's own page named both days.
+ */
+async function withOoeRecords(drafts: LandConsultation[]): Promise<LandConsultation[]> {
+  const until = Date.now() + readDeadlineOf(LAND_POLICY)
+  return mapWithConcurrency(drafts, OOE_RECORDS_AT_ONCE, async (d) => {
+    if (d.kind !== 'gesetz') return d
+    const left = until - Date.now()
+    if (left <= 0) return { ...d, stage: 'unknown' as const }
+    const read = await withinBudget(fetchLandRecord(d.url).then((html) => parseOoeDetail(html, d.url)), left)
+    return { ...d, stage: read ? ooeStageOf(read.procedure) : ('unknown' as const), startedAt: read?.startedAt ?? d.startedAt }
+  })
+}
+
+/** Every Gesetzesentwurf, the running list's before the archive's, with its record. */
+async function ooeGesetze(): Promise<LandConsultation[]> {
+  const [current, archive] = await Promise.all([
+    ooeGesetzeListed(),
+    fetchLandPage(OOE_GESETZE_ARCHIV).then((html) => parseOoeGesetze(html, OOE_ARCHIV_HEADING)),
   ])
-  return [...gesetze, ...verordnungen]
+  const known = new Set(current.map((d) => d.id))
+  return withOoeRecords([...current, ...archive.filter((d) => !known.has(d.id))])
 }
 
 const oberoesterreich: LandReader = {
@@ -445,44 +510,30 @@ const oberoesterreich: LandReader = {
     const byId = new Map(started ?? [])
     return items.map((d) => ({ ...d, startedAt: byId.get(d.id) ?? d.startedAt }))
   },
+  // The running lists alone, so that an archive that fails hides no open Frist.
+  open: async () => withOoeRecords(withLandActiveOn(await ooeCurrent()).filter((d) => d.active)),
   all: async () => {
-    const [current, archive] = await Promise.all([
-      ooeCurrent(),
-      fetchLandPage(OOE_GESETZE_ARCHIV).then((html) => parseOoeGesetze(html, OOE_ARCHIV_HEADING)),
-    ])
-    const known = new Set(current.map((d) => d.id))
-    const all = [...current, ...archive.filter((d) => !known.has(d.id))]
-    /* Each Gesetz's station from its Landtag page (`ooeStageOf`) — at most
-     * one page per draft on the Land's lists, 91 on 22.10.2026, cached like
-     * every page. A page that fails leaves the station unknown, never the
-     * first one. Verordnungen have no Landtag page and no station after
-     * their Begutachtung that the monitor reads.
-     *
-     * The same page dates the Begutachtung's start (its first document, as
-     * in `current`), taken along since 06.11.2026: until then only a
-     * running Gesetz had it, under the garnish budget, and the EU map drew
-     * every Upper Austrian lane from its end alone — six of six, while
-     * each draft's own page named both days. */
-    const until = Date.now() + readDeadlineOf(LAND_POLICY)
-    return mapWithConcurrency(all, OOE_RECORDS_AT_ONCE, async (d) => {
-      if (d.kind !== 'gesetz') return d
-      const left = until - Date.now()
-      if (left <= 0) return { ...d, stage: 'unknown' as const }
-      const read = await withinBudget(fetchLandRecord(d.url).then((html) => parseOoeDetail(html, d.url)), left)
-      return { ...d, stage: read ? ooeStageOf(read.procedure) : ('unknown' as const), startedAt: read?.startedAt ?? d.startedAt }
-    })
+    // Side by side: the Landtag's pages and the Verordnungen's archive, each with a wait of its own.
+    const [gesetze, listed, archived] = await Promise.all([ooeGesetze(), ooeVerordnungenListed(), ooeVerordnungArchiv()])
+    return [...gesetze, ...ooeVerordnungDrafts([...listed, ...archived]).map((v) => v.draft)]
   },
   detail: async (number) => {
     const verordnung = OOE_VERORDNUNG_ID_RE.exec(number)
     if (verordnung) {
-      const draft = (await fetchLandPage(OOE_VERORDNUNGEN).then(parseOoeVerordnungen)).find((d) => d.id === `ooe-${number}`)
-      if (!draft) {
-        throw gone('Das Land Oberösterreich führt diesen Verordnungsentwurf nicht mehr auf seiner Seite.')
+      const listed = await ooeVerordnungenListed()
+      const archive = ooeVerordnungArchiv()
+      // A listed draft asks the archive only whether one there has taken over a file of its (`ooeVerordnungDrafts`), so it does not wait for it.
+      const archived = listed.some((e) => `v${e.linkId}` === number) ? await withinBudget(archive, GARNISH_BUDGET_MS) : await archive
+      const found = ooeVerordnungDrafts([...listed, ...(archived ?? [])]).find((v) => v.draft.id === `ooe-${number}`)
+      if (!found) {
+        throw gone('Das Land Oberösterreich führt diesen Verordnungsentwurf weder auf seiner Liste noch in seinem Archiv (mehr).')
       }
       return {
-        draft: withLandActiveOn([draft])[0]!,
-        statements: null,
-        statementsUrl: null,
+        draft: withLandActiveOn([found.draft])[0]!,
+        ...(found.replaced.length ? { documentsReplaced: found.replaced } : {}),
+        ...(found.note ? { landNote: found.note } : {}),
+        statements: found.statements.length ? found.statements : null,
+        statementsUrl: found.statements.length ? found.page : null,
         statementsGap: null,
         // The Verordnungen page names no address: it stands in the draft.
         filing: { kind: 'document' },
@@ -490,7 +541,7 @@ const oberoesterreich: LandReader = {
         procedure: null,
         landtag: null,
         retentionNote: null,
-        listUrl: OOE_VERORDNUNGEN,
+        listUrl: found.page,
       }
     }
     const gesetz = OOE_GESETZ_ID_RE.exec(number)

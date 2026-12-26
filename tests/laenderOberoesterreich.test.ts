@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { ooeFristOf, ooeLandtagOf, ooeStageOf, ooeStationSteps, parseOoeDetail, parseOoeGesetze, parseOoeVerordnungen } from '../server/utils/laender/oberoesterreich'
+import { ooeFristOf, ooeLandtagOf, ooeStageOf, ooeStationSteps, parseOoeDetail, parseOoeGesetze } from '../server/utils/laender/oberoesterreich'
+import { ooeVerordnungDrafts, parseOoeVerordnungen } from '../server/utils/laender/ooeVerordnungen'
 import { LandSourceError } from '../server/utils/laender/gate'
 
 const OOE_PAGE = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Beilage.jsp'
@@ -26,7 +27,7 @@ describe('Oberösterreich — the lists, as served on 22.10.2026', () => {
   })
 
   it('reads the Verordnungen with their Erläuterungen and plans as further documents', () => {
-    const vo = parseOoeVerordnungen(fixture('ooe-verordnungen'))
+    const vo = ooeVerordnungDrafts(parseOoeVerordnungen(fixture('ooe-verordnungen'))).map((v) => v.draft)
     expect(vo).toHaveLength(7)
     const oedseen = vo.find((d) => d.id === 'ooe-v560552')!
     expect(oedseen.deadline).toBe('2026-10-20')

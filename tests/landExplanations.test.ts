@@ -316,6 +316,15 @@ describe('the draft\'s own Erläuterungen, never the Vorlage\'s (20.11.2026)', (
     expect(read.response.document?.draft).toBeUndefined()
   })
 
+  it('says that the address of the Erläuterungen holds another draft\'s document, where it does (Oberösterreich)', async () => {
+    const said = 'Nicht veröffentlicht: die Erläuterungen zu diesem Entwurf. Unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.'
+    const read = (documents: ReturnType<typeof doc>[], documentsReplaced: string[]) => readLandExplanations('ooe', { draft: { title: 'Verordnung über ein Beispiel', documents }, documentsReplaced }, async () => new Uint8Array(), async () => ['Verordnung über ein Beispiel', '§ 1 Beispiel'])
+    expect((await read([doc('Entwurf', 'entwurf')], ['Erläuterungen'])).response.unavailableReason).toBe(said)
+    expect((await read([], ['Entwurf', 'Erläuterungen'])).response.unavailableReason).toBe(said)
+    // Another document replaced says nothing about them.
+    expect((await read([], ['Entwurf'])).response.unavailableReason).toMatch(/^Nicht lesbar: Unter den Dokumenten/)
+  })
+
   it('keeps the sentence of the Land\'s documents where no Vorlage\'s are listed', async () => {
     const read = await readLandExplanations('ktn', { draft: { title: 'Kärntner Beispielgesetz', documents: [doc('Entwurf', 'entwurf')] } }, async () => new Uint8Array(), async () => ['Gesetz vom …, mit dem das Kärntner Beispielgesetz geändert wird', '1. § 1 lautet:'])
     expect(read.response.unavailableReason).toBe('Nicht lesbar: In den Dokumenten des Landes fand der Monitor keine Erläuterungen, die er lesen kann.')

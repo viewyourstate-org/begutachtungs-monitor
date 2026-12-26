@@ -1231,24 +1231,28 @@ describe('the list\'s Land notes (14.11.2026)', () => {
   })
   it('says the incomplete Länder in one line, linked to their own lists — and nothing with only complete ones', () => {
     expect(listCoverageParts(['bgld', 'sbg'])).toBeNull()
-    // Oberösterreich's closed Verordnungsentwürfe since 2017 stand in an archive the monitor
-    // does not read (14.12.2026): the list of /entwuerfe does not hold them all.
+    // Oberösterreich dates 14 of its old Verordnungsentwürfe by nothing (26.12.2026): counted beside its name where the list is cut by a period.
     expect(listCoverageParts(['bgld', 'sbg', 'ooe'])!.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Oberösterreich.')
+    expect(listCoverageParts(['bgld', 'ooe', 'w'], { ooe: 14 })!.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Oberösterreich (14 Entwürfe ohne Datum stehen in keinem Zeitraum) und Wien.')
     expect(listCoverageParts([])).toBeNull()
     // Kärnten's drafts are not read (24.12.2026), nor Tirol's Gesetzesentwürfe (26.12.2026): each has a sentence of its own, never a name here.
-    const parts = listCoverageParts(['sbg', 'w', 'ktn', 't', 'noe'], 27)!
+    const parts = listCoverageParts(['sbg', 'w', 'ktn', 't', 'noe'], { ktn: 27 })!
     expect(parts.map((p) => p.text).join('')).toBe('Nicht vollständig in der Liste: Wien und Niederösterreich.')
     expect(parts.filter((p) => p.href).map((p) => p.href)).toEqual(['/laender/wien', '/laender/niederoesterreich'])
     expect(listCoverageParts(['ktn', 't'])).toBeNull()
     // Its live count of undated drafts, as the line says it once they are read again.
-    expect(coverageParts(['t', 'ktn', 'noe'], 'Nicht vollständig in der Liste: ', 27).map((p) => p.text).join(''))
+    expect(coverageParts(['t', 'ktn', 'noe'], 'Nicht vollständig in der Liste: ', { ktn: 27 }).map((p) => p.text).join(''))
       .toBe('Nicht vollständig in der Liste: Tirol, Kärnten (27 Entwürfe ohne Datum stehen in keinem Zeitraum) und Niederösterreich.')
   })
   it('says what the list of one Land lacks instead of naming the Land (23.12.2026)', () => {
     expect(oneLandGapDe(['w'])).toMatch(/^Nicht veröffentlicht: ältere Entwürfe\. Wien nimmt/)
     // Not read since 24.12. and 26.12.2026: each list says that, in a sentence of its own.
-    expect(oneLandGapDe(['ktn'], 27)).toBeNull()
+    expect(oneLandGapDe(['ktn'], { ktn: 27 })).toBeNull()
     expect(oneLandGapDe(['t'])).toBeNull()
+    // Drafts without a date, with their live count where the list has it; beside another gap the count says of what.
+    expect(oneLandGapDe(['ooe'], { ooe: 14 })).toBe('Nicht veröffentlicht: Beginn und Frist einiger Verordnungsentwürfe aus Oberösterreich aus den Jahren 2017 und 2018. Ein solcher Entwurf steht in keinem Zeitraum. Derzeit sind es 14.')
+    expect(oneLandGapDe(['ooe'], {})).toMatch(/ steht in keinem Zeitraum\.$/)
+    expect(oneLandGapDe(['w'], { w: 1 })).toMatch(/nach einem Jahr\. 1 Entwurf ohne Datum steht in keinem Zeitraum\.$/)
     // Nothing missing, or more than one Land: the line that names the Länder says it.
     expect(oneLandGapDe(['sbg'])).toBeNull()
     expect(oneLandGapDe(['w', 'noe'])).toBeNull()

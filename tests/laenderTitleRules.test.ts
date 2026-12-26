@@ -20,7 +20,8 @@ import { withheldReason } from '../deploy/bin/laender-archive.mjs'
 import { parseBgldPage } from '../server/utils/laender/burgenland'
 import { parseKtnList, parseKtnVoDetail, parseKtnVorlagen } from '../server/utils/laender/kaernten'
 import { noeDraftUrl, parseNoeDraftPage } from '../server/utils/laender/niederoesterreich'
-import { parseOoeDetail, parseOoeVerordnungen } from '../server/utils/laender/oberoesterreich'
+import { parseOoeDetail } from '../server/utils/laender/oberoesterreich'
+import { ooeVerordnungDrafts, parseOoeVerordnungen } from '../server/utils/laender/ooeVerordnungen'
 import { parseSalzburgList, parseSalzburgRegister, salzburgDrafts } from '../server/utils/laender/salzburg'
 import { parseStmkDraft } from '../server/utils/laender/steiermark'
 import { draftCandidates, isMailTitle } from '../server/utils/laender/texts/read'
@@ -48,7 +49,7 @@ function fixtureTitles(): string[] {
     ...parseKtnVorlagen(fixture('kaernten-vorlagen-2026-2026-10-23.html')).flatMap((s) => s.documents),
     ...ktnVo,
     ...parseNoeDraftPage(fixture('niederoesterreich-NOe_KJHG_Aenderung1-2026-10-30.html'), noeDraftUrl('NOe_KJHG_Aenderung1'))!.documents,
-    ...parseOoeVerordnungen(fixture('ooe-verordnungen-2026-10-22.html')).flatMap((d) => d.documents),
+    ...ooeVerordnungDrafts(parseOoeVerordnungen(fixture('ooe-verordnungen-2026-10-22.html'))).flatMap((v) => v.draft.documents),
     ...['16121', '16124'].flatMap((n) => parseOoeDetail(fixture(`ooe-detail-${n}-2026-10-22.html`), OOE_PAGE)!.documents),
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-gesetze-2026-10-22.html'), sbgList), 'gesetz').flatMap((d) => d.documents),
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-verordnungen-2026-10-22.html'), sbgList), 'verordnung').flatMap((d) => d.documents),

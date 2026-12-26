@@ -18,7 +18,8 @@ import { MISFILED, PRODUCT_TOKEN, PRODUCT_TOKENS, applyRobots, main, parseArgs, 
 import { parseBgldPage } from '../server/utils/laender/burgenland'
 import { parseKtnList, parseKtnVoDetail, parseKtnVorlagen } from '../server/utils/laender/kaernten'
 import { noeDraftUrl, parseNoeDraftPage } from '../server/utils/laender/niederoesterreich'
-import { parseOoeDetail, parseOoeVerordnungen } from '../server/utils/laender/oberoesterreich'
+import { parseOoeDetail } from '../server/utils/laender/oberoesterreich'
+import { ooeVerordnungDrafts, parseOoeVerordnungen } from '../server/utils/laender/ooeVerordnungen'
 import { parseSalzburgList, parseSalzburgRegister, salzburgDrafts } from '../server/utils/laender/salzburg'
 import { parseStmkDraft } from '../server/utils/laender/steiermark'
 import { parseTirolRecord, tirolVoOf } from '../server/utils/laender/tirol'
@@ -53,7 +54,7 @@ function fixtureDrafts(): Draft[] {
     ...parseKtnVorlagen(fixture('kaernten-vorlagen-2026-2026-10-23.html')).map((s) => asDraft('ktn', `ktn-${s.akt}-${s.stueck}`, s.documents)),
     ...ktnVo,
     asDraft('noe', 'noe-NOe_KJHG_Aenderung1', parseNoeDraftPage(fixture('niederoesterreich-NOe_KJHG_Aenderung1-2026-10-30.html'), noeDraftUrl('NOe_KJHG_Aenderung1'))!.documents),
-    ...parseOoeVerordnungen(fixture('ooe-verordnungen-2026-10-22.html')),
+    ...ooeVerordnungDrafts(parseOoeVerordnungen(fixture('ooe-verordnungen-2026-10-22.html'))).map((v) => v.draft),
     ...['16121', '16124'].map((n) => asDraft('ooe', `ooe-2025-${n}`, parseOoeDetail(fixture(`ooe-detail-${n}-2026-10-22.html`), OOE_PAGE)!.documents)),
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-gesetze-2026-10-22.html'), sbgList), 'gesetz'),
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-verordnungen-2026-10-22.html'), sbgList), 'verordnung'),
@@ -189,6 +190,16 @@ describe('the daily run skips them before the index is asked', () => {
   it('does not want a pruned URL again, whose last index line has no sha256', () => {
     const known = new Map([['https://www.ktn.gv.at/brief.pdf', { url: 'https://www.ktn.gv.at/brief.pdf', removed: 'letter' }]])
     expect(selectWanted(items, known).wanted.map((w) => w.url)).toEqual(['https://www.ktn.gv.at/vo.pdf'])
+  })
+
+  it('wants nothing of a draft the Land keeps in its own archive, unless another draft lists the file too', () => {
+    const doc = (name: string) => ({ title: name, url: `https://www.land-oberoesterreich.gv.at/${name}.pdf` })
+    const r = selectWanted([
+      { land: 'ooe', id: 'ooe-v1', url: doc('a').url, documents: [doc('a'), doc('plan')], fromArchive: true },
+      { land: 'ooe', id: 'ooe-v2', url: doc('b').url, documents: [doc('b'), doc('plan')] },
+    ], new Map())
+    expect(r.wanted.map((w) => [w.url, w.draft])).toEqual([[doc('b').url, 'ooe-v2'], [doc('plan').url, 'ooe-v2']])
+    expect([r.seen.size, r.keptByLand]).toEqual([2, 1])
   })
 
   describe('a URL two drafts list is judged over all its listings', () => {

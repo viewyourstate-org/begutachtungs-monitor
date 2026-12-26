@@ -4,7 +4,8 @@
  * and which draft gets it.
  */
 import { describe, expect, it } from 'vitest'
-import { landFristElsewhere, landFristElsewhereRows, landFristGapRows, landTguDocument, landVorlageGap } from '../app/utils/landDraftFacts'
+import { LAND_NAMES_LGBL } from '../shared/utils/laender'
+import { landFristElsewhere, landFristElsewhereRows, landFristGapRows, landLgblFoundDe, landNoteRows, landReplacedRows, landTguDocument, landVorlageGap } from '../app/utils/landDraftFacts'
 
 describe('landFristElsewhere — Steiermark’s Frist on the Landtag’s page', () => {
   const draft = (over: Record<string, unknown>) => ({ deadline: null, startedAt: '2026-11-20', ...over }) as Parameters<typeof landFristElsewhere>[0]
@@ -86,6 +87,29 @@ describe('landFristGapRows — no Frist the Land names: the gap in the Frist’s
       { key: 'frist', title: 'Begutachtungsfrist', gap: { kind: 'notPublished', text: 'das Land nennt weder Beginn noch Frist dieser Begutachtung.' } },
     ])
     expect(landFristGapRows(draft({ placedAt: '2026-05-06' }))![0]!.gap!.text).toContain('beim Datum seiner Regierungsvorlage')
+  })
+})
+
+describe('landNoteRows, landReplacedRows — what the Land adds, and what its address no longer holds (Oberösterreich)', () => {
+  it('prints the Land’s remark in its words, and no row without one', () => {
+    expect(landNoteRows({ landNote: 'Das Naturschutzgebiet wurde nicht realisiert.' })).toEqual([{ key: 'hinweis', title: 'Hinweis des Landes', text: 'Das Naturschutzgebiet wurde nicht realisiert.' }])
+    expect(landNoteRows({})).toEqual([])
+  })
+
+  it('names each replaced document by its title but the Erläuterungen, which have a section of their own', () => {
+    expect(landReplacedRows({ documentsReplaced: ['Entwurf', 'Erläuterungen'] })).toEqual([
+      { key: 'ersetzt-0', title: 'Entwurf', gap: { kind: 'notPublished', text: 'unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.' } },
+    ])
+    expect(landReplacedRows({})).toEqual([])
+  })
+})
+
+describe('landLgblFoundDe — why the Land does not name the Landesgesetzblatt itself', () => {
+  const found = (land: 'ooe' | 'sbg') => landLgblFoundDe({}, LAND_NAMES_LGBL.includes(land))
+
+  it('never says of Oberösterreich, which names it under its laws, that it assigns none', () => {
+    expect(found('ooe')).toContain('das Land nennt beim Entwurf keine Kundmachung.')
+    expect(found('sbg')).toContain('das Land selbst ordnet seine Entwürfe keiner Kundmachung zu.')
   })
 })
 

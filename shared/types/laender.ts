@@ -91,6 +91,13 @@ export interface LandConsultation {
    * Without it, a closed draft without a Frist is the Land's gap.
    */
   fristGap?: 'outOfScope'
+  /**
+   * Read from the Land's own archive of closed drafts and from nowhere else
+   * (Oberösterreich's Verordnungen, 26.12.2026). The Land keeps its
+   * documents, so our own copy of what the Länder take offline leaves them
+   * out (`deploy/bin/laender-archive.mjs`).
+   */
+  fromArchive?: true
   /** Where the draft is read: the Land's own page, or its first document. */
   url: string
   /** Every document the list names for this draft, the main text first. */
@@ -481,6 +488,14 @@ export interface LandDraftDetail {
   chainGap?: LandChainGap
   /** How the draft was enacted (`LandEnacted`); absent where the Land does not name its Landesgesetzblatt under it. */
   enacted?: LandEnacted
+  /**
+   * Documents the Land links under the draft whose address holds another
+   * draft's file today, by title (Oberösterreich, `ooeVerordnungen.ts`,
+   * 26.12.2026): not among `documents`, and never read as this draft's.
+   */
+  documentsReplaced?: string[]
+  /** What the Land remarks under the draft, in its words (Oberösterreich: „… wurde nicht realisiert."). */
+  landNote?: string
   /** How long the Land keeps the draft online, where it says (Wien: a year). */
   retentionNote: string | null
   /** The Land's list the draft stands on, for the credit line. */

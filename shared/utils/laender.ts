@@ -550,11 +550,12 @@ export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report
 
 /**
  * The Länder that name the Landesgesetzblatt under a closed draft
- * themselves (Burgenland since 26.12.2026, `bgldKundmachung.ts`). What the
- * title search finds for a draft without the line is said as that, never as
- * a Land that assigns none.
+ * themselves (Burgenland since 26.12.2026, `bgldKundmachung.ts`;
+ * Oberösterreich under its laws, never under a Verordnung). What the title
+ * search finds for a draft without the line is said as that, never as a
+ * Land that assigns none.
  */
-export const LAND_NAMES_LGBL: readonly LandCode[] = ['bgld']
+export const LAND_NAMES_LGBL: readonly LandCode[] = ['bgld', 'ooe']
 
 /**
  * The Länder whose Landesgesetzblatt is known for a draft and not held

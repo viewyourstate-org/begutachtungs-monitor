@@ -51,7 +51,9 @@ the others are the sweep's reading, each with the place to confirm it.
   - *Uptime* (`.github/workflows/uptime.yml`): the start page; the
     Stellungnahmen canary (`/bund/entwuerfe/XXVIII/8` names the
     Rechtsanwaltskammertag); each Land's `state` in `/api/laender`, which
-    is `ok` whenever its `current()` read did not throw ✓; the EU lists,
+    is `ok` whenever its `current()` read did not throw ✓, and in
+    `/api/laender?status=all`, the same for `all()`: its closed drafts,
+    named „<land>-archiv" where only that fails (26.12.2026); the EU lists,
     on `initiatives: null` only ✓; the Wortlaut of every Volksbegehren of
     the running period.
   - *Drift* (`annex-drift.yml`, weekly): the Bund's annexes against a
@@ -121,17 +123,18 @@ the others are the sweep's reading, each with the place to confirm it.
 
 | Place | Assumes | Breaks | Watched by | Decision |
 |---|---|---|---|---|
-| `burgenland.ts` `parseBgldPage` | Heading, `panel` blocks with `computedField1`, English dates, the UNID in the first attachment; in the archive the paragraph „Beschluss des Landtags, vom …, LGBl. Nr. …" (`OUTCOME_RE`) | Loud for heading, Frist and an empty list that shows a Frist or the field. Silent: a single panel without the field or a draft without the UNID link is skipped beside readable ones; a line on the outcome in another form, or with a number from 2015 on that RIS does not hold, makes the drafts say „gerade nicht abrufbar" (`unknown`), and one that names neither Beschluss nor LGBl leaves them to the title search | Uptime (running list only); the line: `pnpm harness:bgld-archive`, by hand | `laender.md`, „A Land's running list is empty only where …", „Burgenland's own line …" |
+| `burgenland.ts` `parseBgldPage` | Heading, `panel` blocks with `computedField1`, English dates, the UNID in the first attachment; in the archive the paragraph „Beschluss des Landtags, vom …, LGBl. Nr. …" (`OUTCOME_RE`) | Loud for heading, Frist and an empty list that shows a Frist or the field. Silent: a single panel without the field or a draft without the UNID link is skipped beside readable ones; a line on the outcome in another form, or with a number from 2015 on that RIS does not hold, makes the drafts say „gerade nicht abrufbar" (`unknown`), and one that names neither Beschluss nor LGBl leaves them to the title search | Uptime (running list and archive); the line: `pnpm harness:bgld-archive`, by hand | `laender.md`, „A Land's running list is empty only where …", „Burgenland's own line …" |
 | `kaernten.ts` `parseKtnList` and the chain pages (not read since 24.12.2026, `closedSources.ts`) | „Entwurf eines …", the Geschäftszahl in file names, the Frist sentence; Vorlagen and Beschlüsse pages | Loud for headings and Frist. Silent: a draft without number or documents is skipped; the chain pages are outside `current()` | Nothing while it is not read | `laender.md`, „A Land whose drafts are not read …" |
 | `kaernten.ts` `parseKtnVoList`, `parseKtnVoDetail` (not read since 24.12.2026) | Tile links, a Frist sentence or „innerhalb von N Wochen" in the letter | Silent at the detail; the whole read is swallowed under a budget in `current()` | Nothing | none |
 | `niederoesterreich.ts` `parseNoeList` | Entry headings read „bis YYYY-MM-DD: Titel" | Loud for an empty list beside an entry link. Silent: a single entry in a changed form is skipped beside readable ones | Uptime | `laender.md`, „A Land's running list is empty only where …" |
 | `oberoesterreich.ts` | `jahr`/`nummer` links, the Frist sentence, the Landtag page's section ids | Loud for headings, Frist, an empty list. Silent: changed Landtag section ids empty its statements and steps | Uptime (lists only) | none |
+| `ooeVerordnungen.ts`, list and archive | The CMS's nested `li#link_<id>`, a draft's Frist in `p.grau`, the archive's years as an unbroken run of `<h2>` links, each year page's `<h1>` and heading sentence; a link id that rises with every upload | Loud for headings, a missing year, an entry without title or file, a „Begutachtungsfrist" not placed, an undated entry on the running list. Silent: a file overwritten by a draft no page lists any more is shown as the older draft's; a revised version whose „Hinweis" is worded anew stands as a draft of its own | Uptime (list and archive) | `laender.md`, „Oberösterreich's Verordnungsentwürfe come from its list and its archive …" |
 | `salzburg.ts` current list | „N Einträge" on the page | Loud (stated count) | Uptime | none |
-| `salzburg.ts` register and grouping | Table head, at least 500 rows; annex titles „… - Anlage/TGÜ" | The register's refusal is swallowed in `current()`; a new annex wording makes a draft of its own, silent | Nothing | `laender.md`, measured figures („Salzburg title search") |
+| `salzburg.ts` register and grouping | Table head, at least 500 rows; annex titles „… - Anlage/TGÜ" | The register's refusal is swallowed in `current()` and loud in `all()`; a new annex wording makes a draft of its own, silent | Uptime (the register's refusal, since 26.12.2026) | `laender.md`, measured figures („Salzburg title search") |
 | `steiermark.ts` (PALLAST REST) | Undocumented JSON; a Stellungnahme's label carries the word in one of the spellings of `STATEMENT_WORD_RE`, an official paper's one of the words of `OFFICIAL_RE` (26.12.2026); a file that bundles them is labelled „Stellungnahmen Teil N", a bare number or range, or the bare plural; `datEvaluation` carries the Frist (since 14.12.2026 at the latest) | Loud for shape and rows. Silent: a changed label scheme miscounts Stellungnahmen, but shows no submitter's title: a label no rule knows stands as „Weitere Beilage" and is not read as the draft's text; a bundle labelled otherwise counts again as one private person; a dropped `datEvaluation` turns current drafts `fristUnknown` while `datenlage.ts` says the Frist is read | Uptime | `laender.md`, „Steiermark is read through PALLAST's REST interface" |
 | `tirol.ts` list (not read since 26.12.2026, `closedSources.ts`) and Landtag record | Stated count of „Begutachtungsfrist"; each entry's link into the Landtagsevidenz gives its number; the record's `Allgemein` block; the rapporteur's and vote's phrasing | Loud for the list (stated count). An entry with no link has no row and is said beside the Land's rows and in its calendar (`withoutNumber`, 23.12.2026), with no alarm; an entry whose link leads elsewhere fails. Silent: should Tirol drop every link at once, each entry stands as a sentence. The record is not read since 15.12.2026 (the Landtag does not let programs read its Landtagsevidenz); its parser runs in the tests only, as the list's since 26.12.2026 | Nothing while neither is read | `laender.md`, „A Land whose Gesetzesentwürfe alone are not read …", „Tirol is read from the Land's list alone", „An entry a Land's list names without the number …" |
 | `tirol.ts` decided text, `texts/read.ts` `plenumSource` (not read since 15.12.2026, row above) | The decided text is titled „Gesetz nach Beschlussfassung im Landtag …", its Anlagen „… - Anlage n" and the Vorlage's „Regierungsvorlage/Anlage n"; it ends with „Das verfassungsmäßige Zustandekommen wird beurkundet."; a scan carries its recognition as invisible text | Safe for a renamed title: no decided text, and the page compares with the Kundmachung as before. Loud for a scan without invisible text if no § is read („Nicht lesbar"). Silent: a renamed Anlage is taken for no Anlage and not said; a changed certification sentence reads as a change of the last § | Nothing (harness rounds by hand) | `laender.md`, „Where the Landtag publishes the text it passed …" |
-| `tirol.ts` Verordnungen (data.gv.at) | Keyword id, office name, a Stellungnahme's file title | Loud for the envelope and the count. Silent: a renamed keyword or office shortens the list | Nothing | none |
+| `tirol.ts` Verordnungen (data.gv.at) | Keyword id, office name, a Stellungnahme's file title | Loud for the envelope and the count. Silent: a renamed keyword or office shortens the list | Uptime (the refusal, since 26.12.2026) | none |
 | `vorarlberg.ts` `parseVbgList` | `<h4>` blocks under the heading, each with a Frist and a numbered folder | Loud for an empty list under a Frist or a document | Uptime | `laender.md`, „A Land's running list is empty only where …" |
 | `wien.ts` | Section ids, „Auflagefrist", entry titles as `<h4>` or as a bold paragraph right before the „Auflagefrist" list, Stellungnahmen named `<number>s<n>.pdf` | Loud for the list; a title in another form merges two entries, refused as „Nicht lesbar" by the gate on one draft number per entry (14.12.2026, silent until then). Silent: a changed file name scheme gives zero Stellungnahmen without a gap | Uptime (list only) | none |
 | `draftKind.ts`, per-Land title rules | A title names its kind in its first law word | Silent: a wrong kind picks the wrong reader and LGBl type | Nothing | none |
@@ -171,12 +174,14 @@ or a sentence in its area file saying why none.
    for the running government; nothing would notice the rate falling after
    a reshuffle.
 4. **The Cellar's predicates and date types.** No probe asks the Cellar.
-5. **Parts the Länder probe never reads:** Salzburg's register, and
-   Tirol's Verordnungen on data.gv.at (its Landtag records are not read
-   since 15.12.2026); a refusal there reaches the journal at best. The probe
+5. **Parts the Länder probe never reads:** a Land's own draft page
+   (Oberösterreich's Landtag page, Steiermark's chain), whose refusal
+   reaches the journal at best; Salzburg's register, Tirol's Verordnungen
+   and the archives of Burgenland and Oberösterreich are asked since
+   26.12.2026. The probe
    passes over a Land whose drafts are not read (Kärnten since 24.12.2026,
-   Tirol since 26.12.2026): its reader is held against the Land's pages
-   before it is switched on again.
+   Tirol's Gesetzesentwürfe since 26.12.2026): its reader is held against
+   the Land's pages before it is switched on again.
 6. **Wien's and Steiermark's Stellungnahmen** by file name or label: a
    new scheme reads as zero statements.
 7. **The Land readers of PDFs** (Textgegenüberstellung, Erläuterungen,

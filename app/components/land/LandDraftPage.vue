@@ -9,7 +9,7 @@ import { LAND_HOST, LAND_NAME, LAND_PUBLICATION_NOTE, landDraftPath, landPublish
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe, todayIso } from '#shared/utils/format'
-import { LAND_GAP_ROWS_DE, landFristElsewhere, landFristElsewhereRows, landFristGapRows, landTguDocument, type LandGap } from '~/utils/landDraftFacts'
+import { LAND_GAP_ROWS_DE, landFristElsewhere, landFristElsewhereRows, landFristGapRows, landNoteRows, landReplacedRows, landTguDocument, type LandGap } from '~/utils/landDraftFacts'
 import { sourceClosedOf } from '~/utils/notFollowed'
 import type { EuTimelineContext } from '~/utils/euRecht'
 import { fristFact, fristStateDe } from '~/utils/deadlines'
@@ -151,12 +151,14 @@ const DOCUMENTS_ELSEWHERE_ROW: Fact[] = [{ key: 'veroeffentlicht', title: 'Verö
 const FRIST_ELSEWHERE_DE = { before: 'auf der ', link: 'Seite des Landtags' } as const
 const WEEKS_DE: Record<number, string> = { 2: 'zwei', 3: 'drei', 4: 'vier', 5: 'fünf', 6: 'sechs', 8: 'acht' }
 
+/* A document whose address holds another draft's file today, as a row whose value is that gap (`landReplacedRows`). */
+const replacedRows = computed(() => (data.value ? landReplacedRows(data.value) : []))
 const documents = computed<DraftDocument[]>(() =>
   (draft.value?.documents ?? []).map((d) => ({ title: d.title, formats: [{ type: 'pdf', url: d.url }] })))
 
 const fristFacts = computed<Fact[]>(() => {
   const d = draft.value
-  return d?.deadline ? [fristFact(d.startedAt, d.deadline)] : []
+  return data.value && d?.deadline ? [fristFact(d.startedAt, d.deadline), ...landNoteRows(data.value)] : []
 })
 
 /* Steiermark's Frist as a row saying where it stands (08.12.2026,
@@ -164,7 +166,10 @@ const fristFacts = computed<Fact[]>(() => {
 const fristElsewhere = computed(() => !!draft.value && landFristElsewhere(draft.value))
 const fristElsewhereFacts = computed<Fact[]>(() => (draft.value ? landFristElsewhereRows(draft.value) : []))
 /* No Frist the Land names, and none elsewhere: the frame with the gap in the Frist's row (`landFristGapRows`). */
-const fristGapRows = computed(() => (draft.value ? landFristGapRows(draft.value) : null))
+const fristGapRows = computed(() => {
+  const rows = data.value ? landFristGapRows(data.value.draft) : null
+  return rows && [...rows, ...landNoteRows(data.value!)]
+})
 /* The rows of it whose value is the gap, for their slots. */
 const fristGaps = computed(() => (fristGapRows.value ?? []).flatMap((r) => (r.gap ? [{ key: r.key, gap: r.gap as LandGap }] : [])))
 /* Its credit line only beside a fact the Land gives, as under the other frames; a frame of gaps alone has no source to name. */
@@ -402,7 +407,14 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
               <p>{{ detail.documentsElsewhere.before }}<ExternalLink :href="detail.documentsElsewhere.href" class="link-inline">{{ detail.documentsElsewhere.label }}</ExternalLink>{{ detail.documentsElsewhere.after }}</p>
             </template>
           </FactList>
-          <DocumentList v-else :documents="documents" :source="LAND_HOST[land]" :cite-as="citeAs" author="des Landes" />
+          <template v-else>
+            <FactList v-if="replacedRows.length" :facts="replacedRows" class="mb-3">
+              <template v-for="r in replacedRows" :key="r.key" #[`value-${r.key}`]>
+                <GapNote :kind="r.gap.kind" :text="r.gap.text" />
+              </template>
+            </FactList>
+            <DocumentList :documents="documents" :source="LAND_HOST[land]" :cite-as="citeAs" author="des Landes" />
+          </template>
           <p class="mt-3 text-sm text-ink-secondary">
             Quelle: Land {{ landName }} · Nummer
             <span class="font-mono text-xs text-ink">{{ number }}</span>.

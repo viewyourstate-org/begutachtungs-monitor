@@ -40,6 +40,10 @@
 # Land is the last word of the title, so the title is never edited by hand.
 # A Land whose drafts are not read (`outOfScope`, shared/utils/closedSources.ts,
 # 24.12.2026) is no failure and opens none.
+# Asked twice since 26.12.2026: the running lists, and `?status=all`, which
+# reads each Land's closed drafts too (an archive, a register). Where only
+# the second fails, the issue names „<land>-archiv". Any Land is covered as
+# soon as its reader's `all()` reads such a source; nothing is listed here.
 #
 # Fourth probe, the EU canary (23.11.2026): /api/eu-recht/fenster and
 # /api/eu-recht/buergerinitiativen answer `initiatives: null` where the
@@ -200,9 +204,20 @@ jobs:
           # writes a failed try's error page before the retry's answer, and jq
           # reads two documents; on 22.12.2026 „api" and „read" in one value
           # broke the Volksbegehren step's output file.
-          unreadable() {
-            curl --fail -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "$LAENDER_API" \
+          states() {
+            curl --fail -sS -L --max-time 60 --retry 2 --retry-delay 15 --retry-all-errors "$1" \
               | jq -r '[.sources[] | select(.state != "ok" and .state != "outOfScope") | .land] | join(",")' 2>/dev/null
+          }
+          # The running lists, and the lists with their closed drafts: a Land
+          # that fails only there is named "<land>-archiv".
+          unreadable() {
+            local running whole land
+            running=$(states "$LAENDER_API") || return 1
+            whole=$(states "$LAENDER_API?status=all") || return 1
+            for land in ${whole//,/ }; do
+              case ",$running," in *",$land,"*) ;; *) running="${running:+$running,}$land-archiv" ;; esac
+            done
+            echo "$running"
           }
           first=$(unreadable); rc=$?
           if [ "$rc" -ne 0 ]; then first="api"; fi
@@ -247,7 +262,7 @@ jobs:
             fi
             body=$(printf '%s\n\n%s\n%s\n\n%s' \
               "@$MENTION — a Land's list could not be read at $now (twice, 90 s apart)." \
-              "**Land:** $land (\`api\` = /api/laender itself did not answer)" \
+              "**Land:** $land (\`api\` = /api/laender itself did not answer; \`-archiv\` = the running list reads, the closed drafts do not: \`all()\` in \`sources.ts\`)" \
               "**Probe:** $RUN_URL" \
               "The site shows the Land as „gerade nicht abrufbar“ meanwhile. Check the Land's page against its parser and gate in \`server/utils/laender/\` (a relaunch, or a maintenance page). Closes itself when the Land reads again.")
             gh issue create --repo "$GITHUB_REPOSITORY" --label "$LAND_LABEL" \
@@ -257,7 +272,8 @@ jobs:
           if [ "$SECOND" = "api" ]; then exit 0; fi
           while read -r number land; do
             if [ -z "$number" ]; then continue; fi
-            case ",$SECOND," in *",$land,"*) continue ;; esac
+            # While a Land's running list fails, nothing is known of its closed drafts.
+            case ",$SECOND," in *",$land,"*|*",${land%-archiv},"*) continue ;; esac
             gh issue close "$number" --repo "$GITHUB_REPOSITORY" \
               --comment "Reads again at $now, or is no longer read (shared/utils/closedSources.ts). Probe: $RUN_URL"
           done <<< "$open"

@@ -221,23 +221,21 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     statements: ['partialNone', 'sie stehen auf der Website des Landtags; welche Vorlage dort zu welchem Entwurf gehört, sagt das Land nicht, und jede Weiterverwendung braucht nach dem Impressum des Landtags seine schriftliche Genehmigung'],
   },
   ooe: {
-    // 14.12.2026: closed Verordnungsentwürfe stay in an archive of their own, „Alle
-    // abgelaufenen Begutachtungsentwürfe von Landesverordnungen seit September 2017" (190602.htm,
-    // a page per year; 2025: 107 PDFs, each with its Frist). The reader reads the current list
-    // (`OOE_VERORDNUNGEN`) only; that gap is the archive's cell, the running ones are read whole.
-    // „Teilweise": 8 of 8 running Verordnungsentwürfe name no start (14.12.2026).
-    verordnungen: ['partial', `${R.noStart}; die abgeschlossenen stehen im Archiv`],
-    // Gesetzesentwürfe: 89 in the archive, the oldest with its Frist on 27.04.2020;
-    // Verordnungsentwürfe: above (14.12.2026).
-    archive: ['publishedPart', 'Gesetzesentwürfe seit 2020, Verordnungsentwürfe seit September 2017; diese liest der Monitor nicht'],
-    // datenlage-pruefung.md, measured 14.11.2026: all 7 Verordnungsentwürfe without a start.
-    frist: ['partial', 'Verordnungsentwürfe ohne Beginn'],
+    // „Teilweise": 8 of 8 running Verordnungsentwürfe name no start (14. and 26.12.2026).
+    verordnungen: ['partial', R.noStart],
+    // Gesetzesentwürfe: 89 in the archive, the oldest with its Frist on 27.04.2020 (14.12.2026).
+    // Verordnungsentwürfe: 148 in an archive of their own (190602.htm, a page per year), the
+    // oldest with its Frist on 18.01.2017, read since 26.12.2026.
+    archive: ['published', 'Gesetzesentwürfe seit 2020, Verordnungsentwürfe seit 2017'],
+    // No Verordnungsentwurf names a start; 14 of the 148 archived ones, 13 of 2017 and one of
+    // 2018, no Frist either (26.12.2026).
+    frist: ['partial', 'Verordnungsentwürfe ohne Beginn, einige von 2017 und 2018 auch ohne Frist'],
     // The Landtag's page of each Gesetzesentwurf: 2025-16101 read on 14.12.2026 with Vorlage,
     // „Antrag angenommen“ and LGBl; of the 88 the live list holds, 83 kundgemacht, 3 in the
     // Landtag, 2 at the Vorlage.
     way: ['published'],
-    // Gesetze: 83 of 91 closed from the Landtag's record; Verordnungen: none named, 0 of 7
-    // closed found (count of 14.12.2026).
+    // Gesetze: 83 of 91 closed from the Landtag's record (14.12.2026); Verordnungen: none
+    // named, 112 of the 134 archived with a Frist found by their title (26.12.2026).
     kundmachung: ['partial', R.lawsByLandtag],
     // The rule of 14.12.2026 (vision.md): of the 61 amending Gesetzesentwürfe the monitor holds, 55
     // carry one; 6 do not, among them the Feuerwehrgesetz-Novelle 2023 (ooe-2023-16039, four

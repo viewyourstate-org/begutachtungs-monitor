@@ -35,9 +35,12 @@ export const LAND_LIST_GAP_DE: Readonly<Partial<Record<LandCode, string>>> = {
   stmk: gapDe('outOfScope', 'Gesetzesentwürfe der Steiermark vor Juni 2015 und Verordnungsentwürfe. Der Monitor liest diese Entwürfe noch nicht.'),
   vbg: gapDe('outOfScope', 'abgeschlossene Gesetzesentwürfe aus Vorarlberg und Verordnungsentwürfe. Der Monitor liest bisher nur die Seite der laufenden Begutachtungen.'),
   ktn: gapDe('notPublished', 'das Datum der Gesetzesentwürfe, deren Begutachtung in Kärnten seit 2022 zu Ende ging. Ein solcher Entwurf ohne Regierungsvorlage steht in keinem Zeitraum.'),
-  // 14.12.2026: closed Verordnungsentwürfe since September 2017 stand in an archive the
-  // monitor does not read (datenlage-pruefung.md, „Nachprüfung 14.12.2026").
-  ooe: gapDe('outOfScope', 'abgeschlossene Verordnungsentwürfe aus Oberösterreich. Das Land führt diese Verordnungsentwürfe seit September 2017 in einem Archiv, das der Monitor noch nicht liest.'),
+  // 26.12.2026: 14 of the archive's 148 Verordnungsentwürfe, 13 of 2017 and one of 2018
+  // (docs/decisions/laender.md).
+  ooe: gapDe('notPublished', 'Beginn und Frist einiger Verordnungsentwürfe aus Oberösterreich aus den Jahren 2017 und 2018. Ein solcher Entwurf steht in keinem Zeitraum.'),
   t: gapDe('outOfScope', 'ältere Gesetzesentwürfe aus Tirol. Ein Tiroler Gesetzesentwurf steht einige Wochen auf der Website des Landes Tirol, danach nur in der Landtagsevidenz. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen.'),
   w: gapDe('notPublished', 'ältere Entwürfe. Wien nimmt einen Entwurf mit dem Beschluss vom Netz, spätestens nach einem Jahr.'),
 }
+
+/** The Länder whose sentence above is about drafts no period can hold: there the live count speaks of those. */
+export const LANDS_GAP_IS_DATES: readonly LandCode[] = ['ktn', 'ooe']

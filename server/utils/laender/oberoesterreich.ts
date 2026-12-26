@@ -11,11 +11,8 @@
  *    Regierungsvorlage, the Landtag's steps and in the end the LGBl. Its
  *    links carry a SessionID; the page answers without one, so the monitor
  *    drops it and keeps a stable address.
- *  - VERORDNUNGEN stand on a plain CMS page (`35986.htm`), grouped by
- *    Direktion, as PDFs with their Erläuterungen and plans nested below. No
- *    detail page and no number of their own: the CMS's link id is the key,
- *    and the monitor's page lives while the Land lists the draft. The Land
- *    keeps them listed for years (one from 2020 on 22.10.2026).
+ *  - VERORDNUNGEN stand on plain CMS pages of their own
+ *    (`ooeVerordnungen.ts`).
  *
  * Both lists keep expired entries; whether a Frist runs is decided per
  * request (`withLandActiveOn`).
@@ -29,15 +26,14 @@ import type { LandConsultation, LandDocument, LandLandtag, LandProcedureStep, La
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { lgblEliUrl } from '#shared/utils/citations'
 import { decodeEntities } from '../parliament/htmlText'
-import { LandEntryError, LandSourceError } from './gate'
+import { LandSourceError } from './gate'
 import { landStatement, namedSubmitter } from './statements'
 
-const SITE = 'https://www.land-oberoesterreich.gv.at/'
+export const OOE_SITE = 'https://www.land-oberoesterreich.gv.at/'
 const LIS = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/'
 
-export const OOE_GESETZE = `${SITE}35987.htm`
-export const OOE_GESETZE_ARCHIV = `${SITE}187347.htm`
-export const OOE_VERORDNUNGEN = `${SITE}35986.htm`
+export const OOE_GESETZE = `${OOE_SITE}35987.htm`
+export const OOE_GESETZE_ARCHIV = `${OOE_SITE}187347.htm`
 
 /** The Landtag's page of one draft, without the SessionID its links carry. */
 export function ooeDetailUrl(jahr: string, nummer: string): string {
@@ -46,18 +42,18 @@ export function ooeDetailUrl(jahr: string, nummer: string): string {
 
 /** The Land's form for a Stellungnahme, as the detail page's button posts it. */
 export function ooeFormUrl(jahr: string, nummer: string): string {
-  return `${SITE}lisng.htm#/lisweb/${jahr}/${nummer}`
+  return `${OOE_SITE}lisng.htm#/lisweb/${jahr}/${nummer}`
 }
 
 export const OOE_GESETZ_ID_RE = /^(20\d{2})-(\d{1,6})$/
-export const OOE_VERORDNUNG_ID_RE = /^v(\d{1,9})$/
 
 const MONTHS: Record<string, string> = {
   jänner: '01', januar: '01', februar: '02', märz: '03', april: '04', mai: '05', juni: '06',
   juli: '07', august: '08', september: '09', oktober: '10', november: '11', dezember: '12',
 }
 
-function text(html: string): string {
+/** An element's words, its tags and spacing out. */
+export function ooeText(html: string): string {
   return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').replace(/\s+([.,)])/g, '$1').replace(/\(\s+/g, '(').trim()
 }
 
@@ -67,11 +63,17 @@ function isoOf(d: string, m: string, y: string): string | null {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso) ? iso : null
 }
 
-/** „Begutachtungsfrist: 9. November 2026" → `2026-11-09`. */
-export function ooeFristOf(html: string): string | null {
-  const m = /Begutachtungsfrist:\s*(\d{1,2})\.\s*([A-Za-zÄÖÜäöü]+)\s+(\d{4})/.exec(text(html))
+/** The first day a text writes in words, „9. November 2026" → `2026-11-09`; null for none, or none that exists. */
+export function ooeDayIn(words: string): string | null {
+  const m = /(\d{1,2})\.\s*([A-Za-zÄÖÜäöü]+)\s+(\d{4})/.exec(words)
   const month = m ? MONTHS[m[2]!.toLowerCase()] : undefined
   return m && month ? isoOf(m[1]!, month, m[3]!) : null
+}
+
+/** „Begutachtungsfrist: 9. November 2026" → `2026-11-09`. */
+export function ooeFristOf(html: string): string | null {
+  const frist = /Begutachtungsfrist:\s*(\d{1,2}\.\s*[A-Za-zÄÖÜäöü]+\s+\d{4})/.exec(ooeText(html))?.[1]
+  return frist ? ooeDayIn(frist) : null
 }
 
 /** „09.10.2026" → `2026-10-09`. */
@@ -94,40 +96,13 @@ export function parseOoeGesetze(html: string, requireHeading: RegExp): LandConsu
     const jahr = /[?&]jahr=(\d{4})/.exec(href)?.[1]
     const nummer = /[?&]nummer=(\d+)/.exec(href)?.[1]
     if (!jahr || !nummer) continue // a link to the LIS start page, not a draft
-    const title = text(/<span class="ooe-ueberschrift-link">([\s\S]*?)<\/span>/.exec(item!)?.[1] ?? '')
+    const title = ooeText(/<span class="ooe-ueberschrift-link">([\s\S]*?)<\/span>/.exec(item!)?.[1] ?? '')
     const deadline = ooeFristOf(item!)
     if (!title || !deadline) throw new LandSourceError('ooe', `Gesetzentwurf ${jahr}/${nummer} ohne ${title ? 'Frist' : 'Titel'}`)
     const url = ooeDetailUrl(jahr, nummer)
     out.push({ id: `ooe-${jahr}-${nummer}`, land: 'ooe', kind: 'gesetz', title, startedAt: null, deadline, url, documents: [], active: false })
   }
   if (!out.length) throw new LandSourceError('ooe', 'Gesetzesliste ohne Eintrag')
-  return out
-}
-
-/**
- * The Verordnungen page → one draft per entry with a Frist; the entries
- * nested below it (Erläuterungen, plans) are its further documents.
- */
-export function parseOoeVerordnungen(html: string): LandConsultation[] {
-  if (!/Begutachtungsentw(?:ü|&uuml;)rfe von Landesverordnungen/.test(html)) {
-    throw new LandSourceError('ooe', 'Verordnungsseite ohne ihre Überschrift')
-  }
-  const out: LandConsultation[] = []
-  const LINK_RE = /<li id="link_(\d+)">\s*<span class="stretched-link-box">\s*<a href="([^"]+)"[\s\S]*?<span class="ooe-ueberschrift-link">([\s\S]*?)<\/span>([\s\S]*?)<\/span>\s*(?=<ul>|<\/li>)/g
-  for (const [, linkId, href, label, rest] of html.matchAll(LINK_RE)) {
-    const url = safeExternalUrl(new URL(decodeEntities(href!), SITE).href)
-    const title = text(label!)
-    if (!url || !title) throw new LandEntryError('ooe', `Verordnungseintrag ${linkId} ohne ${url ? 'Titel' : 'Dokument'}`)
-    const deadline = ooeFristOf(rest!)
-    if (deadline) {
-      out.push({ id: `ooe-v${linkId}`, land: 'ooe', kind: 'verordnung', title, startedAt: null, deadline, url, documents: [{ title: 'Entwurf', url }], active: false })
-    } else if (out.length) {
-      out.at(-1)!.documents.push({ title, url })
-    } else {
-      throw new LandSourceError('ooe', `Verordnungsdokument ${linkId} ohne Entwurf davor`)
-    }
-  }
-  if (!out.length) throw new LandSourceError('ooe', 'Verordnungsseite ohne Eintrag')
   return out
 }
 
@@ -144,7 +119,7 @@ export interface OoeDetail {
 
 /** A link's text without the size note: „Rechnungshof Österreich  (PDF-Dokument 161 KB)". */
 function linkLabel(html: string): string {
-  return text(html).replace(/\s*\((?:PDF|DOC|DOCX)-Dokument[^)]*\)\s*$/i, '').trim()
+  return ooeText(html).replace(/\s*\((?:PDF|DOC|DOCX)-Dokument[^)]*\)\s*$/i, '').trim()
 }
 
 function lisUrl(href: string): string | null {
@@ -164,10 +139,10 @@ export function parseOoeDetail(html: string, pageUrl: string): OoeDetail | null 
   if (!html.includes('id="uebersicht"') || !/Langtitel:/.test(html)) {
     throw new LandSourceError('ooe', 'Landtagsseite ohne Übersicht')
   }
-  const title = text(/Langtitel:[\s\S]*?<div class="col-sm-10">([\s\S]*?)<\/div>/.exec(html)?.[1] ?? '')
+  const title = ooeText(/Langtitel:[\s\S]*?<div class="col-sm-10">([\s\S]*?)<\/div>/.exec(html)?.[1] ?? '')
   const info = /Kurzinformation:<\/strong><\/span><br>([\s\S]*?)<\/p>\s*(?:<form|<\/div>)/.exec(html)?.[1] ?? ''
-  const points = [...info.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => text(m[1]!).replace(/[;.]$/, '')).filter(Boolean)
-  const lead = text(info.replace(/<ul>[\s\S]*<\/ul>/, ''))
+  const points = [...info.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => ooeText(m[1]!).replace(/[;.]$/, '')).filter(Boolean)
+  const lead = ooeText(info.replace(/<ul>[\s\S]*<\/ul>/, ''))
   const summary = points.length ? points : lead ? [lead] : null
 
   const section = (id: string) => {
@@ -183,9 +158,9 @@ export function parseOoeDetail(html: string, pageUrl: string): OoeDetail | null 
       url: lisUrl(l[1]!),
       label: linkLabel(l[2]!),
       // „(PDF-Dokument 0,32 KB)": a cover stub, its text is in the Beilage after it.
-      stub: /\(PDF-Dokument 0,\d+ KB\)/.test(text(l[2]!)),
+      stub: /\(PDF-Dokument 0,\d+ KB\)/.test(ooeText(l[2]!)),
     }))
-    const body = text(block.replace(/<span[^>]*datum[^>]*>[^<]*<\/span>/, ''))
+    const body = ooeText(block.replace(/<span[^>]*datum[^>]*>[^<]*<\/span>/, ''))
     return { date, links, body }
   })
 

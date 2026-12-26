@@ -515,6 +515,51 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     (`pnpm harness:bgld-archive -- --details <dir>`, then
     `landStations.ts --server <dir> --land bgld`), so the entry goes when
     the figures allow it.
+- **Oberösterreich's Verordnungsentwürfe come from its list and its archive,
+  and one Landesgesetzblatt carries out one of them** (26.12.2026,
+  `ooeVerordnungen.ts`; the figures below). The Land keeps the closed ones
+  on a page per year since 2017, built like its running list.
+  - **A draft is told by the nesting, not by its Frist.** The entry with the
+    draft's PDF is the draft, the entries inside it are its documents. 18 of
+    151 entries name no Frist; the reader before it took them for documents
+    of the draft above.
+  - **No Frist, no period.** 14 drafts name neither start nor Frist. They
+    have a page and are counted beside the list, and no day is guessed from
+    the archive's year: it is the year the Land filed the draft under, and a
+    Frist of November 2024 stands under 2025.
+  - **A revised version belongs to its original** where the Land says so
+    („Überarbeitete Version der nachstehend angeführten Verordnung") and the
+    two titles agree: its files stand among the original's, marked so. One
+    whose original the page does not list is a draft of its own, with the
+    Frist its own remark names.
+  - **A file belongs to the latest entry that links it.** The Land files a
+    new draft's PDF under a name already in use, and the older draft's link
+    then opens the newer one's text. Of two drafts with different Fristen
+    that link one address as Entwurf or Erläuterungen, the higher link id
+    (it rises with each upload) keeps it, and the other's page says that the
+    address holds another draft's document. Right for both addresses read.
+    Not seen: a file overwritten by a draft no page lists any more.
+  - **A Stellungnahme among the documents is counted, never listed by its
+    title** (`statements.ts`): one of 148 drafts has one, „Fachliche
+    Stellungnahme" (Frist 10.11.2017), without a name.
+  - **One Landesgesetzblatt, one draft** (`ONE_DRAFT_PER_LGBL`), for
+    Oberösterreich alone. The Land names no Kundmachung under a Verordnung,
+    so nothing on its pages contradicts a wrong find. Of two claims the
+    better title keeps it, at a tie the nearer Frist, and the other draft
+    searches on without it; finding none it says „keine Kundmachung
+    gefunden", never the doubtful one. Both double claims were wrong finds,
+    and both drafts then found their own. The Gesetze are not touched: the
+    Landtag names theirs. Where a Verordnung had two Begutachtungen, one
+    of its two drafts will lose the find; of the seven such Verordnungen
+    since 2017 none did, since the search does not reach the first draft
+    (six undated, one more than two years before the Kundmachung). As a rule
+    for every Land it stays rejected (head of `lgblSearch.ts`).
+  - **What it costs:** eleven pages cold, one after the other; years past
+    held a week, the year just past and the running one for hours. The tab
+    „Frist läuft" and the running lists do not wait for the archive
+    (`open`), and a listed draft's page waits for it only as long as for any
+    other extra. Our own copy of the Länder's documents leaves the archive's
+    out (`fromArchive`, `deploy/bin/laender-archive.mjs`): the Land keeps them.
 - **Steiermark is read through PALLAST's REST interface, with its Frist
   since 14.12.2026 at the latest** (07.12.2026, `steiermark.ts`). The web
   pages answer the monitor with 403 since 25.11.2026; the operator named
@@ -1057,6 +1102,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Land station pairs, with the Bund's checks | hits 0, breaches 0, symmetry 0, 3 accepted (`landStationsAccepted.json`), in 362 compared pairs with 8,461 units; Kärnten 93 of 99 pairs compared, Oberösterreich 69 of 69, Salzburg 200 of 201, Tirol 0 of 3 (PDFs not in the cache) | 372 cached pairs, GP XXVIII · 20.11.2026 |
 | Länder LGBl title match (Oberösterreich oracle) | 77 of 83 right, at most 2 wrong | (§12.43) |
 | Burgenland's line on Beschluss and Landesgesetzblatt | carried by 1,099 of 1,166 closed drafts, none in a form not read; 714 of the named ones in RIS, 385 before 2015. Against the title search: 14 drafts with another number; the texts (`containedIn`) side with the Land in 6, with the search in 7, and leave one open. With the same-day rival 8 lines are replaced, each replacement holding 0.69–0.90 of the draft, the named one at most 0.22 | the whole archive 2007–2026 (`pnpm harness:bgld-archive -- --texts`) · 26.12.2026 |
+| Oberösterreich's archive of Verordnungsentwürfe | 151 entries with 809 files on ten year pages; 148 drafts: 134 with a Frist, 14 without (13 of 2017, 1 of 2018); 4 revised versions, 3 of them joined to their original; 3 files overwritten by a later draft's (1 Entwurf, 2 Erläuterungen) | the pages of 26.12.2026 through `ooeVerordnungen.ts` |
+| Oberösterreich's Verordnungsentwürfe: Landesgesetzblatt by title | 112 of 134 found, no Landesgesetzblatt twice; read by hand, none of the finds wrong. Before the rule of one draft per Landesgesetzblatt 2 were (LGBl. Nr. 31/2020 and 58/2020, each claimed twice). Of the 22 misses 20 have a Landesgesetzblatt in RIS under a title worded differently, 1 was not realised, 1 got a second Begutachtung | the same drafts against RIS's index of 26.12.2026 (`matchLgbl`) |
 | Burgenland Entwurf → Landesgesetzblatt, not shown | 121 of 205 pairs compared; 72 without a § read in the Landesgesetzblatt (58 Verordnungen, 14 laws), 12 on the draft's side; 36 of the 121 without one unchanged unit; the signature („Für die Landesregierung: …") shown as struck in 64 units; breaches and missed mutations 0 | drafts whose PDF is on disk (`landStations.ts --server`) · 26.12.2026 |
 | Known Land Kundmachungen passed after their draft's Frist | 83 of 83, the nearest 13 days after | Oberösterreich oracle with RIS's BeschlussDatum, index recorded 22.11.2026 · 04.12.2026 |
 | Oberösterreich draft → promulgation comparable | 83 of 83 | 22.10.2026 (§12.44) |

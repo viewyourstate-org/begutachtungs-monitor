@@ -127,6 +127,55 @@ describe('matchLgbl — the rule', () => {
     expect(r.get('ooe-2')).toMatchObject({ stage: { detail: 'LGBl. Nr. 95/2024' } })
   })
 
+  describe('one Landesgesetzblatt, one Verordnungsentwurf (Oberösterreich)', () => {
+    const vo = (id: string, title: string, deadline: string, o: Partial<LandConsultation> = {}) => draft({ id, land: 'ooe', kind: 'verordnung', title, startedAt: null, deadline, ...o })
+    const voLgbl = (nr: string, titel: string, datum: string) => lgbl({ nr: `LGBl. Nr. ${nr}`, typ: 'Verordnung', titel, datum })
+    const found = (r: ReturnType<typeof matchLgbl>, id: string) => {
+      const x = r.get(id)
+      return x?.state === 'gefunden' ? [x.stage.detail, x.stage.unique] : x?.state
+    }
+
+    it('leaves it to the draft whose title fits better, and the other finds its own', () => {
+      // 214025 and 230892, measured on 26.12.2026.
+      const leitenbach = 'Verordnung der Oö. Landesregierung mit der das Gebiet „Leitenbach“ als Europaschutzgebiet bezeichnet und mit der ein Landschaftspflegeplan für dieses Gebiet erlassen wird'
+      const r = match([
+        vo('ooe-v214025', 'Verordnung der Oö. Landesregierung, mit der der "Teichlboden" als Europaschutzgebiet bezeichnet und mit der ein Landschaftspflegeplan für dieses Gebiet erlassen wird', '2019-03-16'),
+        vo('ooe-v230892', leitenbach, '2020-03-20'),
+      ], [
+        voLgbl('58/2020', leitenbach, '2020-07-10'),
+        voLgbl('59/2019', 'Verordnung der Oö. Landesregierung, mit der der „Teichlboden“ in der Gemeinde Spital am Pyhrn als Europaschutzgebiet bezeichnet und mit der ein Landschaftspflegeplan für dieses Gebiet erlassen wird', '2019-07-31'),
+      ])
+      expect([found(r, 'ooe-v214025')?.[0], found(r, 'ooe-v230892')?.[0]]).toEqual(['LGBl. Nr. 59/2019', 'LGBl. Nr. 58/2020'])
+    })
+
+    const title = 'Verordnung der Oö. Landesregierung, mit der die Oö. Artenschutzverordnung geändert wird'
+    const both = [vo('ooe-v216825', title, '2019-05-29'), vo('ooe-v229765', title, '2020-02-27')]
+
+    it('at a tie leaves it to the nearer Frist; the other finds the next, and never as the only candidate', () => {
+      const r = match(both, [
+        voLgbl('31/2020', title, '2020-03-31'),
+        voLgbl('68/2019', `${title} und weitere Verordnungen angepasst werden`, '2019-08-29'),
+      ])
+      expect(found(r, 'ooe-v229765')).toEqual(['LGBl. Nr. 31/2020', true])
+      expect(found(r, 'ooe-v216825')).toEqual(['LGBl. Nr. 68/2019', false])
+    })
+
+    it('never keeps the doubtful one: without another the search says it found none, and a tie on the same day leaves it to neither', () => {
+      expect(found(match(both, [voLgbl('31/2020', title, '2020-03-31')]), 'ooe-v216825')).toBe('nicht-gefunden')
+      const sameDay = match([both[0]!, { ...both[1]!, deadline: both[0]!.deadline }], [voLgbl('31/2020', title, '2020-03-31')])
+      expect([found(sameDay, 'ooe-v216825'), found(sameDay, 'ooe-v229765')]).toEqual(['nicht-gefunden', 'nicht-gefunden'])
+    })
+
+    it('holds for no other Land and for no Gesetz', () => {
+      const shared = (o: Partial<LandConsultation>, typ: string) => {
+        const r = match(both.map((d) => ({ ...d, ...o })), [{ ...voLgbl('31/2020', title, '2020-03-31'), typ }])
+        return both.map((d) => found(r, d.id)?.[0])
+      }
+      expect(shared({ land: 'sbg' }, 'Verordnung')).toEqual(['LGBl. Nr. 31/2020', 'LGBl. Nr. 31/2020'])
+      expect(shared({ kind: 'gesetz' }, 'Landesgesetz')).toEqual(['LGBl. Nr. 31/2020', 'LGBl. Nr. 31/2020'])
+    })
+  })
+
   it('takes no law the Landtag passed before the draft’s Begutachtung ended', () => {
     // Steiermark, measured 04.12.2026: LGBl. Nr. 53/2026 was passed four days
     // after its draft's Begutachtung opened; 116/2025 16 days before it closed.

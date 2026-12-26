@@ -21,15 +21,20 @@
  *   outcome (04.12.2026, `lawDecidedAt`): laws only, and only where the
  *   draft has a Frist. Why it stops there: `docs/decisions/laender.md`.
  *
+ * - Where the Land says so little that a wrong find cannot be told
+ *   (Oberösterreich's Verordnungen, 26.12.2026), one Landesgesetzblatt
+ *   carries out one draft (`ONE_DRAFT_PER_LGBL`).
+ *
  * Two guards were built and taken out again the same day, each refuted by
  * the oracle:
  * - An F1 floor against omnibus laws: all seven oracle finds below F1 0,4
  *   are RIGHT — a short-named law („Oö. Deregulierungsgesetz 2025") is
  *   kundgemacht under a title that lists every law it amends.
- * - One LGBl, one draft: the oracle holds two Begutachtungen of the
- *   Feuerwehrgesetz (2023, 2024) and one Kundmachung. A second round
- *   shares the first one's LGBl. (The twelve Salzburg „drafts" claiming
- *   one LGBl were one draft filed as twelve annexes — `salzburgDrafts`.)
+ * - One LGBl, one draft, for every Land: the oracle holds two
+ *   Begutachtungen of the Feuerwehrgesetz (2023, 2024) and one
+ *   Kundmachung. A second round shares the first one's LGBl. (The twelve
+ *   Salzburg „drafts" claiming one LGBl were one draft filed as twelve
+ *   annexes — `salzburgDrafts`.)
  *
  * What it cannot see: the same law amended twice inside the window takes
  * the earlier Kundmachung (both oracle errors). Hence the asymmetry the
@@ -37,7 +42,7 @@
  * its link, to be checked; a miss is „keine Kundmachung gefunden", never
  * „nicht kundgemacht".
  */
-import type { LandConsultation, LandStage } from '#shared/types'
+import type { LandCode, LandConsultation, LandStage } from '#shared/types'
 import type { LgblLawMeta } from './landLaws'
 import { landDate } from './draftKind'
 
@@ -123,19 +128,32 @@ export function lawDecidedAt(e: LgblEntry): string | null {
 
 const DAY_MS = 86_400_000
 
+/**
+ * The Länder where one Landesgesetzblatt carries out one Verordnungsentwurf
+ * of this search. Oberösterreich's (26.12.2026): of 134 closed ones two
+ * claimed another draft's, and nothing on the Land's pages contradicts a
+ * wrong find. A second round of the same Verordnung then keeps the
+ * Landesgesetzblatt for one of its two drafts, and the other says „keine
+ * Kundmachung gefunden", the weaker claim (`docs/decisions/laender.md`).
+ */
+const ONE_DRAFT_PER_LGBL: readonly LandCode[] = ['ooe']
+
 interface Claim { entry: LgblEntry; f1: number; candidates: number }
 
-/** A search's best candidate, and whether the date rule took a law the words matched. */
-interface Search { best: Claim | null; passedBefore: boolean }
+/** A draft in the search: its reference day, its claim, and the Landesgesetzblätter another draft holds (`settleDoubleClaims`). */
+interface Searched { draft: LandConsultation; ref: string; claim: Claim | null; taken: Set<string> }
 
-/** The best candidate for one draft, before the one-draft-per-LGBl guard. */
-function bestFor(draft: LandConsultation, index: readonly IndexedEntry[], ref: string): Claim | null {
-  const full = bestForWords(lgblWords(draft.title), draft, index, ref)
+/** A search's best candidate, and whether one the words matched was set aside: passed too early, or another draft's. */
+interface Search { best: Claim | null; setAside: boolean }
+
+/** The best candidate for one draft. */
+function bestFor(draft: LandConsultation, index: readonly IndexedEntry[], ref: string, taken: ReadonlySet<string>): Claim | null {
+  const full = bestForWords(lgblWords(draft.title), draft, index, ref, taken)
   if (full.best) return full.best
-  // The whole title was found, in a law passed before the Frist ended: a
-  // looser search would only find another law, a later amendment of the
-  // same one.
-  if (full.passedBefore) return null
+  // The whole title was found, in a law passed before the Frist ended or in
+  // another draft's: a looser search would only find another law, a later
+  // amendment of the same one.
+  if (full.setAside) return null
   // A draft that explains itself in brackets the Kundmachung leaves out
   // („… Fischereiverordnung geändert wird (Managementmaßnahme Signalkrebs
   // Pacifastacus leniusculus)", „(NG-VO)"): once more without them, where
@@ -143,16 +161,16 @@ function bestFor(draft: LandConsultation, index: readonly IndexedEntry[], ref: s
   // that is a law's name.
   const core = lgblWords(draft.title.replace(/\([^)]*\)/g, ' '))
   const named = core.size === 1 && /^.{8,}(?:gesetz|verordnung|ordnung|statut)$/.test([...core][0]!)
-  return core.size >= 2 || named ? bestForWords(core, draft, index, ref).best : null
+  return core.size >= 2 || named ? bestForWords(core, draft, index, ref, taken).best : null
 }
 
-function bestForWords(words: Set<string>, draft: LandConsultation, index: readonly IndexedEntry[], ref: string): Search {
-  if (!words.size) return { best: null, passedBefore: false }
+function bestForWords(words: Set<string>, draft: LandConsultation, index: readonly IndexedEntry[], ref: string, taken: ReadonlySet<string>): Search {
+  if (!words.size) return { best: null, setAside: false }
   const from = Date.parse(ref)
   const to = from + WINDOW_DAYS * DAY_MS
   let best: Claim | null = null
   let candidates = 0
-  let passedBefore = false
+  let setAside = false
   for (const e of index) {
     if (!TYPES[draft.kind].has(e.entry.typ)) continue
     const at = Date.parse(e.entry.datum)
@@ -162,17 +180,52 @@ function bestForWords(words: Set<string>, draft: LandConsultation, index: readon
     if (shared / words.size < MIN_CONTAINMENT - 1e-9) continue
     // Passed before its Begutachtung ended, a law is not this draft's (see above).
     if (e.decidedAt !== null && draft.deadline !== null && e.decidedAt <= draft.deadline) {
-      passedBefore = true
+      setAside = true
       continue
     }
     const f1 = (2 * shared) / (words.size + e.words.size)
     candidates++
+    // Another draft's, but still a candidate by its title: what is left is not the single one.
+    if (taken.has(e.entry.nr)) {
+      setAside = true
+      continue
+    }
     if (!best || f1 > best.f1 + 1e-4 || (Math.abs(f1 - best.f1) <= 1e-4 && e.entry.datum < best.entry.datum)) {
       best = { entry: e.entry, f1, candidates: 0 }
     }
   }
   if (best) best.candidates = candidates
-  return { best, passedBefore }
+  return { best, setAside }
+}
+
+/** Between two drafts for one Landesgesetzblatt: the better fit of the title, at a tie the nearer Frist; 0 where neither says. */
+function heldBetter(a: Searched, b: Searched): number {
+  const f1 = b.claim!.f1 - a.claim!.f1
+  return Math.abs(f1) > 1e-4 ? f1 : b.ref.localeCompare(a.ref)
+}
+
+/**
+ * One Landesgesetzblatt, one draft (`ONE_DRAFT_PER_LGBL`): of several that
+ * claim one, the better holder keeps it and the others search on without
+ * it, until no two claim the same. Where nothing tells two apart, neither
+ * keeps it. Ends, since each round takes a candidate from a draft for good.
+ */
+function settleDoubleClaims(searched: readonly Searched[], index: readonly IndexedEntry[]): void {
+  for (;;) {
+    const holders = new Map<string, Searched[]>()
+    for (const s of searched) if (s.claim) holders.set(s.claim.entry.nr, [...(holders.get(s.claim.entry.nr) ?? []), s])
+    const doubles = [...holders].filter(([, claimants]) => claimants.length > 1)
+    if (!doubles.length) return
+    for (const [nr, claimants] of doubles) {
+      const [best, second] = claimants.sort(heldBetter)
+      const keeper = heldBetter(best!, second!) === 0 ? null : best
+      for (const s of claimants) {
+        if (s === keeper) continue
+        s.taken.add(nr)
+        s.claim = bestFor(s.draft, index, s.ref, s.taken)
+      }
+    }
+  }
 }
 
 interface IndexedEntry { entry: LgblEntry; words: Set<string>; decidedAt: string | null }
@@ -192,13 +245,19 @@ export function matchLgbl(
   const index: IndexedEntry[] = lgbl.map((entry) => ({ entry, words: lgblWords(entry.titel), decidedAt: lawDecidedAt(entry) }))
   const risSince = lgbl.reduce((min, e) => (e.datum < min ? e.datum : min), lgbl[0]!.datum)
 
-  for (const d of drafts) {
-    if (d.stage !== undefined) continue
-    const ref = d.startedAt ?? d.deadline
-    if (!ref || (d.deadline !== null && d.deadline >= today)) continue
-    const claim = bestFor(d, index, ref)
+  const searched: Searched[] = []
+  for (const draft of drafts) {
+    if (draft.stage !== undefined) continue
+    const ref = draft.startedAt ?? draft.deadline
+    if (!ref || (draft.deadline !== null && draft.deadline >= today)) continue
+    const taken = new Set<string>()
+    searched.push({ draft, ref, claim: bestFor(draft, index, ref, taken), taken })
+  }
+  settleDoubleClaims(searched.filter((s) => s.draft.kind === 'verordnung' && ONE_DRAFT_PER_LGBL.includes(s.draft.land)), index)
+
+  for (const { draft, ref, claim } of searched) {
     if (claim) {
-      results.set(d.id, {
+      results.set(draft.id, {
         state: 'gefunden',
         stage: {
           station: 'bgbl',
@@ -214,7 +273,7 @@ export function matchLgbl(
       // A miss means something only where RIS covers the window: a draft
       // begun before the Land's first LGBl in RIS may have been kundgemacht
       // before it too.
-      results.set(d.id, { state: ref < risSince ? 'vor-ris' : 'nicht-gefunden' })
+      results.set(draft.id, { state: ref < risSince ? 'vor-ris' : 'nicht-gefunden' })
     }
   }
   return results

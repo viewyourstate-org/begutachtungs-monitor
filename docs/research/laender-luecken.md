@@ -24,7 +24,7 @@ beiden.
 | Burgenland | ja | seit 2007 | ja, ohne Beginn | – | Suche über den Titel | selten beigelegt | – | nach Fristende |
 | Kärnten | ja | seit 2021, ohne Datum | ja, teils gerechnet | Vorlage und Beschluss | über das Beschlussdatum | ganze Paragraphen und Absätze | Vorlage, Gesetz | nach Fristende |
 | Niederösterreich | ja | nein | ja, ohne Beginn | – | – | nicht gelesen | – | beim Landtag |
-| Oberösterreich | ja, ohne Beginn | seit 2020 | ja | jeder Schritt | vom Landtag genannt | ja | Vorlage, Ausschuss, Gesetz | ab der Vorlage |
+| Oberösterreich | ja, ohne Beginn | Gesetze seit 2020, Verordnungen seit 2017 | ja, bei 14 Verordnungen nicht | jeder Schritt | vom Landtag genannt, bei Verordnungen Suche über den Titel | ja | Vorlage, Ausschuss, Gesetz | ab der Vorlage |
 | Salzburg | ja | seit 2004 | ja, solange sie läuft | über das RIS | aus dem Text entschieden | wo beigelegt | Vorlage, Gesetz | mit Zustimmung |
 | Steiermark | nicht gelesen | seit Juni 2015 | ja | – | Suche über den Titel | nicht gelesen | – | ja |
 | Tirol | ja, ohne Frist | einige Wochen | nur Gesetze | jeder Schritt | vom Landtag genannt | ja | Vorlage, Gesetz | ja |
@@ -36,7 +36,7 @@ Was die Liste je Land hält und was nicht:
 - **Burgenland** zeigt alle Entwürfe seit 2007. Den Beginn einer Begutachtung nennt das Land nicht; ein Entwurf steht beim Ende seiner Frist.
 - **Kärnten** datiert abgeschlossene Begutachtungen seit 2022 nicht; ein Entwurf ohne Regierungsvorlage steht deshalb in keinem Zeitraum. Bei manchen Verordnungen ist die Frist vom Monitor gerechnet.
 - **Niederösterreich** zeigt einen Entwurf nur, solange seine Begutachtung läuft; abgeschlossene fehlen, und was aus ihnen wurde, lässt sich hier nicht verfolgen.
-- **Oberösterreich** zeigt alle Gesetzesentwürfe seit 2020 mit ihrem Weg bis zur Kundmachung. Verordnungsentwürfe nennen keinen Beginn; sie stehen beim Ende ihrer Frist. Die abgeschlossenen führt das Land in einem Archiv seit September 2017, das der Monitor nicht liest.
+- **Oberösterreich** zeigt alle Gesetzesentwürfe seit 2020 mit ihrem Weg bis zur Kundmachung. Verordnungsentwürfe nennen keinen Beginn; sie stehen beim Ende ihrer Frist. Die abgeschlossenen führt das Land seit 2017 in einem Archiv, das der Monitor seit 26.12.2026 liest: 148 Entwürfe, davon 14 aus 2017 und 2018 ohne Frist, die in keinem Zeitraum stehen.
 - **Salzburg** zeigt alle Entwürfe seit 2004. Bei abgeschlossenen nennt das Land die Frist nicht mehr, nur den Beginn.
 - **Steiermark** zeigt die Gesetzesentwürfe, die die Landesregierung seit Juni 2015 dem Landtag zur Begutachtung übermittelt hat; ältere fehlen, Verordnungsentwürfe liest der Monitor nicht.
 - **Tirol** führt Gesetzesentwürfe nur einige Wochen auf seiner Liste; ältere fehlen. Verordnungsentwürfe nennen keine Frist.
@@ -143,6 +143,9 @@ Oberösterreichs Register nennt bei Verordnungsentwürfen kein Beginndatum
 und nichts danach; der Landtag ist nicht befasst. Ohne Datum lässt sich die
 Kundmachung nicht entscheiden (der eine Fund der Titelsuche — ein Entwurf
 von 2020 gegen ein Landesgesetzblatt von 2024 — wird nicht verglichen).
+Stand 26.12.2026: Aus dem Archiv seit 2017 findet die Titelsuche für 112 der
+134 Entwürfe mit Frist das Landesgesetzblatt; es wird gezeigt, aber weiter
+nicht verglichen.
 
 **Ziel:** Beginn der Begutachtung und, nach der Kundmachung, das
 Landesgesetzblatt im Registereintrag.

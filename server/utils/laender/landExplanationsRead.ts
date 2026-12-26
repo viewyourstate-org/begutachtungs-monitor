@@ -138,7 +138,7 @@ const unavailable = (reason: string, publisher: string, document: LandExplanatio
  */
 export async function readLandExplanations(
   land: LandCode,
-  detail: { draft: Pick<LandDraftRecord['draft'], 'title' | 'documents'>; documentsElsewhere?: LandDraftDetail['documentsElsewhere'] },
+  detail: { draft: Pick<LandDraftRecord['draft'], 'title' | 'documents'> } & Pick<LandDraftDetail, 'documentsElsewhere' | 'documentsReplaced'>,
   bytesOf: LandBytesReader = landPdfBytes,
   pagesOf: PagesReader = async (url) => pagesOfBytes(await bytesOf(url)),
 ): Promise<LandExplanationsRead> {
@@ -153,11 +153,15 @@ export async function readLandExplanations(
   const url = doc ? safeExternalUrl(doc.url) : null
   const done = (response: LandExplanationsResponse, draftFailed = false): LandExplanationsRead => ({ response, pages, draftUrl, draftFailed })
   // No document to read them from: said of the list, which proves no absence („hat das Land nicht veröffentlicht" until 21.11.2026);
-  // where the documents stand at a place the monitor may not read, that place (`documentsElsewhere`, Tirol).
+  // where the documents stand at a place the monitor may not read, that place (`documentsElsewhere`, Tirol);
+  // where the address the Land gives for them holds another draft's today, that (`documentsReplaced`, Oberösterreich).
   const elsewhere = detail.documentsElsewhere
+  const replaced = !own && detail.documentsReplaced?.some((title) => /erläuter/i.test(title))
+    ? gapDe('notPublished', 'die Erläuterungen zu diesem Entwurf. Unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.')
+    : null
   const reason = elsewhere
     ? gapDe('outOfScope', `Die Dokumente dieses Entwurfs stehen ${elsewhere.before}${elsewhere.label}${elsewhere.after}`)
-    : gapDe('unreadable', 'Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Erläuterungen.')
+    : replaced ?? gapDe('unreadable', 'Unter den Dokumenten zu diesem Entwurf fand der Monitor keine Erläuterungen.')
   if (!doc || !url) return done(unavailable(reason, publisher))
   const read = HEADINGS_BY_WEIGHT.has(land) ? await styledPages(await bytesOf(url)) : { pages: await pagesOf(url), bold: undefined }
   pages.set(url, read.pages)
@@ -205,7 +209,7 @@ export async function readLandExplanations(
   const unreadable = vorlageOnly
     ? 'Im Entwurf fand der Monitor keine Erläuterungen, die er lesen kann. Unter den Dokumenten zu diesem Entwurf stehen Erläuterungen nur zur Regierungsvorlage.'
     : 'In den Dokumenten des Landes fand der Monitor keine Erläuterungen, die er lesen kann.'
-  if (!parse) return done(unavailable(gapDe('unreadable', unreadable), publisher, document), draftFailed)
+  if (!parse) return done(unavailable(replaced ?? gapDe('unreadable', unreadable), publisher, document), draftFailed)
   const ofText = draftRead && !(candidates.length === 1 && notADraft(draftRead)) ? draftRead : null
 
   const particular = explainedParagraphs(parse, ofText?.units ?? null, detail.draft.title, ofText?.text ?? null)

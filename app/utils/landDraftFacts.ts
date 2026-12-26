@@ -7,7 +7,7 @@
  *
  * Pure: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { LandConsultation, LandDocument, LandEnacted, LandStage } from '#shared/types'
+import type { LandConsultation, LandDocument, LandDraftDetail, LandEnacted, LandStage } from '#shared/types'
 import { formatDateDe } from '#shared/utils/format'
 import type { GapKind } from '#shared/utils/gaps'
 
@@ -80,6 +80,8 @@ export const LAND_GAP_ROWS_DE = {
   lgblNotCompared: (landName: string) => `der Vergleich mit dem Entwurf. Den Aufbau der Landesgesetzblätter aus dem Land ${landName} liest der Monitor noch nicht verlässlich genug.`,
   lgblDayNotInRis: 'der Tag der Kundmachung. Der Monitor liest ihn im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
   lgblTextNotInRis: 'der Vergleich mit dem Entwurf. Den Text eines Landesgesetzblatts liest der Monitor im Rechtsinformationssystem, und dort steht dieses nicht.',
+  documentReplaced: 'unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.',
+  note: 'Hinweis des Landes',
   tguNotFound: 'der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht.',
   statementsNotPublished: 'die Stellungnahmen zu diesem Entwurf.',
   /**
@@ -147,6 +149,22 @@ export function landFristGapRows(
     ]
   }
   return [frist(DE.noStartNorFristListed(!!d.placedAt))]
+}
+
+/** What the Land itself adds to a draft (`LandDraftDetail.landNote`), in its words: a row after the Frist's. */
+export function landNoteRows(detail: Pick<LandDraftDetail, 'landNote'>): LandGapRow[] {
+  return detail.landNote ? [{ key: 'hinweis', title: DE.note, text: detail.landNote }] : []
+}
+
+/**
+ * The documents another draft's file has taken the place of
+ * (`LandDraftDetail.documentsReplaced`), one row each beside the list; the
+ * Erläuterungen say it in their own section (`readLandExplanations`).
+ */
+export function landReplacedRows(detail: Pick<LandDraftDetail, 'documentsReplaced'>): (LandGapRow & { gap: LandGap })[] {
+  return (detail.documentsReplaced ?? [])
+    .filter((title) => !/erläuter/i.test(title))
+    .map((title, i) => ({ key: `ersetzt-${i}`, title, gap: { kind: 'notPublished', text: DE.documentReplaced } }))
 }
 
 /**

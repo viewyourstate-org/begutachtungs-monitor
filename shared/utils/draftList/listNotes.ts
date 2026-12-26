@@ -316,8 +316,8 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ? TOPIC_SCOPE_DE
     : null
 
-  const coverageOfOne = oneLandGapDe(applyingLaender, laenderData?.undated?.ktn)
-  const coverage = coverageOfOne ? null : listCoverageParts(applyingLaender, laenderData?.undated?.ktn)
+  const coverageOfOne = oneLandGapDe(applyingLaender, laenderData?.undated)
+  const coverage = coverageOfOne ? null : listCoverageParts(applyingLaender, laenderData?.undated)
   const beyondReachNote = registerReachNote(landLawsBeyondReach)
   const draftsClosedNote = draftsClosedNoteDe(landLawsDraftsClosed)
   const ohneSilentNote = ohneSilentNoteDe(ohneSilentLaender)

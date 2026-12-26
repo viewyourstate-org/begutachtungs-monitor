@@ -42,7 +42,7 @@
 // bursts, and asking on into a block prolongs it — `SitePacer` in
 // server/utils/laender/session.ts); what was not fetched is fetched tomorrow.
 //
-// Known gaps, the first two by choice:
+// Known gaps, the first three by choice:
 //   - Documents without an address of their own — the monitor's `#dok=` links
 //     (`documentLink` in server/utils/laender/session.ts; Steiermark's PALLAST,
 //     Tirol's Landtag) and Steiermark's `#beilage-` ones (`stmkBeilageOf`), a
@@ -54,8 +54,13 @@
 //     own Steiermark reader with it. PALLAST keeps every period back to 2015
 //     online, so nothing is lost by waiting for a Land that deletes. Each
 //     day's list still names them.
-//   - Kärnten's undated archive drafts (`undated` in the answer) are counted
-//     there but have no rows, so their documents are not archived.
+//   - The documents of a draft the app reads from the Land's own archive of
+//     closed drafts (`fromArchive`; Oberösterreich's Verordnungen since
+//     26.12.2026): the Land keeps them, 347 MB for 18 drafts (`selectWanted`).
+//     What was fetched while the draft was listed as running stays.
+//   - Undated archive drafts (`undated` in the answer; Kärnten's,
+//     Oberösterreich's) are counted there but have no rows, so their
+//     documents are not archived.
 //   - Rows the list carries without documents: Niederösterreich's
 //     (`parseNoeList`) and Oberösterreich's Gesetze (`parseOoeGesetze`), until
 //     26.12.2026 also Tirol's, name theirs only on the draft's own page,
@@ -437,14 +442,25 @@ export async function readIndex(path) {
  * first listing with a name. `withheld` counts URLs, as `seen` does;
  * `withheldStored` counts those of them the index still holds with a
  * `sha256` — stored before the rule and not yet pruned.
+ *
+ * A draft from the Land's own archive (`fromArchive`) wants nothing: this
+ * store is for what the Länder take offline, and the Land keeps these. The
+ * 18 of Oberösterreich in the running period alone name 123 files, 347 MB
+ * (26.12.2026). `keptByLand` counts their URLs that no other draft lists.
  * @param {readonly any[]} items
  * @param {Map<string, any>} known
  */
 export function selectWanted(items, known) {
   /** @type {Map<string, { doc: ArchiveDocument, item: any, reason: WithheldReason | null }[]>} */
   const listings = new Map()
+  /** @type {Set<string>} */
+  const archived = new Set()
   for (const item of items) {
     for (const doc of item.documents ?? []) {
+      if (item.fromArchive) {
+        archived.add(doc.url)
+        continue
+      }
       const of = listings.get(doc.url) ?? []
       of.push({ doc, item, reason: withheldReason(doc, item) })
       listings.set(doc.url, of)
@@ -475,7 +491,8 @@ export function selectWanted(items, known) {
     hosts.add(at.host)
     wanted.push({ url, host: at.host, land: named.item.land, draft: named.item.id, title: named.doc.title })
   }
-  return { wanted, seen, hosts, postbackOnly, malformed, withheld, withheldStored }
+  const keptByLand = [...archived].filter((url) => !listings.has(url)).length
+  return { wanted, seen, hosts, postbackOnly, malformed, withheld, withheldStored, keptByLand }
 }
 
 /*
@@ -1345,7 +1362,7 @@ async function dailyRun({ dir, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS,
 
   const indexPath = join(docsDir, 'index.jsonl')
   const known = await readIndex(indexPath)
-  const { wanted, seen, hosts, postbackOnly, malformed, withheld, withheldStored } = selectWanted(body.items, known)
+  const { wanted, seen, hosts, postbackOnly, malformed, withheld, withheldStored, keptByLand } = selectWanted(body.items, known)
 
   // One pause between any two requests to the Länder, robots.txt and documents alike.
   let requests = 0
@@ -1408,6 +1425,7 @@ async function dailyRun({ dir, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS,
   log(`documents: ${seen.size} named, ${wanted.length} new, ${postbackOnly} by postback only (not fetched), ${malformed} not an https URL, ${withheld} letters, Stellungnahmen or unnamed files ` +
     // Not fetched is not gone: until the prune has run, what was taken before the rule is still in the store.
     `(not fetched${withheldStored ? `; ${withheldStored} of them still in the store from before the rule, which the prune removes: --prune, then --prune --apply <id> with the id it names` : ''}), ` +
+    (keptByLand ? `${keptByLand} kept by the Land in an archive of its own (not fetched), ` : '') +
     `${excludedCount} excluded by robots.txt` +
     (excludedCount ? ` (${[...excluded].map(([h, n]) => `${h} ${n}`).join(', ')})` : '') +
     `; stored ${stored}, gone ${gone}, failed ${failed}, left for tomorrow ${skipped}` + (blockedHosts.size ? ` (blocked: ${[...blockedHosts].join(', ')})` : ''))

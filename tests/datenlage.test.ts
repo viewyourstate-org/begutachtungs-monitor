@@ -44,8 +44,8 @@ describe('datenlage', () => {
     // publishes the archive or the Verordnungen and the monitor does not read them, or where
     // the Landtag turns programs away (Tirol).
     const monitors = LAND_CODES.filter((land) => splitGap(LAND_LIST_GAP_DE[land])?.kind === 'outOfScope')
-    expect(monitors).toEqual(['ooe', 'stmk', 't', 'vbg'])
-    for (const land of ['ooe', 'stmk', 'vbg'] as const) {
+    expect(monitors).toEqual(['stmk', 't', 'vbg'])
+    for (const land of ['stmk', 'vbg'] as const) {
       const cells = DATENLAGE_SOURCES.find((s) => s.key === land)!.cells
       expect([cells.archive, cells.verordnungen].some((c) => (datenlageCellMonitor(c) ?? 'all') !== 'all'), land).toBe(true)
     }
@@ -140,6 +140,8 @@ describe('datenlage', () => {
     // 15.12.2026: the Landtag's naming stands only in the Landtagsevidenz, shut to programs; the monitor's title search.
     expect(datenlageCellMark(cell('t', 'kundmachung'))).toBe('derived')
     expect(datenlageCellMark(cell('ooe', 'frist'))).toBe('partial')
+    // Its archive of Verordnungsentwürfe is read since 26.12.2026.
+    expect(datenlageCellMark(cell('ooe', 'archive'))).toBe('published')
     // 15.12.2026: Tirol's Textgegenüberstellung is shut to programs; Oberösterreich's stays partial.
     expect(datenlageCellMark(cell('t', 'tgu'))).toBe('closed')
     expect(datenlageCellMark(cell('ooe', 'tgu'))).toBe('partial')
