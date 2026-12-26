@@ -186,17 +186,24 @@ const openParagraphs = (part: string): string => mapHeadings(part, ({ typ, attrs
 const withoutDivisions = (part: string): string => mapHeadings(part, ({ typ, text }) =>
   (DIVISION_TYPES.has(typ) && !/^Artikel\b/.test(text) && DIVISION_RE.test(text) ? '' : null))
 
+/** The clause above a law's instructions, as the PDF side knows it (`draftPdfLaw`). */
+const AMENDING_RE = /(?:(?:wie folgt|folgendermaßen) geändert|geändert wie folgt):?$/
+
 /**
- * Whether a part amends a law: an instruction stands before its first §
- * heading. Not anywhere: Salzburg LGBl. Nr. 83/2026 enacts a Verordnung of
- * nine §§ and types a line of its Anlage as an instruction, and all nine
- * read as quoted payload (26.12.2026).
+ * Where a part begins to amend, or its end where it enacts. At its start
+ * where an instruction stands before the first § heading, and at its first
+ * instruction where the § above that holds the clause: „§ 1 Die X-Verordnung
+ * … wird wie folgt geändert:". Not at any instruction: Salzburg LGBl. Nr.
+ * 83/2026 enacts a Verordnung of nine §§ and types a line of its Anlage as
+ * one, and all nine read as quoted payload (26.12.2026).
  */
-function amends(part: string): boolean {
+function amendsFrom(part: string): number {
   const instruction = part.search(INSTRUCTION_RE)
-  if (instruction < 0) return false
-  const paragraph = [...part.matchAll(HEADING_RE)].find((m) => m[1] === 'para' && paragraphHeading(m[3]!))
-  return !paragraph || instruction < paragraph.index
+  if (instruction < 0) return part.length
+  const above = [...part.slice(0, instruction).matchAll(HEADING_RE)].findLast((m) => m[1] === 'para' && paragraphHeading(m[3]!))
+  if (!above) return 0
+  const paragraphs = part.slice(above.index, instruction).match(/<absatz\b[^>]*>[\s\S]*?<\/absatz>/g) ?? []
+  return paragraphs.some((p) => AMENDING_RE.test(risPlainText(p))) ? instruction : part.length
 }
 
 /** „Inhaltsverzeichnis" under an Artikel, which the parser took for its name too (Kärnten LGBl. Nr. 40/2026, Artikel II). */
@@ -247,7 +254,10 @@ function mistypedInstructions(xml: string): string {
 export function lgblByArticle(xml: string): string[] {
   const words = raisedPowers(closedUpWords(mistypedInstructions(withoutSignature(withoutPageFrame(xml)))))
   const headings = joinedTitles(restoreLostSigns(notesOnHeadings(otherArtHeadings(ownArticles(paragraphHeadings(words))))))
-  return atArticles(headings).map((part) => (amends(part) ? part : enacted(part)))
+  return atArticles(headings).map((part) => {
+    const from = amendsFrom(part)
+    return enacted(part.slice(0, from)) + part.slice(from)
+  })
 }
 
 /** Cut before each Artikel `ownArticles` marked. */

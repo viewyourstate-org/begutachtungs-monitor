@@ -977,8 +977,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   an Artikel the Novelle only quotes; after it, none, and no unit was lost.
   What a rule needed to stay safe stands at the rule: an Artikel a
   Novelle quotes needs two signs, an open quotation and a number that breaks
-  the count, because RIS loses closing marks. Rejected: teaching the shared
-  parser the Länder's types, which renamed 105 units of federal drafts.
+  the count, because RIS loses closing marks. A § whose text is the clause
+  „… wird wie folgt geändert:" opens instructions, as in the draft's PDF; no
+  cached one does. Rejected: teaching the shared parser the Länder's types,
+  which renamed 105 units of federal drafts.
 - **The law's page prints the whole law, the comparison only its §§ and
   instructions** (26.12.2026, `lgblText.ts`). An Artikel without either
   („Dieses Gesetz tritt am … in Kraft.", in 97 of the 461 laws), a law of one

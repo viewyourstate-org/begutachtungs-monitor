@@ -82,6 +82,18 @@ describe('a new law', () => {
   })
 })
 
+describe('a Verordnung whose § 1 amends another', () => {
+  it('opens its instructions behind the clause, and reads its § 2 as the PDF side does', () => {
+    const paragraph = head('para', '§ 1<br />Änderung der X-Verordnung')
+    const instructions = abs('1. § 3 entfällt.', 'novao1') + abs('2. § 7 entfällt.', 'novao1')
+    expect(read(paragraph, abs('Die X-Verordnung, LGBl. Nr. 5/2020, wird wie folgt geändert:'), instructions, head('para', '§ 2'), abs('Diese Verordnung tritt mit 1. Jänner 2027 in Kraft.'))).toEqual([
+      [null, '§1', 'Änderung der X-Verordnung', 'Die X-Verordnung, LGBl. Nr. 5/2020, wird wie folgt geändert:'],
+      [null, 'Z1', '§ 3 entfällt.', '§ 3 entfällt.'],
+      [null, 'Z2', '§ 7 entfällt.', '§ 7 entfällt. § 2 Diese Verordnung tritt mit 1. Jänner 2027 in Kraft.'],
+    ])
+  })
+})
+
 describe('an instruction', () => {
   const novelle = (first: string) => read(changes('Erste Gesetz'), first, abs('„§ 5 Neu“', 'abs'), abs('2. § 6 entfällt.', 'novao2'))
 
