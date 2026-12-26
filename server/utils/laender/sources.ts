@@ -93,7 +93,7 @@ import {
   parseKtnVorlagen,
   type KtnEntry,
 } from './kaernten'
-import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolLandtagPage, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
+import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolLandtagPage, tirolVoOf, TIROL_VO_REGISTER, type TirolVoDraft } from './tirol'
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
 import { bgldStands, type BgldStand } from './bgldKundmachung'
 import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, noeDraftUrl, noeStatementsPlace, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
@@ -864,26 +864,15 @@ const kaernten: LandReader = {
 const TIROL_FILING_FALLBACK = 'verfassungsdienst@tirol.gv.at'
 
 /**
- * Tirol's Verordnungsentwürfe from the IFG-Informationsregister
- * (`tirol.ts`, „Verordnungen"): every page of the search, held like a
- * Landtag record. The answer must hold as many datasets as it counts — a
- * short read would make drafts disappear without a word.
- */
-const TIROL_VO_MAX_PAGES = 20
-/**
- * Every Verordnung in Tirol's Informationsregister. The list reads it as it
- * reads a Landtag page (`fetchLandRecord`, served stale while it refreshes);
- * a draft's page reads it as the page of its Stellungnahmen, which it is
+ * Every Verordnungsentwurf in Tirol's Informationsregister (`tirol.ts`,
+ * „Verordnungen"). The list reads it as it reads a Landtag page
+ * (`fetchLandRecord`, served stale while it refreshes); a draft's page reads
+ * it as the page of its Stellungnahmen, which it is
  * (`fetchLandStatementsPage`).
  */
 async function tirolVerordnungen(read: (url: string) => Promise<string> = fetchLandRecord): Promise<TirolVoDraft[]> {
-  const first = parseTirolVoSearch(JSON.parse(await read(tirolVoSearchUrl(0))))
-  const pages = Math.min(Math.ceil(first.count / 50), TIROL_VO_MAX_PAGES)
-  const rest = await Promise.all(Array.from({ length: Math.max(0, pages - 1) }, async (_, i) =>
-    parseTirolVoSearch(JSON.parse(await read(tirolVoSearchUrl(i + 1)))).results))
-  const all = [...first.results, ...rest.flat()]
-  if (all.length < first.count) throw new Error(`Tirol: Informationsregister ${all.length} von ${first.count} gelesen`)
-  return all.map(tirolVoOf).filter((v): v is TirolVoDraft => v !== null)
+  const datasets = parseTirolVoSearch(JSON.parse(await read(TIROL_VO_REGISTER)))
+  return datasets.map(tirolVoOf).filter((v): v is TirolVoDraft => v !== null)
 }
 
 /** Tirol's list of Gesetzentwürfe: its drafts, and the entries it names without their Landtag number. */

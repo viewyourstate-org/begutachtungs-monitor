@@ -484,8 +484,8 @@ export function isTirolDocumentUrl(url: string): boolean {
  * draft, its Erläuterungen, the cover letter and the Stellungnahmen as
  * distributions (CC BY 4.0, `dokumente.tirol.gv.at`), the department that
  * takes Stellungnahmen as `contact_point`. The licence stands at each
- * distribution, not at the dataset: read on 04.12.2026, every distribution
- * of the 50 newest datasets names
+ * distribution, not at the dataset: read on 26.12.2026, every one of the 597
+ * distributions in the register names
  * `http://creativecommons.org/licenses/by/4.0/`. The reader does not read
  * that field; `/quellen#tirol-verordnungen` rests on this reading.
  *
@@ -503,11 +503,14 @@ export const TIROL_VO_SEARCH = 'https://www.data.gv.at/api/hub/search/search'
 const TIROL_VO_TERM = '"Verordnungsbegutachtungen Tirol"'
 export const TIROL_VO_PAGE = 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/verordnungsentwuerfe-in-begutachtung/'
 
-/** The register's search, page by page (`page` from 0), newest first. */
-export function tirolVoSearchUrl(page: number): string {
-  const params = new URLSearchParams({ q: TIROL_VO_TERM, filter: 'dataset', limit: '50', page: String(page), sort: 'modified+desc' })
-  return `${TIROL_VO_SEARCH}?${params}`
-}
+/**
+ * The register whole, in one request (26.12.2026: 137 datasets, 640 KB).
+ * Never in pages: the search keeps no order of its own (it answers unsorted
+ * whatever `sort` asks for), and each page would be cached for itself, so
+ * two of them can be hours apart. On 25. and 26.12.2026 one draft stood in
+ * the list twice that way and another was missing.
+ */
+export const TIROL_VO_REGISTER = `${TIROL_VO_SEARCH}?${new URLSearchParams({ q: TIROL_VO_TERM, filter: 'dataset', limit: '1000', page: '0' })}`
 
 export interface TirolVoDraft {
   draft: LandConsultation
@@ -518,13 +521,18 @@ export interface TirolVoDraft {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the register's envelope */
-/** One page of the register's answer → its total and its datasets. */
-export function parseTirolVoSearch(json: any): { count: number; results: any[] } {
+/**
+ * The register's answer → its datasets, as many different ones as it counts.
+ * One short of that, it is refused: a draft would be missing without a word.
+ */
+export function parseTirolVoSearch(json: any): any[] {
   const result = json?.result
   if (!result || !Array.isArray(result.results) || typeof result.count !== 'number') {
     throw new LandSourceError('t', 'Informationsregister ohne Trefferliste')
   }
-  return { count: result.count, results: result.results }
+  const read = new Set(result.results.map((x: any) => x?.id)).size
+  if (read < result.count) throw new LandSourceError('t', `Informationsregister: ${read} von ${result.count} gelesen`)
+  return result.results
 }
 
 /** „Stellungnahme Arbeiterkammer Tirol,   Änderung der …" → „Arbeiterkammer Tirol". */
