@@ -805,7 +805,8 @@ describe('the whole law text of a draft, whatever its form (26.12.2026)', () => 
 
     it('ends the law at the office that signs', () => {
       for (const signed of [['Für die Landesregierung:', 'Der Landeshauptmann:', 'N. N.'], ['Der Landeshauptmann:', 'N. N.'], ['Die Landeshauptfrau:', 'N. N.'], ['Für den Landeshauptmann:', 'Der Landesrat:', 'N. N.'],
-        ['Für die Oö. Landesregierung', 'N. N.', 'Landeshauptmann-Stellvertreter'], ['Für die Kärntner Landesregierung', 'Der Landeshauptmann:', 'N. N.']]) {
+        ['Für die Oö. Landesregierung', 'N. N.', 'Landeshauptmann-Stellvertreter'], ['Für die Kärntner Landesregierung', 'Der Landeshauptmann:', 'N. N.'],
+        ['Der Landeshauptmann: Der Landesamtsdirektor:', 'N. N. N. N.']]) {
         expect(texts(...VERORDNUNG, ...signed).at(-1)).toBe(LAST)
       }
     })
@@ -815,9 +816,16 @@ describe('the whole law text of a draft, whatever its form (26.12.2026)', () => 
       expect(texts('Auf Grund des § 5 wird verordnet:', '§ 1', '(1) Text.', 'Für die Landesregierung handelt der Landeshauptmann.').at(-1)).toBe('§1 (1) Text. Für die Landesregierung handelt der Landeshauptmann.')
     })
 
-    it('reads no Anlage behind it: the Landesgesetzblatt has that one as a document of its own', () => {
-      expect(texts(...VERORDNUNG, 'Für die Landesregierung:', 'Die Landeshauptmannstellvertreterin:', 'N. N.', 'Anlage 1', 'TARIF', 'Euro 9,70').at(-1)).toBe(LAST)
-      expect(texts(...VERORDNUNG, 'Für die Kärntner Landesregierung', 'Der Landeshauptmann:', 'Anlage zu § 4 Abs.1', 'Merkblatt zur Entfernung von Biberdämmen').at(-1)).toBe(LAST)
+    it('leaves the Anlage behind it with the last §, up to the Erläuterungen', () => {
+      expect(texts(...VERORDNUNG, 'Für die Landesregierung:', 'Die Landeshauptmannstellvertreterin:', 'N. N.', 'Anlage 1', 'TARIF', 'Euro 9,70', 'A. Allgemeiner Teil', 'Der Tarif steigt.').at(-1)).toBe(`${LAST} Anlage 1 TARIF Euro 9,70`)
+      expect(texts(...VERORDNUNG, 'Für die Kärntner Landesregierung', 'Der Landeshauptmann:', 'Anlage zu § 4 Abs.1', 'Merkblatt zur Entfernung von Biberdämmen').at(-1)).toBe(`${LAST} Anlage zu § 4 Abs.1 Merkblatt zur Entfernung von Biberdämmen`)
+    })
+
+    it('ends no law where the law goes on: behind a form the Novelle quotes, and before a second law', () => {
+      expect(ids(...NOVELLE, '1. Die Anlage lautet:', '„Anlage', 'Ausweis', 'Der Landeshauptmann:', '(Unterschrift)“', '2. § 9 entfällt.')).toEqual(['Z1', 'Z2'])
+      expect(texts(...NOVELLE, '1. Die Anlage lautet:', '„Anlage', 'Ausweis', 'Der Landeshauptmann:', '(Unterschrift)“')).toEqual(['Z1 Die Anlage lautet: „Anlage Ausweis Der Landeshauptmann: (Unterschrift)“'])
+      expect(texts(...VERORDNUNG, 'Für die Landesregierung:', 'N. N.', 'Verordnung über das Zweite', '§ 1', '(1) Zweites.', 'Für die Landesregierung:', 'N. N.').at(-1)).toBe('§1 (1) Zweites.')
+      expect(ids(...NOVELLE, '1. § 1 entfällt.', 'Der Landeshauptmann:', '2. § 2 entfällt.')).toEqual(['Z1', 'Z2'])
     })
   })
 
@@ -836,19 +844,38 @@ describe('the whole law text of a draft, whatever its form (26.12.2026)', () => 
     // Burgenland's GHO 2019 closes the clause with a full stop, Kärnten's K-SBBG sets it above the Artikel.
     expect(ids('Auf Grund des § 88 wird verordnet:', 'Die Verordnung, LGBl. Nr. 102/2019, wird wie folgt geändert.', '1. Nach § 1 Z 27 wird folgende Ziffer 27a eingefügt:', '„27a. Text.“', '2. § 2 entfällt.')).toEqual(['Z1', 'Z2'])
     expect(ids('Der Landtag von Kärnten hat beschlossen:', 'Das K-SBBG, LGBl. Nr. 53/2007, wird wie folgt geändert:', 'Artikel I', '1. Im Inhaltsverzeichnis wird der Eintrag zu § 2 durch den Eintrag', '„Sprachliche Gleichbehandlung“ ersetzt.', '2. § 2 lautet:', '„§ 2', 'Text.“')).toEqual(['Z1', 'Z2'])
-    // Not a new law's own list, whose items name what other laws changed.
+    // Not a list under an introduction of its own, whose items name what other laws changed.
     expect(ids(LANDTAG, '§ 1', 'Verweise', '(1) Verwiesen wird auf', '1. § 5 des X-Gesetzes, der durch LGBl. Nr. 3/2020 geändert wurde,', '2. § 6 des Y-Gesetzes.')).toEqual(['§1'])
+    expect(ids('Auf Grund des § 88 wird verordnet:', 'Mit dem Inkrafttreten dieser Verordnung treten außer Kraft:', '1. § 5 der X-Verordnung, der durch LGBl. Nr. 3/2020 geändert wurde,', '2. § 6 der Y-Verordnung, der ergänzt wurde.')).toEqual([])
+    // Nor a line that does not open with its place (a comparison's column that reads on below the clause, Steiermark).
+    expect(ids(LANDTAG, 'Artikel 2', '1. Bei Neubauten nach § 80 kann die Behörde erleichterte Bedingungen, die nach Abs. 3 ergänzt werden, vorsehen.', '§ 1', '(1) Text.')).toEqual(['§1'])
+    // A package can enact one law and amend the next without its clause.
+    expect(ids(LANDTAG, 'Artikel 1', 'Gesetz über das Eine', '§ 1', '(1) Text.', 'Artikel 2', 'Änderung des X-Gesetzes', '1. § 3 entfällt.', '2. § 4 entfällt.')).toEqual(['§1', 'Z1', 'Z2'])
   })
 
   it('opens the instruction behind an unclosed quote where a number is skipped, and no item of the quoted list', () => {
     const open = [...NOVELLE, '1. § 158 Abs. 2 lautet:', '„(2) Verwiesen wird auf']
     expect(ids(...open, '3. In § 159 entfallen die Absatzbezeichnung „(1)“ und Abs. 2.', '4. § 160 entfällt.')).toEqual(['Z1', 'Z3', 'Z4'])
+    expect(ids(...open, '2. Die Anlagen 4 und 5 entfallen.')).toEqual(['Z1', 'Z2'])
+    expect(ids(...open, '2. Es wird nach § 4 ein neuer § 4a eingefügt, der lautet:', '„§ 4a Text.“')).toEqual(['Z1', 'Z2'])
     expect(ids(...open, '3. Richtlinie 91/414/EWG, zuletzt ergänzt um den Anhang II,', '4. das Zustellgesetz.“')).toEqual(['Z1'])
+    // Nor the very next number of one: „Grünland bezeichnet" says nothing done to a place.
+    expect(ids(...NOVELLE, '1. § 9 Abs. 2 lautet:', '„(2) Bauland umfasst', '1. Baugebiete nach § 3,', '2. Flächen, die im Plan nach § 4 als Grünland bezeichnet sind,', '3. sonstige Flächen.“', '2. § 10 entfällt.')).toEqual(['Z1', 'Z2'])
   })
 
   it('opens both instructions a draft counts under one number', () => {
     expect(texts(...NOVELLE, '1. § 40 entfällt.', '2. § 74 entfällt.', '2. In § 79 wird das Wort „a“ durch das Wort „b“ ersetzt.', '3. § 80 entfällt.'))
       .toEqual(['Z1 § 40 entfällt.', 'Z2 § 74 entfällt.', 'Z2#dup In § 79 wird das Wort „a“ durch das Wort „b“ ersetzt.', 'Z3 § 80 entfällt.'])
+  })
+
+  it('keeps an instruction whose place comes further on when its number is met again', () => {
+    for (const second of ['Der bisherige § 7 erhält die Bezeichnung „§ 8“.', 'Die bisherigen §§ 7 und 8 entfallen.', 'Im ersten Satz des § 5 entfällt das Wort „a“.', 'Das Wort „a“ in § 4 wird durch „b“ ersetzt.', 'Die Z 3 des § 5 entfällt.']) {
+      expect(ids(...NOVELLE, '1. § 1 entfällt.', `2. ${second}`, '2. § 9 entfällt.', '3. § 10 entfällt.')).toEqual(['Z1', 'Z2', 'Z2#dup', 'Z3'])
+    }
+  })
+
+  it('opens nothing at a lower number below real instructions: the item of a list, though it names a place and a verb', () => {
+    expect(ids(...NOVELLE, '1. § 1 entfällt.', '2. § 5 Abs. 2 lautet:', '(2) Das Dienstverhältnis endet durch Erklärung, wenn', '1. eine der Voraussetzungen nach Abs. 1 entfällt,', '3. § 6 entfällt.')).toEqual(['Z1', 'Z2', 'Z3'])
   })
 
   it('makes a list quoted without marks text again when the real instruction comes (Kärnten)', () => {
