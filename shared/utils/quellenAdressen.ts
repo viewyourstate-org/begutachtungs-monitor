@@ -27,7 +27,8 @@
  * A Land's `drafts` is the list its reader reads first (`listUrl` in
  * `server/utils/laender/sources.ts`; `tests/quellenAdressen.test.ts` holds
  * the hosts together), `landtag` a second system read for it, the
- * Landtag's, and `verordnungen` where Tirol's Verordnungsentwürfe come from.
+ * Landtag's, `verordnungen` where Tirol's Verordnungsentwürfe come from, and
+ * `vorhaben` Vorarlberg's list of the pages per Gesetzesvorhaben.
  * An address in `CLOSED_SOURCES` (`closedSources.ts`) is linked and not
  * read: Tirol's `landtag` (15.12.2026), Niederösterreich's and Wien's, and
  * Kärnten's `drafts` (24.12.2026). The checklist links it all the same, where
@@ -48,6 +49,7 @@ export interface LandAddresses {
   readonly drafts: SourceAddress
   readonly landtag?: SourceAddress
   readonly verordnungen?: SourceAddress
+  readonly vorhaben?: SourceAddress
 }
 
 /**
@@ -99,6 +101,7 @@ export const LAND_ADDRESSES = {
   },
   vbg: {
     drafts: { label: 'vorarlberg.at', href: 'https://vorarlberg.at/-/aktuelle-begutachtungsverfahren' },
+    vorhaben: { label: 'Laufende und kürzlich abgeschlossene Gesetzesvorhaben', href: 'https://vorarlberg.at/laufende-gesetzesvorhaben' },
     landtag: { label: 'Landtagsinformationssystem', href: 'https://vorarlberg.at/web/landtag/lis' },
   },
   w: {

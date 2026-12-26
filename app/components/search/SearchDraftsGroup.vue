@@ -55,7 +55,7 @@ const laender = ref<LandCode[]>([...props.sources.laender])
 const filters = useDraftFilters({ bund, laender }, { syncUrl: false })
 const list = useDraftList(filters, { bund, laender })
 const { qDebounced } = filters
-const { countLabel, countPending, countSummary, entries, gateData, gateStatus, listPending, unreadGaps, landWithoutNumberGaps, nothingReadable, retry } = list
+const { countLabel, countPending, countSummary, entries, gateData, gateStatus, listPending, unreadGaps, landWithoutNumberGaps, landUnreadEntriesGaps, nothingReadable, retry } = list
 await list.ready
 
 /* The full text, the Bund's alone (`bund`): the Bund's period the list
@@ -113,7 +113,7 @@ const listLink = computed(() => searchGroupLink(props.group, props.query))
         <GapNotes :notes="[...unreadGaps, titlesOnly && DRAFT_LIST_DE.laenderTitlesOnly]" class="text-sm text-ink-muted" />
       </template>
       <ListBoxState :state="listState" :stale="listPending && hits.length > 0" @retry="retry()">
-        <ListBoxNotice v-if="!hits.length" role="status" :title="landWithoutNumberGaps.length ? SEARCH_DE.noOtherMatch(query) : SEARCH_DE.noMatch(query)" />
+        <ListBoxNotice v-if="!hits.length" role="status" :title="landWithoutNumberGaps.length || landUnreadEntriesGaps.length ? SEARCH_DE.noOtherMatch(query) : SEARCH_DE.noMatch(query)" />
         <SearchHitList v-else :hits="hits" :query="query" :heading-level="4">
           <template #evidence="{ hit }">
             <SearchEvidence :hit="hitByKey.get(hit.key)" />

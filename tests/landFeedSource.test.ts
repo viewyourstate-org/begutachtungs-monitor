@@ -55,6 +55,28 @@ describe('a Land’s RSS feed', () => {
     expect((await landRssItems('t', 'XXVIII')).gap).toContain('„Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist endete am 25.01.2027. Die Liste')
   })
 
+  /* 26.12.2026: a page of a Gesetzesvorhaben that did not read may hold a draft the feed then lacks. */
+  it('names in its description an entry whose own page did not read, each under its lead word', async () => {
+    const entry = (title: string, state: 'unreadable' | 'unavailable') => ({ title, url: 'https://vorarlberg.at/-/x', state })
+    const withEntries = (...unreadEntries: ReturnType<typeof entry>[]) => {
+      const r = read('ok', [draft])
+      return { ...r, sources: [{ ...r.sources[0]!, land: 'vbg' as const, unreadEntries }] }
+    }
+    const gapOf = async (...entries: ReturnType<typeof entry>[]) => {
+      readLaenderInWindow.mockResolvedValueOnce(withEntries(...entries))
+      return (await landRssItems('vbg', 'XXVIII')).gap
+    }
+    expect(await gapOf(entry('Jagdgesetz', 'unreadable')))
+      .toBe('Nicht lesbar: die Seite des Gesetzesvorhabens „Jagdgesetz“ in Vorarlberg, dessen Entwurf deshalb fehlen kann.')
+    expect(await gapOf(entry('Jagdgesetz', 'unreadable'), entry('Baugesetz', 'unavailable'))).toBe(
+      'Gerade nicht abrufbar: die Seite des Gesetzesvorhabens „Baugesetz“ in Vorarlberg, dessen Entwurf deshalb fehlen kann. ' +
+      'Nicht lesbar: die Seite des Gesetzesvorhabens „Jagdgesetz“ in Vorarlberg, dessen Entwurf deshalb fehlen kann.')
+    expect(await gapOf(entry('A', 'unavailable'), entry('B', 'unavailable'), entry('C', 'unavailable')))
+      .toBe('Gerade nicht abrufbar: die Seiten der Gesetzesvorhaben „A“, „B“ und „C“ in Vorarlberg, deren Entwürfe deshalb fehlen können.')
+    expect(await gapOf(...['A', 'B', 'C', 'D'].map((t) => entry(t, 'unavailable'))))
+      .toBe('Gerade nicht abrufbar: die Seiten von 4 Gesetzesvorhaben in Vorarlberg, deren Entwürfe deshalb fehlen können.')
+  })
+
   it('is an error, never an empty feed, with nothing running to show', async () => {
     readLaenderInWindow.mockResolvedValueOnce(read('unavailable')).mockResolvedValueOnce(read('ok', []))
     await expect(landRssItems('stmk', 'XXVIII')).rejects.toMatchObject({ statusCode: 503 })

@@ -88,6 +88,12 @@ export const LAND_GAP_ROWS_DE = {
   revisedNotCompared: 'der Vergleich mit dem ersten Entwurf. Das Land hat beide Fassungen veröffentlicht, sie stehen unter den Dokumenten.',
   draft: 'Entwurf',
   revisedAlone: 'die Fassung, die in Begutachtung war. Das Land führt in seinem Archiv nur die überarbeitete Version.',
+  /** Vorarlberg's page per Gesetzesvorhaben links the Vorlage and the Beschluss and dates neither; the Landtag's information system does (`antraege/vorarlberg.ts` reads its motions). */
+  vorlageDayInLandtag: 'der Tag, an dem die Vorlage im Landtag einlangte. Den Tag nennt der Landtag in seinem Informationssystem, das der Monitor nur für Anträge liest.',
+  decisionDayInLandtag: 'der Tag des Beschlusses. Den Tag nennt der Landtag in seinem Informationssystem, das der Monitor nur für Anträge liest.',
+  documentsUnread: (n: number) => `${n === 1 ? 'ein weiteres Dokument' : `${n} weitere Dokumente`} auf der Seite des Gesetzesvorhabens. Der Monitor kennt ${n === 1 ? 'seine Bezeichnung' : 'ihre Bezeichnungen'} nicht.`,
+  furtherLawNotCompared: 'der Vergleich mit diesem Gesetz. Der Monitor vergleicht den Entwurf nur mit dem ersten.',
+  furtherLawStageUnknown: 'wie weit dieses Gesetz ist.',
   tguNotFound: 'der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht.',
   statementsNotPublished: 'die Stellungnahmen zu diesem Entwurf.',
   /**

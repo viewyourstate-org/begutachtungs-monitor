@@ -19,7 +19,7 @@ import {
 } from '../shared/utils/datenlageCell'
 import { splitGap } from '../shared/utils/gaps'
 import { LAND_CODES } from '../shared/utils/laender'
-import { COVERAGE_ROWS, LAND_LIST_GAP_DE } from '../shared/utils/laenderCoverage'
+import { COVERAGE_ROWS, landListGapsDe } from '../shared/utils/laenderCoverage'
 import { LEVEL_LABEL_DE } from '../shared/utils/levels'
 import { SITE_LEVEL_LABEL_DE } from '../shared/utils/levelPaths'
 
@@ -33,17 +33,19 @@ describe('datenlage', () => {
 
   it('says per Land what its list lacks, with the lead word of whose gap it is; a Land without a sentence lacks nothing (23.12.2026)', () => {
     expect(COVERAGE_ROWS).toEqual(['verordnungen', 'archive', 'frist', 'way', 'kundmachung', 'tgu', 'texts', 'statements'])
-    expect(LAND_CODES.filter((land) => !LAND_LIST_GAP_DE[land])).toEqual(['bgld', 'sbg'])
+    expect(LAND_CODES.filter((land) => !landListGapsDe(land).length)).toEqual(['bgld', 'sbg'])
     for (const land of LAND_CODES) {
-      const gap = LAND_LIST_GAP_DE[land]
-      if (!gap) continue
-      expect(splitGap(gap), land).not.toBeNull()
-      expect(gap, land).toMatch(/\.$/)
+      for (const gap of landListGapsDe(land)) {
+        expect(splitGap(gap), land).not.toBeNull()
+        expect(gap, land).toMatch(/\.$/)
+      }
     }
+    // One sentence per owner: Vorarlberg's list drops the older projects, and the monitor reads no Verordnungsentwürfe (26.12.2026).
+    expect(landListGapsDe('vbg').map((gap) => splitGap(gap)?.kind)).toEqual(['notPublished', 'outOfScope'])
     // Whose gap it is agrees with the states below it: „Nicht im Monitor" where the source
     // publishes the archive or the Verordnungen and the monitor does not read them, or where
     // the Landtag turns programs away (Tirol).
-    const monitors = LAND_CODES.filter((land) => splitGap(LAND_LIST_GAP_DE[land])?.kind === 'outOfScope')
+    const monitors = LAND_CODES.filter((land) => landListGapsDe(land).some((gap) => splitGap(gap)?.kind === 'outOfScope'))
     expect(monitors).toEqual(['stmk', 't', 'vbg'])
     for (const land of ['stmk', 'vbg'] as const) {
       const cells = DATENLAGE_SOURCES.find((s) => s.key === land)!.cells
@@ -129,11 +131,10 @@ describe('datenlage', () => {
 
   it('keeps the states datenlage-pruefung.md found against the sources (14.11.2026)', () => {
     const cell = (key: string, step: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells[step as keyof typeof DATENLAGE_SOURCES[number]['cells']]
-    // Vorarlberg keeps closed drafts, their way and their Stellungnahmen on a page per
-    // Gesetzesvorhaben: the monitor's gap, not the Land's. Its list drops the older ones (23.12.2026).
-    expect(datenlageCellMark(cell('vbg', 'archive'))).toBe('partialNone')
+    // The monitor reads Vorarlberg's pages per Gesetzesvorhaben since 26.12.2026. The Land's list drops the older ones.
+    expect(datenlageCellMark(cell('vbg', 'archive'))).toBe('partial')
     for (const step of ['way', 'kundmachung', 'texts', 'statements']) {
-      expect(datenlageCellMark(cell('vbg', step)), `vbg/${step}`).toBe('publishedNone')
+      expect(datenlageCellMark(cell('vbg', step)), `vbg/${step}`).toBe('published')
     }
     expect(datenlageCellMark(cell('vbg', 'verordnungen'))).toBe('partialNone')
     expect(datenlageCellMark(cell('stmk', 'archive'))).toBe('publishedPart')

@@ -50,7 +50,7 @@ import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared
 import { STATUS_AT_BUNDESRAT } from '#shared/utils/draftStations'
 import { PARLIAMENT_COMPARISON_QUESTION, UPSTREAM_AUSSCHUSS_TITLE, UPSTREAM_PLENUM_TITLE, landStationPairQuestion, lawStationPairQuestion } from '#shared/utils/lawStations'
 import type { SourceEntry } from '#shared/utils/provenance'
-import { LAND_NAME, landtagPairOf } from '#shared/utils/laender'
+import { LAND_NAME, landtagPairOf, stageDetailDe } from '#shared/utils/laender'
 import { WEGE_PATH } from '#shared/utils/levelPaths'
 import { SECOND_ROUND_CLAUSE, SECOND_ROUND_FROM } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
@@ -1995,7 +1995,7 @@ function searchedRow(
  * on the draft stands, if it has one (`LandDraftDetail.landNote`).
  */
 export function landStations(
-  d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'placedAt' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown' | 'fristGap'>,
+  d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'placedAt' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown' | 'fristGap' | 'furtherLaws'>,
   statementCount: number | null = null,
   steps: readonly LandProcedureStep[] | null = null,
   comparisons: readonly (readonly [LandTextStation, LandTextStation])[] = [],
@@ -2057,11 +2057,14 @@ export function landStations(
     const date = step?.date ?? (id === s?.station ? s.date : null)
     if (id === 'rv') {
       const span = afterFristDe(d.deadline, date, d.startedAt)
-      // Salzburg's Vorlage is known by its Beilage, not its day of arrival.
-      const beilage = /\bNr\s+\d+ der Beilagen\b/.exec(step?.label ?? '')?.[0] ?? null
+      // Salzburg's Vorlage is known by its Beilage, Vorarlberg's by its number, not by the day of arrival.
+      const beilage = /\bNr\s+\d+ der Beilagen\b|\bNr\. \d+\/\d{4}\b/.exec(step?.label ?? '')?.[0] ?? null
       return kept(date ? (span ? `${formatDateDe(date)}, ${span}` : formatDateDe(date)) : beilage)
     }
-    return kept(id === s?.station ? s.detail : null, date ? formatDateDe(date) : null)
+    // A Beschluss the Land records without its day (Vorarlberg) is still said.
+    if (id === 'parlament' && step && !date) return ['beschlossen']
+    // Beside two Landesgesetzblätter no day, which would be the first one's alone.
+    return kept(id === s?.station ? stageDetailDe(d) : null, date && !(id === 'bgbl' && d.furtherLaws?.length) ? formatDateDe(date) : null)
   }
   const after = (id: StationId): Pick<Station, 'state' | 'facts' | 'source' | 'joinEnd'> => {
     const i = order.indexOf(id)

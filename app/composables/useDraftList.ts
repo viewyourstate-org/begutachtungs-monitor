@@ -437,6 +437,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const laenderRetrying = computed(() => laenderFailed.value && laenderStatus.value === 'pending')
   const unreadGaps = note('unreadGaps')
   const landWithoutNumberGaps = note('landWithoutNumberGaps')
+  const landUnreadEntriesGaps = note('landUnreadEntriesGaps')
   const nothingReadable = note('nothingReadable')
   const nothingRead = note('nothingRead')
   const nothingReadDe = note('nothingReadDe')
@@ -582,6 +583,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     laenderRetrying,
     unreadGaps,
     landWithoutNumberGaps,
+    landUnreadEntriesGaps,
     retryLaender,
     unreadableLaender,
     landLawsRead,

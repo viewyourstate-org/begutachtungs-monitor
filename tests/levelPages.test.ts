@@ -616,11 +616,10 @@ describe('the Länder\'s open drafts without rows', () => {
 
 describe('the Länder\'s „Zuletzt Gesetz geworden"', () => {
   it('holds the Länder the monitor follows to the Landesgesetzblatt, and names the others once', () => {
-    expect(LAENDER_TO_BGBL).toEqual(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'w'])
-    // The lead word is the one each Land's own list carries: Niederösterreich takes a draft offline itself.
+    expect(LAENDER_TO_BGBL).toEqual(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'vbg', 'w'])
+    // The lead word is the one the Land's own list carries: Niederösterreich takes a draft offline itself.
     expect(LAENDER_NOT_TO_BGBL_DE).toEqual([
       `${GAP_LEAD_DE.notPublished}: die Entwürfe von Niederösterreich, sobald ihre Begutachtung endet.`,
-      `${GAP_LEAD_DE.outOfScope}: die Entwürfe von Vorarlberg, sobald ihre Begutachtung endet.`,
     ])
   })
 
@@ -646,7 +645,7 @@ describe('the Länder\'s „Zuletzt Gesetz geworden"', () => {
 
   it('keeps of the answer the rows of the Länder followed that far, three at most, newest first as they came', () => {
     const row = (land: LandCode, id: string) => ({ land, id }) as unknown as Parameters<typeof laenderEnactedPreviewOf>[0]['enacted'][number]
-    const enacted = [row('noe', 'a'), row('sbg', 'b'), row('vbg', 'c'), row('w', 'd'), row('t', 'e'), row('ktn', 'f')]
+    const enacted = [row('noe', 'a'), row('sbg', 'b'), row('noe', 'c'), row('w', 'd'), row('t', 'e'), row('ktn', 'f')]
     const kept = laenderEnactedPreviewOf({ gp: 'XXVIII', enacted, sources: [] })
     expect(kept.rows.map((r) => r.id)).toEqual(['b', 'd', 'e'])
     expect(kept.gp).toBe('XXVIII')

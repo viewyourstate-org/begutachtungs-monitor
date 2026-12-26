@@ -141,7 +141,7 @@ describe('listRequestsOf — the Länder', () => {
 
   it('keeps the Länder that apply at a station, and drops the rest', () => {
     const r = listRequestsOf(filtersOf({ station: 'bgbl' }), ALL_LAENDER)
-    expect(r.basis.applyingLaender).toEqual(['bgld', 'sbg'])
+    expect(r.basis.applyingLaender).toEqual(['bgld', 'sbg', 'vbg'])
     expect(r.basis.facetSources).toMatchObject({ landsApply: true, ohneLandsApply: true })
   })
 

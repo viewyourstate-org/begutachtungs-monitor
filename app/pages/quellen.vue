@@ -58,7 +58,9 @@
  *     to 15.12.2026 the text the Landtag passed, read for Tirol until its
  *     Landtag said it does not let programs read its Landtagsevidenz, and
  *     since 17.12.2026 again, read for Steiermark (`LAND_PLENUM_TEXT.stmk`:
- *     the Landtagsbeschluss's „Gesetzestext"), and keeps
+ *     the Landtagsbeschluss's „Gesetzestext") and since 26.12.2026 for
+ *     Vorarlberg (the „Gesetzesbeschluss" on the page of the
+ *     Gesetzesvorhaben), and keeps
  *     „Stellungnahmen verlinkt er beim Land" word for word, because
  *     `docs/decisions/legal.md` rests a rule on that sentence.
  *   - Oberösterreich has an entry of its own since 05.12.2026 (maintainer):
@@ -198,15 +200,21 @@ const WIEN_LANDTAG_READ = LAND_ANTRAEGE_READ.includes('w')
  * Steiermark's names the interface the monitor reads, for documents of
  * every kind. Vorarlberg's names the page of drafts and says nothing of the
  * documents it links; its Landtag's names the homepage and, in its words,
- * the Landtagsinformationssystem.
+ * the Landtagsinformationssystem. `vbgProjects`, read on 26.12.2026, is the
+ * Land's second: it names the list of the pages per Gesetzesvorhaben, counts
+ * the drafts, the Stellungnahmen, the Vorlagen, the Beschlüsse and the
+ * Landesgesetzblätter among what stands there, and says nothing of the
+ * licence of the documents either.
  */
 const DATA_GV = {
   stmk: 'https://www.data.gv.at/datasets/e0937f4e-bfc0-4622-8043-0cede443d772~~1',
   vbg: 'https://www.data.gv.at/datasets/9566318b-82d3-48bc-af8c-70b447f44782',
+  vbgProjects: 'https://www.data.gv.at/datasets/4b1770f3-12d7-4b1c-b2c3-24d268e2f047',
   vbgLandtag: 'https://www.data.gv.at/datasets/b28ef8f2-5749-443f-9bc8-053e4e32f68c',
 }
 const STMK = LAND_ADDRESSES.stmk.drafts
 const VBG = LAND_ADDRESSES.vbg.drafts
+const VBG_PROJECTS = LAND_ADDRESSES.vbg.vorhaben
 const VBG_LANDTAG = LAND_ADDRESSES.vbg.landtag
 const BGLD = LAND_ADDRESSES.bgld.drafts
 const BGLD_LANDTAG = LAND_ADDRESSES.bgld.landtag
@@ -454,11 +462,14 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
           <dt>Land Vorarlberg</dt>
           <dd>
             <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>
-            für die Seite der Begutachtungsentwürfe
-            (<ExternalLink :href="VBG.href" class="link-inline">{{ VBG.label }}</ExternalLink>),
-            laut
-            <ExternalLink :href="DATA_GV.vbg" class="link-inline">Eintrag auf data.gv.at</ExternalLink>.
-            Ob das auch für die verlinkten Dokumente gilt, sagt der Eintrag
+            für zwei Seiten auf vorarlberg.at, laut je einem Eintrag auf
+            data.gv.at: die
+            <ExternalLink :href="VBG.href" class="link-inline">Begutachtungsentwürfe</ExternalLink>
+            (<ExternalLink :href="DATA_GV.vbg" class="link-inline">Eintrag</ExternalLink>)
+            und die
+            <ExternalLink :href="VBG_PROJECTS.href" class="link-inline">laufenden und kürzlich abgeschlossenen Gesetzesvorhaben</ExternalLink>
+            (<ExternalLink :href="DATA_GV.vbgProjects" class="link-inline">Eintrag</ExternalLink>).
+            Ob das auch für die verlinkten Dokumente gilt, sagen die Einträge
             nicht. Zum
             <ExternalLink :href="VBG_LANDTAG.href" class="link-inline">{{ VBG_LANDTAG.label }}</ExternalLink>
             siehe

@@ -50,7 +50,6 @@ import {
   lgblNrKey,
   materialsOf,
   routeOf,
-  registerCoversFrom,
   risLawRecord,
   STATEMENT_LANDS,
   type DocSignal,
@@ -148,7 +147,7 @@ async function readLandWindow(land: LandCode, window: { from: string; to: string
   const laws = index.filter(isLawEntry).filter((e) => e.datum >= window.from && (window.to === null || e.datum <= window.to))
   const joins = register?.joins ?? null
   const drafts = register?.drafts ?? null
-  const from = drafts ? registerCoversFrom(drafts) : null
+  const from = register?.coversFrom ?? null
   const read: LandRead = { laws, joins, drafts, coversFrom: from }
   const urls = new Map<string, Promise<DocSignal>>()
   for (const e of laws) {
@@ -243,12 +242,14 @@ export async function readLandLawPage(land: LandCode, year: number, number: numb
     return null
   })
   const draftId = joined?.joins.get(key) ?? null
+  // A draft's second law keeps its page: the draft's page follows the first (`LandConsultation.furtherLaws`).
+  const second = joined?.drafts.find((d) => d.id === draftId && d.furtherLaws?.some((l) => l.stage && l.stage !== 'unknown' && l.stage.detail !== null && lgblNrKey(l.stage.detail) === key))
 
   // The Landtag document's signal, for the statement (Salzburg), within the page's budget.
   const urls = new Map<string, Promise<DocSignal>>()
   for (const url of docsNeeded(land, e, draftId !== null)) urls.set(url, landDocSignal(url))
   const signals = urls.size ? await settleWithin(urls, PAGE_SIGNAL_BUDGET_MS) : new Map<string, Read<DocSignal>>()
-  const read: LandRead = { laws: [e], joins: joined?.joins ?? null, drafts: joined?.drafts ?? null, coversFrom: joined ? registerCoversFrom(joined.drafts) : null }
+  const read: LandRead = { laws: [e], joins: joined?.joins ?? null, drafts: joined?.drafts ?? null, coversFrom: joined?.coversFrom ?? null }
   const { begutachtung } = classifyEntry(land, e, read, (url) => signals.get(url))
   const law = landLawOf(land, e, begutachtung, joined ? covers(read, e) : null)
   if (!law) return null
@@ -268,7 +269,8 @@ export async function readLandLawPage(land: LandCode, year: number, number: numb
   ]
   return {
     law,
-    draftPath: draftId ? landDraftPath(land, draftId) : null,
+    draftPath: draftId && !second ? landDraftPath(land, draftId) : null,
+    ...(second ? { secondOf: { title: second.title, path: landDraftPath(land, second.id) } } : {}),
     procedure,
     landtag,
     materials: materialsOf(land, e.meta),

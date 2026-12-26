@@ -108,7 +108,7 @@ const contact = useContact()
 const siteFeedback = isSiteFeedbackOn(useRuntimeConfig().public.siteFeedback)
 /* The Länder whose own pages name who sent a Stellungnahme, as far as they are read (`LAND_DRAFTS_CLOSED`).
    Tirol's stand at its Verordnungsentwürfe, which come from data.gv.at: the sentence names that source by itself. */
-const STATEMENT_LANDS: readonly LandCode[] = ['bgld', 'ktn', 'sbg', 'w']
+const STATEMENT_LANDS: readonly LandCode[] = ['bgld', 'ktn', 'sbg', 'vbg', 'w']
 const statementLands = listDe(STATEMENT_LANDS.filter((land) => !LAND_DRAFTS_CLOSED.includes(land)).map((land) => LAND_NAME[land]))
 /* The Landtage whose pages are read and hold names: three for the drafts'
    way through the Landtag (Salzburg's its documents), and those whose

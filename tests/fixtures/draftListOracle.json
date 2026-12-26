@@ -376,7 +376,6 @@
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -456,7 +455,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -521,8 +519,7 @@
     "afterMoving": true
    },
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -3360,7 +3357,6 @@
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -3409,7 +3405,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -3477,8 +3472,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -6083,7 +6077,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -6106,12 +6100,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -6154,14 +6158,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -6194,7 +6198,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten und Oberösterreich.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -6207,12 +6211,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Oberösterreich",
        "link": {
         "href": "/laender/oberoesterreich",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -6254,7 +6268,8 @@
    },
    "applyingLaender": [
     "ktn",
-    "ooe"
+    "ooe",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
@@ -6262,7 +6277,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -6308,7 +6322,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -6347,6 +6361,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -6405,11 +6429,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -12025,8 +12049,7 @@
     "afterMoving": true
    },
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -12310,8 +12333,7 @@
     "afterMoving": true
    },
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -12773,8 +12795,7 @@
     "afterMoving": true
    },
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -13161,8 +13182,7 @@
     "afterMoving": true
    },
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -13527,8 +13547,7 @@
     "afterMoving": true
    },
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -13865,8 +13884,7 @@
     "afterMoving": true
    },
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -14329,8 +14347,7 @@
     "afterMoving": true
    },
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -14573,8 +14590,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -14827,8 +14843,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -15111,8 +15126,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -15404,8 +15418,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -15821,8 +15834,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -16181,8 +16193,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -16466,8 +16477,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -16620,7 +16630,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -16659,6 +16669,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -16717,11 +16737,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -17264,7 +17284,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -17303,6 +17323,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -17361,11 +17391,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -18027,7 +18057,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -18066,6 +18096,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -18124,11 +18164,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -18882,7 +18922,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -18921,6 +18961,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -19025,11 +19075,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -19981,7 +20031,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -20020,6 +20070,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -20130,11 +20190,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -20944,7 +21004,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -20983,6 +21043,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -21046,11 +21116,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -21736,7 +21806,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -21775,6 +21845,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -21833,11 +21913,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {}
@@ -22205,8 +22285,7 @@
     "afterMoving": true
    },
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -22460,7 +22539,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -23265,8 +23343,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -23496,7 +23573,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -24180,7 +24256,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -24219,6 +24295,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -24277,11 +24363,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -24672,7 +24758,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten und Oberösterreich.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -24685,12 +24771,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Oberösterreich",
        "link": {
         "href": "/laender/oberoesterreich",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -24756,7 +24852,8 @@
    },
    "applyingLaender": [
     "ktn",
-    "ooe"
+    "ooe",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
@@ -24764,7 +24861,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -26542,7 +26638,7 @@
     "sbg": "Länder-Entwürfe haben kein Ministerium",
     "stmk": "Länder-Entwürfe haben kein Ministerium",
     "t": "Länder-Entwürfe haben kein Ministerium",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
+    "vbg": "Länder-Entwürfe haben kein Ministerium",
     "w": "Länder-Entwürfe haben kein Ministerium"
    }
   },
@@ -26633,8 +26729,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -26954,7 +27049,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten und Oberösterreich.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -26967,12 +27062,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Oberösterreich",
        "link": {
         "href": "/laender/oberoesterreich",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -27018,7 +27123,8 @@
    },
    "applyingLaender": [
     "ktn",
-    "ooe"
+    "ooe",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
@@ -27026,7 +27132,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -27166,7 +27271,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -27189,12 +27294,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -27241,14 +27356,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -27374,8 +27489,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -27627,7 +27741,7 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
+    "vbg": "Länder-Entwürfe haben kein Ministerium",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -28069,7 +28183,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten und Oberösterreich.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -28082,12 +28196,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Oberösterreich",
        "link": {
         "href": "/laender/oberoesterreich",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -28130,7 +28254,8 @@
    },
    "applyingLaender": [
     "ktn",
-    "ooe"
+    "ooe",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
@@ -28138,7 +28263,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -28389,7 +28513,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -28412,12 +28536,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -28520,14 +28654,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -28688,8 +28822,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -28713,7 +28846,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten und Oberösterreich.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -28726,12 +28859,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Oberösterreich",
        "link": {
         "href": "/laender/oberoesterreich",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -28778,7 +28921,8 @@
    },
    "applyingLaender": [
     "ktn",
-    "ooe"
+    "ooe",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
@@ -28786,7 +28930,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -29010,7 +29153,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -29033,12 +29176,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -29085,14 +29238,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -29191,7 +29344,7 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Länder-Entwürfe haben kein Thema des Parlaments",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
+    "vbg": "Länder-Entwürfe haben kein Thema des Parlaments",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -29258,7 +29411,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -29286,7 +29438,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten und Oberösterreich.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -29299,12 +29451,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Oberösterreich",
        "link": {
         "href": "/laender/oberoesterreich",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -29350,7 +29512,8 @@
    },
    "applyingLaender": [
     "ktn",
-    "ooe"
+    "ooe",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
@@ -29358,7 +29521,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -29554,7 +29716,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -29577,12 +29739,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -29631,14 +29803,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -29792,8 +29964,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -29826,7 +29997,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -29849,12 +30020,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -29897,14 +30078,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -30654,7 +30835,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -30677,12 +30858,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -30729,14 +30920,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -31197,7 +31388,7 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Länder-Entwürfe haben kein Thema des Parlaments",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
+    "vbg": "Länder-Entwürfe haben kein Thema des Parlaments",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -31623,7 +31814,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -31646,12 +31837,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -31700,14 +31901,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -31896,7 +32097,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -31969,7 +32169,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -31992,12 +32192,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -32118,14 +32328,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -32253,7 +32463,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten und Oberösterreich.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -32266,12 +32476,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Oberösterreich",
        "link": {
         "href": "/laender/oberoesterreich",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -32337,7 +32557,8 @@
    },
    "applyingLaender": [
     "ktn",
-    "ooe"
+    "ooe",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
@@ -32345,7 +32566,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -32403,7 +32623,7 @@
     "sbg": "Länder-Entwürfe haben kein Ministerium",
     "stmk": "Länder-Entwürfe haben kein Ministerium",
     "t": "Länder-Entwürfe haben kein Ministerium",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
+    "vbg": "Länder-Entwürfe haben kein Ministerium",
     "w": "Länder-Entwürfe haben kein Ministerium"
    }
   },
@@ -32482,7 +32702,6 @@
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -32552,7 +32771,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -32591,6 +32810,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -32698,11 +32927,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -33321,7 +33550,6 @@
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -33399,7 +33627,6 @@
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -33659,7 +33886,7 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Länder-Entwürfe haben kein Thema des Parlaments",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
+    "vbg": "Länder-Entwürfe haben kein Thema des Parlaments",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -33976,8 +34203,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -33998,7 +34224,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten und Oberösterreich.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -34011,12 +34237,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Oberösterreich",
        "link": {
         "href": "/laender/oberoesterreich",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -34082,7 +34318,8 @@
    },
    "applyingLaender": [
     "ktn",
-    "ooe"
+    "ooe",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
@@ -34090,7 +34327,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -34438,7 +34674,6 @@
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -35028,7 +35263,6 @@
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -35088,7 +35322,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol und Wien.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark, Tirol, Vorarlberg und Wien.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -35127,6 +35361,16 @@
        "text": "Tirol",
        "link": {
         "href": "/laender/tirol",
+        "regular": true
+       }
+      },
+      {
+       "text": ", "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -35181,11 +35425,11 @@
     "sbg",
     "stmk",
     "t",
+    "vbg",
     "w"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -35531,7 +35775,6 @@
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -35942,7 +36185,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -35965,12 +36208,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -36010,14 +36263,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -36075,7 +36328,7 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
+    "vbg": "Länder-Entwürfe haben kein Ministerium",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -36391,7 +36644,7 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Länder-Entwürfe haben kein Thema des Parlaments",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
+    "vbg": "Länder-Entwürfe haben kein Thema des Parlaments",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -36458,7 +36711,6 @@
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -36771,8 +37023,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -37367,8 +37618,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -37686,7 +37936,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten und Oberösterreich.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -37699,12 +37949,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Oberösterreich",
        "link": {
         "href": "/laender/oberoesterreich",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -37743,7 +38003,8 @@
    },
    "applyingLaender": [
     "ktn",
-    "ooe"
+    "ooe",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
@@ -37751,7 +38012,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -37807,7 +38067,6 @@
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "stmk": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -39118,8 +39377,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {
@@ -39155,7 +39413,7 @@
     {
      "id": "coverage",
      "kind": null,
-     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich und Steiermark.",
+     "text": "Nicht vollständig in der Liste: Kärnten, Oberösterreich, Steiermark und Vorarlberg.",
      "parts": [
       {
        "text": "Nicht vollständig in der Liste: "
@@ -39178,12 +39436,22 @@
        }
       },
       {
-       "text": " und "
+       "text": ", "
       },
       {
        "text": "Steiermark",
        "link": {
         "href": "/laender/steiermark",
+        "regular": true
+       }
+      },
+      {
+       "text": " und "
+      },
+      {
+       "text": "Vorarlberg",
+       "link": {
+        "href": "/laender/vorarlberg",
         "regular": true
        }
       },
@@ -39223,14 +39491,14 @@
    "applyingLaender": [
     "ktn",
     "ooe",
-    "stmk"
+    "stmk",
+    "vbg"
    ],
    "sourceUnavailable": {
     "bgld": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "sbg": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
     "t": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
     "w": "Nicht im Monitor: was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht"
    }
   },
@@ -39594,7 +39862,7 @@
     "sbg": "Länder-Entwürfe haben kein Ministerium",
     "stmk": "Länder-Entwürfe haben kein Ministerium",
     "t": "Länder-Entwürfe haben kein Ministerium",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
+    "vbg": "Länder-Entwürfe haben kein Ministerium",
     "w": "Länder-Entwürfe haben kein Ministerium"
    }
   },
@@ -39961,8 +40229,7 @@
     "sbg"
    ],
    "sourceUnavailable": {
-    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet",
-    "vbg": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
+    "noe": "Nicht im Monitor: diese Länder-Entwürfe, sobald ihre Begutachtung endet"
    }
   },
   "writeBack": {

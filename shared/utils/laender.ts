@@ -13,7 +13,7 @@ import { isClosedSource } from './closedSources'
 import { listDe } from './draftList/listDe'
 import { gapDe } from './gaps'
 import { landPagePath } from './pagePaths'
-import type { DraftStation, LandCode, LandDraftKind, LandLandtag, LandTextStation } from '../types'
+import type { DraftStation, LandCode, LandDraftKind, LandLandtag, LandLawOfDraft, LandStage, LandTextStation } from '../types'
 
 /**
  * How long RIS's consolidation may trail a Landesgesetzblatt's Kundmachung
@@ -282,12 +282,10 @@ export function landPublicationNote(land: LandCode, kind: LandDraftKind | undefi
  * Landtag's record ended (the Landtag does not let programs read its
  * Landtagsevidenz, `server/utils/laender/tirol.ts`) — so under
  * „Regierungsvorlage" or „Parlament" alone they have no rows to give, and
- * the chip says why. Niederösterreich's page and the page Vorarlberg's
- * reader reads show a draft only while its Begutachtung runs (30.10.2026):
- * nothing of theirs reaches a later station here. Vorarlberg keeps the draft
- * on a page per Gesetzesvorhaben, with Vorlage, Beschluss and Gesetzblatt
- * (docs/research/datenlage-pruefung.md, 14.11.2026); the monitor does not
- * read those pages yet. Shared by `/entwuerfe` and the homepage's boxes since
+ * the chip says why. Niederösterreich's page shows a draft only while its
+ * Begutachtung runs (30.10.2026): nothing of it reaches a later station here.
+ * Vorarlberg's page per Gesetzesvorhaben gives Vorlage, Beschluss and
+ * Landesgesetzblatt under the draft (`vbgVorhaben.ts`, 26.12.2026). Shared by `/entwuerfe` and the homepage's boxes since
  * 30.10.2026, so a chip cannot be open in one and dashed in the other. */
 export const LAND_FOLLOWED_STATIONS: Record<LandCode, readonly DraftStation[] | 'all'> = {
   bgld: ['begutachtung', 'bgbl'],
@@ -297,7 +295,7 @@ export const LAND_FOLLOWED_STATIONS: Record<LandCode, readonly DraftStation[] | 
   sbg: ['begutachtung', 'bgbl'],
   stmk: ['begutachtung', 'rv', 'bgbl'],
   t: ['begutachtung', 'bgbl'],
-  vbg: ['begutachtung'],
+  vbg: 'all',
   w: ['begutachtung', 'bgbl'],
 }
 
@@ -314,7 +312,8 @@ export const LAND_FOLLOWED_STATIONS: Record<LandCode, readonly DraftStation[] | 
  *    Landtag lists a „Bericht und Antrag" with most of its Vorlagen
  *    (`tirol.ts` sets `report: null`); Kärnten's has no register, and
  *    whether it publishes its committees' reports is not checked
- *    (docs/research/landtagsregister.md, „Kärnten"). Never „the Land
+ *    (docs/research/landtagsregister.md, „Kärnten"); Vorarlberg's page per
+ *    Gesetzesvorhaben names none. Never „the Land
  *    publishes none" without proof.
  *
  * Anywhere but `inReport` the page compares the Vorlage with the text the
@@ -336,6 +335,7 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
   // Eight „Bericht und Antrag“ of 2025–2026 read on 12.12.2026: a page of reasoning each, no law text.
   // Without effect since 15.12.2026, when the reading of Tirol's record ended (`LAND_PLENUM_TEXT`, `t`).
   t: 'reportWithoutText',
+  vbg: 'reportNotRead',
 }
 
 /**
@@ -367,6 +367,9 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
  *    of 16. and 17.12.2026: EZ 363 (Beschluss Nr. 39, the Vorlage's file
  *    byte for byte: 6 of 6 units unchanged) and EZ 1409 (Nr. 477: 65 of 66
  *    unchanged, one editorial, a „§" the Vorlage had left out in § 33).
+ *  - `vbg` — the „Gesetzesbeschluss" on the Land's page per Gesetzesvorhaben
+ *    (`vbgVorhaben.ts`, 26.12.2026). Read in two: 51/2026 and 34/2025, all
+ *    65 units as in the Vorlage.
  */
 export const LAND_PLENUM_TEXT: Record<LandCode, boolean> = {
   bgld: false,
@@ -376,7 +379,7 @@ export const LAND_PLENUM_TEXT: Record<LandCode, boolean> = {
   sbg: false,
   stmk: true,
   t: true,
-  vbg: false,
+  vbg: true,
   w: false,
 }
 
@@ -559,12 +562,12 @@ export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report
 
 /**
  * The Länder that name the Landesgesetzblatt under a closed draft
- * themselves (Burgenland since 26.12.2026, `bgldKundmachung.ts`;
- * Oberösterreich under its laws, never under a Verordnung). What the title
- * search finds for a draft without the line is said as that, never as a
- * Land that assigns none.
+ * themselves (Burgenland since 26.12.2026, `bgldKundmachung.ts`; Vorarlberg
+ * since the same day, where no draft is searched for; Oberösterreich under
+ * its laws, never under a Verordnung). What the title search finds for a
+ * draft without the line is said as that, never as a Land that assigns none.
  */
-export const LAND_NAMES_LGBL: readonly LandCode[] = ['bgld', 'ooe']
+export const LAND_NAMES_LGBL: readonly LandCode[] = ['bgld', 'ooe', 'vbg']
 
 /**
  * The Länder whose Landesgesetzblatt is known for a draft and not held
@@ -583,6 +586,19 @@ export function landStationsReason(land: LandCode, stations: readonly DraftStati
   return followed.includes('bgbl')
     ? gapDe('outOfScope', 'was zwischen Begutachtung und Kundmachung mit diesen Länder-Entwürfen geschieht')
     : gapDe('outOfScope', 'diese Länder-Entwürfe, sobald ihre Begutachtung endet')
+}
+
+/**
+ * A station's detail with every law of the draft (`furtherLaws`): „LGBl. Nr.
+ * 44/2025 und Nr. 73/2025"; one not kundgemacht as well is said to be
+ * there. Beside two numbers the caller leaves the day out, which would be
+ * the first one's alone.
+ */
+export function stageDetailDe(d: { stage?: LandStage | null | 'unknown'; furtherLaws?: readonly LandLawOfDraft[] }): string | null {
+  if (!d.stage || d.stage === 'unknown') return null
+  if (!d.furtherLaws?.length) return d.stage.detail
+  const others = d.furtherLaws.map(({ stage }) => (stage && stage !== 'unknown' && stage.station === 'bgbl' ? stage.detail?.replace(/^LGBl\. (?=Nr\.)/, '') : null) ?? 'ein weiteres Gesetz aus demselben Entwurf')
+  return [d.stage.detail, ...others].filter(Boolean).join(' und ')
 }
 
 /**

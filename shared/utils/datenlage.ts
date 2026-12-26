@@ -377,12 +377,11 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // programs a part since the Landtag's no of 15.12.2026.
     statements: ['partial', 'die zu Verordnungsentwürfen im Informationsregister; die zu Gesetzesentwürfen in der Landtagsevidenz, die der Landtag Programme nicht lesen lässt'],
   },
-  // datenlage-pruefung.md, read 14.11.2026 (and again the same day): the page the monitor
-  // reads loses a draft at its Frist's end, but the Land keeps a page per Gesetzesvorhaben,
-  // listed under „Laufende und kürzlich abgeschlossene Gesetzesvorhaben"
-  // (vorarlberg.at/laufende-gesetzesvorhaben), with the draft, „Externe Stellungnahmen",
-  // Regierungsvorlage, Gesetzesbeschluss and Landesgesetzblatt. How long „kürzlich"
-  // lasts the Land does not say.
+  // The Land keeps a page per Gesetzesvorhaben, listed under „Laufende und kürzlich
+  // abgeschlossene Gesetzesvorhaben" (vorarlberg.at/laufende-gesetzesvorhaben), with the draft,
+  // „Externe Stellungnahmen", Regierungsvorlage, Gesetzesbeschluss and Landesgesetzblatt. Read
+  // since 26.12.2026 (`vbgVorhaben.ts`); the counts below are that day's 35 pages, 30 with a
+  // Begutachtung (`docs/decisions/laender.md`).
   vbg: {
     // datenlage-pruefung.md, „Erhebung 04.12.2026" 3: Raumplanungsgesetz § 6 Abs. 5–6 and
     // Gesetz über Naturschutz und Landschaftsentwicklung § 46a Abs. 2 require drafts of
@@ -390,27 +389,25 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // for comment; on 04.12.2026 none stood there (16 entries, all in the page), and an entry
     // leaves at its end (five central pages, read the same morning).
     verordnungen: ['partialNone', 'das Gesetz verlangt es für Landesraumpläne und einige Verordnungen des Naturschutzes, vier Wochen auf dem Veröffentlichungsportal; am 04.12.2026 stand keiner dort'],
-    // The page „Laufende und kürzlich abgeschlossene Gesetzesvorhaben“ links about 21 closed
-    // ones (14.12.2026).
-    // Kept „kürzlich", for a span the Land does not state. On 23.12.2026 the list began with
+    // 23 closed ones, kept „kürzlich", for a span the Land does not state. The list began with
     // LGBl. Nr. 29/2025 and held every law since; LGBl. Nr. 21/2025, once in Begutachtung, was
-    // off it: one proven gap (vision.md, „What makes the fill"; vision-bestandsaufnahme.md).
-    archive: ['partialNone', `das Land führt nur kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
+    // off it (23.12.2026): one proven gap (vision.md, „What makes the fill";
+    // vision-bestandsaufnahme.md).
+    archive: ['partial', `das Land führt nur kürzlich abgeschlossene ${R.vbgProject} weiter; wie lange, sagt es nicht`],
     // 3 of 3 running entries name the end only (14.12.2026).
     frist: ['partial', R.noStart],
-    // The Campingplatzgesetz's page: Regierungsvorlage 51/2026 and the Gesetzesbeschluss
-    // (14.12.2026).
-    way: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],
-    // The same page: LGBl. Nr. 34/2026 vom 10. Juli 2026 (14.12.2026).
-    kundmachung: ['publishedNone', `das Gesetzblatt steht ${R.vbgProject}`],
+    // 26 pages with a Vorlage, 29 with a Beschluss; the Land dates neither, the Landtag's
+    // information system does.
+    way: ['published', `Vorlage und Beschluss stehen ${R.vbgProject}`],
+    // 23 of 23 closed ones, each with the number and the day RIS has.
+    kundmachung: ['published', `das Gesetzblatt steht ${R.vbgProject}`],
     // Read since 13.12.2026, by its colours and rules (`landTguColour.ts`, `READ_TGU`); a § in
     // which a third colour marks another draft's changes is withheld and named on the page.
     tgu: ['published', R.oneTextColoured],
-    // The same page: Vorlage and Beschluss as documents (14.12.2026).
-    texts: ['publishedNone', `Vorlage und Beschluss stehen ${R.vbgProject}`],
-    // „Externe Stellungnahmen“ on the project pages: the Campingplatzgesetz's and the
-    // Vergabenachprüfungsgesetz's, four organisations (14.12.2026).
-    statements: ['publishedNone', `die von Organisationen stehen ${R.vbgProject}; die von Privatpersonen nur mit Einwilligung`],
+    // Vorlage and Beschluss as PDFs; seven projects compared.
+    texts: ['published', `Vorlage und Beschluss stehen ${R.vbgProject}`],
+    // „Externe Stellungnahmen“ on 24 pages, 327 of them.
+    statements: ['published', `die von Organisationen stehen ${R.vbgProject}; die von Privatpersonen nur mit Einwilligung`],
   },
   w: {
     // One Verordnungsentwurf (WWPG) on the page of 14.12.2026.

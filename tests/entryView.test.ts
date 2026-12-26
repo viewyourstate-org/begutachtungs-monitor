@@ -178,6 +178,16 @@ describe('Zone 4 — Stand', () => {
     expect(viewOfLand({ ...land, stage: { station: 'parlament', label: 'Im Landtag beschlossen', detail: null, date: '2026-12-01', url: null } }).state.day).toBeNull()
   })
 
+  it('names both laws of one Land draft in its row, without the first one\'s day (26.12.2026)', () => {
+    const lgbl = (nr: string, date: string) => ({ station: 'bgbl' as const, label: 'Kundgemacht', detail: `LGBl. Nr. ${nr}`, date, url: null })
+    const land: LandConsultation = {
+      id: 'vbg-1', land: 'vbg', kind: 'gesetz', title: 'Sammelnovelle', startedAt: null, deadline: '2025-04-10', url: 'https://example.org', documents: [], active: false,
+      stage: lgbl('44/2025', '2025-09-04'),
+      furtherLaws: [{ title: 'Gesetz', url: 'https://example.org/2', vorlage: '108/2025', stage: lgbl('73/2025', '2025-12-04') }],
+    }
+    expect(viewOfLand(land).state).toMatchObject({ label: 'Kundgemacht', detail: 'LGBl. Nr. 44/2025 und Nr. 73/2025', day: null })
+  })
+
   /* A status reached is evidenced by its citation, not by the deadline's end
    * — two facts in one slot was the old conflation. */
   it('pins a reached station with its citation', () => {

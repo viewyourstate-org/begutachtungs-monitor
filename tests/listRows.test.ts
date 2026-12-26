@@ -233,6 +233,19 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     expect(gap.text).toContain('„Gesetz, mit dem das Tiroler Sozialbetreuungsberufegesetz geändert wird“, Frist endete am 25.01.2027. Die Liste')
   })
 
+  /* 26.12.2026: Vorarlberg's page per Gesetzesvorhaben. */
+  it('says of a Land that read which entry\'s own page did not, linked to that page', () => {
+    const url = 'https://vorarlberg.at/-/x'
+    const patch = (answers: ListRowsData) => {
+      if (answers.laender.state !== 'ok') return
+      Object.assign(answers.laender.value.sources.find((s) => s.land === 'vbg')!, { unreadEntries: [{ title: 'Jagdgesetz', url, state: 'unreadable' }] })
+    }
+    const { notes } = feedRows('laender', 'ok', {}, patch)
+    expect(notes.landUnreadEntriesGaps.map((g) => [g.id, g.kind])).toEqual([['land-vbg-unreadable-entries', 'unreadable']])
+    expect(notes.landUnreadEntriesGaps[0]!.parts).toContainEqual({ text: 'Jagdgesetz', link: { href: url, external: true } })
+    expect(notes.gaps.some((g) => g.id.includes('land-vbg-unreadable-entries'))).toBe(true)
+  })
+
   it('opens every sentence the page sets with a lead word with that word', () => {
     const all = Object.keys(frozen).flatMap((id) => {
       const { list, data, query } = caseOf(id)

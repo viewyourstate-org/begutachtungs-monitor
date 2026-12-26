@@ -430,6 +430,17 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
     })
   })()
 
+  /* The entries whose own page did not read (26.12.2026): nobody knows their
+   * day or their station, so only the Land, the kind (a page per
+   * Gesetzesvorhaben) and the search leave one out. */
+  const landUnreadEntries = (() => {
+    const applying = ohneApplied || !kindStands('land') || !viewAdmitsDraft(appliedView, 'gesetz') ? [] : applyingLaenderAt(stations)
+    return (laenderData?.sources ?? []).flatMap((s) => {
+      const entries = s.state === 'ok' && applying.includes(s.land) ? (s.unreadEntries ?? []).filter((e) => matchesQuery(e.title, q)) : []
+      return entries.length ? [{ land: s.land, entries }] : []
+    })
+  })()
+
   /**
    * The third row kind, since 18.09.2026: a Regierungsvorlage that never had a
    * Begutachtung — its own row shape, its own count term, a shared order.
@@ -951,6 +962,7 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
     landItems,
     euUnknown,
     landEntriesWithoutNumber,
+    landUnreadEntries,
     vorlagenInView,
     openVorlagenBeforeTopic,
     openVorlagen,

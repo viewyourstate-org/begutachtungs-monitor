@@ -8,16 +8,13 @@
  * „Erläuternde Bemerkungen" and the „Kunsttext", and „Ende der
  * Begutachtungsfrist: 10. November 2026".
  *
- * WHAT IS MISSING: Verordnungen — the page is the Gesetze's; whether the Land
- * publishes Verordnungsentwürfe elsewhere is not checked — and anything past
- * the Frist. A draft leaves this page when its Begutachtung ends, and the
- * monitor with it (`VBG_RETENTION`). The Land does not drop it: it keeps a
- * page per Gesetzesvorhaben („Laufende und kürzlich abgeschlossene
- * Gesetzesvorhaben") with the draft, the „Externe Stellungnahmen", the
- * Regierungsvorlage, the Gesetzesbeschluss and the Landesgesetzblatt, which
- * the monitor does not read yet (docs/research/datenlage-pruefung.md,
- * 14.11.2026). The start the Land names nowhere, and no Stellungnahmen on
- * this page (`VBG_STATEMENTS_GAP`).
+ * WHAT IS MISSING: Verordnungen, for which the page is not the place
+ * (`landListGapsDe`), the start of a Begutachtung, which the Land names
+ * nowhere, and anything past the Frist: a draft leaves this page when its
+ * Begutachtung ends. What became of it, and its Stellungnahmen, stand on
+ * the Land's page per Gesetzesvorhaben (`vbgVorhaben.ts`, 26.12.2026),
+ * which can open later than the draft does here: two running drafts of two
+ * had none on that day (`VBG_STATEMENTS_GAP`).
  *
  * The „Kunsttext" is the Land's Textgegenüberstellung: one column, the law
  * in force with the draft's changes marked in it — its own first line reads
@@ -32,6 +29,7 @@
  * document. One that fails makes Vorarlberg „nicht abrufbar".
  */
 import type { LandConsultation, LandDocument } from '#shared/types'
+import { gapDe } from '#shared/utils/gaps'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { landDate } from './draftKind'
@@ -76,9 +74,14 @@ export function parseVbgFormUrl(html: string): string | null {
 
 export const VBG_NUMBER_RE = /^\d{4,10}$/
 
-export const VBG_RETENTION = 'Die Seite der laufenden Begutachtungen, die der Monitor liest, zeigt einen Entwurf nur bis zum Ende seiner Frist; danach führt ihn das Land Vorarlberg auf der Seite des Gesetzesvorhabens weiter, die der Monitor noch nicht liest.'
+export const VBG_RETENTION = 'Das Land Vorarlberg führt nur laufende und kürzlich abgeschlossene Gesetzesvorhaben; wie lange ein abgeschlossenes stehen bleibt, sagt es nicht.'
 
-export const VBG_STATEMENTS_GAP = 'Auf seiner Seite der laufenden Begutachtungen veröffentlicht das Land keine Stellungnahmen. Es veröffentlicht sie auf der Seite des Gesetzesvorhabens, die der Monitor noch nicht liest.'
+/** A draft without a page per Gesetzesvorhaben: the Land's whole list was read, and it is not there. */
+export const VBG_STATEMENTS_GAP = gapDe('notPublished', 'Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht Stellungnahmen auf der Seite des Gesetzesvorhabens, und auf der Liste dieser Seiten steht der Entwurf noch nicht.')
+/** The same while that list, or a page of it, did not read. */
+export const VBG_STATEMENTS_UNREAD = gapDe('unavailable', 'Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht Stellungnahmen auf der Seite des Gesetzesvorhabens, und die Liste dieser Seiten ist nicht vollständig gelesen.')
+/** The page was read and lists none, but holds documents under a label the reader does not know: they could be some. */
+export const VBG_STATEMENTS_UNCLEAR = gapDe('unreadable', 'ob das Land Stellungnahmen zu diesem Entwurf veröffentlicht. Die Seite des Gesetzesvorhabens führt Dokumente, deren Bezeichnung der Monitor nicht kennt.')
 
 function text(html: string): string {
   return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()

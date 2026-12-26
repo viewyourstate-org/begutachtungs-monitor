@@ -130,10 +130,27 @@ export interface LandConsultation {
    * map of the page's decisions is built, `laender/verdicts.ts`).
    */
   lgblSearch?: 'nicht-gefunden' | 'vor-ris' | 'nicht-abrufbar' | 'widerlegt'
+  /**
+   * The other laws of the same draft (Vorarlberg, 26.12.2026): the Land put
+   * one Begutachtung out for two laws and gives the second a Vorlage, a
+   * Beschluss and a Landesgesetzblatt of its own. `stage` is the first
+   * law's; the row and the page name both. Absent where there is none.
+   */
+  furtherLaws?: LandLawOfDraft[]
   /** With `lgblSearch: 'widerlegt'`: what the search had found, „LGBl. Nr. 30/2026". */
   lgblRefuted?: string
   /** The EU fact's marker, as on `DraftSummary.eu`; absent where the map was not consulted or holds no reading of the draft. */
   eu?: EuMarker | null
+}
+
+/** A further law that came of a draft (`LandConsultation.furtherLaws`), and how far it got. */
+export interface LandLawOfDraft {
+  title: string
+  /** The Land's page of it. */
+  url: string
+  /** Its Regierungsvorlage, „108/2025". */
+  vorlage: string | null
+  stage: LandStage | null | 'unknown'
 }
 
 /** A station a Land's draft reached, in the Bund's station vocabulary. */
@@ -225,6 +242,22 @@ export interface LandSourceState {
    * is not handed on to the answer of another read.
    */
   withoutNumber?: LandEntryWithoutNumber[]
+  /**
+   * The entries of the Land's list whose own page did not read, while the
+   * others stand (Vorarlberg's Gesetzesvorhaben, 26.12.2026): neither when
+   * its Begutachtung was nor how far it came is known, so a list names each
+   * whatever its cut. Only where `state` is `ok` and closed drafts were
+   * asked for; absent where there are none, and not handed on either.
+   */
+  unreadEntries?: LandUnreadEntry[]
+}
+
+/** An entry of a Land's list whose page did not answer, or was not the page the reader knows. */
+export interface LandUnreadEntry {
+  title: string
+  /** The Land's page of it. */
+  url: string
+  state: 'unavailable' | 'unreadable'
 }
 
 /**
@@ -452,7 +485,8 @@ export interface LandDraftDetail {
   /**
    * Why the page shows no Stellungnahmen although the Land may publish some
    * — elsewhere than the monitor reads (30.10.2026: Niederösterreich's go to
-   * its Landtag's site, Vorarlberg's page carries none). Null where
+   * its Landtag's site), or later than the draft (Vorarlberg's, on the page
+   * the Land opens per Gesetzesvorhaben). Null where
    * `statements` says it all; with it, `statements` is null and the page
    * says this sentence instead of „keine veröffentlicht".
    */
@@ -485,12 +519,16 @@ export interface LandDraftDetail {
    * none.
    */
   statementBundles?: number
+  /** Documents of the draft's page under a label the reader does not know (Vorarlberg, 26.12.2026): a count only, since the label could be a person's. Absent where there are none. */
+  documentsUnread?: number
   /** Where a Stellungnahme goes, as the Land states it. */
   filing: LandFiling
   /** The Land's own summary, point by point (OÖ); null where it has none. */
   summary: string[] | null
   /** The Land's own record of what came after (OÖ); null where it keeps none. */
   procedure: LandProcedureStep[] | null
+  /** Where `procedure` is the Land's page of the draft, a document per station (Vorarlberg), and no record of the Landtag's; absent for every other Land. */
+  procedureFrom?: 'project'
   /** The Landtag's handling, read from that record (OÖ); null where it keeps none. */
   landtag: LandLandtag | null
   /**
@@ -907,6 +945,8 @@ export interface LandLawDetail {
   law: LandLaw
   /** The draft the law joins to; the page then moves to the draft's page. */
   draftPath: string | null
+  /** The draft that carried this law beside its first (`LandConsultation.furtherLaws`): the law keeps its page, which names the draft. */
+  secondOf?: { title: string; path: string }
   /** The Landtag's procedure and facts where RIS links the documents (Salzburg), else from RIS's fields. */
   procedure: LandProcedureStep[]
   landtag: LandLandtag | null

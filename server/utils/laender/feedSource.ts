@@ -16,6 +16,7 @@ import type { LandCode, LandConsultation, LandSourceState } from '#shared/types'
 import { type FeedEntry, landWithoutNumberEntry } from '../feeds'
 import { LAND_CODES, LAND_LAW_DRAFTS_CLOSED, landDraftsClosedGapDe } from '#shared/utils/laender'
 import { gapDe } from '#shared/utils/gaps'
+import { unreadEntriesFeedDe } from '#shared/utils/landUnreadEntries'
 import { withoutNumberFeedDe } from '#shared/utils/landWithoutNumber'
 import { gpWindow } from '#shared/utils/gp'
 import { firstQueryValue } from '#shared/utils/queryParams'
@@ -72,15 +73,18 @@ export async function landRssItems(land: LandCode, gp: string): Promise<{ items:
   const { readLaenderInWindow } = await import('./sources')
   const whole = await readLaenderInWindow(window, 'all', [land], true)
   if (whole.sources[0]?.state === 'outOfScope') return { items: [], gap: landDraftsClosedGapDe(land) }
-  if (whole.sources[0]?.state === 'ok') return { items: whole.items, gap: lawDraftsGap(land) ?? withoutNumberGap(land, whole.sources[0]) }
+  if (whole.sources[0]?.state === 'ok') return { items: whole.items, gap: lawDraftsGap(land) ?? entryGaps(land, whole.sources[0]) }
   const running = await readLaenderInWindow(window, 'open', [land], true)
   if (running.sources[0]?.state !== 'ok' || !running.items.length) {
     throw createError({ statusCode: 503, statusMessage: 'Gerade nicht abrufbar' })
   }
-  return { items: running.items, gap: [LAND_FEED_RUNNING_ONLY_GAP, withoutNumberGap(land, running.sources[0])].filter(Boolean).join(' ') }
+  return { items: running.items, gap: [LAND_FEED_RUNNING_ONLY_GAP, entryGaps(land, running.sources[0])].filter(Boolean).join(' ') }
 }
 
-/** The entries the Land's list names without a number (23.12.2026): no item of the feed, so its description names them. */
-function withoutNumberGap(land: LandCode, source: LandSourceState): string | null {
-  return source.withoutNumber?.length ? withoutNumberFeedDe(land, source.withoutNumber) : null
+/** The entries the Land's list names without a number (23.12.2026), and those whose page did not read (26.12.2026): no item of the feed, so its description names them. */
+function entryGaps(land: LandCode, source: LandSourceState): string | null {
+  return [
+    source.withoutNumber?.length ? withoutNumberFeedDe(land, source.withoutNumber) : null,
+    source.unreadEntries?.length ? unreadEntriesFeedDe(land, source.unreadEntries) : null,
+  ].filter(Boolean).join(' ') || null
 }

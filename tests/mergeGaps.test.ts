@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import type { LandCode } from '../shared/types'
 import { euUnavailableParts, laenderFailedTerm, type ListGap, listGapOf, type ListGapPart, unreadLaenderGaps } from '../shared/utils/draftList/notes'
 import { TOPIC_DE } from '../shared/utils/draftList/topics'
-import { LAND_LIST_GAP_DE } from '../shared/utils/laenderCoverage'
+import { LAND_CODES } from '../shared/utils/laender'
+import { landListGapsDe } from '../shared/utils/laenderCoverage'
 import { type GapInParts, mergeGapNotes, mergeGaps } from '../shared/utils/mergeGaps'
 import { leadWordsTwice, pointsBack } from './helpers/gapRules'
 
@@ -159,7 +160,7 @@ describe('the notes of a list of drafts', () => {
     const texts = [
       ...said.flatMap((s) => s.gaps.map((g) => g.text)),
       // Said beside other gaps on a Land's list and in its feed, which the frozen answers do not reach.
-      ...Object.values(LAND_LIST_GAP_DE),
+      ...LAND_CODES.flatMap(landListGapsDe),
       ...(['alle', 'bund', 'laender'] as const).map((side) => listGapOf('eu', 'unavailable', euUnavailableParts(side)).text),
       listGapOf('thema', 'unavailable', [TOPIC_DE.unavailable.before, TOPIC_DE.unavailable.strong, TOPIC_DE.unavailable.after]).text,
     ]

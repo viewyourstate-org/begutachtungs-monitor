@@ -30,10 +30,14 @@ export type CoverageRow = (typeof COVERAGE_ROWS)[number]
  * start of the Begutachtung, so a draft stands at the end of its Frist),
  * Salzburg every draft since 2004 (closed ones by their start alone).
  */
-export const LAND_LIST_GAP_DE: Readonly<Partial<Record<LandCode, string>>> = {
+const LAND_LIST_GAP_DE: Readonly<Partial<Record<LandCode, string | readonly string[]>>> = {
   noe: gapDe('notPublished', 'abgeschlossene Entwürfe. Niederösterreich zeigt einen Entwurf nur, solange seine Begutachtung läuft.'),
   stmk: gapDe('outOfScope', 'Gesetzesentwürfe der Steiermark vor Juni 2015 und Verordnungsentwürfe. Der Monitor liest diese Entwürfe noch nicht.'),
-  vbg: gapDe('outOfScope', 'abgeschlossene Gesetzesentwürfe aus Vorarlberg und Verordnungsentwürfe. Der Monitor liest bisher nur die Seite der laufenden Begutachtungen.'),
+  // Two gaps with two owners. The Land's: on 26.12.2026 its list held every law from LGBl. Nr. 29/2025 on.
+  vbg: [
+    gapDe('notPublished', 'Gesetzesentwürfe aus Vorarlberg, deren Vorhaben länger abgeschlossen ist. Das Land Vorarlberg führt nur laufende und kürzlich abgeschlossene Gesetzesvorhaben; wie lange, sagt es nicht.'),
+    gapDe('outOfScope', 'Verordnungsentwürfe aus Vorarlberg. Das Veröffentlichungsportal, auf dem Vorarlberg einige Verordnungsentwürfe vier Wochen lang zeigen muss, liest der Monitor nicht.'),
+  ],
   ktn: gapDe('notPublished', 'das Datum der Gesetzesentwürfe, deren Begutachtung in Kärnten seit 2022 zu Ende ging. Ein solcher Entwurf ohne Regierungsvorlage steht in keinem Zeitraum.'),
   // 26.12.2026: 14 of the archive's 148 Verordnungsentwürfe, 13 of 2017 and one of 2018
   // (docs/decisions/laender.md).
@@ -44,3 +48,6 @@ export const LAND_LIST_GAP_DE: Readonly<Partial<Record<LandCode, string>>> = {
 
 /** The Länder whose sentence above is about drafts no period can hold: there the live count speaks of those. */
 export const LANDS_GAP_IS_DATES: readonly LandCode[] = ['ktn', 'ooe']
+
+/** What a Land's list lacks, a sentence per owner of the gap; empty where it lacks nothing. */
+export const landListGapsDe = (land: LandCode): readonly string[] => [LAND_LIST_GAP_DE[land] ?? []].flat()

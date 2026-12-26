@@ -36,8 +36,8 @@ import { draftSource, pdfSource, plenumSource, readLgbl, type PagesReader, type 
 export type LandDraftRecord = Omit<LandDraftDetail, 'comparisons'>
 
 /** Who publishes a Land's Landtag documents, for the credit line. */
-/* Kärnten publishes its Vorlagen and the Landtag's Beschlüsse on the Land's own pages (`kaernten.ts`). */
-const LANDTAG: Record<LandCode, string> = { bgld: 'Burgenländischer Landtag', ktn: 'Land Kärnten', noe: 'NÖ Landtag', ooe: 'Oö. Landtag', sbg: 'Salzburger Landtag', stmk: 'Landtag Steiermark', t: 'Tiroler Landtag', vbg: 'Vorarlberger Landtag', w: 'Wiener Landtag' }
+/* Kärnten and Vorarlberg publish their Vorlagen and the Landtag's Beschlüsse on the Land's own pages (`kaernten.ts`, `vbgVorhaben.ts`). */
+const LANDTAG: Record<LandCode, string> = { bgld: 'Burgenländischer Landtag', ktn: 'Land Kärnten', noe: 'NÖ Landtag', ooe: 'Oö. Landtag', sbg: 'Salzburger Landtag', stmk: 'Landtag Steiermark', t: 'Tiroler Landtag', vbg: 'Land Vorarlberg', w: 'Wiener Landtag' }
 
 /**
  * „Regierungsvorlage, Beilage 980/2024" from Oberösterreich's step; Salzburg's

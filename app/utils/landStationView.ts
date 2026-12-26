@@ -41,15 +41,16 @@ export interface LandStationInput {
   enacted?: Pick<LandEnacted, 'by' | 'from'> | null
   /**
    * Where the record comes from: `ris` for a law's record built from RIS's
-   * fields, `land` for the Land's line under the draft; neither is a
-   * Landtag's record, and neither is folded under the chapter. Default: as
-   * `enacted` says, else `landtag`.
+   * fields, `land` for the Land's line under the draft, `project` for the
+   * Land's page of the draft with a document per station (Vorarlberg), which
+   * the chapters show whole; none is a Landtag's record, and none is folded
+   * under the chapter. Default: as `enacted` says, else `landtag`.
    */
   recordFrom?: LandRecordFrom
 }
 
 /** Whose facts the chapters after the Begutachtung show (`LandStationInput.recordFrom`). */
-export type LandRecordFrom = 'landtag' | 'ris' | 'land'
+export type LandRecordFrom = 'landtag' | 'ris' | 'land' | 'project'
 
 /** A Kundmachung the page can name: one with its number. */
 export type NamedKundmachung = LandStage & { detail: string }
@@ -71,7 +72,7 @@ export interface LandStationView {
    * why the vote is missing — also where the record lists no step of it.
    */
   landtagDecided: boolean
-  /** The steps folded under „Alle Schritte im Landtag": the Landtag's whole record, empty where it is RIS's fields or the Land's line. */
+  /** The steps folded under „Alle Schritte im Landtag": the Landtag's whole record, empty where it is no Landtag's (`recordFrom`). */
   record: LandProcedureStep[]
   /**
    * „Im Landesgesetzblatt": the Kundmachung with its number, or, where the

@@ -93,7 +93,7 @@ export interface LandChoiceAnswer {
   /** The running drafts per Land; a Land with none is absent. */
   open: Partial<Record<LandCode, number>>
   /** Whether each Land read, without the entries themselves. */
-  sources: Omit<LandSourceState, 'withoutNumber'>[]
+  sources: Omit<LandSourceState, 'withoutNumber' | 'unreadEntries'>[]
   /** Per Land that read, its running entries without a number; a Land with none is absent. */
   withoutNumber: { land: LandCode; n: number }[]
 }
@@ -101,7 +101,7 @@ export interface LandChoiceAnswer {
 export function landChoiceAnswerOf(r: Pick<LaenderResponse, 'items' | 'sources'>): LandChoiceAnswer {
   const open: Partial<Record<LandCode, number>> = {}
   for (const d of r.items) open[d.land] = (open[d.land] ?? 0) + 1
-  return { open, sources: r.sources.map(({ withoutNumber: _, ...s }) => s), withoutNumber: withoutNumberCounts(r.sources) }
+  return { open, sources: r.sources.map(({ withoutNumber: _, unreadEntries: _u, ...s }) => s), withoutNumber: withoutNumberCounts(r.sources) }
 }
 
 export type LandOpenStatus =

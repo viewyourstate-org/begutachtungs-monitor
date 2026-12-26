@@ -19,6 +19,7 @@ import type {
   LandDraftKind,
   LandEntryWithoutNumber,
   LandSourceState,
+  LandUnreadEntry,
   LaenderResponse,
   LandStatement,
 } from '#shared/types'
@@ -32,7 +33,8 @@ import { DERIVED_CACHE } from '../cache/base'
 import { DAY_SCALE_TTL_S, DAY_STALE_S, DERIVED_ANALYSIS_TTL_S, LIST_STALE_S, SETTLED_STALE_S, SETTLED_TTL_S, UPSTREAM_LIST_TTL_S } from '../cache/ttl'
 import { storageKeyOf } from '../cache/key'
 import { isWaitingForFresh, staleWithin } from '../cache/stale'
-import { withinBudget } from '../http/budget'
+import { keepIncompleteFor, type Gathered } from '../cache/gathered'
+import { settleWithinBudget, withinBudget } from '../http/budget'
 import {
   SALZBURG_FILING_EMAIL,
   SALZBURG_LISTS,
@@ -115,11 +117,13 @@ import {
   type StmkLandtagMatch,
   type StmkLandtagReads,
 } from './stmkLandtag'
-import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, parseVbgFormUrl, parseVbgList } from './vorarlberg'
-import { LandNotReadError, LandReadingError, LandSourceError, landSourceStateOf } from './gate'
+import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, VBG_STATEMENTS_UNCLEAR, VBG_STATEMENTS_UNREAD, parseVbgFormUrl, parseVbgList } from './vorarlberg'
+import { VBG_ORIGIN, VBG_PROJECTS, parseVbgProject, parseVbgProjects, vbgBegutachtungen, vbgCoversFrom, vbgDraftOf, vbgProcedure, type VbgProject, type VbgRead } from './vbgVorhaben'
+import { LandEntryError, LandNotReadError, LandReadingError, LandSourceError, landSourceStateOf } from './gate'
 import { coldReads } from './coldReads'
 import { draftKindOfTitle } from './draftKind'
-import { LandSession } from './session'
+import { pauseFile } from './pauseFile'
+import { LandSession, SitePacer } from './session'
 import { pdfPages } from './texts/read'
 import { fetchLgblIndex } from './lgblIndex'
 import { hasTgu } from './landTguService'
@@ -127,7 +131,7 @@ import { resolveKundmachung } from './texts/kundmachung'
 import { listVerdictOf, withListVerdicts, withVerdict } from './verdicts'
 import { comparisonsOf, type LandDraftRecord } from './texts/stations'
 import { lawDecidedAt, lgblSearchDay, matchLgbl, type LgblResult } from './lgblSearch'
-import { lgblNrKey } from './landLaws'
+import { lgblNrKey, registerCoversFrom } from './landLaws'
 
 const LAND_POLICY: UpstreamPolicy = {
   timeoutMs: 15_000,
@@ -218,6 +222,8 @@ const unavailable = (land: string) => createError({ statusCode: 503, statusMessa
 interface LandReader {
   /** The page a reader is sent to when the Land cannot be read. */
   listUrl: string
+  /** The list a reader is sent to for the drafts of `all`, where that is another page (Vorarlberg's Gesetzesvorhaben). */
+  wholeUrl?: string
   /** Every draft on the Land's current lists, running or not. */
   current: () => Promise<LandConsultation[]>
   /**
@@ -240,6 +246,17 @@ interface LandReader {
    * same cached page; a Land without it has none.
    */
   withoutNumber?: () => Promise<LandEntryWithoutNumber[]>
+  /** The entries behind `all` whose own page did not read (`LandSourceState.unreadEntries`); asked beside `all` alone, of the same cached pages. */
+  unreadEntries?: () => Promise<LandUnreadEntry[]>
+  /** The Land's own page says what became of every draft (Vorarlberg): none is searched for in the Landesgesetzblatt (`lgblAssigned`). */
+  stagesKnown?: true
+  /**
+   * From which Kundmachung on `all` holds every law's draft, where the
+   * Land's list says it better than its drafts' dates
+   * (`registerCoversFrom`): Vorarlberg's drops its oldest closed entries by
+   * hand. Null where nothing is known.
+   */
+  coversFrom?: () => Promise<string | null>
   /** One draft by the Land's number; null when unknown (404). */
   detail: (number: string) => Promise<LandDraftRecord | null>
   /**
@@ -1457,28 +1474,144 @@ const vbgFormUrl = async () => {
   }
 }
 
-const vorarlberg: LandReader = {
-  listUrl: VBG_LIST,
-  current: vbgList,
-  // One page, running drafts only (`vorarlberg.ts`).
-  all: vbgList,
-  detail: async (number) => {
-    if (!VBG_NUMBER_RE.test(number)) return null
-    const draft = (await vbgList()).find((d) => d.id === `vbg-${number}`)
-    if (!draft) throw gone(`${VBG_RETENTION} Auf der Seite der laufenden Begutachtungen steht unter dieser Nummer kein Entwurf (mehr).`)
-    return {
-      draft: withLandActiveOn([draft])[0]!,
-      statements: null,
-      statementsUrl: null,
-      statementsGap: VBG_STATEMENTS_GAP,
-      filing: { kind: 'form', url: await vbgFormUrl() },
-      summary: null,
-      procedure: null,
-      landtag: null,
-      retentionNote: VBG_RETENTION,
-      listUrl: VBG_LIST,
+/*
+ * The pages per Gesetzesvorhaben (26.12.2026, `vbgVorhaben.ts`): one list
+ * and, on that day, 35 pages, asked one after the other. The pages carry the
+ * submitters' names, so the page itself is held nowhere, only what the
+ * parser gives out (the rule of list 142, `cache/base.ts`).
+ */
+/** One request every 1.5 s, and six hours of silence after a 403. */
+const VBG_PACER = new SitePacer(1_500, 6 * 60 * 60 * 1000, 60_000, pauseFile('vbg'))
+
+const readVbgProject = async (url: string): Promise<VbgProject> =>
+  parseVbgProject((await new LandSession(VBG_ORIGIN, LAND_POLICY, VBG_PACER).text(url)).html, url)
+
+/** A project's page as its draft's page shows it. `swr: false`: it lists the Stellungnahmen, and the Land lets the monitor fetch only a document its page links now (`foundations.md`). */
+const fetchVbgProject = defineCachedFunction(readVbgProject, { name: 'land-vbg-project', base: DERIVED_CACHE, getKey: storageKeyOf, maxAge: UPSTREAM_LIST_TTL_S, swr: false })
+
+/**
+ * The same page as the lists read it, without its Stellungnahmen, held for
+ * hours. A page that did not answer or did not read is an answer too, kept
+ * for half an hour: else every read of the list would ask for it again.
+ * `swr: false`: a renewal behind the answer would book a turn per page at
+ * once, and a draft's page would wait behind all of them.
+ */
+const fetchVbgListed = defineCachedFunction(
+  async (url: string): Promise<Gathered<VbgProject | LandUnreadEntry['state']>> => {
+    try {
+      return { value: { ...await readVbgProject(url), statements: [] }, complete: true }
+    } catch (err) {
+      console.warn('[laender] vbg Gesetzesvorhaben nicht gelesen:', url, err instanceof Error ? err.message : err)
+      return { value: err instanceof LandEntryError ? 'unreadable' : 'unavailable', complete: false }
     }
   },
+  { name: 'land-vbg-listed', base: DERIVED_CACHE, getKey: storageKeyOf, maxAge: DAY_SCALE_TTL_S, swr: false, validate: keepIncompleteFor(UPSTREAM_LIST_TTL_S * 1000) },
+)
+
+interface VbgArchive { read: VbgRead[]; unread: LandUnreadEntry[] }
+
+/** The whole list with its pages, one after the other; renewed behind the answer, so a visitor waits for it after a start alone. */
+const fetchVbgArchive = defineCachedFunction(
+  async (): Promise<VbgArchive> => {
+    const read: VbgRead[] = []
+    const unread: LandUnreadEntry[] = []
+    for (const entry of parseVbgProjects(await fetchLandPage(VBG_PROJECTS))) {
+      const { value } = await fetchVbgListed(entry.url)
+      if (typeof value === 'string') unread.push({ title: entry.title, url: entry.url, state: value })
+      else read.push({ ...entry, project: value })
+    }
+    if (!read.length) throw new LandSourceError('vbg', 'keine Seite eines Gesetzesvorhabens gelesen')
+    return { read, unread }
+  },
+  { name: 'land-vbg-archive', base: DERIVED_CACHE, getKey: () => 'alle', ...staleWithin(UPSTREAM_LIST_TTL_S, DAY_STALE_S) },
+)
+
+/** How long a visitor waits for the pages. The first read after a start takes about a minute and goes on behind the answer. */
+const VBG_COLD_BUDGET_MS = 2_000
+/** A request that waits for fresh values (the prewarm, the archive job) waits that read out. */
+const VBG_WHOLE_READ_MS = 150_000
+
+/** The projects; while they are being read after a start Vorarlberg's closed drafts are „nicht abrufbar", never fewer without a word (as Steiermark's periods). */
+async function vbgArchive(): Promise<VbgArchive> {
+  const archive = await settleWithinBudget(fetchVbgArchive(), isWaitingForFresh() ? VBG_WHOLE_READ_MS : VBG_COLD_BUDGET_MS)
+  if (archive.state === 'answered') return archive.value
+  throw archive.state === 'failed' ? archive.error : new LandSourceError('vbg', 'Gesetzesvorhaben werden gerade gelesen')
+}
+
+const vbgLgblIndex = () => fetchLgblIndex('vbg').catch(() => null)
+
+/** The page of the running Begutachtungen: nothing came of a draft whose Frist runs. One the page still shows after its Frist proves nothing. */
+const vbgRunning = async () => withLandActiveOn(await vbgList()).map((d): LandConsultation => ({ ...d, stage: d.active ? null : 'unknown' }))
+
+const vorarlberg: LandReader = {
+  listUrl: VBG_LIST,
+  wholeUrl: VBG_PROJECTS,
+  stagesKnown: true,
+  current: vbgRunning,
+  open: vbgRunning,
+  /* The Land opens a draft's project page some time after its Begutachtung
+   * began: two of two running drafts had none on 26.12.2026. */
+  all: async () => {
+    const [running, archive, index] = await Promise.all([vbgRunning(), vbgArchive(), vbgLgblIndex()])
+    const projects = vbgBegutachtungen(archive.read).map((b) => vbgDraftOf(b, index))
+    const known = new Set(projects.map((d) => d.id))
+    return [...running.filter((d) => !known.has(d.id)), ...projects]
+  },
+  unreadEntries: async () => (await vbgArchive()).unread,
+  // With a page unread, a law could be called without a draft whose draft is on it.
+  coversFrom: async () => {
+    const { read, unread } = await vbgArchive()
+    return unread.length ? null : vbgCoversFrom(read)
+  },
+  detail: async (number) => {
+    if (!VBG_NUMBER_RE.test(number)) return null
+    const [running, archive] = await Promise.all([vbgRunning(), vbgArchive().catch(() => null)])
+    const found = archive && vbgBegutachtungen(archive.read).find((b) => b.number === number)
+    const live = running.find((d) => d.id === `vbg-${number}`)
+    if (!found && !live) {
+      if (!archive || archive.unread.length) throw unavailable('Vorarlberg')
+      throw gone(`${VBG_RETENTION} Unter dieser Nummer führt es keinen Entwurf (mehr).`)
+    }
+    const rest = { filing: { kind: 'form' as const, url: await vbgFormUrl() }, summary: null, retentionNote: VBG_RETENTION }
+    if (!found) {
+      return {
+        ...rest,
+        draft: withLandActiveOn([live!])[0]!,
+        statements: null,
+        statementsUrl: null,
+        statementsGap: archive && !archive.unread.length ? VBG_STATEMENTS_GAP : VBG_STATEMENTS_UNREAD,
+        procedure: null,
+        landtag: null,
+        listUrl: VBG_LIST,
+      }
+    }
+    const [project, index] = await Promise.all([fetchVbgProject(found.main.url), vbgLgblIndex()])
+    const main = { ...found.main, project }
+    const draft = vbgDraftOf({ ...found, main }, index)
+    const unclear = project.unread > 0 && !project.statements.length
+    return {
+      ...rest,
+      draft: withLandActiveOn([draft])[0]!,
+      statements: unclear ? null : project.statements,
+      statementsUrl: main.url,
+      statementsGap: unclear ? VBG_STATEMENTS_UNCLEAR : null,
+      ...(project.unread ? { documentsUnread: project.unread } : {}),
+      ...vbgProcedure(main, draft.stage ?? null, index),
+      listUrl: VBG_PROJECTS,
+    }
+  },
+}
+
+/**
+ * Whether every page of Vorarlberg's Gesetzesvorhaben still reads, for the
+ * daily check of the Länder: the list's gate in the thrown error, a refused
+ * page by its count. A page that did not answer is an outage, not a changed
+ * page, and does not count.
+ */
+export async function vbgProjectsState(): Promise<{ read: number; unreadable: number; unavailable: number }> {
+  const { read, unread } = await vbgArchive()
+  const count = (state: LandUnreadEntry['state']) => unread.filter((e) => e.state === state).length
+  return { read: read.length, unreadable: count('unreadable'), unavailable: count('unavailable') }
 }
 
 const READERS: Record<LandCode, LandReader> = {
@@ -1521,8 +1654,11 @@ const lgblAssignment = defineCachedFunction(
   { name: 'land-lgbl-assignment', base: DERIVED_CACHE, getKey: (land: LandCode) => land, ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S) },
 )
 
-/** `lgblAssignment`, null where it failed. */
-const lgblSearched = (land: LandCode) => lgblAssignment(land).catch((err: unknown) => {
+/** `lgblAssignment`; nothing is searched where the Land's own page says what became of each draft (`stagesKnown`). */
+const lgblAssigned = async (land: LandCode): Promise<Record<string, LgblResult>> => (readerOf(land).stagesKnown ? {} : lgblAssignment(land))
+
+/** `lgblAssigned`, null where it failed. */
+const lgblSearched = (land: LandCode) => lgblAssigned(land).catch((err: unknown) => {
   console.warn(`[laender] LGBl ${land} nicht abrufbar:`, err instanceof Error ? err.message : err)
   return null
 })
@@ -1592,6 +1728,7 @@ export interface LaenderRead {
 interface LandRowsRead {
   rows: LandConsultation[]
   withoutNumber: LandEntryWithoutNumber[]
+  unreadEntries: LandUnreadEntry[]
 }
 
 /**
@@ -1599,20 +1736,22 @@ interface LandRowsRead {
  * number (`LandReader.withoutNumber`), read together: both come from the
  * same cached page, and a failure of either fails the Land. An entry's
  * `active` is decided here, per request, as the rows' is by their caller.
+ * `whole`: the rows are read by `all`, whose unread entries stand beside them.
  */
-async function readLandRows(land: LandCode, rows: (reader: LandReader) => Promise<LandConsultation[]>): Promise<LandRowsRead> {
+async function readLandRows(land: LandCode, rows: (reader: LandReader) => Promise<LandConsultation[]>, whole: (reader: LandReader) => boolean = () => false): Promise<LandRowsRead> {
   const reader = readerOf(land)
-  const [read, withoutNumber] = await Promise.all([rows(reader), reader.withoutNumber?.() ?? []])
-  return { rows: read, withoutNumber: withLandEntriesActiveOn(withoutNumber) }
+  const [read, withoutNumber, unreadEntries] = await Promise.all([rows(reader), reader.withoutNumber?.() ?? [], whole(reader) ? reader.unreadEntries?.() ?? [] : []])
+  return { rows: read, withoutNumber: withLandEntriesActiveOn(withoutNumber), unreadEntries }
 }
 
 /** A Land's state after its read: the entries without a number only where it read, and only those of what was asked (`keep`). */
-function landSourceOf(land: LandCode, result: PromiseSettledResult<LandRowsRead>, keep: (entry: LandEntryWithoutNumber) => boolean): LandSourceState {
+function landSourceOf(land: LandCode, result: PromiseSettledResult<LandRowsRead>, keep: (entry: LandEntryWithoutNumber) => boolean, whole = false): LandSourceState {
   const state = landSourceStateOf(result)
   if (result.status === 'rejected' && state !== 'outOfScope') console.warn(`[laender] ${land} nicht abrufbar:`, result.reason instanceof Error ? result.reason.message : result.reason)
   const withoutNumber = result.status === 'fulfilled' ? result.value.withoutNumber.filter(keep) : []
   const reading = result.status === 'rejected' && result.reason instanceof LandReadingError
-  return { land, state, listUrl: READERS[land].listUrl, ...(reading ? { reading: true as const } : {}), ...(withoutNumber.length ? { withoutNumber } : {}) }
+  const unreadEntries = result.status === 'fulfilled' ? result.value.unreadEntries : []
+  return { land, state, listUrl: (whole && READERS[land].wholeUrl) || READERS[land].listUrl, ...(reading ? { reading: true as const } : {}), ...(withoutNumber.length ? { withoutNumber } : {}), ...(unreadEntries.length ? { unreadEntries } : {}) }
 }
 
 /**
@@ -1652,13 +1791,14 @@ export async function readLaenderInWindow(
   /** Keep a draft whose Frist still runs, whatever its date (`landDraftInWindow`). */
   keepRunning = false,
 ): Promise<Required<LaenderRead>> {
+  const whole = (reader: LandReader) => status !== 'open' || !reader.open
   const results = await Promise.allSettled(lands.map((land) => readLandRows(land, async (reader) => {
     // Read through `open`, the tab keeps the running drafts alone, and none of them can have a Landesgesetzblatt: no search, which would read `all`.
-    const rows = status === 'open' && reader.open
-      ? withLandActiveOn(await reader.open())
-      : await withLgblSearch(reader.all().then((drafts) => withLandActiveOn(drafts)), lgblSearched(land))
+    const rows = whole(reader)
+      ? await withLgblSearch(reader.all().then((drafts) => withLandActiveOn(drafts)), lgblSearched(land))
+      : withLandActiveOn(await reader.open!())
     return reader.listStages ? reader.listStages(rows) : rows
-  })))
+  }, whole)))
   /* The tab: a draft without a Frist is neither open nor closed and stands
    * under „Alle" only (`fristUnknown`). */
   const inTab = (d: Pick<LandConsultation, 'active' | 'fristUnknown'>) => status === 'all' || (!d.fristUnknown && (status === 'open') === d.active)
@@ -1669,7 +1809,7 @@ export async function readLaenderInWindow(
   const sources: LandSourceState[] = lands.map((land, i) => {
     const result = results[i]!
     if (result.status === 'fulfilled') items.push(...result.value.rows)
-    return landSourceOf(land, result, keep)
+    return landSourceOf(land, result, keep, whole(READERS[land]))
   })
   const inWindow = await withListVerdicts(
     withLandActiveOn(items).filter((d) => landDraftInWindow(d, window, keepRunning)),
@@ -1757,7 +1897,7 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
   return { ...detail, comparisons: comparisonsOf(land, detail, hasTgu(land, detail.draft.documents)) }
 }
 
-interface LandJoins { drafts: LandConsultation[]; joins: Map<string, string> }
+interface LandJoins { drafts: LandConsultation[]; joins: Map<string, string>; coversFrom: string | null }
 
 /**
  * The joins being read, one read for all who ask in the same moment
@@ -1795,16 +1935,18 @@ export async function landJoins(land: LandCode): Promise<LandJoins | null> {
 async function readLandJoins(land: LandCode): Promise<LandJoins> {
   // First, and for itself: a reader whose stages rest on the index goes on without it (Burgenland, `bgldStandsOf`), and its joins would be missing in silence.
   await fetchLgblIndex(land)
-  const [drafts, assigned] = await Promise.all([readerOf(land).all(), lgblAssignment(land)])
+  const reader = readerOf(land)
+  const [drafts, assigned] = await Promise.all([reader.all(), lgblAssigned(land)])
   const joins = new Map<string, string>()
   for (const d of drafts) {
-    const s = d.stage
-    const key = s && s !== 'unknown' && s.station === 'bgbl' && s.detail ? lgblNrKey(s.detail) : null
-    if (key) joins.set(key, d.id)
+    for (const s of [d.stage, ...(d.furtherLaws ?? []).map((l) => l.stage)]) {
+      const key = s && s !== 'unknown' && s.station === 'bgbl' && s.detail ? lgblNrKey(s.detail) : null
+      if (key) joins.set(key, d.id)
+    }
   }
   for (const [id, r] of Object.entries(assigned)) {
     const key = r.state === 'gefunden' && r.stage.detail ? lgblNrKey(r.stage.detail) : null
     if (key && !joins.has(key)) joins.set(key, id)
   }
-  return { drafts, joins }
+  return { drafts, joins, coversFrom: reader.coversFrom ? await reader.coversFrom() : registerCoversFrom(drafts) }
 }

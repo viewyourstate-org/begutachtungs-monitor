@@ -4,7 +4,7 @@ paths:
   - "server/api/laender/**"
   - "app/components/land/**"
   - "app/utils/{landLaw,landReasons,landUnchecked,landWithheld}.ts"
-  - "shared/utils/{laender,laenderCoverage,landRecent,pageNumbers}.ts"
+  - "shared/utils/{laender,laenderCoverage,landRecent,landUnreadEntries,pageNumbers}.ts"
   - "scripts/harness/land*.ts"
 ---
 
@@ -112,6 +112,65 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Rejected: closing Tirol as a whole, which would have taken away 15
   Verordnungsentwürfe that stand under CC BY 4.0; and `outOfScope` beside
   rows in the period's lists, a state every caller reads as „no rows".
+- **Vorarlberg is read from its page per Gesetzesvorhaben**
+  (26.12.2026, `vbgVorhaben.ts`, `sources.ts`). The Land keeps one page
+  per law, from the Entwurf over the „Externe Stellungnahmen", the
+  Vorlage and the Gesetzesbeschluss to the Landesgesetzblatt, and lists
+  them under „Laufende und kürzlich abgeschlossene Gesetzesvorhaben".
+  Until then only the page of the running Begutachtungen was read, and a
+  draft was gone with its Frist. That page stays the source of a draft
+  whose project page is not there yet (two of two running ones on that
+  day); a draft on both is the project's.
+  - **Read by the links' labels, not by the headings.** Over 35 pages a
+    heading was misspelt twice and missing once, a label never. A link is
+    a document only under one of the Land's own labels. Any other is
+    counted (`documentsUnread`), and neither its label nor its address
+    goes anywhere, for it could be a person's; the page says that there is
+    one, and „no Stellungnahmen" or „nothing yet" is not claimed beside it.
+  - **A page that does not read is that entry's gap alone**
+    (`LandSourceState.unreadEntries`): the others stand, and the list, the
+    feed and the search name it, „Nicht lesbar" for a page the gate refuses,
+    „Gerade nicht abrufbar" for one that did not answer.
+  - **How far a draft came** is the Land's own line. Its Landesgesetzblatt
+    is held against RIS where RIS has the number (the same Vorlage, or the
+    same matter); one that is neither says nothing. The day of the Beschluss
+    comes from RIS's fields, so before the Kundmachung there is none. The day
+    the Vorlage arrived and the vote stand only in the Landtag's register,
+    which the monitor reads for motions alone: „Nicht im Monitor", since they
+    are published.
+  - **One Begutachtung with two laws** (30112569: LGBl. Nr. 44 and 73/2025,
+    each with a page of its own under the one draft's folder) is one draft
+    page. It follows the first law; row and rail name both numbers, a
+    section of its own says what became of the second
+    (`LandConsultation.furtherLaws`), and the second law's page leads to
+    the draft (`secondOf`). The comparisons are the first law's, and the
+    section says so.
+  - **A project from a Selbstständiger Antrag** (5 of 35) had no
+    Begutachtung and brings no row.
+  - **Which laws the list covers**: from the oldest Landesgesetzblatt among
+    the closed projects on (`vbgCoversFrom`), on that day LGBl. Nr. 29/2025
+    of 10.06.2025; all 23 laws since stood in it, each under the number and
+    day RIS has. The Land does not say how long it keeps a closed project,
+    so older drafts are „Nicht veröffentlicht". With a page unread the list
+    covers nothing.
+  - **The pace**: one request at a time, 1.5 s apart (`robots.txt` asks for
+    one second), six hours of silence after a 403. 36 requests for the list
+    and its pages, each page held six hours, the list half an hour and
+    renewed behind the answer. The first read after a start takes about a
+    minute; until it is in, Vorarlberg is „Gerade nicht abrufbar" but for
+    its running drafts, never a shorter list. What is held carries no
+    Stellungnahme; a draft's page reads its project page anew, at most half
+    an hour old, and with it the addresses of its documents
+    (`foundations.md`, the Land's condition).
+  - **Compared** are Entwurf → Vorlage, Vorlage → Gesetzesbeschluss and
+    Entwurf → Landesgesetzblatt. Seven projects were compared through the
+    page's own modules and every change read by eye; no provision
+    is called new or gone that the other text has. The Beschluss against the
+    Landesgesetzblatt, which the page does not offer, differed in 2 of 65
+    provisions, both editorial.
+  Rejected: a file on disk for the list, since a cold read takes a minute;
+  the Land's Stellungnahmen by the folder they lie in, since the Land files
+  some in the draft's folder and some in another.
 - **A Land's running list is empty only where the page shows no trace of
   an entry** (09.12.2026). Tirol's reader had the rule since 23.11.2026;
   Niederösterreich, Vorarlberg and Burgenland now share it: a list link

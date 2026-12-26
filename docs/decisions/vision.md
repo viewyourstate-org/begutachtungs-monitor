@@ -1037,8 +1037,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   against the states (`measuring.md`). It covers the drafts of Bund and
   Länder; the tables of the EU and the Anliegen went with the page.
 - **What a reader needs of it stands where the gap is met.** The list of one
-  Land says itself what it lacks and whose gap it is (`LAND_LIST_GAP_DE`,
-  `oneLandGapDe`), with its lead word; a list of several Länder names the
+  Land says itself what it lacks and whose gap it is (`landListGapsDe`,
+  `oneLandGapsDe`), with its lead word; a list of several Länder names the
   ones it does not hold in full, each linked to its own list
   (`listCoverageParts`). Until 23.12.2026 both linked the Land's row on
   `/datenlage`, a page away from the gap. A draft's page keeps its own gap

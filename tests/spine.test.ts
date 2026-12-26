@@ -781,6 +781,29 @@ describe('landStations — a Land\'s draft', () => {
     expect(landStatusDe(land({ stage: tabled }))).toBe('Regierungsvorlage beschlossen')
   })
 
+  it('draws Vorarlberg\'s way without the days its pages do not give: the Vorlage by its number, the Beschluss as such (26.12.2026)', () => {
+    const steps = [
+      { date: null, label: 'Regierungsvorlage, Nr. 143/2026', url: 'https://vorarlberg.at/rv', station: 'rv' as const },
+      { date: null, label: 'Gesetzesbeschluss, Nr. 143/2026', url: 'https://vorarlberg.at/gb', station: 'parlament' as const },
+    ]
+    const list = landStations(land({ land: 'vbg', stage: stage({ station: 'parlament', label: 'Im Landtag beschlossen' }) }), null, steps)
+    expect(list[2]).toMatchObject({ state: 'done', facts: ['Nr. 143/2026'] })
+    expect(list[3]).toMatchObject({ facts: ['beschlossen'] })
+  })
+
+  it('names both laws of one draft, without a day that would be the first one\'s alone', () => {
+    const lgbl = (nr: string, date: string) => stage({ station: 'bgbl', label: 'Kundgemacht', detail: `LGBl. Nr. ${nr}`, date })
+    const steps = [{ date: '2025-07-03', label: 'Gesetzesbeschluss, Nr. 93/2025', url: 'https://vorarlberg.at/gb', station: 'parlament' as const }]
+    const furtherLaws = [{ title: 'Gesetz', url: 'https://vorarlberg.at/2', vorlage: '108/2025', stage: lgbl('73/2025', '2025-12-04') }]
+    const list = landStations(land({ land: 'vbg', stage: lgbl('44/2025', '2025-09-04'), furtherLaws }), null, steps)
+    expect(list[4]!.facts).toEqual(['LGBl. Nr. 44/2025 und Nr. 73/2025'])
+    // The Landtag's day is the first law's own row.
+    expect(list[3]!.facts).toEqual(['03.07.2025'])
+    // A second law still on its way is said as well.
+    const open = landStations(land({ land: 'vbg', stage: lgbl('44/2025', '2025-09-04'), furtherLaws: [{ ...furtherLaws[0]!, stage: null }] }), null, steps)
+    expect(open[4]!.facts).toEqual(['LGBl. Nr. 44/2025 und ein weiteres Gesetz aus demselben Entwurf'])
+  })
+
   it('says why the join found no Beschluss: a search that did not answer, or several, is no miss (Steiermark, 17.12.2026)', () => {
     const vorlage = stage({ station: 'rv', label: 'Regierungsvorlage', detail: 'EZ 1409/1', date: '2026-05-21', joined: true })
     const at = (chainGap: Parameters<typeof landStations>[5]) => landStations(land({ land: 'stmk', stage: vorlage }), null, null, [], 0, chainGap)[3]!.facts

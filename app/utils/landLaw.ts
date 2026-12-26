@@ -28,7 +28,7 @@ import type { TermKey } from './terms'
 const SHORT_REGISTER: Partial<Record<LandCode, string>> = {
   noe: 'Niederösterreich veröffentlicht Entwürfe nur während der Frist',
   t: 'Tirol führt Gesetzesentwürfe nur einige Wochen auf seiner Liste',
-  vbg: 'Vorarlberg veröffentlicht nur laufende Entwürfe',
+  vbg: 'Vorarlberg führt nur laufende und kürzlich abgeschlossene Gesetzesvorhaben',
   w: 'Wien veröffentlicht Entwürfe höchstens ein Jahr lang',
 }
 

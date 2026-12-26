@@ -67,7 +67,7 @@ import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel,
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
 import { motionRouteNoteDe } from '#shared/utils/motionPath'
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
-import { LAND_NAME, landLawName, landPublisherDe, landShortTitle } from '#shared/utils/laender'
+import { LAND_NAME, landLawName, landPublisherDe, landShortTitle, stageDetailDe } from '#shared/utils/laender'
 import { LAND_ANTRAG_DE, landAntragRowKey, landAntragStateDe } from '#shared/utils/landAntraege'
 import { moversNoteDe } from '#shared/utils/clubs'
 import { euLeadOf } from './euRecht'
@@ -846,7 +846,7 @@ export function viewOfLand(c: LandConsultation): EntryView {
         ? { label: 'Frist unbekannt', detail: c.startedAt ? `${c.fristUnknown === 'outOfScope' ? 'in Begutachtung gegangen' : 'veröffentlicht'} am ${formatDateDe(c.startedAt)}` : null, tone: 'neutral', actionable: false }
         : c.stage && c.stage !== 'unknown'
           // The Land's own words for the step; at the gazette its day after the citation.
-          ? { label: c.stage.label, detail: c.stage.detail, day: c.stage.station === 'bgbl' ? issueDayDe(c.stage.date) : null, tone: 'inactive', actionable: false }
+          ? { label: c.stage.label, detail: stageDetailDe(c), day: c.stage.station === 'bgbl' && !c.furtherLaws?.length ? issueDayDe(c.stage.date) : null, tone: 'inactive', actionable: false }
           // The record or the Landesgesetzblatt could not be read just now: not „nothing came after".
           : c.stage === 'unknown' || c.lgblSearch === 'nicht-abrufbar'
             ? { label: 'Begutachtung abgeschlossen', detail: gapLabelDe('weiterer Weg', 'unavailable'), tone: 'inactive', actionable: false }

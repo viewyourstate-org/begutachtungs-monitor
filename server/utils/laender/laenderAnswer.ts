@@ -69,7 +69,7 @@ export async function laenderAnswer(query: Record<string, unknown>): Promise<Lae
   // by an empty list and the period's own answer, not by an error. The
   // sources say whether each Land reads, not the running list's entries.
   const [{ items, sources, undated }, markers] = await Promise.all([
-    window ? readLaenderInWindow(window, status) : { items: [], sources: (await readLaender()).sources.map(({ withoutNumber: _, ...s }) => s), undated: {} },
+    window ? readLaenderInWindow(window, status) : { items: [], sources: (await readLaender()).sources.map(({ withoutNumber: _, unreadEntries: _u, ...s }) => s), undated: {} },
     // The EU map, as on `/api/drafts` — but never a
     // filter here: the page filters the Länder rows itself, as it does the
     // stations, so one cached answer serves every choice.

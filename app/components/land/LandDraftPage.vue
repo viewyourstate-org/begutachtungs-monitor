@@ -191,7 +191,12 @@ const comparisonAnchors = computed(() => ({
    once: the rail links into exactly those (`landStationAnchors`), as on
    the Ministerialentwurf's page; a station without a section stays plain
    text. */
-const stationView = computed(() => landStationView({ procedure: data.value?.procedure ?? null, stage: draft.value?.stage, enacted: data.value?.enacted }))
+const stationView = computed(() => landStationView({
+  procedure: data.value?.procedure ?? null,
+  stage: draft.value?.stage,
+  enacted: data.value?.enacted,
+  recordFrom: data.value?.procedureFrom,
+}))
 /* What RIS says of a law whose Land names its Landesgesetzblatt under the draft: how it came to the Landtag. */
 const enactedLaw = computed(() => (data.value?.enacted?.by === 'landtag' ? { route: data.value.enacted.route } : undefined))
 const stationAnchors = computed<Partial<Record<StationId, string>>>(() => ({
@@ -419,6 +424,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
             </FactList>
             <DocumentList :documents="documents" :source="LAND_HOST[land]" :cite-as="citeAs" author="des Landes" />
           </template>
+          <GapNote v-if="detail.documentsUnread" kind="unreadable" :text="LAND_GAP_ROWS_DE.documentsUnread(detail.documentsUnread)" class="mt-3 text-sm text-ink-secondary" />
           <p class="mt-3 text-sm text-ink-secondary">
             Quelle: Land {{ landName }} · Nummer
             <span class="font-mono text-xs text-ink">{{ number }}</span>.
@@ -530,6 +536,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         :cite-as="citeAs"
         :frist="{ startedAt: detail.draft.startedAt, deadline: detail.draft.deadline }"
         :enacted="detail.enacted"
+        :further-laws="detail.draft.furtherLaws"
         :law="enactedLaw"
       />
     </template>

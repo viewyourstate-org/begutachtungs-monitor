@@ -75,7 +75,7 @@ import {
 } from '../app/utils/draftFilters'
 import type { BegutSearchEntry, LandCode, LandLaw, RisConsultationKind } from '../shared/types'
 import { ANTRAG_PATHS } from '../shared/utils/antragPathTable'
-import { coverageParts, listCoverageParts, oneLandGapDe } from '../shared/utils/draftList/coverage'
+import { coverageParts, listCoverageParts, oneLandGapsDe } from '../shared/utils/draftList/coverage'
 import { antragPathFor, carriesDraft } from '../shared/utils/motionPath'
 
 const empty: DraftFilterValues = {
@@ -1245,18 +1245,23 @@ describe('the list\'s Land notes (14.11.2026)', () => {
       .toBe('Nicht vollständig in der Liste: Tirol, Kärnten (27 Entwürfe ohne Datum stehen in keinem Zeitraum) und Niederösterreich.')
   })
   it('says what the list of one Land lacks instead of naming the Land (23.12.2026)', () => {
-    expect(oneLandGapDe(['w'])).toMatch(/^Nicht veröffentlicht: ältere Entwürfe\. Wien nimmt/)
+    expect(oneLandGapsDe(['w'])).toEqual([expect.stringMatching(/^Nicht veröffentlicht: ältere Entwürfe\. Wien nimmt/)])
+    // A sentence per owner of the gap (26.12.2026).
+    expect(oneLandGapsDe(['vbg'])).toEqual([
+      expect.stringMatching(/^Nicht veröffentlicht: Gesetzesentwürfe aus Vorarlberg, deren Vorhaben länger abgeschlossen ist\./),
+      expect.stringMatching(/^Nicht im Monitor: Verordnungsentwürfe aus Vorarlberg\./),
+    ])
     // Not read since 24.12. and 26.12.2026: each list says that, in a sentence of its own.
-    expect(oneLandGapDe(['ktn'], { ktn: 27 })).toBeNull()
-    expect(oneLandGapDe(['t'])).toBeNull()
+    expect(oneLandGapsDe(['ktn'], { ktn: 27 })).toEqual([])
+    expect(oneLandGapsDe(['t'])).toEqual([])
     // Drafts without a date, with their live count where the list has it; beside another gap the count says of what.
-    expect(oneLandGapDe(['ooe'], { ooe: 14 })).toBe('Nicht veröffentlicht: Beginn und Frist einiger Verordnungsentwürfe aus Oberösterreich aus den Jahren 2017 und 2018. Ein solcher Entwurf steht in keinem Zeitraum. Derzeit sind es 14.')
-    expect(oneLandGapDe(['ooe'], {})).toMatch(/ steht in keinem Zeitraum\.$/)
-    expect(oneLandGapDe(['w'], { w: 1 })).toMatch(/nach einem Jahr\. 1 Entwurf ohne Datum steht in keinem Zeitraum\.$/)
+    expect(oneLandGapsDe(['ooe'], { ooe: 14 })).toEqual(['Nicht veröffentlicht: Beginn und Frist einiger Verordnungsentwürfe aus Oberösterreich aus den Jahren 2017 und 2018. Ein solcher Entwurf steht in keinem Zeitraum. Derzeit sind es 14.'])
+    expect(oneLandGapsDe(['ooe'], {})[0]).toMatch(/ steht in keinem Zeitraum\.$/)
+    expect(oneLandGapsDe(['w'], { w: 1 })[0]).toMatch(/nach einem Jahr\. 1 Entwurf ohne Datum steht in keinem Zeitraum\.$/)
     // Nothing missing, or more than one Land: the line that names the Länder says it.
-    expect(oneLandGapDe(['sbg'])).toBeNull()
-    expect(oneLandGapDe(['w', 'noe'])).toBeNull()
-    expect(oneLandGapDe([])).toBeNull()
+    expect(oneLandGapsDe(['sbg'])).toEqual([])
+    expect(oneLandGapsDe(['w', 'noe'])).toEqual([])
+    expect(oneLandGapsDe([])).toEqual([])
   })
   it('judges each homepage list by what it shows (14.11.2026)', () => {
     // Running Begutachtungen: only the Verordnungsentwürfe can be missing —
@@ -1265,7 +1270,7 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     expect(landsIncompleteFor([...LAND_CODES], 'laufend')).toEqual(['stmk', 'vbg'])
     // Kundgemacht: Verordnungen read, the draft held, the Kundmachung found (Oberösterreich's since its archive is read, 26.12.2026).
     // Kärnten and Tirol, whose drafts or Gesetzesentwürfe are not read, have their own sentences (24. and 26.12.2026).
-    expect(landsIncompleteFor(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'w'], 'kundgemacht')).toEqual(['stmk', 'w'])
+    expect(landsIncompleteFor(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'vbg', 'w'], 'kundgemacht')).toEqual(['stmk', 'vbg', 'w'])
     const text = (parts: ReturnType<typeof landCoverageNote>) => parts!.map((p) => p.text).join('')
     expect(text(landCoverageNote(['noe', 'stmk', 't'], 'laufend'))).toBe('Nicht vollständig in dieser Liste: Steiermark.')
     expect(landCoverageNote(['noe', 'w'], 'laufend')).toBeNull()

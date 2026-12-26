@@ -70,7 +70,9 @@ onUnmounted(() => clearTimeout(timer))
 const landName = computed(() => LAND_NAME[props.land])
 const law = computed(() => data.value?.law ?? null)
 const heading = computed(() => (law.value ? landLawName(law.value) : 'Landesgesetz'))
-const lawTerm = computed(() => (law.value ? landLawTerm(law.value) : null))
+const secondOf = computed(() => data.value?.secondOf ?? null)
+/* None for a draft's second law: it has its draft. */
+const lawTerm = computed(() => (law.value && !secondOf.value ? landLawTerm(law.value) : null))
 const citeAs = computed(() => (law.value ? `${law.value.nr} (${landName.value})` : ''))
 /* The law's address in the comparison API (`LandLawDiffSection`): its page's own. */
 const lawNumber = computed(() => `lgbl/${props.year}/${props.nr}`)
@@ -152,13 +154,15 @@ useSeoMeta({
         :stations="stations"
         :anchors="anchors"
         :comparison-anchors="comparisonAnchors"
-        :link="allRoutesLink(wegHref('landesgesetz-ohne-entwurf'))"
+        :link="allRoutesLink(wegHref(secondOf ? 'landesgesetz' : 'landesgesetz-ohne-entwurf'))"
       >
         <!-- The word the list files the law under, opening in place
              (`landLawTerm`); none for a law before the register's reach. -->
-        <template v-if="lawTerm" #footer>
+        <template v-if="lawTerm || secondOf" #footer>
           <div class="mt-3 flex flex-wrap items-center text-sm text-ink-secondary">
-            <TermNote :term="lawTerm" />
+            <TermNote v-if="lawTerm" :term="lawTerm" />
+            <!-- A draft's second law (`secondOf`): the draft's page follows the first, so this page stays and leads there. -->
+            <p v-if="secondOf">Aus dem Entwurf <NuxtLink :to="secondOf.path" class="link-inline">„{{ secondOf.title }}“</NuxtLink>, aus dem noch ein Gesetz hervorging.</p>
           </div>
         </template>
       </ProcedureCard>

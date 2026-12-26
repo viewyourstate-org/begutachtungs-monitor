@@ -194,8 +194,8 @@ describe('the Vorlage against the text the Landtag passed (textSources, comparis
     expect(comparisonsOf('sbg', record('sbg', 'https://www.salzburg.gv.at/x/beschluss.pdf'), false)).toContainEqual(['rv', 'lgbl'])
   })
 
-  it('reads Steiermark and Tirol today', () => {
-    expect(Object.entries(LAND_PLENUM_TEXT).filter(([, read]) => read).map(([land]) => land)).toEqual(['stmk', 't'])
+  it('reads Steiermark, Tirol and Vorarlberg today', () => {
+    expect(Object.entries(LAND_PLENUM_TEXT).filter(([, read]) => read).map(([land]) => land)).toEqual(['stmk', 't', 'vbg'])
   })
 })
 
@@ -254,7 +254,8 @@ describe('the Plenarfassung on the page', () => {
     for (const land of ['ooe', 'sbg'] as const) {
       expect(landTextSourcesDe(land)).toBe(`${head} Regierungsvorlage und Ausschussbericht aus den Dokumenten (PDF), ${tail}`)
     }
-    for (const land of ['bgld', 'ktn', 'noe', 'vbg', 'w'] as const) {
+    expect(landTextSourcesDe('vbg')).toBe(`${head} Regierungsvorlage und den Text, den der Landtag beschlossen hat, aus den Dokumenten (PDF), ${tail}`)
+    for (const land of ['bgld', 'ktn', 'noe', 'w'] as const) {
       expect(landTextSourcesDe(land)).toBe(`${head} Regierungsvorlage aus den Dokumenten (PDF), ${tail}`)
     }
   })

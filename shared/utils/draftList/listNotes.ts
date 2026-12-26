@@ -18,7 +18,7 @@ import { meRow } from '../draftOrder'
 import { antragRouteCitation } from '../motionPath'
 import { TOPIC_NONE } from '../topics'
 import { afterMovingGapNotes } from './afterMoving'
-import { listCoverageParts, oneLandGapDe } from './coverage'
+import { listCoverageParts, oneLandGapsDe } from './coverage'
 import { antraegeAtStations, draftRowsOf, type ListRowKind, treatyRowsOf, viewAdmitsMinisterialentwurf, withoutDraftRowsOf } from './facets'
 import { landAntragOhneGapDe, landLawFacetsOf } from './landAntraege'
 import { antragMoversGapDe, moverAdmitsAntrag } from './movers'
@@ -63,6 +63,7 @@ import { ANTRAG_KINDS, UNZUGEORDNET_VIEW, viewAdmitsLandLaw } from './view'
 import { gapLabelDe, RETRY_INLINE_DE } from '../gaps'
 import { LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, unansweredLandState } from '../laender'
 import { landAntraegeGapNotesDe, type LandAntraegeState } from '../landAntraege'
+import { landUnreadEntryGaps } from '../landUnreadEntries'
 import { withoutNumberListParts } from '../landWithoutNumber'
 
 const valueOf = <T>(a: ListAnswer<T>): T | null => (a.state === 'ok' ? a.value : null)
@@ -211,6 +212,8 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
    * too: `/suche` words its „no match" by them. */
   const landWithoutNumberGaps: ListGap[] = list.landEntriesWithoutNumber
     .map((s) => listGapOf(`land-${s.land}-ohne-nummer`, 'outOfScope', withoutNumberListParts(s)))
+  /* The entries of a Land's list whose own page did not read. */
+  const landUnreadEntriesGaps: ListGap[] = list.landUnreadEntries.flatMap((s) => landUnreadEntryGaps(s.land, s.entries))
   const landLawsGaps: ListGap[] = unreadableLandLaws.length
     ? [listGapOf('landLaws', 'unavailable', [landLawsUnreadableDe(unreadableLandLaws.map((s) => s.land))])]
     : []
@@ -228,6 +231,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
       : []),
     ...landGaps,
     ...landWithoutNumberGaps,
+    ...landUnreadEntriesGaps,
   ]
 
   /* What the span and the station tabs cannot hold. */
@@ -316,8 +320,8 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ? TOPIC_SCOPE_DE
     : null
 
-  const coverageOfOne = oneLandGapDe(applyingLaender, laenderData?.undated)
-  const coverage = coverageOfOne ? null : listCoverageParts(applyingLaender, laenderData?.undated)
+  const coverageOfOne = oneLandGapsDe(applyingLaender, laenderData?.undated)
+  const coverage = coverageOfOne.length ? null : listCoverageParts(applyingLaender, laenderData?.undated)
   const beyondReachNote = registerReachNote(landLawsBeyondReach)
   const draftsClosedNote = draftsClosedNoteDe(landLawsDraftsClosed)
   const ohneSilentNote = ohneSilentNoteDe(ohneSilentLaender)
@@ -336,7 +340,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ...texts('treaty', treatyNotes),
     ...(withoutDraftGap ? [listGapOfText('withoutDraft', withoutDraftGap)] : []),
     /* What the list of one Land lacks; of several, the Länder it does not hold in full, each linked to its own list. */
-    ...(coverageOfOne ? [listGapOfText('coverage', coverageOfOne)] : []),
+    ...texts('coverage', coverageOfOne),
     ...(coverage
       ? [listGapOf('coverage', null, coverage.map((p): ListGapPart => (p.href ? { text: p.text, link: { href: p.href, regular: true } } : { text: p.text })))]
       : []),
@@ -365,8 +369,9 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     unreadableLaender,
     laenderFailed,
     landWithoutNumberGaps,
+    landUnreadEntriesGaps,
     /* What was not read, for `/suche`, which shows of the list's sentences these alone. */
-    unreadGaps: mergeListGaps([...fristGaps, ...lawsGaps, ...landLawsGaps, ...landGaps, ...landWithoutNumberGaps]),
+    unreadGaps: mergeListGaps([...fristGaps, ...lawsGaps, ...landLawsGaps, ...landGaps, ...landWithoutNumberGaps, ...landUnreadEntriesGaps]),
     nothingReadable,
     nothingRead,
     nothingReadDe,

@@ -80,8 +80,12 @@ export const USER_AGENT = 'gesetzgebungsmonitor/0.1 (vormals begutachtungs-monit
  * offline on that revision, the watchdog's probes timed out exactly so.
  * Without a queue the deadline never bites: every attempt then gets its full
  * timeout.
+ *
+ * `vorarlberg.at` one at a time (26.12.2026): its `robots.txt` asks for a
+ * second between requests, and since the pages per Gesetzesvorhaben are
+ * read the maps go through some thirty drafts' documents instead of three.
  */
-export const HOST_CONCURRENCY: Readonly<Record<string, number>> = { 'www.parlament.gv.at': 16 }
+export const HOST_CONCURRENCY: Readonly<Record<string, number>> = { 'www.parlament.gv.at': 16, 'vorarlberg.at': 1 }
 export const DEFAULT_HOST_CONCURRENCY = 24
 
 /**

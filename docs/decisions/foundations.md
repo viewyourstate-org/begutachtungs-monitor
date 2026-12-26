@@ -374,8 +374,11 @@ holds, and the other areas: `docs/decisions.md`.
   so a new version is a new URL, and the stored pages of the old one are
   not read for it; the readings drawn from a draft are keyed by its
   documents too (`landDraftCacheKey`), so none links an old version's URL
-  after the list has changed. A reader of the page per Gesetzesvorhaben,
-  once built, takes its URLs from that page the same way. The condition
+  after the list has changed. The reader of the page per Gesetzesvorhaben
+  (since 26.12.2026) keeps the condition more closely: a draft's page takes
+  its documents' URLs from the project's page, at most half an hour old and
+  never served older (`fetchVbgProject`), and nothing fetches a document by
+  a URL of the held list. The condition
   binds the scripts as well: `corpus:eu-laender` fetches a Vorarlberg
   document only when the list it fetched in the same run links it, never
   from a stored answer of an earlier run (maintainer, 11.12.2026). Whether

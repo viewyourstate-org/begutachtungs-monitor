@@ -340,9 +340,10 @@ filters and spans, the homepage and the site search. What an entry holds, and th
   **Hidden for now** (maintainer, 24.12.2026; `HOME_VISION_SHOWN`): the page
   is public and in the list of `/daten`, and is shown to people by its
   address first. Its entry under „Was sich geändert hat" comes with the door.
-- **A list says itself what it lacks** (23.12.2026; `LAND_LIST_GAP_DE`,
-  `oneLandGapDe`, `listCoverageParts`). The list of one Land carries the
-  sentence with its lead word at the box's head; a list of several names the
+- **A list says itself what it lacks** (23.12.2026; `landListGapsDe`,
+  `oneLandGapsDe`, `listCoverageParts`). The list of one Land carries the
+  sentence with its lead word at the box's head, two where the gap has two
+  owners (Vorarlberg, 26.12.2026); a list of several names the
   Länder it does not hold in full, each a link to its own list. Until then
   both linked the Land's row on `/datenlage` (`vision.md`, „What a reader
   needs of it stands where the gap is met").
