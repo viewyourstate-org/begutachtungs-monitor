@@ -57,6 +57,11 @@ describe('newestPerLand', () => {
     const b = draft({ id: 'b', stage: kundgemacht({ detail: 'LGBl. Nr. 10/2026' }) })
     expect(newestPerLand([a, b]).map((d) => d.id)).toEqual(['b', 'a'])
   })
+
+  it('places a draft with two laws at the newer one\'s day', () => {
+    const two = draft({ id: 'two', stage: kundgemacht({ date: '2026-03-01' }), furtherLaws: [{ title: 'Zweites Gesetz', url: 'https://example.org/2', vorlage: null, stage: kundgemacht({ date: '2026-12-01', detail: 'LGBl. Nr. 73/2026' }) }] })
+    expect(newestPerLand([draft({ id: 'one', stage: kundgemacht({ date: '2026-07-01' }) }), two]).map((d) => d.id)).toEqual(['two', 'one'])
+  })
 })
 
 describe('mergeNewestFirst', () => {

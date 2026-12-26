@@ -10,7 +10,7 @@
 import type { LandCode, LandConsultation, LandStage } from '../types'
 import { HOME_LIST_LENGTH } from './draftOrder'
 
-const stageOf = (d: LandConsultation): LandStage | null =>
+const stageOf = (d: Pick<LandConsultation, 'stage'>): LandStage | null =>
   d.stage && d.stage !== 'unknown' ? d.stage : null
 
 /**
@@ -35,9 +35,9 @@ export function isEnactedLandLaw(d: LandConsultation): boolean {
   return s.via !== 'suche' || s.certainBy !== undefined || s.unique === true
 }
 
-/** The date the station was reached — the Kundmachung's or the Beschluss's. */
+/** The date the station was reached — the Kundmachung's or the Beschluss's; of a draft with several laws (`furtherLaws`) the newest one's. */
 export function landStationDate(d: LandConsultation): string | null {
-  return stageOf(d)?.date ?? null
+  return [d, ...(d.furtherLaws ?? [])].flatMap((l) => stageOf(l)?.date ?? []).sort().at(-1) ?? null
 }
 
 /** „LGBl. Nr. 45/2026" → 2026045, for ties within one Landesgesetzblatt. */
