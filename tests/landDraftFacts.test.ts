@@ -4,8 +4,9 @@
  * and which draft gets it.
  */
 import { describe, expect, it } from 'vitest'
+import type { LandLawOfDraft } from '../shared/types'
 import { LAND_NAMES_LGBL } from '../shared/utils/laender'
-import { landFristElsewhere, landFristElsewhereRows, landDocumentGapRows, landFristGapRows, landLgblFoundDe, landNoteRows, landTguDocument, landVorlageGap } from '../app/utils/landDraftFacts'
+import { landDocumentGapRows, landFristElsewhere, landFristElsewhereRows, landFristGapRows, landFurtherLaws, landLgblFoundDe, landNoteRows, landSecondLawDe, landStageGapOf, landTguDocument, landVorlageGap } from '../app/utils/landDraftFacts'
 
 describe('landFristElsewhere — Steiermark’s Frist on the Landtag’s page', () => {
   const draft = (over: Record<string, unknown>) => ({ deadline: null, startedAt: '2026-11-20', ...over }) as Parameters<typeof landFristElsewhere>[0]
@@ -96,7 +97,7 @@ describe('landNoteRows, landDocumentGapRows — what the Land adds, and what the
     expect(landNoteRows({})).toEqual([])
   })
 
-  const listed = (...titles: string[]) => ({ draft: { documents: titles.map((title) => ({ title })) } })
+  const listed = (...titles: string[]) => ({ draft: { url: 'https://example.org/entwurf', documents: titles.map((title) => ({ title })) } })
 
   it('names each replaced document by its title; the Erläuterungen only where their section says nothing, because others are left', () => {
     const gone = { kind: 'notPublished', text: 'unter der Adresse, die das Land dafür nennt, steht heute ein Dokument zu einem anderen Entwurf.' }
@@ -110,6 +111,15 @@ describe('landNoteRows, landDocumentGapRows — what the Land adds, and what the
     expect(landNoteRows({ revision: 'alone' })).toEqual([])
     expect(landDocumentGapRows({ ...listed('Entwurf (überarbeitete Version)'), revision: 'alone' })).toEqual([{ key: 'erste-fassung', title: 'Entwurf', gap: { kind: 'notPublished', text: 'die Fassung, die in Begutachtung war. Das Land führt in seinem Archiv nur die überarbeitete Version.' } }])
     expect(landDocumentGapRows({ ...listed('Entwurf', 'Entwurf (überarbeitete Version)'), revision: 'beside' })).toEqual([])
+  })
+
+  it('counts the documents of the Land’s page the reader does not know, with the way to the page (Vorarlberg)', () => {
+    const words = (documentsUnread: number) => {
+      const [{ title, gap } = { title: '', gap: null }] = landDocumentGapRows({ ...listed('Begutachtungsentwurf'), documentsUnread })
+      return [title, gap?.kind, `${gap?.text}${gap?.link?.label}${gap?.link?.after}`, gap?.link?.href]
+    }
+    expect(words(1)).toEqual(['Weitere Dokumente', 'unreadable', 'ein weiteres Dokument auf der Seite des Gesetzesvorhabens. Der Monitor kennt seine Bezeichnung nicht.', 'https://example.org/entwurf'])
+    expect(words(2)[2]).toBe('2 weitere Dokumente auf der Seite des Gesetzesvorhabens. Der Monitor kennt ihre Bezeichnungen nicht.')
   })
 })
 
@@ -139,5 +149,43 @@ describe('landVorlageGap — why the row „Die Vorlage" has no link', () => {
     // A link RIS does not give proves no absence: no lead word.
     expect(landVorlageGap({ url: null, withheld: null, fromRis: true })).toEqual({ text: 'Die Regierungsvorlage ist im RIS nicht verlinkt.' })
     expect(landVorlageGap({ url: null, withheld: null, fromRis: false })?.kind).toBe('unreadable')
+  })
+})
+
+describe('one draft, several laws (Vorarlberg, 26.12.2026)', () => {
+  const law = (over: Partial<LandLawOfDraft>): LandLawOfDraft => ({ title: 'Gesetz über den Datenschutz', url: 'https://vorarlberg.at/-/gesetz', vorlage: '108/2025', stage: null, ...over })
+  const lgbl = { station: 'bgbl' as const, label: 'Kundgemacht', detail: 'LGBl. Nr. 73/2025', date: '2025-12-04', url: 'https://vorarlberg.at/documents/1/1/lgbl.pdf' }
+  const one = (over: Partial<LandLawOfDraft>) => landFurtherLaws('vbg', [law(over)])[0]!
+
+  it('leads to the monitor’s page of the law, and to the Land’s file where RIS does not hold the number', () => {
+    expect(one({ stage: { ...lgbl, from: 'ris' } })).toMatchObject({ id: 'weiteres-gesetz-1', stand: 'Kundgemacht', gap: null, lgbl: { nr: 'LGBl. Nr. 73/2025', date: '2025-12-04', path: '/laender/vorarlberg/gesetze/2025/73', file: null } })
+    expect(one({ stage: { ...lgbl, from: 'land' } }).lgbl).toMatchObject({ path: null, file: lgbl.url })
+  })
+
+  it('says where a law without one stands, and whose gap it is where nobody can say', () => {
+    expect(one({})).toMatchObject({ stand: 'Bisher keine Regierungsvorlage', lgbl: null, gap: null })
+    const beschlossen = { station: 'parlament' as const, label: 'Im Landtag beschlossen', detail: null, date: null }
+    expect(one({ stage: beschlossen })).toMatchObject({ stand: 'Im Landtag beschlossen', gap: null })
+    expect(one({ stage: beschlossen, lgblSearch: 'nicht-abrufbar' })).toMatchObject({ stand: 'Im Landtag beschlossen', gap: { kind: 'unavailable', text: 'ob das Gesetz kundgemacht ist.' } })
+    expect(one({ stage: 'unknown' })).toMatchObject({ stand: null, gap: { kind: 'unavailable', text: 'wie weit dieses Gesetz ist.' } })
+    expect(one({ stage: 'unknown', stageGap: 'noLaw' }).gap).toEqual({ kind: 'notPublished', text: 'wie weit dieses Gesetz ist. Das Land führt das Vorhaben als abgeschlossen und nennt kein Landesgesetzblatt.' })
+  })
+
+  it('names the other laws on the second one’s page, by number where they have one', () => {
+    expect(landSecondLawDe({ laws: 2, others: ['LGBl. Nr. 44/2025'] })).toEqual({ before: 'Aus dem Entwurf ', after: ' gingen zwei Gesetze hervor, dieses und LGBl. Nr. 44/2025.' })
+    expect(landSecondLawDe({ laws: 2, others: [] }).after).toBe(' gingen zwei Gesetze hervor, dieses ist eines davon.')
+  })
+
+  it('does not blame the Land for the Frist of the first law’s page, which it no longer shows', () => {
+    const row = landFristGapRows({ deadline: null, startedAt: null, fristGap: 'firstLaw', placedAt: '2025-12-04' })
+    expect(row).toEqual([{ key: 'frist', title: 'Begutachtungsfrist', gap: { kind: 'notPublished', text: 'sie stand auf der Seite des ersten Gesetzes aus diesem Entwurf, die das Land nicht mehr führt. In der Liste steht der Entwurf beim Tag seiner Kundmachung.' } }])
+  })
+})
+
+describe('what became of a draft where nobody can say', () => {
+  it('is the Land’s gap where it names no law or has no page yet, the reader’s where the page does not read', () => {
+    expect(landStageGapOf('noLaw')).toMatchObject({ kind: 'notPublished', text: expect.stringMatching(/^was aus dem Entwurf wurde\. Das Land führt das Vorhaben als abgeschlossen/) })
+    expect(landStageGapOf('noPage')).toMatchObject({ kind: 'notPublished', text: expect.stringMatching(/noch nicht\.$/) })
+    expect(landStageGapOf('unreadable').kind).toBe('unreadable')
   })
 })

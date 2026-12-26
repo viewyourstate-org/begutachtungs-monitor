@@ -188,6 +188,22 @@ describe('Zone 4 — Stand', () => {
     expect(viewOfLand(land).state).toMatchObject({ label: 'Kundgemacht', detail: 'LGBl. Nr. 44/2025 und Nr. 73/2025', day: null })
   })
 
+  it.each<[string, Partial<LandConsultation>, string]>([
+    ['nothing came of the first yet', { stage: null }, 'Frist endete am 10.04.2025; ein weiteres Gesetz: LGBl. Nr. 73/2025'],
+    ['the first is in the Landtag', { stage: { station: 'rv', label: 'Im Landtag', detail: 'Nr. 93/2025', date: null } }, 'Nr. 93/2025; ein weiteres Gesetz: LGBl. Nr. 73/2025'],
+    ['the first is beschlossen', { stage: { station: 'parlament', label: 'Im Landtag beschlossen', detail: null, date: null } }, 'ein weiteres Gesetz: LGBl. Nr. 73/2025'],
+    ['nobody can say, a source failed', { stage: 'unknown' }, 'weiterer Weg: gerade nicht abrufbar; ein weiteres Gesetz: LGBl. Nr. 73/2025'],
+    ['nobody can say, the Land names no law', { stage: 'unknown', stageGap: 'noLaw' }, 'weiterer Weg: nicht veröffentlicht; ein weiteres Gesetz: LGBl. Nr. 73/2025'],
+    ['nobody can say, the page does not read', { stage: 'unknown', stageGap: 'unreadable', furtherLaws: undefined }, 'weiterer Weg: nicht lesbar'],
+  ])('names a second law of a draft at any stage of the first: %s', (_, over, detail) => {
+    const land: LandConsultation = {
+      id: 'vbg-1', land: 'vbg', kind: 'gesetz', title: 'Sammelnovelle', startedAt: null, deadline: '2025-04-10', url: 'https://example.org', documents: [], active: false,
+      furtherLaws: [{ title: 'Gesetz', url: 'https://example.org/2', vorlage: '108/2025', stage: { station: 'bgbl', label: 'Kundgemacht', detail: 'LGBl. Nr. 73/2025', date: '2025-12-04' } }],
+      ...over,
+    }
+    expect(viewOfLand(land).state).toMatchObject({ detail })
+  })
+
   /* A status reached is evidenced by its citation, not by the deadline's end
    * — two facts in one slot was the old conflation. */
   it('pins a reached station with its citation', () => {

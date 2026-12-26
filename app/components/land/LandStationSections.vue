@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import type { LandChainGap, LandCode, LandDraftKind, LandEnacted, LandLandtag, LandLawLinkedDoc, LandLawOfDraft, LandLawRoute, LandTextStation } from '#shared/types'
+import type { LandChainGap, LandCode, LandConsultation, LandDraftKind, LandEnacted, LandLandtag, LandLawLinkedDoc, LandLawOfDraft, LandLawRoute, LandTextStation } from '#shared/types'
 import type { Fact } from '~/components/ui/FactList.vue'
 import { SECTION_ID } from '~/utils/detailPage'
 import type { LandStationView } from '~/utils/landStationView'
 import { citeLineDe } from '#shared/utils/citations'
 import { formatDateDe } from '#shared/utils/format'
-import { LAND_LGBL_NOT_COMPARED, LAND_NAMES_LGBL, landLawPath, landtagPairOf, landVoteGapDe, lgblByBeschlussDe } from '#shared/utils/laender'
+import { LAND_LGBL_NOT_COMPARED, LAND_NAMES_LGBL, landtagPairOf, landVoteGapDe, lgblByBeschlussDe } from '#shared/utils/laender'
 import { risSource } from '#shared/utils/provenance'
+import { LAND_ADDRESSES, type LandAddresses } from '#shared/utils/quellenAdressen'
 import { afterFristDe, landFirstTextToLgbl, landRouteNumberDe } from '~/utils/spine'
-import { LAND_GAP_ROWS_DE, landEnactedRow, landLgblFoundDe, landVorlageGap } from '~/utils/landDraftFacts'
+import { LAND_GAP_ROWS_DE, landEnactedRow, landFurtherLaws, landLgblFoundDe, landStageGapOf, landVorlageGap, type LandGap } from '~/utils/landDraftFacts'
 
 /**
  * The stations after a Land's Begutachtung, one section each, as the
@@ -68,6 +69,8 @@ const props = defineProps<{
   enacted?: LandEnacted | null
   /** The other laws of the same draft (`LandConsultation.furtherLaws`). */
   furtherLaws?: readonly LandLawOfDraft[]
+  /** Whether RIS answered for the draft's Landesgesetzblatt (`LandConsultation.lgblSearch`). */
+  lgblSearch?: LandConsultation['lgblSearch']
   /** What RIS says of the law: on a law's page, and on a draft's whose Land names its Landesgesetzblatt (`enacted`). */
   law?: {
     route: LandLawRoute | null
@@ -148,10 +151,23 @@ const STAND_ROW: Fact[] = [{ key: 'stand', title: 'Stand' }]
 const rvGap = computed(() => (!props.view.rv && props.chainGap?.station === 'rv' ? props.chainGap : null))
 const landtagGap = computed(() => (!props.view.landtag && props.chainGap?.station === 'parlament' ? props.chainGap : null))
 const enactedRow = computed(() => landEnactedRow(props.enacted))
-const lgblFacts = computed<Fact[]>(() => [...(enactedRow.value ? [enactedRow.value] : []), { key: 'kundmachung', title: 'Kundgemacht' }])
+const lgblFacts = computed<Fact[]>(() => [
+  ...(enactedRow.value ? [enactedRow.value] : []),
+  { key: 'kundmachung', title: 'Kundgemacht' },
+  ...(furtherLgbls.value.length ? [{ key: 'weiteres', title: LAND_GAP_ROWS_DE.furtherLaw }] : []),
+])
 const kundmachung = computed(() => props.view.lgbl?.kundmachung ?? null)
-/* Vorarlberg's own file, where RIS was not read or does not hold the number yet (`vbgStage`). */
-const lgblAtLand = computed(() => ofProject.value && !!kundmachung.value?.url && new URL(kundmachung.value.url).hostname !== 'www.ris.bka.gv.at')
+/* Vorarlberg's own file, where RIS was not read or does not hold the number yet (`LandStage.from`). */
+const lgblAtLand = computed(() => kundmachung.value?.from === 'land')
+/* RIS did not answer: what only it could say is „gerade nicht abrufbar", never the Land's gap. */
+const risUnread = computed(() => props.lgblSearch === 'nicht-abrufbar')
+/* Where the days stand that the Land's page of the draft does not give (`docs/decisions/laender.md`, Vorarlberg). */
+const landtagRecord = computed(() => {
+  const { landtag }: LandAddresses = LAND_ADDRESSES[props.land]
+  return landtag ?? null
+})
+/* The day of a Beschluss the page knows without it: RIS gives it for a law kundgemacht, the Landtag for any. */
+const decisionDayUnread = computed(() => risUnread.value && !!kundmachung.value)
 /* What the section takes from the Land's line beside RIS's Landesgesetzblatt: which one it is, and for a Verordnung who enacted it. */
 const lgblLandCreditDe = computed(() => {
   if (lgblNotInRis.value) return landCreditDe.value
@@ -159,17 +175,16 @@ const lgblLandCreditDe = computed(() => {
   return props.enacted ? `${enactedRow.value ? 'Erlassung und Zuordnung' : 'Zuordnung'}: Land ${props.landName}` : null
 })
 /* Why nothing on a draft's page is held against its Kundmachung, where that is not a matter of how certain it is. */
-const lgblNotCompared = computed(() => {
-  if (lgblNotInRis.value) return LAND_GAP_ROWS_DE.lgblTextNotInRis
-  return !isLaw.value && LAND_LGBL_NOT_COMPARED.includes(props.land) ? LAND_GAP_ROWS_DE.lgblNotCompared : null
+const lgblNotCompared = computed((): LandGap | null => {
+  if (lgblAtLand.value && risUnread.value) return { kind: 'unavailable', text: LAND_GAP_ROWS_DE.lgblTextUnread }
+  if (lgblNotInRis.value || lgblAtLand.value) return { kind: 'outOfScope', text: LAND_GAP_ROWS_DE.lgblTextNotInRis }
+  return !isLaw.value && LAND_LGBL_NOT_COMPARED.includes(props.land) ? { kind: 'outOfScope', text: LAND_GAP_ROWS_DE.lgblNotCompared } : null
 })
 const FURTHER_LAW_ROWS: Fact[] = [{ key: 'gesetz', title: 'Gesetz' }, { key: 'stand', title: 'Stand' }, { key: 'vergleich', title: 'Vergleich mit dem Entwurf' }]
-/* The further law's Landesgesetzblatt: its number, its day and its own page here. */
-function furtherLgbl(l: LandLawOfDraft): { nr: string; date: string | null; path: string } | null {
-  if (!l.stage || l.stage === 'unknown' || l.stage.station !== 'bgbl' || !l.stage.detail) return null
-  const n = /(\d+)\/(\d{4})$/.exec(l.stage.detail)
-  return n ? { nr: l.stage.detail, date: l.stage.date, path: landLawPath(props.land, { year: Number(n[2]), number: Number(n[1]) }) } : null
-}
+const further = computed(() => landFurtherLaws(props.land, props.furtherLaws))
+const furtherLgbls = computed(() => further.value.filter((l) => l.lgbl))
+/* Why nobody can say what became of the draft (`LandConsultation.stageGap`). */
+const stageGap = computed(() => (props.view.lgbl?.gap ? landStageGapOf(props.view.lgbl.gap) : null))
 const UNNAMED_LGBL_ROW: Fact[] = [{ key: 'kundgemacht', title: 'Kundgemacht' }]
 
 /* The frame of „Im Landtag", in „Im Parlament"'s order: where it stands,
@@ -196,6 +211,7 @@ const landtagFacts = computed<Fact[]>(() => {
     ...(l?.committeeVote ? [{ key: 'abstimmung-ausschuss', title: 'Abstimmung im Ausschuss', text: l.committeeVote }] : []),
     ...(l?.motions.length ? [{ key: 'antraege', title: l.motions.length > 1 ? 'Anträge' : 'Antrag' }] : []),
     // With its vote, or with the reason for its absence: never an empty row.
+    ...(ofProject.value && decided.value && !date ? [{ key: 'tag', title: LAND_GAP_ROWS_DE.decisionDay }] : []),
     ...(decided.value ? [{ key: 'abstimmung', title: 'Abstimmung', text: l?.decision?.vote ?? undefined }] : []),
     ...(props.law?.materials || props.law?.materialsText ? [{ key: 'materialien', title: 'Unterlagen des Landtags' }] : []),
   ]
@@ -236,8 +252,10 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
     <!-- The frame and the sentence that says what it lacks are one block. -->
     <div v-if="rvStep">
       <FactList :facts="rvFacts">
-        <template v-if="ofProject && !rvStep.date" #value-eingelangt>
-          <GapNote kind="outOfScope" :text="LAND_GAP_ROWS_DE.vorlageDayInLandtag" />
+        <!-- The Land's page dates no Vorlage; where the day stands is a row of
+             the frame (ui.md, „What exists elsewhere is a row of the facts frame"). -->
+        <template v-if="ofProject && !rvStep.date && landtagRecord" #value-eingelangt>
+          im <ExternalLink :href="landtagRecord.href" class="link-inline">{{ landtagRecord.label }}</ExternalLink>
         </template>
         <template #value-vorlage>
           <ExternalLink v-if="rvStep.url" :href="rvStep.url" class="link-inline">
@@ -272,7 +290,7 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
     </FactList>
     <!-- What changed after the Begutachtung: the draft against the
          Vorlage, the comparison the Bund's drafts lead with. -->
-    <LandLawDiffSection v-if="offers('entwurf', 'rv')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="rv" :kind="kind" :against="landtagPair" />
+    <LandLawDiffSection v-if="offers('entwurf', 'rv')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="rv" :kind="kind" :against="landtagPair" :further-laws="further" />
   </DetailSection>
 
   <!-- Where the monitor's join found no Vorlage, or not one (Steiermark,
@@ -294,9 +312,12 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
   <DetailSection v-if="view.landtag" :id="SECTION_ID.landtag" heading="Im Landtag">
     <div v-if="landtagFacts.length">
       <FactList :facts="landtagFacts">
-        <template v-if="(isLaw || (ofProject && decided)) && !landtag?.decision?.date" #after-stand>
-          <GapNote v-if="ofProject" kind="outOfScope" :text="LAND_GAP_ROWS_DE.decisionDayInLandtag" class="mt-1 text-ink-secondary" />
-          <GapNote v-else kind="notPublished" text="Den Tag des Beschlusses nennt das RIS für dieses Gesetz nicht." class="mt-1 text-ink-secondary" />
+        <template v-if="isLaw && !landtag?.decision?.date" #after-stand>
+          <GapNote kind="notPublished" text="Den Tag des Beschlusses nennt das RIS für dieses Gesetz nicht." class="mt-1 text-ink-secondary" />
+        </template>
+        <template v-if="ofProject" #value-tag>
+          <GapNote v-if="decisionDayUnread" kind="unavailable" :text="LAND_GAP_ROWS_DE.decisionDayUnread" />
+          <template v-else-if="landtagRecord">im <ExternalLink :href="landtagRecord.href" class="link-inline">{{ landtagRecord.label }}</ExternalLink></template>
         </template>
         <template v-if="law" #value-weg>
           <p v-if="law.route">
@@ -399,7 +420,12 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
     <!-- The rail marks the Kundmachung reached and the record gives its
          day without its number (06.12.2026): the row says so (12.12.2026), rather
          than the row standing without one. -->
-    <div v-if="!kundmachung">
+    <FactList v-if="stageGap" :facts="STAND_ROW">
+      <template #value-stand>
+        <GapNote :kind="stageGap.kind" :text="stageGap.text" />
+      </template>
+    </FactList>
+    <div v-else-if="!kundmachung">
       <FactList :facts="UNNAMED_LGBL_ROW">
         <template #value-kundgemacht>
           <p v-if="unnamedLgblDate">am {{ formatDateDe(unnamedLgblDate) }}</p>
@@ -426,6 +452,10 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
             />
           </p>
           <GapNote v-if="lgblNotInRis" kind="outOfScope" :text="LAND_GAP_ROWS_DE.lgblDayNotInRis" class="text-ink-secondary" />
+        </template>
+        <!-- The draft's other laws have a chapter of their own below. -->
+        <template v-if="furtherLgbls.length" #value-weiteres>
+          <template v-for="(l, i) in furtherLgbls" :key="l.id"><template v-if="i">, </template><a :href="`#${l.id}`" class="link-inline">{{ l.lgbl!.nr }}</a></template>
         </template>
       </FactList>
       <!-- The Landesgesetzblatt is RIS's (CC BY 4.0), its number and link on
@@ -486,7 +516,7 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
           </GapNote>
         </p>
       </template>
-      <GapNote v-if="lgblNotCompared" kind="outOfScope" :text="lgblNotCompared" class="mt-3 text-sm text-ink-secondary" />
+      <GapNote v-if="lgblNotCompared" :kind="lgblNotCompared.kind" :text="lgblNotCompared.text" class="mt-3 text-sm text-ink-secondary" />
     </div>
     <!-- What became of the draft, § by § — only where the Kundmachung is
          certain (`landLawDiffService`): named by the Land, or for Salzburg
@@ -495,30 +525,31 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
          server decides after reading, and
          says so where it does not compare; against a wrong match the
          comparison would report a whole law rewritten. -->
-    <LandLawDiffSection v-if="kundmachung && offers('entwurf', 'lgbl')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="lgbl" :kind="kind" />
+    <LandLawDiffSection v-if="kundmachung && offers('entwurf', 'lgbl')" :land="land" :number="number" :cite-as="citeAs" from="entwurf" to="lgbl" :kind="kind" :further-laws="further" />
   </DetailSection>
 
   <!-- One Begutachtung, several laws (Vorarlberg, 26.12.2026): the page
-       follows the first, and each other stands here with how far it came. -->
-  <DetailSection v-for="(l, i) in furtherLaws ?? []" :id="`weiteres-gesetz-${i + 1}`" :key="l.url" heading="Weiteres Gesetz aus diesem Entwurf">
+       follows the first, and each other stands here with how far it came.
+       No station of the rail (`docs/decisions/ui.md`). -->
+  <DetailSection v-for="l in further" :id="l.id" :key="l.id" :heading="LAND_GAP_ROWS_DE.furtherLaw">
     <FactList :facts="FURTHER_LAW_ROWS">
       <template #value-gesetz>
         <ExternalLink :href="l.url" class="link-inline">{{ l.title }}</ExternalLink>
       </template>
       <template #value-stand>
-        <GapNote v-if="l.stage === 'unknown'" kind="unavailable" :text="LAND_GAP_ROWS_DE.furtherLawStageUnknown" />
-        <p v-else>
-          {{ l.stage?.label ?? 'Bisher keine Regierungsvorlage' }}<template v-if="furtherLgbl(l)">:
-            <NuxtLink :to="furtherLgbl(l)!.path" class="link-inline">{{ furtherLgbl(l)!.nr }}</NuxtLink><template v-if="furtherLgbl(l)!.date">, am {{ formatDateDe(furtherLgbl(l)!.date) }}</template></template>
+        <p v-if="l.stand">
+          {{ l.stand }}<template v-if="l.lgbl">:
+            <NuxtLink v-if="l.lgbl.path" :to="l.lgbl.path" class="link-inline">{{ l.lgbl.nr }}</NuxtLink><ExternalLink v-else-if="l.lgbl.file" :href="l.lgbl.file" class="link-inline">{{ l.lgbl.nr }}</ExternalLink><template v-else>{{ l.lgbl.nr }}</template><template v-if="l.lgbl.date">, am {{ formatDateDe(l.lgbl.date) }}</template></template>
           <template v-if="l.vorlage"> · Regierungsvorlage Nr. {{ l.vorlage }}</template>
         </p>
+        <GapNote v-if="l.gap" :kind="l.gap.kind" :text="l.gap.text" :class="l.stand ? 'text-ink-secondary' : ''" />
       </template>
       <template #value-vergleich>
         <GapNote kind="outOfScope" :text="LAND_GAP_ROWS_DE.furtherLawNotCompared" />
       </template>
     </FactList>
-    <SectionCredits :sources="[]" :marked="false">
-      <span>Quelle: Land {{ landName }}, Seite des Gesetzesvorhabens</span>
+    <SectionCredits :sources="l.lgbl?.path ? [risSource('Landesgesetzblatt')] : []" :marked="false">
+      <span>{{ recordCreditDe }}</span>
     </SectionCredits>
   </DetailSection>
 </template>

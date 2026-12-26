@@ -28,6 +28,7 @@
  * outcome this layer can produce, a missing one costs a sentence.
  */
 import type { LandCode, LandConsultation, LandLandtag, LandLaw, LandLawBegutachtung, LandLawLinkedDoc, LandLawRoute, LandProcedureStep } from '#shared/types'
+import { lgblParts } from '#shared/utils/laender'
 import { isSafeLinkHref, safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { lawDecidedAt, lgblWords, type LgblEntry } from './lgblSearch'
 
@@ -336,12 +337,6 @@ export function isLawEntry(e: LgblEntry): e is LawEntry {
 /** A title that begins as an ordinance or announcement does: no law, whatever RIS types it. */
 export function isLawTitle(title: string): boolean {
   return !/^\s*(?:Kundmachung|Verordnung|Verlautbarung)\b/i.test(title)
-}
-
-/** „LGBl. Nr. 57/2026" → { year: 2026, number: 57 }. */
-export function lgblParts(nr: string): { year: number; number: number } | null {
-  const m = /Nr\.\s*(\d{1,4})\/(\d{4})\b/.exec(nr)
-  return m ? { year: Number(m[2]), number: Number(m[1]) } : null
 }
 
 /** „LGBl. Nr. 57/2026" → „57/2026": one key for the Land's record, the title search and RIS. */

@@ -67,7 +67,7 @@ import { bgblShort, formatDateDe, formatDateWeekdayDe, fristEndedDe, fristLabel,
 import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared/utils/promulgation'
 import { motionRouteNoteDe } from '#shared/utils/motionPath'
 import { RIS_KIND_LABEL } from '#shared/utils/risConsultations'
-import { LAND_NAME, landLawName, landPublisherDe, landShortTitle, stageDetailDe } from '#shared/utils/laender'
+import { LAND_NAME, furtherLawsDe, landLawName, landPublisherDe, landShortTitle, landStageGapKind, stageDetailDe } from '#shared/utils/laender'
 import { LAND_ANTRAG_DE, landAntragRowKey, landAntragStateDe } from '#shared/utils/landAntraege'
 import { moversNoteDe } from '#shared/utils/clubs'
 import { euLeadOf } from './euRecht'
@@ -803,6 +803,12 @@ export function viewOfSearchVorlage(v: SearchVorlage): EntryView {
   }
 }
 
+/** The state of a row whose draft has further laws and no station of its own to name them at. */
+function withFurtherLaws(state: EntryState, c: LandConsultation): EntryState {
+  const further = furtherLawsDe(c)
+  return further ? { ...state, detail: [state.detail, further].filter(Boolean).join('; ') } : state
+}
+
 /**
  * A Land's draft (22.10.2026). The Land stands where a Bund row names its
  * Ressort: who put it out.
@@ -847,11 +853,11 @@ export function viewOfLand(c: LandConsultation): EntryView {
         : c.stage && c.stage !== 'unknown'
           // The Land's own words for the step; at the gazette its day after the citation.
           ? { label: c.stage.label, detail: stageDetailDe(c), day: c.stage.station === 'bgbl' && !c.furtherLaws?.length ? issueDayDe(c.stage.date) : null, tone: 'inactive', actionable: false }
-          // The record or the Landesgesetzblatt could not be read just now: not „nothing came after".
+          // Nobody can say how far it came, by whose gap (`stageGap`): not „nothing came after".
           : c.stage === 'unknown' || c.lgblSearch === 'nicht-abrufbar'
-            ? { label: 'Begutachtung abgeschlossen', detail: gapLabelDe('weiterer Weg', 'unavailable'), tone: 'inactive', actionable: false }
+            ? withFurtherLaws({ label: 'Begutachtung abgeschlossen', detail: gapLabelDe('weiterer Weg', c.stage === 'unknown' ? landStageGapKind(c.stageGap) : 'unavailable'), tone: 'inactive', actionable: false }, c)
             : c.deadline || !c.startedAt
-              ? endedState(c.deadline, 'Begutachtung abgeschlossen')
+              ? withFurtherLaws(endedState(c.deadline, 'Begutachtung abgeschlossen'), c)
               : { label: 'Begutachtung abgeschlossen', detail: `begonnen am ${formatDateDe(c.startedAt)}`, tone: 'inactive', actionable: false },
   }
 }

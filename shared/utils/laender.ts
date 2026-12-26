@@ -11,9 +11,9 @@
  */
 import { isClosedSource } from './closedSources'
 import { listDe } from './draftList/listDe'
-import { gapDe } from './gaps'
+import { gapDe, type GapKind } from './gaps'
 import { landPagePath } from './pagePaths'
-import type { DraftStation, LandCode, LandDraftKind, LandLandtag, LandLawOfDraft, LandStage, LandTextStation } from '../types'
+import type { DraftStation, LandCode, LandConsultation, LandDraftKind, LandLandtag, LandStageGap, LandTextStation } from '../types'
 
 /**
  * How long RIS's consolidation may trail a Landesgesetzblatt's Kundmachung
@@ -589,16 +589,75 @@ export function landStationsReason(land: LandCode, stations: readonly DraftStati
 }
 
 /**
- * A station's detail with every law of the draft (`furtherLaws`): „LGBl. Nr.
- * 44/2025 und Nr. 73/2025"; one not kundgemacht as well is said to be
- * there. Beside two numbers the caller leaves the day out, which would be
- * the first one's alone.
+ * Whose gap it is that nobody can say how far a draft came although its Land
+ * answered (`LandConsultation.stageGap`), and why. Without a `stageGap` a
+ * source failed: „Gerade nicht abrufbar" (`landStageGapKind`).
  */
-export function stageDetailDe(d: { stage?: LandStage | null | 'unknown'; furtherLaws?: readonly LandLawOfDraft[] }): string | null {
-  if (!d.stage || d.stage === 'unknown') return null
-  if (!d.furtherLaws?.length) return d.stage.detail
-  const others = d.furtherLaws.map(({ stage }) => (stage && stage !== 'unknown' && stage.station === 'bgbl' ? stage.detail?.replace(/^LGBl\. (?=Nr\.)/, '') : null) ?? 'ein weiteres Gesetz aus demselben Entwurf')
-  return [d.stage.detail, ...others].filter(Boolean).join(' und ')
+export const LAND_STAGE_GAP_DE: Readonly<Record<LandStageGap, { kind: GapKind; why: string }>> = {
+  noLaw: { kind: 'notPublished', why: 'Das Land führt das Vorhaben als abgeschlossen und nennt kein Landesgesetzblatt.' },
+  noPage: { kind: 'notPublished', why: 'Das Land zeigt den weiteren Weg auf der Seite des Gesetzesvorhabens, und auf der Liste dieser Seiten steht der Entwurf noch nicht.' },
+  unreadable: { kind: 'unreadable', why: 'Die Seite des Gesetzesvorhabens widerspricht sich oder führt ein Dokument, dessen Bezeichnung der Monitor nicht kennt.' },
+}
+export const landStageGapKind = (gap: LandStageGap | undefined): GapKind => (gap ? LAND_STAGE_GAP_DE[gap].kind : 'unavailable')
+
+/** The number of a Landesgesetzblatt in „LGBl. Nr. 57/2026", however the source spells the rest. */
+export function lgblParts(nr: string): { year: number; number: number } | null {
+  const m = /Nr\.\s*(\d{1,4})\/(\d{4})\b/.exec(nr)
+  return m ? { year: Number(m[2]), number: Number(m[1]) } : null
+}
+
+/** The Landesgesetzblatt a stage is, by its number; null at any other station and where the record gives no number. */
+export function stageLgbl(stage: LandConsultation['stage']): { nr: string; year: number; number: number } | null {
+  if (!stage || stage === 'unknown' || stage.station !== 'bgbl' || !stage.detail) return null
+  const parts = lgblParts(stage.detail)
+  return parts && { nr: stage.detail, ...parts }
+}
+
+/** What a sentence about a draft's laws reads: the first's stage, the others'. */
+type DraftLaws = Pick<LandConsultation, 'stage' | 'furtherLaws'>
+
+/** Words for a further law of a draft (`furtherLaws`), apart from the logic, so a second language can replace them. */
+const FURTHER_LAW_DE = {
+  numbered: (nr: string) => `ein weiteres Gesetz: ${nr}`,
+  notYet: 'ein weiteres Gesetz aus dem Entwurf ist noch nicht kundgemacht',
+  open: 'ein weiteres Gesetz aus dem Entwurf',
+} as const
+
+/** The numbers of a draft's laws, the first one's before the others'; empty where the first has none. */
+function lgblNumbers(d: DraftLaws): string[] {
+  const first = stageLgbl(d.stage)
+  return first ? [first, ...(d.furtherLaws ?? []).flatMap((l) => stageLgbl(l.stage) ?? [])].map((l) => l.nr) : []
+}
+
+/** Whether a stage names more than one Landesgesetzblatt: beside two numbers no day stands, which would be the first one's alone. */
+export const severalLgbl = (d: DraftLaws): boolean => lgblNumbers(d).length > 1
+
+/** The stage's own detail; at the Landesgesetzblatt with every number the draft's laws have: „LGBl. Nr. 44/2025 und Nr. 73/2025". */
+export function stageLawsDe(d: DraftLaws): string | null {
+  const numbers = lgblNumbers(d)
+  if (numbers.length) return listDe(numbers.map((nr, i) => (i ? nr.replace(/^LGBl\. (?=Nr\.)/, '') : nr)))
+  return d.stage && d.stage !== 'unknown' ? d.stage.detail : null
+}
+
+/**
+ * What is left to say of a draft's further laws, whatever station the first
+ * reached: a number that does not stand beside the first one's, or that one
+ * is not kundgemacht yet. The latter takes proof: where a source failed or
+ * the stage is unknown, the law is named and nothing said of it.
+ */
+export function furtherLawsDe(d: DraftLaws): string | null {
+  const beside = stageLgbl(d.stage) !== null
+  const said = (d.furtherLaws ?? []).flatMap((l) => {
+    const lgbl = stageLgbl(l.stage)
+    if (lgbl) return beside ? [] : [FURTHER_LAW_DE.numbered(lgbl.nr)]
+    return [l.stage === 'unknown' || l.lgblSearch === 'nicht-abrufbar' ? FURTHER_LAW_DE.open : FURTHER_LAW_DE.notYet]
+  })
+  return [...new Set(said)].join('; ') || null
+}
+
+/** A row's detail at a station: every law of the draft in one line. */
+export function stageDetailDe(d: DraftLaws): string | null {
+  return [stageLawsDe(d), furtherLawsDe(d)].filter(Boolean).join('; ') || null
 }
 
 /**

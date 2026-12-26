@@ -1,4 +1,4 @@
-import type { LandEnacted, LandProcedureStep, LandStage } from '#shared/types'
+import type { LandEnacted, LandProcedureStep, LandStage, LandStageGap } from '#shared/types'
 import type { StationId } from './spine'
 import { SECTION_ID } from './detailPage'
 
@@ -26,6 +26,8 @@ export interface LandStationInput {
   procedure: readonly LandProcedureStep[] | null
   /** The furthest station reached (`LandConsultation.stage`); a law's page passes its Kundmachung. */
   stage: LandStage | 'unknown' | null | undefined
+  /** Why the stage is unknown although the Land answered (`LandConsultation.stageGap`): said under „Im Landesgesetzblatt", which the rail's row then links. */
+  stageGap?: LandStageGap
   /**
    * `law`: the page of a law. The Landtag passed it, so „Im Landtag" stands
    * even where RIS names no step of it, and no reached station is inferred
@@ -78,9 +80,10 @@ export interface LandStationView {
    * „Im Landesgesetzblatt": the Kundmachung with its number, or, where the
    * rail marks it reached and the record gives no number (an Oberösterreich
    * step whose number was not read), its day alone — then the section says
-   * why it names none.
+   * why it names none. Without either, `gap`: why nobody can say what became
+   * of the draft.
    */
-  lgbl: { kundmachung: NamedKundmachung | null; date: string | null } | null
+  lgbl: { kundmachung: NamedKundmachung | null; date: string | null; gap?: LandStageGap } | null
   /** The input's page and record source, which the sections read from here, never from a second prop. */
   page: 'draft' | 'law'
   recordFrom: LandRecordFrom
@@ -112,7 +115,7 @@ export function landStationView(input: LandStationInput): LandStationView {
       ? s.detail
         ? { kundmachung: { ...s, detail: s.detail }, date: s.date }
         : railShowsStations ? { kundmachung: null, date: s.date } : null
-      : null,
+      : input.stageGap ? { kundmachung: null, date: null, gap: input.stageGap } : null,
     page,
     recordFrom,
   }

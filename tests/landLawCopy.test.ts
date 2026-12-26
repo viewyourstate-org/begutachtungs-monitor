@@ -19,6 +19,18 @@ const ALL: LandLawBegutachtung[] = [
 const route = (kind: 'vorlage' | 'antrag'): LandLaw['route'] => ({ kind, number: '1', url: 'https://example.invalid/1.pdf' })
 
 describe('landLawBegutachtungFacts', () => {
+  it('says of a register that did not read whose gap it is, and never that it lists no draft (26.12.2026)', () => {
+    const law = { land: 'vbg', route: null, begutachtung: { kind: 'silent', reason: 'unsupported' }, registerCovers: null } as const
+    expect(landLawBegutachtungFacts(law).facts).toEqual(['nicht feststellbar', 'Register des Landes: gerade nicht abrufbar'])
+    expect(landLawBegutachtungFacts({ ...law, registerUnreadable: true }).facts).toEqual(['nicht feststellbar', 'Register des Landes: nicht lesbar'])
+  })
+
+  it('leads from the Begutachtung of a draft\'s second law to the draft', () => {
+    const law = { land: 'vbg', route: null, begutachtung: { kind: 'consulted', by: 'draft' }, registerCovers: true, decidedAt: null, nr: 'LGBl. Nr. 73/2025', date: '2025-12-04' } as Parameters<typeof landLawStations>[0]
+    expect(landLawStations(law, [], [], { title: 'Sammelnovelle', path: '/laender/vorarlberg/entwuerfe/1' })[0]).toMatchObject({ id: 'begutachtung', state: 'done', followUp: { before: 'zum Entwurf ', links: [{ href: '/laender/vorarlberg/entwuerfe/1', label: '„Sammelnovelle“' }], after: '' } })
+    expect(landLawStations(law)[0]).not.toHaveProperty('followUp')
+  })
+
   it('says „ohne Begutachtung" for none and for nothing else, pale unless one took place', () => {
     for (const land of LAND_CODES) for (const b of ALL) for (const r of [route('vorlage'), route('antrag'), null]) for (const covers of [true, false, null]) {
       const { facts, pale } = landLawBegutachtungFacts({ land, route: r, begutachtung: b, registerCovers: covers })

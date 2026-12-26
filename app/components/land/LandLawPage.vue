@@ -10,6 +10,7 @@ import { citeLineDe } from '#shared/utils/citations'
 import { risSource } from '#shared/utils/provenance'
 import { fassungSources } from '~/utils/geltendeFassung'
 import { LAND_LAW_TEXT_UNREAD_DE, landFassungFacts, landLawPartsUnreadDe, landLawTerm, landLawUnitName } from '~/utils/landLaw'
+import { landSecondLawDe } from '~/utils/landDraftFacts'
 import { landStationAnchors, landStationView } from '~/utils/landStationView'
 
 /**
@@ -71,13 +72,14 @@ const landName = computed(() => LAND_NAME[props.land])
 const law = computed(() => data.value?.law ?? null)
 const heading = computed(() => (law.value ? landLawName(law.value) : 'Landesgesetz'))
 const secondOf = computed(() => data.value?.secondOf ?? null)
+const secondSentence = computed(() => (secondOf.value ? landSecondLawDe(secondOf.value) : null))
 /* None for a draft's second law: it has its draft. */
 const lawTerm = computed(() => (law.value && !secondOf.value ? landLawTerm(law.value) : null))
 const citeAs = computed(() => (law.value ? `${law.value.nr} (${landName.value})` : ''))
 /* The law's address in the comparison API (`LandLawDiffSection`): its page's own. */
 const lawNumber = computed(() => `lgbl/${props.year}/${props.nr}`)
 
-const stations = computed(() => (data.value ? landLawStations(data.value.law, data.value.procedure, data.value.comparisons) : []))
+const stations = computed(() => (data.value ? landLawStations(data.value.law, data.value.procedure, data.value.comparisons, data.value.secondOf) : []))
 const changesLaw = computed(() => (data.value?.comparisons ?? []).some(([a, b]) => a === 'vorher' && b === 'nachher'))
 /* The sections after the Begutachtung, as on a Land draft's page
    (`LandStationSections`, 06.12.2026): „Die Regierungsvorlage" where the law
@@ -162,7 +164,7 @@ useSeoMeta({
           <div class="mt-3 flex flex-wrap items-center text-sm text-ink-secondary">
             <TermNote v-if="lawTerm" :term="lawTerm" />
             <!-- A draft's second law (`secondOf`): the draft's page follows the first, so this page stays and leads there. -->
-            <p v-if="secondOf">Aus dem Entwurf <NuxtLink :to="secondOf.path" class="link-inline">„{{ secondOf.title }}“</NuxtLink>, aus dem noch ein Gesetz hervorging.</p>
+            <p v-if="secondOf && secondSentence">{{ secondSentence.before }}<NuxtLink :to="secondOf.path" class="link-inline">„{{ secondOf.title }}“</NuxtLink>{{ secondSentence.after }}</p>
           </div>
         </template>
       </ProcedureCard>

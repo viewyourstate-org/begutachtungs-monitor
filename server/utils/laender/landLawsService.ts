@@ -16,6 +16,7 @@
  */
 import type {
   LandCode,
+  LandConsultation,
   LandDraftDetail,
   LandLandtag,
   LandLaw,
@@ -26,7 +27,7 @@ import type {
   LandProcedureStep,
   LandTextStation,
 } from '#shared/types'
-import { LAND_CODES, landDraftPath } from '#shared/utils/laender'
+import { LAND_CODES, landDraftPath, stageLgbl } from '#shared/utils/laender'
 import { DERIVED_CACHE } from '../cache/base'
 import { onlyComplete, type Gathered } from '../cache/gathered'
 import { storageKeyOf } from '../cache/key'
@@ -232,6 +233,17 @@ const salzburgLawLandtag = defineCachedFunction(
   { name: 'land-law-sbg-landtag-2', base: DERIVED_CACHE, getKey: (nr: string) => nr.replace(/\D+/g, '-'), maxAge: DERIVED_ANALYSIS_TTL_S, swr: false, validate: onlyComplete },
 )
 
+/** A draft's further law on its own page: the draft, how many laws it has, and the numbers of the others. */
+function secondOf(land: LandCode, draft: LandConsultation, isThis: (l: ReturnType<typeof stageLgbl>) => boolean): NonNullable<LandLawDetail['secondOf']> {
+  const stages = [draft.stage, ...(draft.furtherLaws ?? []).map((l) => l.stage)]
+  return {
+    title: draft.title,
+    path: landDraftPath(land, draft.id),
+    laws: stages.length,
+    others: stages.flatMap((s) => stageLgbl(s) ?? []).filter((l) => !isThis(l)).map((l) => l.nr),
+  }
+}
+
 /**
  * One law's page, by its number: null where RIS holds no Landesgesetz of
  * that number in the Land (a Verordnung, or none at all) — the route's 404.
@@ -248,7 +260,8 @@ export async function readLandLawPage(land: LandCode, year: number, number: numb
   })
   const draftId = joined?.joins.get(key) ?? null
   // A draft's second law keeps its page: the draft's page follows the first (`LandConsultation.furtherLaws`).
-  const second = joined?.drafts.find((d) => d.id === draftId && d.furtherLaws?.some((l) => l.stage && l.stage !== 'unknown' && l.stage.detail !== null && lgblNrKey(l.stage.detail) === key))
+  const isThis = (l: ReturnType<typeof stageLgbl>) => l?.number === number && l.year === year
+  const second = joined?.drafts.find((d) => d.id === draftId && d.furtherLaws?.some((l) => isThis(stageLgbl(l.stage))))
 
   // The Landtag document's signal, for the statement (Salzburg), within the page's budget.
   const urls = new Map<string, Promise<DocSignal>>()
@@ -275,7 +288,7 @@ export async function readLandLawPage(land: LandCode, year: number, number: numb
   return {
     law,
     draftPath: draftId && !second ? landDraftPath(land, draftId) : null,
-    ...(second ? { secondOf: { title: second.title, path: landDraftPath(land, second.id) } } : {}),
+    ...(second ? { secondOf: secondOf(land, second, isThis) } : {}),
     procedure,
     landtag,
     materials: materialsOf(land, e.meta),

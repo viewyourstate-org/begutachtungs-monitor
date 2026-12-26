@@ -35,7 +35,7 @@ const SHORT_REGISTER: Partial<Record<LandCode, string>> = {
 const MAY_HAVE_EXISTED = 'ein Entwurf kann es gegeben haben und ist nicht mehr veröffentlicht'
 
 /** The facts of the Begutachtung station, and whether it is pale. */
-export function landLawBegutachtungFacts(law: Pick<LandLaw, 'land' | 'route' | 'begutachtung' | 'registerCovers'>): { facts: string[]; pale: boolean } {
+export function landLawBegutachtungFacts(law: Pick<LandLaw, 'land' | 'route' | 'begutachtung' | 'registerCovers' | 'registerUnreadable'>): { facts: string[]; pale: boolean } {
   const b = law.begutachtung
   const unknown = (reason: string) => ({ facts: ['nicht feststellbar', reason], pale: true })
   const beyondReach = () => ({ facts: ['nicht feststellbar', SHORT_REGISTER[law.land] ?? 'das Register des Landes reicht nicht so weit zurück', MAY_HAVE_EXISTED], pale: true })
@@ -57,7 +57,7 @@ export function landLawBegutachtungFacts(law: Pick<LandLaw, 'land' | 'route' | '
         case 'unsupported':
         case 'register-reach':
           if (LAND_DRAFTS_MISSING.includes(law.land)) return unknown(gapLabelDe(LAND_LAW_DRAFTS_CLOSED.includes(law.land) ? 'Gesetzesentwürfe des Landes' : 'Entwürfe des Landes', 'outOfScope'))
-          if (law.registerCovers === null) return unknown(gapLabelDe('Register des Landes', 'unavailable'))
+          if (law.registerCovers === null) return unknown(gapLabelDe('Register des Landes', law.registerUnreadable ? 'unreadable' : 'unavailable'))
           return law.registerCovers ? unknown('kein Entwurf im Register des Landes zugeordnet') : beyondReach()
         case 'budget':
           return unknown('Landeshaushaltsgesetz')

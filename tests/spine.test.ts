@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { BgblOutcome, DraftDetail, LandConsultation, LandStage, LawStationId } from '../shared/types'
+import type { BgblOutcome, DraftDetail, LandConsultation, LandLawOfDraft, LandStage, LawStationId } from '../shared/types'
 import { bgblShort, formatNumberDe } from '../shared/utils/format'
 import {
   houseOutcomeOf,
@@ -12,6 +12,7 @@ import {
   railSpeech,
   regulationStations,
   stationFacts,
+  stationLines,
   stations,
   voteLineDe,
 } from '../app/utils/spine'
@@ -799,9 +800,47 @@ describe('landStations — a Land\'s draft', () => {
     expect(list[4]!.facts).toEqual(['LGBl. Nr. 44/2025 und Nr. 73/2025'])
     // The Landtag's day is the first law's own row.
     expect(list[3]!.facts).toEqual(['03.07.2025'])
-    // A second law still on its way is said as well.
-    const open = landStations(land({ land: 'vbg', stage: lgbl('44/2025', '2025-09-04'), furtherLaws: [{ ...furtherLaws[0]!, stage: null }] }), null, steps)
-    expect(open[4]!.facts).toEqual(['LGBl. Nr. 44/2025 und ein weiteres Gesetz aus demselben Entwurf'])
+  })
+
+  /* What the row has no room beside the first law's number for stands on a
+   * line of its own, where the first law stands (26.12.2026). */
+  it.each<[string, Partial<LandConsultation>, Partial<LandLawOfDraft>, string, string[][]]>([
+    ['nothing came of the first yet, the second is kundgemacht', { stage: null }, {}, 'rv', [['bisher keine'], ['ein weiteres Gesetz: LGBl. Nr. 73/2025']]],
+    ['the first is in the Landtag, the second not kundgemacht', { stage: stage({ station: 'rv', label: 'Im Landtag', detail: 'Nr. 9/2025' }) }, { stage: null }, 'parlament', [['in Behandlung'], ['ein weiteres Gesetz aus dem Entwurf ist noch nicht kundgemacht']]],
+    ['the first is kundgemacht, the second is not', {}, { stage: null }, 'bgbl', [['LGBl. Nr. 44/2025', '04.09.2025'], ['ein weiteres Gesetz aus dem Entwurf ist noch nicht kundgemacht']]],
+    ['nobody can say where the second is', {}, { stage: 'unknown' }, 'bgbl', [['LGBl. Nr. 44/2025', '04.09.2025'], ['ein weiteres Gesetz aus dem Entwurf']]],
+    ['RIS did not answer for the second', {}, { stage: stage({ station: 'parlament' }), lgblSearch: 'nicht-abrufbar' }, 'bgbl', [['LGBl. Nr. 44/2025', '04.09.2025'], ['ein weiteres Gesetz aus dem Entwurf']]],
+    ['nobody can say where the first is', { stage: 'unknown' }, {}, 'begutachtung', [['Frist 6 Wochen', '05.01.–16.02.2026'], ['ein weiteres Gesetz: LGBl. Nr. 73/2025']]],
+  ])('names a further law of the draft at the row the first stands at: %s', (_, first, second, at, lines) => {
+    const lgbl = (nr: string, date: string) => stage({ station: 'bgbl', label: 'Kundgemacht', detail: `LGBl. Nr. ${nr}`, date })
+    const list = landStations(land({ land: 'vbg', stage: lgbl('44/2025', '2025-09-04'), furtherLaws: [{ title: 'Gesetz', url: 'https://vorarlberg.at/2', vorlage: null, stage: lgbl('73/2025', '2025-12-04'), ...second }], ...first }))
+    expect(stationLines(list.find((s) => s.id === at)!)).toEqual(lines)
+    expect(list.filter((s) => stationLines(s).flat().some((f) => f.startsWith('ein weiteres Gesetz')))).toHaveLength(1)
+  })
+
+  it('keeps the steps a page has where nobody can say what became of the draft, and says whose gap it is', () => {
+    const rv = { date: null, label: 'Regierungsvorlage, Nr. 7/2026', url: 'https://vorarlberg.at/rv', station: 'rv' as const }
+    const beschluss = { date: null, label: 'Gesetzesbeschluss, Nr. 7/2026', url: 'https://vorarlberg.at/gb', station: 'parlament' as const }
+    const list = landStations(land({ land: 'vbg', stage: 'unknown', stageGap: 'noLaw' }), null, [rv, beschluss])
+    expect(list.map((s) => [s.id, s.state, s.facts])).toEqual([
+      ['entwurf', 'done', ['05.01.2026']],
+      ['begutachtung', 'done', ['Frist 6 Wochen', '05.01.–16.02.2026']],
+      ['rv', 'done', ['Nr. 7/2026']],
+      ['parlament', 'done', ['beschlossen']],
+      ['bgbl', 'current', ['Stand: nicht veröffentlicht']],
+    ])
+    // Past the row that says it, nothing is „ausstehend".
+    const vorlageAlone = landStations(land({ land: 'vbg', stage: 'unknown', stageGap: 'unreadable' }), null, [rv])
+    expect(vorlageAlone[3]).toMatchObject({ state: 'current', facts: ['Stand: nicht lesbar'] })
+    expect(railSpeech(vorlageAlone)[4]).toEqual({ silent: true, lines: [], announce: null })
+    expect(landStatusDe(land({ stage: 'unknown', stageGap: 'noLaw' }))).toBe('Begutachtung beendet')
+  })
+
+  it('claims no missing Kundmachung after a Beschluss while RIS does not answer (Vorarlberg)', () => {
+    const decided = land({ land: 'vbg', stage: stage({ station: 'parlament', label: 'Im Landtag beschlossen' }), lgblSearch: 'nicht-abrufbar' })
+    expect(landStations(decided)[4]).toMatchObject({ state: 'current', facts: ['Stand: gerade nicht abrufbar'], source: { label: 'im RIS nachsehen' } })
+    expect(landStatusDe(decided)).toBe('Im Landtag beschlossen')
+    expect(landStatusDe({ ...decided, lgblSearch: undefined })).toBe('Beschlossen – Kundmachung ausständig')
   })
 
   it('says why the join found no Beschluss: a search that did not answer, or several, is no miss (Steiermark, 17.12.2026)', () => {

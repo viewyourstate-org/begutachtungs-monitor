@@ -88,9 +88,11 @@ export interface LandConsultation {
    * A closed draft's missing Frist is the monitor's gap, not the Land's: it
    * is published where the monitor does not read (Steiermark's closed
    * periods: on the Landtag's page, not in PALLAST's interface, 07.12.2026).
-   * Without it, a closed draft without a Frist is the Land's gap.
+   * `firstLaw`: it stood on the page of the draft's first law, which the
+   * Land no longer shows (Vorarlberg, `furtherLaws`). Without either, a
+   * closed draft without a Frist is the Land's gap.
    */
-  fristGap?: 'outOfScope'
+  fristGap?: 'outOfScope' | 'firstLaw'
   /**
    * Read from the Land's own archive of closed drafts and from nowhere else
    * (Oberösterreich's Verordnungen, 26.12.2026). The Land keeps its
@@ -155,6 +157,8 @@ export interface LandLawOfDraft {
   vorlage: string | null
   stage: LandStage | null | 'unknown'
   stageGap?: LandStageGap
+  /** As the draft's own: RIS alone could say the rest, and did not answer. */
+  lgblSearch?: 'nicht-abrufbar'
 }
 
 /**
@@ -967,8 +971,8 @@ export interface LandLawDetail {
   law: LandLaw
   /** The draft the law joins to; the page then moves to the draft's page. */
   draftPath: string | null
-  /** The draft that carried this law beside its first (`LandConsultation.furtherLaws`): the law keeps its page, which names the draft. */
-  secondOf?: { title: string; path: string }
+  /** The draft that carried this law beside its first (`LandConsultation.furtherLaws`): the law keeps its page, which names the draft and the numbers its other laws have. */
+  secondOf?: { title: string; path: string; laws: number; others: string[] }
   /** The Landtag's procedure and facts where RIS links the documents (Salzburg), else from RIS's fields. */
   procedure: LandProcedureStep[]
   landtag: LandLandtag | null

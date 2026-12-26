@@ -260,7 +260,7 @@ export function vbgBegutachtungen(read: readonly VbgRead[], whole: boolean): Vbg
 }
 
 /** How far a project came, and why nobody can say where it is `'unknown'` (`LandConsultation.stageGap`). */
-type Stand = Pick<LandLawOfDraft, 'stage' | 'stageGap'>
+type Stand = Pick<LandLawOfDraft, 'stage' | 'stageGap' | 'lgblSearch'>
 
 const UNREADABLE: Stand = { stage: 'unknown', stageGap: 'unreadable' }
 
@@ -299,13 +299,20 @@ export function vbgStage({ title, closed, project: p }: VbgRead, index: readonly
   return { stage: null }
 }
 
+/** `vbgStage`, and what RIS alone could say of it (the Kundmachung, its text, the day of the Beschluss) as open while it does not answer. */
+function standOf(r: VbgRead, index: readonly LgblEntry[] | null): Stand {
+  const stand = vbgStage(r, index)
+  const { stage } = stand
+  const passed = stage === 'unknown' || stage?.station === 'parlament' || stage?.station === 'bgbl'
+  return !index && passed ? { ...stand, lgblSearch: 'nicht-abrufbar' } : stand
+}
+
 /** A Begutachtung as a draft of the lists. `placedAt` where the Land's page gives no Frist any more: only the second law's page is left. */
 export function vbgDraftOf(b: VbgBegutachtung, index: readonly LgblEntry[] | null): LandConsultation {
   const { title, url, project: p } = b.main
-  const stand = vbgStage(b.main, index)
+  const stand = standOf(b.main, index)
   const { stage } = stand
-  const further = b.further.map((r): LandLawOfDraft => ({ title: r.title, url: r.url, vorlage: r.project.vorlage?.nr ?? null, ...vbgStage(r, index) }))
-  const passed = stage === 'unknown' || stage?.station === 'parlament' || stage?.station === 'bgbl'
+  const further = b.further.map((r): LandLawOfDraft => ({ title: r.title, url: r.url, vorlage: r.project.vorlage?.nr ?? null, ...standOf(r, index) }))
   return {
     id: `vbg-${b.number}`,
     land: 'vbg',
@@ -313,13 +320,12 @@ export function vbgDraftOf(b: VbgBegutachtung, index: readonly LgblEntry[] | nul
     title,
     startedAt: null,
     deadline: p.deadline,
+    ...(p.deadline ? {} : { fristGap: 'firstLaw' as const }),
     ...(!p.deadline && stage && stage !== 'unknown' && stage.date ? { placedAt: stage.date } : {}),
     url,
     documents: p.documents,
     active: false,
     ...stand,
-    // What RIS alone could say of it (the Kundmachung, its text, the day of the Beschluss) is open.
-    ...(!index && passed ? { lgblSearch: 'nicht-abrufbar' as const } : {}),
     ...(further.length ? { furtherLaws: further } : {}),
   }
 }

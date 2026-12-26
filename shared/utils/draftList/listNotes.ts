@@ -61,7 +61,7 @@ import type { ListAnswer, ListRows, ListRowsData, ListRowsFilters } from './rows
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from './topics'
 import { ANTRAG_KINDS, UNZUGEORDNET_VIEW, viewAdmitsLandLaw } from './view'
 import { gapLabelDe, RETRY_INLINE_DE } from '../gaps'
-import { LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, unansweredLandState } from '../laender'
+import { LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, landStageGapKind, unansweredLandState } from '../laender'
 import { landAntraegeGapNotesDe, type LandAntraegeState } from '../landAntraege'
 import { landUnreadEntryGaps } from '../landUnreadEntries'
 import { withoutNumberListParts } from '../landWithoutNumber'
@@ -104,11 +104,12 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     return bundMissing ? 'bund' : landMissing ? 'laender' : null
   })()
 
-  /* The station tabs: a Land's row whose further way could not be read
-   * matches no station. */
-  const unreadStageCount = !landsApply || halfStates.laender !== 'ready' || !stations.length
-    ? 0
-    : (laenderData?.items ?? []).filter((i) => applyingLaender.includes(i.land) && i.stage === 'unknown').length
+  /* The station tabs: a Land's row whose further way nobody can say
+   * matches no station, whoever's gap that is (`landStageGapKind`). */
+  const unreadStages = !landsApply || halfStates.laender !== 'ready' || !stations.length
+    ? []
+    : (laenderData?.items ?? []).filter((i) => applyingLaender.includes(i.land) && i.stage === 'unknown').map((i) => landStageGapKind(i.stageGap))
+  const unreadStageCount = unreadStages.length
 
   /* A chosen Land that was not read: a failed answer counts as every
    * chosen Land unreadable, never as none open; a half on its way or not
@@ -240,7 +241,10 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     ...(list.customSpan && cut
       ? [listGapOf('spanCut', 'outOfScope', spanCutParts({ ...list.customSpan, cut }, { query: { von: cut.from, bis: cut.to ?? '' } }))]
       : []),
-    ...(unreadStageCount ? [listGapOf('unreadStage', 'unavailable', [unreadStageDe(unreadStageCount)])] : []),
+    ...(['unavailable', 'unreadable', 'notPublished'] as const).flatMap((kind) => {
+      const n = unreadStages.filter((k) => k === kind).length
+      return n ? [listGapOf(kind === 'unavailable' ? 'unreadStage' : `unreadStage-${kind}`, kind, [unreadStageDe(n)])] : []
+    }),
   ]
 
   /* What the rows leave out, and what of the filters could not apply. */

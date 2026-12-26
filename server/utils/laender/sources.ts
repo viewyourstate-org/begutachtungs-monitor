@@ -23,7 +23,7 @@ import type {
   LaenderResponse,
   LandStatement,
 } from '#shared/types'
-import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, stageLgbl } from '#shared/utils/laender'
 import { landDraftDate, landDraftInWindow } from '#shared/utils/draftOrder'
 import { todayIso } from '#shared/utils/format'
 import { isLandDraftClosed, TIROL_VO_NUMBER_RE } from '#shared/utils/pageNumbers'
@@ -1985,8 +1985,8 @@ async function readLandJoins(land: LandCode): Promise<LandJoins> {
   const joins = new Map<string, string>()
   for (const d of drafts) {
     for (const s of [d.stage, ...(d.furtherLaws ?? []).map((l) => l.stage)]) {
-      const key = s && s !== 'unknown' && s.station === 'bgbl' && s.detail ? lgblNrKey(s.detail) : null
-      if (key) joins.set(key, d.id)
+      const lgbl = stageLgbl(s)
+      if (lgbl) joins.set(`${lgbl.number}/${lgbl.year}`, d.id)
     }
   }
   for (const [id, r] of Object.entries(assigned)) {

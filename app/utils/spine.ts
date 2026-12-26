@@ -50,7 +50,7 @@ import { finalDecisionOf, objectionUnresolved, promulgationState } from '#shared
 import { STATUS_AT_BUNDESRAT } from '#shared/utils/draftStations'
 import { PARLIAMENT_COMPARISON_QUESTION, UPSTREAM_AUSSCHUSS_TITLE, UPSTREAM_PLENUM_TITLE, landStationPairQuestion, lawStationPairQuestion } from '#shared/utils/lawStations'
 import type { SourceEntry } from '#shared/utils/provenance'
-import { LAND_NAME, landtagPairOf, stageDetailDe } from '#shared/utils/laender'
+import { LAND_NAME, furtherLawsDe, landShortTitle, landStageGapKind, landtagPairOf, severalLgbl, stageLawsDe } from '#shared/utils/laender'
 import { WEGE_PATH } from '#shared/utils/levelPaths'
 import { SECOND_ROUND_CLAUSE, SECOND_ROUND_FROM } from '#shared/utils/secondRound'
 import { draftFristStart } from '#shared/utils/fristStart'
@@ -1859,7 +1859,7 @@ export function regulationStations(
  * Ministerialentwurf: the Landtag's record is the complete list, not a
  * search of ours.
  */
-export function landStatusDe(d: Pick<LandConsultation, 'active' | 'stage' | 'kind' | 'fristUnknown'>): string {
+export function landStatusDe(d: Pick<LandConsultation, 'active' | 'stage' | 'kind' | 'fristUnknown' | 'lgblSearch'>): string {
   if (d.active) return 'In Begutachtung'
   const s = d.stage
   if (d.fristUnknown && (s === undefined || s === 'unknown' || (s?.via === 'suche' && s.station !== 'bgbl'))) {
@@ -1876,8 +1876,9 @@ export function landStatusDe(d: Pick<LandConsultation, 'active' | 'stage' | 'kin
   if (s.station === 'bgbl') return d.kind === 'gesetz' ? 'Gesetz geworden' : 'Kundgemacht'
   // Where the stations are our join of the Land's lists (`joined`, Kärnten),
   // the last one found is said, and nothing about what has not come: the
-  // Kundmachung may stand in RIS under a title our search missed.
-  if (s.station === 'parlament') return s.joined ? 'Im Landtag beschlossen' : 'Beschlossen – Kundmachung ausständig'
+  // Kundmachung may stand in RIS under a title our search missed. Nor where
+  // RIS did not answer: the Land's page can be behind it (Vorarlberg).
+  if (s.station === 'parlament') return s.joined || d.lgblSearch === 'nicht-abrufbar' ? 'Im Landtag beschlossen' : 'Beschlossen – Kundmachung ausständig'
   return s.joined ? 'Regierungsvorlage beschlossen' : 'Im Landtag'
 }
 
@@ -1896,7 +1897,7 @@ function risLgblSearchUrl(land: LandCode): string {
  * the way to check beside it — never „nicht kundgemacht".
  */
 function searchedRow(
-  d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'placedAt' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown' | 'fristGap'>,
+  d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'placedAt' | 'stage' | 'stageGap' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown' | 'fristGap'>,
   noteHref: string | null,
 ): Pick<Station, 'state' | 'facts' | 'source' | 'followUp'> {
   const s = d.stage
@@ -1942,7 +1943,7 @@ function searchedRow(
         source: { lead: null, href: ris, label: 'im RIS nachsehen' },
       }
     case 'nicht-abrufbar':
-      return { state: 'open', facts: [gapLabelDe('Stand', 'unavailable')], source: { lead: null, href: ris, label: 'im RIS nachsehen' } }
+      return { state: 'open', facts: [gapLabelDe('Stand', landStageGapKind(d.stageGap))], source: { lead: null, href: ris, label: 'im RIS nachsehen' } }
     default: {
       // Not searched (`lgblSearchDay`): the Land gives no date to search from. A date that stands elsewhere is no such gap of the Land.
       const undated = !d.startedAt && !d.deadline && !d.placedAt && d.fristUnknown !== 'outOfScope' && d.fristGap !== 'outOfScope'
@@ -1993,9 +1994,30 @@ function searchedRow(
  * does not name; a Verordnung passes no Landtag and has the
  * Landesgesetzblatt alone. `noteHref`: where on the page the Land's remark
  * on the draft stands, if it has one (`LandDraftDetail.landNote`).
+ *
+ * A stage nobody can say (`'unknown'`) over a record that holds steps keeps
+ * those steps as reached, and the first row without one says whose gap it is
+ * (`LandConsultation.stageGap`, Vorarlberg, 26.12.2026).
+ *
+ * The further laws of one draft (`furtherLaws`) have no rows of their own:
+ * their numbers stand beside the first one's, and what is left to say of
+ * them (`furtherLawsDe`) on a line of its own at the row where the first
+ * stands (`docs/decisions/ui.md`).
  */
 export function landStations(
-  d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'placedAt' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown' | 'fristGap' | 'furtherLaws'>,
+  d: LandRailDraft,
+  ...rest: [statementCount?: number | null, steps?: readonly LandProcedureStep[] | null, comparisons?: readonly (readonly [LandTextStation, LandTextStation])[], bundleCount?: number, chainGap?: LandChainGap | null, enacted?: LandEnacted | null, noteHref?: string | null]
+): Station[] {
+  const rows = landRows(d, ...rest)
+  const further = d.active ? null : furtherLawsDe(d)
+  const at = further ? markedStation(rows) : null
+  return rows.map((s) => (further && s.id === at ? { ...s, ...lined([...stationLines(s), [further]]) } : s))
+}
+
+type LandRailDraft = Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'placedAt' | 'stage' | 'stageGap' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown' | 'fristGap' | 'furtherLaws'>
+
+function landRows(
+  d: LandRailDraft,
   statementCount: number | null = null,
   steps: readonly LandProcedureStep[] | null = null,
   comparisons: readonly (readonly [LandTextStation, LandTextStation])[] = [],
@@ -2042,19 +2064,21 @@ export function landStations(
     return [...head, ...(enacted.by === 'landtag' ? wayToLgbl(lgbl, steps ?? [], comparisons) : [lgblRow(lgbl)])]
   }
   const linkedByRis = !!s && s !== 'unknown' && s.via === 'suche' && s.certainBy !== undefined && (steps?.some((st) => st.station === 'rv') ?? false)
-  if (s === undefined || s === 'unknown' || (s?.via === 'suche' && !linkedByRis)) {
+  const order: StationId[] = ['rv', 'parlament', 'bgbl']
+  const lastStep = s === 'unknown' ? Math.max(...(steps ?? []).map((st) => (st.station ? order.indexOf(st.station) : -1)), -1) : -1
+  if (s === undefined || (s === 'unknown' && lastStep < 0) || (s !== 'unknown' && s?.via === 'suche' && !linkedByRis)) {
     return [...head, { id: 'bgbl', name: 'Landesgesetzblatt', comparison: null, ...searchedRow(d, noteHref) }]
   }
 
-  const order: StationId[] = ['rv', 'parlament', 'bgbl']
-  const reached = s ? order.indexOf(s.station) : -1
+  const known = s === 'unknown' ? null : s
+  const reached = known ? order.indexOf(known.station) : lastStep
   /* Each reached row dates itself from its own step of the record
      (`LandProcedureStep.station`); the stage knows only the furthest. The
      Vorlage says how it stood to the Frist, in the Bund row's words — a
      Vorlage before the Fristende is the finding, not its date. */
   const reachedFacts = (id: StationId): string[] => {
     const step = steps?.find((st) => st.station === id)
-    const date = step?.date ?? (id === s?.station ? s.date : null)
+    const date = step?.date ?? (id === known?.station ? known.date : null)
     if (id === 'rv') {
       const span = afterFristDe(d.deadline, date, d.startedAt)
       // Salzburg's Vorlage is known by its Beilage, Vorarlberg's by its number, not by the day of arrival.
@@ -2063,22 +2087,26 @@ export function landStations(
     }
     // A Beschluss the Land records without its day (Vorarlberg) is still said.
     if (id === 'parlament' && step && !date) return ['beschlossen']
-    // Beside two Landesgesetzblätter no day, which would be the first one's alone.
-    return kept(id === s?.station ? stageDetailDe(d) : null, date && !(id === 'bgbl' && d.furtherLaws?.length) ? formatDateDe(date) : null)
+    return kept(id === known?.station ? stageLawsDe(d) : null, date && !(id === 'bgbl' && severalLgbl(d)) ? formatDateDe(date) : null)
   }
   const after = (id: StationId): Pick<Station, 'state' | 'facts' | 'source' | 'joinEnd'> => {
     const i = order.indexOf(id)
     if (i <= reached) return { state: 'done', facts: reachedFacts(id) }
     if (d.active || i > reached + 1) return { state: 'open', facts: [] }
+    const ris = { href: risLgblSearchUrl(d.land), label: 'im RIS nachsehen' }
+    if (!known && s === 'unknown') {
+      return { state: 'current', joinEnd: true, facts: [gapLabelDe('Stand', landStageGapKind(d.stageGap))], source: { lead: null, ...ris } }
+    }
+    // A Landesgesetzblatt that could not be read is no „bisher keine Kundmachung".
+    const unread: Pick<Station, 'state' | 'facts' | 'source'> = { state: 'current', facts: [gapLabelDe('Stand', 'unavailable')], source: { lead: null, ...ris } }
     // After a station of our own join (`joined`, Kärnten, Steiermark): what
     // the join and the search did not find, said as theirs — as
     // `searchedRow` says it; a search that did not answer, or found several,
     // is no miss.
-    if (s && s.joined) {
+    if (known?.joined) {
       if (id === 'bgbl') {
-        const ris = { href: risLgblSearchUrl(d.land), label: 'im RIS nachsehen' }
         return d.lgblSearch === 'nicht-abrufbar'
-          ? { state: 'current', joinEnd: true, facts: [gapLabelDe('Stand', 'unavailable')], source: { lead: null, ...ris } }
+          ? { ...unread, joinEnd: true }
           : { state: 'current', joinEnd: true, facts: ['keine Kundmachung gefunden'], source: { lead: 'unsere Suche findet nicht jede –', ...ris } }
       }
       const gap = chainGap?.station === 'parlament' ? chainGap.kind : null
@@ -2087,6 +2115,7 @@ export function landStations(
         : gap === 'ambiguous' ? 'mehrere Beschlüsse, keiner zugeordnet' : 'kein Beschluss gefunden'
       return { state: 'current', joinEnd: true, facts: [fact] }
     }
+    if (id === 'bgbl' && d.lgblSearch === 'nicht-abrufbar') return unread
     // The next station after the last one reached: where the text is now.
     return {
       state: 'current',
@@ -2266,13 +2295,18 @@ function wayToLgbl(
  * nothing certain is (`landLawBegutachtungFacts`). No Entwurf row.
  */
 export function landLawStations(
-  law: Pick<LandLaw, 'land' | 'route' | 'decidedAt' | 'nr' | 'date' | 'begutachtung' | 'registerCovers'>,
+  law: Pick<LandLaw, 'land' | 'route' | 'decidedAt' | 'nr' | 'date' | 'begutachtung' | 'registerCovers' | 'registerUnreadable'>,
   steps: readonly LandProcedureStep[] = [],
   comparisons: readonly (readonly [LandTextStation, LandTextStation])[] = [],
+  /** The draft the law came of beside another (`LandLawDetail.secondOf`), which has the Begutachtung on its page. */
+  draft: { title: string; path: string } | null = null,
 ): Station[] {
   const b = landLawBegutachtungFacts(law)
   return [
-    begutachtungStation(b.facts, !b.pale ? 'walked' : law.begutachtung.kind === 'none' ? 'not-walked' : 'unknown'),
+    {
+      ...begutachtungStation(b.facts, !b.pale ? 'walked' : law.begutachtung.kind === 'none' ? 'not-walked' : 'unknown'),
+      ...(draft ? { followUp: { before: 'zum Entwurf ', links: [{ href: draft.path, label: `„${landShortTitle(draft.title) ?? draft.title}“` }], after: '' } } : {}),
+    },
     ...wayToLgbl(law, steps, comparisons),
   ]
 }

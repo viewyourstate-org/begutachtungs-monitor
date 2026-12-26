@@ -7,9 +7,11 @@
  *
  * Pure: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { LandConsultation, LandDocument, LandDraftDetail, LandDraftKind, LandEnacted, LandStage } from '#shared/types'
+import type { LandCode, LandConsultation, LandDocument, LandDraftDetail, LandDraftKind, LandEnacted, LandLawOfDraft, LandStage } from '#shared/types'
 import { formatDateDe } from '#shared/utils/format'
 import type { GapKind } from '#shared/utils/gaps'
+import { listDe } from '#shared/utils/draftList/listDe'
+import { LAND_STAGE_GAP_DE, landLawPath, landStageGapKind, stageLgbl } from '#shared/utils/laender'
 import { DOCUMENT_REPLACED_DE, landReplaced } from '#shared/utils/landReplaced'
 
 /** A facts frame's row; the page fills the value of a row without `text` (`FactList`). */
@@ -81,6 +83,10 @@ export const LAND_GAP_ROWS_DE = {
   lgblNotCompared: 'der Vergleich mit dem Entwurf. Bei einem Teil der Entwürfe zeigt er noch Unterschiede, die es nicht gibt.',
   lgblDayNotInRis: 'der Tag der Kundmachung. Der Monitor liest ihn im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
   lgblTextNotInRis: 'der Vergleich mit dem Entwurf. Den Text eines Landesgesetzblatts liest der Monitor im Rechtsinformationssystem, und dort steht dieses nicht.',
+  /** The same while RIS does not answer. */
+  lgblTextUnread: 'der Vergleich mit dem Entwurf. Das Rechtsinformationssystem, in dem der Monitor den Text liest, hat nicht geantwortet.',
+  decisionDay: 'Tag des Beschlusses',
+  decisionDayUnread: 'der Tag des Beschlusses. Das Rechtsinformationssystem, in dem der Monitor ihn liest, hat nicht geantwortet.',
   documentReplaced: DOCUMENT_REPLACED_DE,
   note: 'Hinweis des Landes',
   /** A revised version of the draft (`LandDraftDetail.revision`). When the Land revised it is not said: nothing proves it. */
@@ -88,12 +94,18 @@ export const LAND_GAP_ROWS_DE = {
   revisedNotCompared: 'der Vergleich mit dem ersten Entwurf. Das Land hat beide Fassungen veröffentlicht, sie stehen unter den Dokumenten.',
   draft: 'Entwurf',
   revisedAlone: 'die Fassung, die in Begutachtung war. Das Land führt in seinem Archiv nur die überarbeitete Version.',
-  /** Vorarlberg's page per Gesetzesvorhaben links the Vorlage and the Beschluss and dates neither; the Landtag's information system does (`antraege/vorarlberg.ts` reads its motions). */
-  vorlageDayInLandtag: 'der Tag, an dem die Vorlage im Landtag einlangte. Den Tag nennt der Landtag in seinem Informationssystem, das der Monitor nur für Anträge liest.',
-  decisionDayInLandtag: 'der Tag des Beschlusses. Den Tag nennt der Landtag in seinem Informationssystem, das der Monitor nur für Anträge liest.',
-  documentsUnread: (n: number) => `${n === 1 ? 'ein weiteres Dokument' : `${n} weitere Dokumente`} auf der Seite des Gesetzesvorhabens. Der Monitor kennt ${n === 1 ? 'seine Bezeichnung' : 'ihre Bezeichnungen'} nicht.`,
+  /** Documents of the Land's page the reader does not know (`LandDraftDetail.documentsUnread`): the row's title, and the sentence around the link to the page. */
+  documentsUnread: 'Weitere Dokumente',
+  documentsUnreadBefore: (n: number) => `${n === 1 ? 'ein weiteres Dokument' : `${n} weitere Dokumente`} auf der `,
+  documentsUnreadPage: 'Seite des Gesetzesvorhabens',
+  documentsUnreadAfter: (n: number) => `. Der Monitor kennt ${n === 1 ? 'seine Bezeichnung' : 'ihre Bezeichnungen'} nicht.`,
+  /** The Frist stood on the page of the draft's first law, which the Land took off its list (Vorarlberg, `fristGap: 'firstLaw'`). */
+  fristOnFirstLaw: (placed: boolean) => `sie stand auf der Seite des ersten Gesetzes aus diesem Entwurf, die das Land nicht mehr führt.${placed ? ' In der Liste steht der Entwurf beim Tag seiner Kundmachung.' : ''}`,
+  stageUnknown: (why: string) => `was aus dem Entwurf wurde. ${why}`,
+  furtherLaw: 'Weiteres Gesetz aus diesem Entwurf',
   furtherLawNotCompared: 'der Vergleich mit diesem Gesetz. Der Monitor vergleicht den Entwurf nur mit dem ersten.',
   furtherLawStageUnknown: 'wie weit dieses Gesetz ist.',
+  furtherLawLgblUnread: 'ob das Gesetz kundgemacht ist.',
   tguNotFound: 'der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht.',
   statementsNotPublished: 'die Stellungnahmen zu diesem Entwurf.',
   /**
@@ -141,6 +153,7 @@ export function landFristGapRows(
   d: Pick<LandConsultation, 'deadline' | 'fristUnknown' | 'fristGap' | 'startedAt' | 'runBy' | 'placedAt'>,
 ): LandGapRow[] | null {
   if (d.deadline || landFristElsewhere(d)) return null
+  if (d.fristGap === 'firstLaw') return [{ key: 'frist', title: DE.frist, gap: { kind: 'notPublished', text: DE.fristOnFirstLaw(!!d.placedAt) } }]
   const frist = (text: string): LandGapRow => ({ key: 'frist', title: DE.frist, gap: { kind: 'notPublished', text } })
   // Tirol's Verordnungen: the register they are published in has no field for the Frist.
   if (d.fristUnknown) {
@@ -171,16 +184,37 @@ export function landNoteRows(detail: Pick<LandDraftDetail, 'landNote' | 'revisio
   ]
 }
 
+/** A row of `landDocumentGapRows`: its gap, and where the sentence leads to the Land's page, that link and what follows it. */
+export interface LandDocumentGapRow extends LandFactRow {
+  gap: Required<LandGap> & { link?: { label: string; href: string; after: string } }
+}
+
 /**
  * What the list of documents lacks, one row each beside it: a document
  * another draft's file has taken the place of (`landReplaced`, which leaves
- * the Erläuterungen to their own section where none are left), and the
- * version of the Begutachtung where the Land keeps a revised one alone.
+ * the Erläuterungen to their own section where none are left), the version
+ * of the Begutachtung where the Land keeps a revised one alone, and the
+ * documents of the Land's page the reader does not know (`documentsUnread`),
+ * counted.
  */
-export function landDocumentGapRows(detail: Parameters<typeof landReplaced>[0] & Pick<LandDraftDetail, 'revision'>): (LandGapRow & { gap: LandGap })[] {
+export function landDocumentGapRows(
+  detail: Parameters<typeof landReplaced>[0] & Pick<LandDraftDetail, 'revision' | 'documentsUnread'> & { draft: Pick<LandConsultation, 'url'> },
+): LandDocumentGapRow[] {
+  const unread = detail.documentsUnread
   return [
     ...(detail.revision === 'alone' ? [{ key: 'erste-fassung', title: DE.draft, gap: { kind: 'notPublished' as const, text: DE.revisedAlone } }] : []),
     ...landReplaced(detail).rows.map((title, i) => ({ key: `ersetzt-${i}`, title, gap: { kind: 'notPublished' as const, text: DE.documentReplaced } })),
+    ...(unread
+      ? [{
+          key: 'weitere',
+          title: DE.documentsUnread,
+          gap: {
+            kind: 'unreadable' as const,
+            text: DE.documentsUnreadBefore(unread),
+            link: { label: DE.documentsUnreadPage, href: detail.draft.url, after: DE.documentsUnreadAfter(unread) },
+          },
+        }]
+      : []),
   ]
 }
 
@@ -207,4 +241,60 @@ export function landVorlageGap(o: { url: string | null; withheld: string | null;
  */
 export function landTguDocument(documents: readonly LandDocument[]): LandDocument | null {
   return documents.find((d) => /gegenüberstellung|\bTGÜ/i.test(d.title) && !/^Regierungsvorlage\b/.test(d.title)) ?? null
+}
+
+/** What became of a draft where nobody can say, as the row under „Im Landesgesetzblatt" (`LandConsultation.stageGap`). */
+export function landStageGapOf(gap: NonNullable<LandConsultation['stageGap']>): LandGap {
+  const { kind, why } = LAND_STAGE_GAP_DE[gap]
+  return { kind, text: DE.stageUnknown(why) }
+}
+
+/** A further law of the draft (`LandConsultation.furtherLaws`) as its section shows it. */
+export interface LandFurtherLaw {
+  /** Its section on the page. */
+  id: string
+  title: string
+  /** The Land's page of it. */
+  url: string
+  /** Its Regierungsvorlage, „108/2025". */
+  vorlage: string | null
+  /** Where it stands, in the words of a row; null where nobody can say. */
+  stand: string | null
+  /**
+   * Its Landesgesetzblatt. `path`: the monitor's page of the law; null where
+   * RIS does not hold the number, then `file` is the Land's own.
+   */
+  lgbl: { nr: string; date: string | null; path: string | null; file: string | null } | null
+  gap: LandGap | null
+}
+
+export function landFurtherLaws(land: LandCode, laws: readonly LandLawOfDraft[] = []): LandFurtherLaw[] {
+  return laws.map(({ title, url, vorlage, stage, stageGap, lgblSearch }, i) => {
+    const lgbl = stageLgbl(stage)
+    const known = stage === 'unknown' ? null : stage
+    const gap: LandGap | null = stage === 'unknown'
+      ? { kind: landStageGapKind(stageGap), text: [DE.furtherLawStageUnknown, stageGap && LAND_STAGE_GAP_DE[stageGap].why].filter(Boolean).join(' ') }
+      : !lgbl && lgblSearch === 'nicht-abrufbar' ? { kind: 'unavailable', text: DE.furtherLawLgblUnread } : null
+    return {
+      id: `weiteres-gesetz-${i + 1}`,
+      title,
+      url,
+      vorlage,
+      stand: stage === 'unknown' ? null : known?.label ?? 'Bisher keine Regierungsvorlage',
+      lgbl: lgbl && {
+        nr: lgbl.nr,
+        date: known?.date ?? null,
+        path: known?.from === 'land' ? null : landLawPath(land, lgbl),
+        file: known?.from === 'land' ? known.url ?? null : null,
+      },
+      gap,
+    }
+  })
+}
+
+/** The sentence on a second law's page, around the link to the draft both came of (`LandLawDetail.secondOf`). */
+export function landSecondLawDe(o: { laws: number; others: readonly string[] }): { before: string; after: string } {
+  const count = o.laws === 2 ? 'zwei' : o.laws === 3 ? 'drei' : String(o.laws)
+  const with_ = o.others.length === o.laws - 1 ? listDe(['dieses', ...o.others]) : 'dieses ist eines davon'
+  return { before: 'Aus dem Entwurf ', after: ` gingen ${count} Gesetze hervor, ${with_}.` }
 }

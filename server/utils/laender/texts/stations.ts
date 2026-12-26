@@ -94,9 +94,9 @@ export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: P
   const plenaryUrl = plenary?.url ? safeExternalUrl(plenary.url) : null
   if (plenary && plenaryUrl) out.plenum = withAnnexes(plenumSource(plenaryUrl, LANDTAG[land], pagesOf, plenary.label), plenary)
 
-  // Named by the Land, but not in RIS (Burgenland's before 2015, `LandEnacted.from`): its text is not read.
+  // Named by the Land, but not in RIS (Burgenland's before 2015, `LandEnacted.from`; Vorarlberg's of the last days, `LandStage.from`): its text is not read.
   const stage = detail.enacted?.from === 'land' ? null : detail.draft.stage
-  if (stage && stage !== 'unknown' && stage.station === 'bgbl' && stage.detail && (stage.via !== 'suche' || stage.certainBy)) {
+  if (stage && stage !== 'unknown' && stage.station === 'bgbl' && stage.from !== 'land' && stage.detail && (stage.via !== 'suche' || stage.certainBy)) {
     const nr = stage.detail
     out.lgbl = { document: { label: nr, url: stage.url ?? null, publisher: 'RIS' }, read: async () => readLgbl(await lgblXmlUrl(land, nr)) }
   }

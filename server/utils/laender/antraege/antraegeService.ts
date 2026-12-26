@@ -43,7 +43,7 @@
  * the cache, as Steiermark's cold drafts do (`stmkDrafts`).
  */
 import type { LandAntraegeReason, LandAntragDetail, LandAntragJoin, LandAntraegeListResponse, LandAntraegeSource, LandCode } from '#shared/types'
-import { LAND_CODES } from '#shared/utils/laender'
+import { LAND_CODES, lgblParts } from '#shared/utils/laender'
 import { landAntragMovedTo } from '#shared/utils/landAntraege'
 import type { DateWindow } from '#shared/utils/periodCalendar'
 import { type UpstreamPolicy, UpstreamHttpError, upstreamText } from '../../upstream/fetch'
@@ -52,7 +52,7 @@ import { staleWithin } from '../../cache/stale'
 import { SETTLED_STALE_S, SETTLED_TTL_S } from '../../cache/ttl'
 import { settleWithinBudget, withinBudget } from '../../http/budget'
 import { fetchLgblIndex } from '../lgblIndex'
-import { isLawEntry, lgblParts, routeOf } from '../landLaws'
+import { isLawEntry, routeOf } from '../landLaws'
 import { lawDecidedAt } from '../lgblSearch'
 import { pauseFile } from '../pauseFile'
 import { LandSession, LandSiteBlockedError, SitePacer } from '../session'

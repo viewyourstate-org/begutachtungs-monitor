@@ -194,6 +194,7 @@ const comparisonAnchors = computed(() => ({
 const stationView = computed(() => landStationView({
   procedure: data.value?.procedure ?? null,
   stage: draft.value?.stage,
+  stageGap: draft.value?.stageGap,
   enacted: data.value?.enacted,
   recordFrom: data.value?.procedureFrom,
 }))
@@ -419,12 +420,13 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
           <template v-else>
             <FactList v-if="documentGapRows.length" :facts="documentGapRows" class="mb-3">
               <template v-for="r in documentGapRows" :key="r.key" #[`value-${r.key}`]>
-                <GapNote :kind="r.gap.kind" :text="r.gap.text" />
+                <GapNote :kind="r.gap.kind">
+                  {{ r.gap.text }}<template v-if="r.gap.link"><ExternalLink :href="r.gap.link.href" class="link-inline">{{ r.gap.link.label }}</ExternalLink>{{ r.gap.link.after }}</template>
+                </GapNote>
               </template>
             </FactList>
             <DocumentList :documents="documents" :source="LAND_HOST[land]" :cite-as="citeAs" author="des Landes" />
           </template>
-          <GapNote v-if="detail.documentsUnread" kind="unreadable" :text="LAND_GAP_ROWS_DE.documentsUnread(detail.documentsUnread)" class="mt-3 text-sm text-ink-secondary" />
           <p class="mt-3 text-sm text-ink-secondary">
             Quelle: Land {{ landName }} · Nummer
             <span class="font-mono text-xs text-ink">{{ number }}</span>.
@@ -537,6 +539,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         :frist="{ startedAt: detail.draft.startedAt, deadline: detail.draft.deadline }"
         :enacted="detail.enacted"
         :further-laws="detail.draft.furtherLaws"
+        :lgbl-search="detail.draft.lgblSearch"
         :law="enactedLaw"
       />
     </template>

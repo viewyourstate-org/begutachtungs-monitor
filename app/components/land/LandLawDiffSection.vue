@@ -18,6 +18,7 @@ import { landLawPartsUncomparedNote } from '~/utils/landLaw'
 import { landReasoningGapNote, reasoningGapNote } from '~/utils/reasoningNotes'
 import { comparisonLaws, landReasonsAt, unplacedLandReasons } from '~/utils/landReasons'
 import { unitList } from '~/utils/lesefassung'
+import type { LandFurtherLaw } from '~/utils/landDraftFacts'
 import { citeLineDe, dividedText, landTextCiteDe, lawUnitCiteDe } from '#shared/utils/citations'
 import { NO_WORD_DIFF_DE, readsSideBySide, splitSegments } from '~/utils/diffSides'
 import { unitLayoutNotes } from '~/utils/layoutNotes'
@@ -68,7 +69,9 @@ const props = withDefaults(defineProps<{
    * (`landCommitteeSentenceDe`); null where none is offered yet.
    */
   against?: LandtagPair | null
-}>(), { from: 'entwurf', to: 'lgbl', kind: 'gesetz', against: null })
+  /** The other laws of the draft (`landFurtherLaws`), where the draft is held against its first law's text: what is missing there can stand in theirs. */
+  furtherLaws?: readonly LandFurtherLaw[]
+}>(), { from: 'entwurf', to: 'lgbl', kind: 'gesetz', against: null, furtherLaws: () => [] })
 
 /* Keyed by draft and pair, so two instances never share an answer meant
    for one of them (`landDiffKey`).
@@ -458,7 +461,7 @@ const hasUnits = computed(() => units.value.length > 0)
            Begutachtung (2023-16039 and 2024-16064, LGBl. Nr. 95/2024). The
            one sentence that stays above, in the Bund's form for a warning
            that what follows may be misread. -->
-      <ComparisonCaveats v-if="data.sharedWith.length || data.sharedUnknown || droppedNote || unreadNote || annexSides.length || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, renumberNote, annexSides.length ? ANNEX_NOTE_DE : null, reasoningGap]" class="mb-4">
+      <ComparisonCaveats v-if="furtherLaws.length || data.sharedWith.length || data.sharedUnknown || droppedNote || unreadNote || annexSides.length || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, renumberNote, annexSides.length ? ANNEX_NOTE_DE : null, reasoningGap]" class="mb-4">
         <!-- Not among the notes, which share a lead word: „an dieser Stelle" then points at another gap's place (`mergeGaps.ts`). -->
         <GapNote v-if="unreadNote" :text="unreadNote" />
         <!-- The Anlagen not compared, each text's as links: the gap says it among the notes above. -->
@@ -468,6 +471,13 @@ const hasUnits = computed(() => units.value.length > 0)
             <template v-for="(r, i) in side.refs" :key="r.url"><template v-if="i > 0">, </template><ExternalLink :href="r.url" class="link-inline">{{ r.name }}</ExternalLink></template>
           </p>
         </div>
+        <!-- One draft, several laws (Vorarlberg 30112569): held against the
+             first alone, the provisions of the others read as dropped. -->
+        <p v-if="furtherLaws.length">
+          Aus diesem Entwurf {{ furtherLaws.length > 1 ? 'gingen noch andere Gesetze' : 'ging noch ein Gesetz' }} hervor:
+          <template v-for="(l, i) in furtherLaws" :key="l.id"><template v-if="i > 0">, </template><NuxtLink :to="l.lgbl?.path ?? `#${l.id}`" class="link-inline">{{ l.title }}</NuxtLink></template>.
+          Was hier als entfallen erscheint, kann dort stehen.
+        </p>
         <p v-if="data.sharedWith.length">
           Dieselbe Kundmachung setzt auch
           <template v-for="(other, i) in data.sharedWith" :key="other.path"><template v-if="i > 0">{{ i === data.sharedWith.length - 1 ? ' und ' : ', ' }}</template>den Entwurf

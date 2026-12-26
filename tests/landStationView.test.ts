@@ -52,6 +52,14 @@ describe('a Land draft page', () => {
     expect(view.rv).toEqual({ step: null })
   })
 
+  it('gives a draft nobody can place the chapters its page has steps for, and „Im Landesgesetzblatt" for the reason', () => {
+    const view = landStationView({ procedure: [rv, plenary], stage: 'unknown', stageGap: 'noLaw', recordFrom: 'project' })
+    expect(view).toMatchObject({ rv: { step: rv }, landtag: true, landtagDecided: false, lgbl: { kundmachung: null, date: null, gap: 'noLaw' } })
+    expect(landStationAnchors(view).bgbl).toBe('#landesgesetzblatt')
+    // A source that failed is said on the rail alone.
+    expect(landStationView({ procedure: null, stage: 'unknown' }).lgbl).toBeNull()
+  })
+
   it('folds the whole record under „Im Landtag", the Vorlage and the Kundmachung with it', () => {
     const view = landStationView({ procedure: [rv, committee, plenary, lgblStep], stage: kundgemacht })
     expect(view.record).toHaveLength(4)

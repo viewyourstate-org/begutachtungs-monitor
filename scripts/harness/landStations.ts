@@ -196,7 +196,8 @@ const { compareReadTexts } = await import('../../server/utils/laender/landLawDif
 const { textSources } = await import('../../server/utils/laender/texts/stations')
 const { lawAsDraftDetail, readLandLawPage } = await import('../../server/utils/laender/landLawsService')
 const { fetchLgblIndex } = await import('../../server/utils/laender/lgblIndex')
-const { isLawEntry, lgblParts } = await import('../../server/utils/laender/landLaws')
+const { isLawEntry } = await import('../../server/utils/laender/landLaws')
+const { lgblParts } = await import('../../shared/utils/laender')
 
 const sha1 = (s: string) => createHash('sha1').update(s).digest('hex')
 const EU = '.cache/eu-laender'
