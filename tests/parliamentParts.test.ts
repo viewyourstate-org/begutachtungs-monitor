@@ -83,6 +83,20 @@ describe('the sub-sections of „Im Parlament"', () => {
     expect(view.parts.find((p) => p.key === 'ausschuss')).toMatchObject({ comparison: 'ausschuss', changedAfterObjection: true })
   })
 
+  // The committee's vote after its report; the plenary's stays under „Im Nationalrat" (26.12.2026).
+  it('puts the committee\'s vote under „Im Ausschuss", or why it is not known', () => {
+    const committeeReport = { label: '258 d.B.', url: 'https://www.parlament.gv.at/gegenstand/XXVII/I/258' }
+    const vote = { infavor: ['ÖVP', 'GRÜNE'], against: ['SPÖ'], passed: true }
+    const facts = (committeeVote: ParliamentPartsInput['committeeVote']) =>
+      parliamentParts({ ...NONE, committeeReport, committeeVote, vote }, { parliamentTexts: [], showDiff: false }).parts.map((p) => p.facts)
+    const shown = facts({ votes: [{ infavor: ['ÖVP', 'SPÖ', 'GRÜNE'], against: [] }], refused: false })
+    expect(shown[0]).toEqual([{ key: 'bericht', title: 'Bericht' }, { key: 'abstimmung', title: 'Abstimmung', text: 'alle Klubs dafür.' }])
+    expect(shown[1]).toEqual([{ key: 'dritte-lesung', title: 'Dritte Lesung', text: 'ÖVP und GRÜNE dafür, SPÖ dagegen.' }])
+    expect(facts({ votes: null, unread: 'contradiction' })[0]![1]).toMatchObject({ key: 'abstimmung', gap: { kind: 'unreadable' } })
+    // No vote to tell of: no row, and no sentence of absence.
+    expect(facts(null)[0]!.map((f) => f.key)).toEqual(['bericht'])
+  })
+
   // A treaty is not compared (`showDiff` false): its steps keep their facts, without a comparison.
   it('shows no comparison where the page compares none', () => {
     const view = parliamentParts({ ...NONE, vote: { einstimmig: true, passed: true } }, { parliamentTexts: ['ausschuss', 'plenum'], showDiff: false })

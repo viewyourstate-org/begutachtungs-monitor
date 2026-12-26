@@ -594,12 +594,11 @@ const BUND: DatenlageSource = {
     // „The Bundesrat's decision and its vote" (`findBundesratDecisions`) and „The movers of an
     // Abänderungsantrag" (`amendmentMoverClubsOf`), 05.12.2026. Where upstream has no club
     // list it ships its own word („Einstimmig", „Namentliche Abstimmung"). The committee's
-    // vote: the 459 Ausschussberichte of GP XXVIII carry none (List 101). The procedure's
-    // stage „Ausschussberatungen NR" does name the clubs for and against an adopted committee
-    // Abänderungsantrag („angenommen Dafür: …, dagegen: …", 46 Vorlagen in the cache,
-    // 14.12.2026), never the committee's vote on the Vorlage itself. No reader takes that line
-    // (`readClubVote` serves the Bundesrat and the Anliegen), so the monitor reads a part.
-    vote: { source: 'published', monitor: 'part', text: 'die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; aus dem Ausschuss nennen die Daten des Verfahrens nur die Abstimmung über einen Abänderungsantrag, nicht die über die Vorlage; diese liest der Monitor nicht' },
+    // vote on the Vorlage: a stage of its report's record on 477 of 477 cached reports
+    // (`committeeVote.ts`, 26.12.2026; until then this said the reports carried none, read off
+    // their empty `vote` field). A committee's vote on an Abänderungsantrag is a stage too
+    // („angenommen Dafür: …, dagegen: …"); no reader takes it, so the monitor reads a part.
+    vote: { source: 'published', monitor: 'part', text: 'die Abstimmung über die Vorlage im Ausschuss, die dritte Lesung im Nationalrat und der Beschluss des Bundesrats, nach Klubs oder als „einstimmig“, dazu die Klubs hinter einem angenommenen Abänderungsantrag; wie der Ausschuss über einen Abänderungsantrag abgestimmt hat, liest der Monitor nicht' },
     // Every station's text where it changed: 129 d.B. and 12/ME read on 14.12.2026 (Gesetzestext,
     // „Geändert im Ausschuss", „Geändert im Plenum"), the BGBl from RIS.
     texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Nationalrat, Gesetz' },

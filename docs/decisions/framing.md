@@ -82,8 +82,9 @@ and copy everywhere. What an entry holds, and the other areas:
 - **A Klub is named where the source names it, for the act the source
   records it doing** (05.12.2026, maintainer's decision; the party axis
   stood under „Rejected alternatives" until then). Parliament's records name
-  the Klub at each act of its own: the vote in the third reading, the
-  Bundesrat's decision, the movers of an Antrag and of an Abänderungsantrag
+  the Klub at each act of its own: the vote in the third reading and in
+  the committee (26.12.2026), the Bundesrat's decision, the movers of an
+  Antrag and of an Abänderungsantrag
   (`frak_code` in `names[]`), the members who hand in a Petition. A Landtag's
   record names them where it does: Salzburg's report gives the vote and the
   party of a motion, Oberösterreich's record the vote in its own words.
@@ -336,8 +337,10 @@ and copy everywhere. What an entry holds, and the other areas:
   against, never „einstimmig" read from such a list; no counts derived
   from seats, no per-party scorecard. The vote covers the whole law and never
   stands as a verdict on a § or a Stellungnahme (§12.34). The same phrase
-  for every vote a record keeps by Klub: the third reading and the
-  Bundesrat's decision (`voteLineDe`, 05.12.2026). An adopted
+  for every vote a record keeps by Klub: the third reading, the
+  Bundesrat's decision (`voteLineDe`, 05.12.2026) and the committee's vote
+  (26.12.2026). Each stands at its own step, never one as the other, and no
+  text says that a Klub changed its mind between two of them. An adopted
   Abänderungsantrag names its movers' Klubs, not its vote: the third
   reading's row stands beside it. Where the record keeps no Klub list but
   its own word „Einstimmig", the row says „einstimmig": the record's word,

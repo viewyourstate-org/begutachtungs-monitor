@@ -254,7 +254,7 @@ curl -s -X POST "https://www.parlament.gv.at/Filter/api/filter/data/101?js=eval&
 
   **What the numbers say, and what they do not.** Only 32 % (XXVIII) / 15 % (XXVII) of Vorlagen passed on coalition votes alone; 26 % / 36 % had no club against them, and the rest carried opposition votes too — so the vote is not derivable from the government of the day. But it is **one vote on the whole bill at the end**, never per §: a club can vote against a law whose Abänderungsantrag it wrote. `VOTE_COMMENT` also shows why the seat counts in `content.vote.result[].fraction` must not be added up into a result — the namentliche Abstimmungen record 176 and 163 votes cast out of 183 mandates.
 
-  The vote is a property of the **Regierungsvorlage**, not of the procedure: the 459 Ausschussberichte of GP XXVIII carry none, and neither do the BNR items; among Anträge only the few voted in plenary directly have one (64 of 1.047 in GP XXVIII).
+  The vote is a property of the **Regierungsvorlage**, not of the procedure: the 459 Ausschussberichte of GP XXVIII carry none in this field, and neither do the BNR items (a report states the committee's vote as a stage of its own Verlauf, read since 2026-12-26: `docs/decisions/parliament.md`, „How the committee voted …"); among Anträge only the few voted in plenary directly have one (64 of 1.047 in GP XXVIII).
 
   **Licence:** Parliament's own dataset page for Regierungsvorlagen puts „die Ergebnislisten der Filter und der API" and the Geschichtsseiten under CC BY 4.0, so this field is covered — it is a station *after* the Begutachtung, outside the open licence question (`docs/decisions.md`, Open questions).
 

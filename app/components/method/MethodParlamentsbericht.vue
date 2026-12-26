@@ -1,7 +1,8 @@
 <!--
   How the debates and the Parlamentskorrespondenz's articles at a step are
-  read, and whether the committee heard Auskunftspersonen (08.12.2026): the
-  „Methode" in the credit line under „Im Parlament" (`ParliamentStationSection`)
+  read, whether the committee heard Auskunftspersonen (08.12.2026) and how
+  it voted (26.12.2026): the „Methode" in the credit line under „Im
+  Parlament" (`ParliamentStationSection`)
   and under an Anliegen's step that shows any of them. A `<dl>` in the caller's `prose-flow`, the term the answer itself
   (docs/decisions/ui.md, „A method text is the credit line in full
   sentences"). Each entry only where its thing is shown, so no sentence
@@ -59,6 +60,23 @@
         der Monitor nicht.
       </dd>
     </div>
+    <div v-if="committeeVote">
+      <dt>Wie der Ausschuss abgestimmt hat, steht bei seinem Bericht</dt>
+      <dd>
+        Das Parlament nennt im Verlauf des Berichts, welche Klubs dafür und
+        welche dagegen waren. Der Text des Berichts sagt es meist noch
+        einmal. Nennen beide verschiedene Ergebnisse, zeigt der Monitor
+        keines. Hat der Ausschuss über Teile getrennt abgestimmt, nennt das
+        Parlament die Ergebnisse, aber nicht, zu welchem Teil sie gehören.
+        <template v-if="committeeRefused">
+          Hat der Ausschuss den Antrag abgelehnt, sagt die Seite, wer für
+          den Antrag war und wer dagegen; im Verlauf des Berichts steht es
+          umgekehrt, nämlich wer für die Ablehnung war.
+        </template>
+        Danach stimmt der Nationalrat ab, und die Klubs können dort anders
+        stimmen als im Ausschuss.
+      </dd>
+    </div>
   </dl>
 </template>
 
@@ -77,6 +95,10 @@ defineProps<{
   arrivalAt: string
   /** The step says whether the committee heard Auskunftspersonen, or why it cannot (`committeeHearingShown`). */
   hearing?: boolean
+  /** The step says how the committee voted, or why it cannot (`committeeVoteRow`). */
+  committeeVote?: boolean
+  /** That vote refused the item (`CommitteeVote.refused`). */
+  committeeRefused?: boolean
   /** That reading is a Sammelbericht's, for one of its items. */
   sammelbericht?: boolean
 }>()

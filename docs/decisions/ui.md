@@ -102,8 +102,9 @@ the reasoning in full stands in that component's header comment.
   stays in „Stand". Inside each the same order: its facts in a frame where
   it has any, its debates, the comparison of the text it changed, its
   articles under the label „Parlamentskorrespondenz" (an h4); 20 px apart.
-  The facts: „Bericht" (linked, „Zitieren", the hearing sentence) under
-  „Im Ausschuss"; „Abänderungsanträge" and „Dritte Lesung" under „Im
+  The facts: „Bericht" (linked, „Zitieren", the hearing sentence) and
+  „Abstimmung" (the committee's, 26.12.2026) under „Im Ausschuss";
+  „Abänderungsanträge" and „Dritte Lesung" under „Im
   Nationalrat"; „Beschluss" (the Einspruch with its item linked, or the
   decision and its vote) under „Im Bundesrat". **„Im Nationalrat", never
   „Im Plenum"**, on the page and on the rail („im Ausschuss und im
@@ -134,6 +135,17 @@ the reasoning in full stands in that component's header comment.
   Ausschuss" / „Im Plenum" under the frame (01.10.2026: it hid the second
   step's table behind a control and stood apart from the step it
   compares).
+- **The committee's vote is a row of its own, „Abstimmung", under „Im
+  Ausschuss"** (26.12.2026; `app/utils/committeeVote.ts`, the reading in
+  `parliament.md`). After „Bericht", its source. In the third reading's
+  phrase, so a reader sees two votes said alike at two steps, and no
+  sentence compares them: why a Klub voted otherwise in plenary is not in
+  the data. The title needs no „im Ausschuss", which the heading over it
+  says; a Land's frame holds the rows of several steps and so says
+  „Abstimmung im Ausschuss". Where the vote is not known the row holds the
+  gap („Nicht lesbar", „Gerade nicht abrufbar"). It is on no rail and in no
+  list: the rail names a step's day, and the vote that decided is the third
+  reading's.
 - **Whether the committee heard Auskunftspersonen is one sentence after
   its report** (08.12.2026, `CommitteeHearingNote`,
   `app/utils/committeeHearing.ts`; the reading in `parliament.md`). In „Im

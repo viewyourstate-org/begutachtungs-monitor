@@ -592,6 +592,29 @@ export interface UnanimousVote {
 }
 
 /**
+ * How the Nationalrat's committee voted on an item, from its report
+ * (26.12.2026, `server/utils/parliament/committeeVote.ts`): a vote of its
+ * own, before the plenary's third reading (`HouseVote`) and often another.
+ */
+export type CommitteeVote =
+  | {
+    /** The votes on the ITEM. More than one where the committee voted on it in parts; which part got which vote, no source says. */
+    votes: RecordedVote[]
+    /** The committee recommended refusing the item. */
+    refused: boolean
+  }
+  | {
+    votes: null
+    /**
+       * `form`: the report's record words the vote in a way the monitor does
+       * not read, or states none. `contradiction`: the record and the
+       * report's text state different votes. `unavailable`: Parliament did
+       * not answer in time or failed.
+       */
+    unread: 'form' | 'contradiction' | 'unavailable'
+  }
+
+/**
  * What the Bundesrat resolved on a Gesetzesbeschluss, as the stage words it
  * — the five canonical forms measured on every RV/RVS record of GP XXVII and
  * XXVIII that reached it (05.12.2026, `findBundesratDecisions`):
@@ -855,7 +878,7 @@ export interface EnactmentInfo {
   /**
    * The Vorlage's own record could not be read just now (08.12.2026): the
    * enrichment behind it failed (`enactmentOfItem`), so its later dates,
-   * vote, debates, articles and the committee's hearing are missing for a
+   * vote, debates, articles and the committee's hearing and vote are missing for a
    * reason, not absent from the procedure. „Im Parlament" says so under
    * „Stand" (`PARLIAMENT_RECORD_DE.recordUnread`). Absent or false: read.
    */
@@ -880,6 +903,14 @@ export interface EnactmentInfo {
    * linked or the Vorlage's record could not be read.
    */
   committeeHearing?: CommitteeHearing | null
+  /**
+   * How the committee voted on the Vorlage, from the same report
+   * (26.12.2026, `committeeReportOf`). Absent or null where no report is
+   * linked, the report is on another item, the committee passed the item on
+   * to another one instead of voting, or the Vorlage's record could not be
+   * read.
+   */
+  committeeVote?: CommitteeVote | null
 }
 
 /**

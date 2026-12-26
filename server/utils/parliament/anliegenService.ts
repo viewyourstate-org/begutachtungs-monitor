@@ -67,7 +67,7 @@ import {
 import { SECOND_ROUND_FROM } from '../../../shared/utils/secondRound'
 import { mapDocuments, periodPredatesSecondRound, statementsPredateSecondRound } from './detailJson'
 import { stripHtmlToText } from './htmlText'
-import { HEARING_BUDGET_MS, committeeHearingOf } from './committeeHearingService'
+import { REPORT_BUDGET_MS, committeeHearingOf } from './committeeReportService'
 import { mapVorlageRow } from './list101'
 import { readVolksbegehrenBeilage, type VolksbegehrenBeilage } from './volksbegehrenWortlaut'
 import { upstreamBytes, type UpstreamPolicy } from '../upstream/fetch'
@@ -395,7 +395,7 @@ export async function getAnliegenDetail(root: AnliegenRoot, currentGp: string | 
     : null
   // The committees' reports, read for a hearing beside list 143 (08.12.2026).
   const course = readAnliegenCourse(content, root.kind)
-  const hearings = hearingsOf(root, course, Math.min(HEARING_BUDGET_MS, Math.max(0, deadline - Date.now())))
+  const hearings = hearingsOf(root, course, Math.min(REPORT_BUDGET_MS, Math.max(0, deadline - Date.now())))
   // The articles' section headings (22.12.2026), beside list 143; an article
   // not read in time keeps its title alone. All of them: the page splits the
   // committee's step by day, so the newest of each step would not cover it.

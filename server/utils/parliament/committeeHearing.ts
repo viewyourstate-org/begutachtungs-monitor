@@ -3,7 +3,7 @@
  * read from the prose of its report (08.12.2026,
  * `docs/research/debatte-um-entwuerfe.md` §5.3 and decision 4, „C3 in kleiner
  * Form"). The rule stands here once: the page reads it through
- * `committeeHearingService.ts`, and the measuring script
+ * `committeeReportService.ts`, and the measuring script
  * (`scripts/corpus/anhoerungen.ts`) counts with it.
  *
  * WHERE IT IS WRITTEN. Nowhere as a field: no stage, no names table and no
@@ -224,7 +224,7 @@ function namedItems(text: string): Set<string> {
  * the guest list, or a „TOP" line of the list names it; a hearing on the
  * report's other items says nothing about it. Read once per report, so
  * each of its items is answered from the same reading
- * (`committeeHearingService.ts`).
+ * (`committeeReportService.ts`).
  */
 export interface ReportHearing {
   heard: boolean

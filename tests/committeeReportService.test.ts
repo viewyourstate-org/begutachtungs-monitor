@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { clearNitroCache, nitroCacheKeys, nitroCachedFunction } from './helpers/nitroCache'
 
 /**
- * The cached reading of a report for a hearing
- * (`server/utils/parliament/committeeHearingService.ts`, 08.12.2026): the
- * three states the page tells apart, and what is kept — the answer only,
- * never a failure, and never the report.
+ * The cached reading of a committee's report
+ * (`server/utils/parliament/committeeReportService.ts`), for a hearing
+ * (08.12.2026) and the committee's vote (26.12.2026): the states the page
+ * tells apart, and what is kept — the answers only, never a failure, and
+ * never the report.
  */
 
 vi.stubGlobal('defineCachedFunction', nitroCachedFunction)
@@ -15,14 +16,15 @@ vi.mock('../server/utils/upstream/fetch', () => ({ upstreamBytes: vi.fn() }))
 
 const { fetchGegenstand } = vi.mocked(await import('../server/utils/upstream/parliament'))
 const { upstreamBytes } = vi.mocked(await import('../server/utils/upstream/fetch'))
-const { committeeHearingOf } = await import('../server/utils/parliament/committeeHearingService')
+const { committeeHearingOf, committeeReportOf } = await import('../server/utils/parliament/committeeReportService')
 
 const REPORT = 'https://www.parlament.gv.at/gegenstand/XXVIII/I/70'
 
-/** A report's record whose „Berichterstattung" comes in the given formats. */
-function record(formats: ('PDF' | 'HTML')[]) {
+/** A report's record whose „Berichterstattung" comes in the given formats, with what else its record holds. */
+function record(formats: ('PDF' | 'HTML')[], more: object = {}) {
   return {
     content: {
+      ...more,
       documents: [
         { title: 'Berichterstattung', documents: formats.map((type) => ({ type, link: `/dokument/XXVIII/I/70/fname_1.${type.toLowerCase()}` })) },
       ],
@@ -52,7 +54,7 @@ describe('committeeHearingOf', () => {
     // A second page asks nothing upstream.
     await committeeHearingOf(REPORT)
     expect(fetchGegenstand).toHaveBeenCalledTimes(1)
-    expect(nitroCacheKeys()).toEqual([expect.stringContaining('committee-hearing')])
+    expect(nitroCacheKeys()).toEqual(['committee-report:XXVIII-70'])
     expect(JSON.stringify(h)).not.toContain('Musterfrau')
   })
 
@@ -118,7 +120,7 @@ describe('committeeHearingOf', () => {
     expect((await committeeHearingOf(REPORT, { ityp: 'PET', inr: 77 }))?.heard).toBe(true)
     expect(fetchGegenstand).toHaveBeenCalledTimes(1)
     expect(upstreamBytes).toHaveBeenCalledTimes(1)
-    expect(nitroCacheKeys()).toEqual(['committee-hearing-v2:XXVIII-70'])
+    expect(nitroCacheKeys()).toEqual(['committee-report:XXVIII-70'])
     expect(JSON.stringify(await committeeHearingOf(REPORT))).not.toContain('Musterfrau')
   })
 
@@ -126,5 +128,56 @@ describe('committeeHearingOf', () => {
     expect(await committeeHearingOf('https://www.parlament.gv.at/gegenstand/BR/BRA/7765')).toBeNull()
     expect(await committeeHearingOf(null)).toBeNull()
     expect(fetchGegenstand).not.toHaveBeenCalled()
+  })
+})
+
+describe('committeeReportOf', () => {
+  const ITEM = { gp: 'XXVIII', ityp: 'I', inr: 69 } as const
+  const VOTED = {
+    reference: [{ art: 'HG', url: '/gegenstand/XXVIII/I/69' }],
+    stages: [{ text: 'Budgetausschuss: Antrag auf Annahme des unveränderten Gesetzesvorschlags<br>Dafür: ÖVP, SPÖ, NEOS, dagegen: FPÖ, GRÜNE' }],
+  }
+  const VOTE = { votes: [{ infavor: ['ÖVP', 'SPÖ', 'NEOS'], against: ['FPÖ', 'GRÜNE'] }], refused: false }
+  const sentence = (letters: string) => `<p class=MsoNormal>Bei der Abstimmung wurde der in der Regierungsvorlage enthaltene Gesetzentwurf mit Stimmenmehrheit (${letters}) beschlossen.</p>`
+
+  it('gives the hearing and the vote from one reading', async () => {
+    fetchGegenstand.mockResolvedValue(record(['HTML'], VOTED) as never)
+    serves(HEARD + sentence('dafür: V, S, N, dagegen: F, G'))
+    expect(await committeeReportOf(REPORT, ITEM)).toEqual({ hearing: { reportUrl: REPORT, heard: true }, vote: VOTE })
+    expect(await committeeHearingOf(REPORT)).toEqual({ reportUrl: REPORT, heard: true })
+    expect(fetchGegenstand).toHaveBeenCalledTimes(1)
+    expect(upstreamBytes).toHaveBeenCalledTimes(1)
+  })
+
+  it('holds the vote against the report\'s sentence', async () => {
+    fetchGegenstand.mockResolvedValue(record(['HTML'], VOTED) as never)
+    serves(sentence('dafür: V, S, N, F, dagegen: G'))
+    expect((await committeeReportOf(REPORT, ITEM)).vote).toEqual({ votes: null, unread: 'contradiction' })
+  })
+
+  // The vote stands in the record, so a PDF-only report still has one.
+  it('reads the vote of a report published as a PDF only', async () => {
+    fetchGegenstand.mockResolvedValue(record(['PDF'], VOTED) as never)
+    expect(await committeeReportOf(REPORT, ITEM)).toEqual({ hearing: { reportUrl: REPORT, heard: null, unread: 'pdfOnly' }, vote: VOTE })
+  })
+
+  it('has no vote on an item the report is not about', async () => {
+    fetchGegenstand.mockResolvedValue(record(['PDF'], VOTED) as never)
+    expect((await committeeReportOf(REPORT, { gp: 'XXVIII', ityp: 'A', inr: 69 })).vote).toBeNull()
+  })
+
+  // Parliament fills a new report's record over some days.
+  it('a record without documents: its vote where it is there, else „gerade nicht abrufbar"', async () => {
+    fetchGegenstand.mockResolvedValueOnce({ content: { documents: [], ...VOTED } } as never)
+    expect((await committeeReportOf(REPORT, ITEM)).vote).toEqual(VOTE)
+    clearNitroCache()
+    fetchGegenstand.mockResolvedValueOnce({ content: { documents: [], ...VOTED, stages: [] } } as never)
+    expect((await committeeReportOf(REPORT, ITEM)).vote).toEqual({ votes: null, unread: 'unavailable' })
+  })
+
+  it('a failed request is unavailable for both, and none without a report', async () => {
+    fetchGegenstand.mockRejectedValueOnce(new Error('503'))
+    expect(await committeeReportOf(REPORT, ITEM)).toEqual({ hearing: { reportUrl: REPORT, heard: null, unread: 'unavailable' }, vote: { votes: null, unread: 'unavailable' } })
+    expect(await committeeReportOf(null, ITEM)).toEqual({ hearing: null, vote: null })
   })
 })

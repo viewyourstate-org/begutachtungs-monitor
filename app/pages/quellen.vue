@@ -247,8 +247,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             einen Antrag einbringen, den Themen, die das Parlament Vorlagen
             und Anträgen zuordnet, und den Wortmeldungen in den Debatten
             (Name, Klub, Wortmeldungsart). Aus den Berichten der
-            Ausschüsse des Nationalrates liest der Monitor, ob der Ausschuss
-            Auskunftspersonen angehört hat.
+            Ausschüsse des Nationalrates liest der Monitor, wie der Ausschuss
+            abgestimmt hat und ob er Auskunftspersonen angehört hat.
           </dd>
         </div>
         <div id="parlament-korrespondenz">

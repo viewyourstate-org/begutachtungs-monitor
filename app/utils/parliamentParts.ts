@@ -7,7 +7,8 @@
  *
  *   Stand                 the outcome, in a frame of its own (the section's)
  *   Erste Lesung          its debates and articles
- *   Im Ausschuss          Bericht, the comparison Vorlage → Ausschussfassung
+ *   Im Ausschuss          Bericht, Abstimmung, the comparison Vorlage →
+ *                         Ausschussfassung
  *   Im Nationalrat        Abänderungsanträge, Dritte Lesung, the comparison
  *                         Ausschussfassung → Plenarfassung (or the first text
  *                         → Plenarfassung where the committee published none)
@@ -33,7 +34,9 @@ import type { EnactmentInfo, LawStationId } from '#shared/types'
 import { type LawDiffScope, lawDiffSteps } from '#shared/utils/lawStations'
 import { type ParliamentFacts, type RowPart, bundesratDecisionRowDe, bundesratRowDe, parliamentRailStep, plenaryAmendmentsRowDe, voteLineDe } from './spine'
 import { todayIso } from '#shared/utils/format'
+import { committeeVoteRow } from './committeeVote'
 import { type ParliamentStepKey, type RowRecord, recordByPart } from './parliamentRecord'
+import type { GapKind } from '#shared/utils/gaps'
 import { SECTION_ID } from './detailPage'
 
 export const PARLIAMENT_PARTS_DE = {
@@ -47,6 +50,8 @@ export const PARLIAMENT_PARTS_DE = {
   } satisfies Record<ParliamentStepKey, string>,
   /** The committee's report, linked, with „Zitieren" and the hearing sentence. */
   report: 'Bericht',
+  /** The committee's vote on the item (`committeeVoteRow`). Under „Im Ausschuss", so the title need not say whose. */
+  committeeVote: 'Abstimmung',
   /** The adopted Abänderungsanträge (`plenaryAmendmentsRowDe`): „Im Plenum" until 08.12.2026. */
   amendments: 'Abänderungsanträge',
   thirdReading: 'Dritte Lesung',
@@ -62,12 +67,13 @@ export const PARLIAMENT_PART_ID: Record<ParliamentStepKey, string> = {
   bundesrat: 'parlament-bundesrat',
 }
 
-/** A fact of a step's frame; `parts` where the value carries links, for the template. */
+/** A fact of a step's frame; `parts` where the value carries links, `gap` where it is not known and why, both for the template. */
 export interface PartFact {
-  key: 'bericht' | 'abaenderungsantraege' | 'dritte-lesung' | 'beschluss'
+  key: 'bericht' | 'abstimmung' | 'abaenderungsantraege' | 'dritte-lesung' | 'beschluss'
   title: string
   text?: string
   parts?: RowPart[]
+  gap?: { kind: GapKind; text: string }
 }
 
 export interface ParliamentPart {
@@ -85,7 +91,7 @@ export interface ParliamentPart {
   changedAfterObjection: boolean
 }
 
-export type ParliamentPartsInput = Pick<EnactmentInfo, 'committeeReport' | 'plenaryAmendments' | 'vote' | 'bundesratObjection' | 'bundesratDecisions' | 'debates' | 'articles'>
+export type ParliamentPartsInput = Pick<EnactmentInfo, 'committeeReport' | 'committeeVote' | 'plenaryAmendments' | 'vote' | 'bundesratObjection' | 'bundesratDecisions' | 'debates' | 'articles'>
 
 export interface ParliamentPartsView {
   parts: ParliamentPart[]
@@ -112,6 +118,7 @@ export function parliamentParts(
   const nationalratDiff = compares('nationalrat')
   const objectionChanged = e.bundesratObjection?.outcome === 'new-decision'
 
+  const committeeVote = committeeVoteRow(e.committeeVote)
   const amendments = plenaryAmendmentsRowDe(e.plenaryAmendments)
   const vote = voteLineDe(e.vote)
   // The Einspruch where one stands (its own item linked), else the decision and its vote.
@@ -120,7 +127,10 @@ export function parliamentParts(
 
   const facts: Record<ParliamentStepKey, PartFact[]> = {
     'erste-lesung': [],
-    ausschuss: e.committeeReport ? [{ key: 'bericht', title: PARLIAMENT_PARTS_DE.report }] : [],
+    ausschuss: [
+      ...(e.committeeReport ? [{ key: 'bericht' as const, title: PARLIAMENT_PARTS_DE.report }] : []),
+      ...(committeeVote ? [{ key: 'abstimmung' as const, title: PARLIAMENT_PARTS_DE.committeeVote, ...committeeVote }] : []),
+    ],
     nationalrat: [
       // In procedural order: the motions adopted, then the vote on the whole.
       // A row is missing where the Verlauf names nothing — never „keine".

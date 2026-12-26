@@ -114,8 +114,9 @@ const view = computed(() => parliamentParts(props.enactment, {
   showDiff: props.showDiff,
   origin: props.origin,
 }))
-/* The facts whose value carries links fill the frame's value slot. */
+/* The facts whose value carries links or is a gap fill the frame's value slot. */
 const linkedFacts = (part: ParliamentPart) => part.facts.filter((f) => f.parts?.length)
+const gapFacts = (part: ParliamentPart) => part.facts.filter((f) => f.gap)
 
 const allArticles = computed(() => props.enactment.articles ?? [])
 const allDebates = computed(() => props.enactment.debates ?? [])
@@ -131,6 +132,12 @@ const placed = computed(() => placedByMonitor(allArticles.value))
  * then says nothing. Only with the report's row: the reading is of that
  * report. */
 const hearingShown = computed(() => Boolean(props.enactment.committeeReport) && committeeHearingShown(props.enactment.committeeHearing))
+/* How the committee voted (26.12.2026), or why it is not known: the same. */
+const committeeVoteShown = computed(() => Boolean(props.enactment.committeeVote))
+const committeeRefused = computed(() => {
+  const vote = props.enactment.committeeVote
+  return Boolean(vote?.votes && vote.refused)
+})
 
 /* Parliament's versions under the names the comparisons above them use —
  * „Ausschussfassung", not upstream's „Geändert im Ausschuss" (01.10.2026):
@@ -209,11 +216,13 @@ const documents = computed(() =>
          heads'). -->
     <PageSubsection v-for="part in view.parts" :id="part.id" :key="part.key" :heading="part.heading">
       <div class="space-y-5">
-        <!-- The step's facts. The vote names the reading, because that is
-             the vote parliament records — one vote on the whole bill at the
-             end. A club can vote against it and still have put a change into
-             the text compared below, so the two facts are neighbours, never
-             a cause and its effect. A row is missing rather than vaguer
+        <!-- The step's facts. The plenary's vote names the reading: one vote
+             on the whole bill at the end. The committee's own stands under
+             its step (26.12.2026) and is often another; nothing says so in
+             words, because why is not in the data. A club can vote against
+             the bill and still have put a change into the text compared
+             below, so the two facts are neighbours, never a cause and its
+             effect. A row is missing rather than vaguer
              where upstream kept no club list and not its word „Einstimmig"
              (`parseVote`), and where the Verlauf names no motion — never
              „keine". -->
@@ -226,6 +235,10 @@ const documents = computed(() =>
             <!-- Whether the committee heard Auskunftspersonen, read from this
                  report (08.12.2026): the sentence, or why it is not known. -->
             <CommitteeHearingNote v-if="enactment.committeeHearing" :hearing="enactment.committeeHearing" gap />
+          </template>
+          <!-- The committee's vote where it is not known, and why. -->
+          <template v-for="fact in gapFacts(part)" :key="fact.key" #[`value-${fact.key}`]>
+            <GapNote :kind="fact.gap!.kind" :text="fact.gap!.text" />
           </template>
           <!-- Each Abänderungsantrag by number and its movers by Klub, the
                Klubs' shared act (docs/decisions/legal.md, „A holder of
@@ -291,12 +304,14 @@ const documents = computed(() =>
     <SectionCredits :sources="creditSources" :marked="false" :own="placed ? PARLIAMENT_RECORD_DE.creditPlacement : undefined">
       <ExternalLink :href="enactment.rvUrl" class="link-muted">Verlauf</ExternalLink>
       <span v-for="source in recordCredits" :key="source.what">{{ source.what }}</span>
-      <template v-if="allArticles.length || allDebates.length || hearingShown" #method>
+      <template v-if="allArticles.length || allDebates.length || hearingShown || committeeVoteShown" #method>
         <MethodParlamentsbericht
           :articles="allArticles.length > 0"
           :placed="placed"
           :debates="allDebates.length > 0"
           :hearing="hearingShown"
+          :committee-vote="committeeVoteShown"
+          :committee-refused="committeeRefused"
           :arrival-at="PARLIAMENT_RECORD_DE.arrivalAt.parlament"
         />
       </template>

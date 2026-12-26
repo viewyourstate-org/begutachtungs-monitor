@@ -351,7 +351,7 @@ areas: `docs/decisions.md`.
   report's prose, yes or no** (08.12.2026,
   `docs/research/debatte-um-entwuerfe.md` §5.3 and decision 4, C3 in the
   small form; rule `server/utils/parliament/committeeHearing.ts`, reading
-  `committeeHearingService.ts`). No field carries it: no stage, names table
+  `committeeReportService.ts`). No field carries it: no stage, names table
   or press title of 2,559 reports (XXVII, XXVIII). The report the item's
   Verlauf links (`findCommitteeReport`; on an Anliegen its course's
   reports, `anliegen.md`) is read twice: its record for the
@@ -380,7 +380,8 @@ areas: `docs/decisions.md`.
   (`legal.md`, Privacy). The record and the document are fetched uncached,
   as a Stellungnahme's record (`statementDocument.ts`), because the text
   names the people heard; the reading is kept a week in the derived layer
-  (`committee-hearing-v2`, keyed `<gp>-<inr>`), a PDF-only report as
+  (`committee-report`, keyed `<gp>-<inr>`; `committee-hearing-v2` until
+  26.12.2026, when the vote joined it), a PDF-only report as
   such, a failure not at all. One entry per report since 08.12.2026
   (review; `committee-hearing` before, one per report and item): a
   Sammelbericht covers up to 21 items and was fetched and parsed once for
@@ -393,7 +394,45 @@ areas: `docs/decisions.md`.
   `UPSTREAM_LIST_TTL_S`): it is an answer, not a failure, and uncached it
   had every view of the page fetch the record again until the document
   came. Within 2 s beside the Vorlage's other enrichment
-  (`HEARING_BUDGET_MS`); past it the page says „gerade nicht abrufbar".
+  (`REPORT_BUDGET_MS`); past it the page says „gerade nicht abrufbar".
+
+- **How the committee voted is read from its report's record, and the
+  report's text may veto it** (26.12.2026; rule
+  `server/utils/parliament/committeeVote.ts`, reading
+  `committeeReportService.ts`, one with the hearing above and so without a
+  request of its own). The report is an item with a Verlauf, and a stage of
+  it states the vote: „Budgetausschuss: Antrag auf Annahme des
+  veränderten Gesetzesvorschlags / Dafür: ÖVP, SPÖ, NEOS, dagegen: FPÖ,
+  GRÜNE" (100 d.B. XXVIII). Neither the Vorlage's record nor the report's
+  `vote` field carries it; the empty field had us write until that day that
+  the reports named no vote. The report's text says it again in one
+  sentence, in the Klubs' letters.
+  - **Stage first, sentence as a check.** The stage is structured and there
+    on every report, also in the periods whose sentence names no Klubs
+    („mit Stimmenmehrheit angenommen", before GP XXV). Where the sentence
+    states another vote, neither is shown: nothing in the report says which
+    is the slip, and the third reading does not decide it, since the
+    Klubs vote anew there. Four of 477 (2157, 258, 2645, 715 d.B. XXVII).
+  - **All of it or nothing.** The letters are read by a closed grammar with
+    every name a Klub's; a remark („nicht anwesend: N", „tlw. N") leaves
+    the whole vote unread and the row a gap.
+  - **A vote in parts** („getrennte Abstimmung", „wechselnde Mehrheiten")
+    shows each result once, as „teils …; teils …". Which part got which
+    vote, neither the record nor the text says; the „Methode" says so.
+  - **A refusing report turns the words round:** „Antrag auf
+    Kenntnisnahme eines ablehnenden Ausschussberichts / Dafür: …" is for
+    refusing. The page gives the vote on the motion, „Abgelehnt: SPÖ und
+    FPÖ dafür, ÖVP, GRÜNE und NEOS dagegen.", as the report's sentence
+    does („für den Antrag: S, F, dagegen: V, G, N").
+  - **Only a report on this item** (its Hauptgegenstand) gives a vote: a
+    motion settled along with another item links that item's report. A
+    committee that passed the item on to another one did not vote: no row
+    and no gap.
+  - It stands wherever `enactmentOfItem` does: a draft's page, a Vorlage's,
+    a treaty's, an Antrag's. A committee's own motion carries the stage in
+    its own record (107 of 107) and is not read: its page has no
+    committee's report. The committee's vote on an Abänderungsantrag is a
+    stage too and is not read.
 
 - **The Bundesrat's Einspruch is an event of the station Parlament**
   (14.11.2026, `server/utils/parliament/bundesratObjection.ts`). Read from
@@ -678,6 +717,26 @@ through the shipped rule, 08.12.2026:
 The hearings stand mostly at the Rechnungshof's reports (no page here),
 the Volksbegehren and the budget's Vorlagen, rarely at a law from a
 Ministerialentwurf.
+
+### The committee's vote
+
+`pnpm harness:committee-vote` over the cached reports (XXVII whole, XXVIII
+114 of 152), through the shipped rule, 26.12.2026:
+
+| | Reports | Shown | Gap: two results | Gap: not read | Passed on |
+|---|---|---|---|---|---|
+| on a Regierungsvorlage | 477 | 470 | 4 | 3 | 0 |
+| on a treaty | 113 | 113 | 0 | 0 | 0 |
+| on an Initiativantrag | 605 | 589, of them 69 refused | 7 | 5 | 4 |
+| on a Vorlage, GP XX to XXVI (sample of 14 Vorlagen a period, evenly over the list) | 92 | 80 | 1 | 11 | 0 |
+
+Of the 470: 322 divided by Klub, 127 with every Klub in favour, 21 in
+parts. Stage and sentence agree on 469 of 477; 45 reports drawn at random
+and read by hand held no wrong row. What the older periods leave unread are
+free notes on votes in parts („teils SFV, teils einstimmig"). Against the
+third reading at least one Klub stood otherwise in 69 of 444 comparable
+Vorlagen: the row says something the third reading does not. That count is
+ours, to know whether the row is worth its place, and stands on no page.
 
 ### Laws without a Begutachtung
 

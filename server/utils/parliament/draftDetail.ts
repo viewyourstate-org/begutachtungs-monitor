@@ -53,7 +53,7 @@ import { risBgblQueryOf, risSetsAsideLink } from '../ris/bgblRisKey'
 import { amendmentMoverClubsOf, amendmentOfUrl, moverClubsOf, treatyKindOf, type VorlageContent } from './vorlageDetailAssembly'
 import { resolveTreatyBgbl } from './staatsvertraege'
 import { resolveMergedInto } from './mergedInto'
-import { committeeHearingOf } from './committeeHearingService'
+import { committeeReportOf } from './committeeReportService'
 import { takenUpWithin } from './takenUpService'
 import { ROUTES_BUDGET_MS, routePathsWithin, type RoutePaths } from './routePathsService'
 import { readDebates } from './debates'
@@ -347,10 +347,11 @@ export async function enactmentOfItem(
     // and are awaited where they are set; a failed read is null, so the try stays whole.
     const adopted = findPlenaryAmendments(phase)
     const amendments = plenaryAmendmentsWithMovers(adopted).catch(() => adopted)
-    // Whether the committee heard Auskunftspersonen, from its report's text
-    // (08.12.2026), read beside the lookups below; it never throws.
+    // Whether the committee heard Auskunftspersonen (08.12.2026) and how it
+    // voted (26.12.2026), from its report, read beside the lookups below; it
+    // never throws.
     const committeeReport = findCommitteeReport(phase)
-    const hearing = committeeHearingOf(committeeReport?.url)
+    const reportReading = committeeReportOf(committeeReport?.url, item)
     // The Parlamentskorrespondenz's articles, each with its section's
     // heading where the article is read in time (22.12.2026), read beside
     // the lookups below; it never throws.
@@ -412,7 +413,9 @@ export async function enactmentOfItem(
     const committeeDates = findCommitteeDates(phase)
     enactment.committeeAssignedAt = committeeDates.assignedAt
     enactment.committeeReportedAt = committeeReport ? committeeDates.reportedAt : null
-    enactment.committeeHearing = await hearing
+    const { hearing, vote: committeeVote } = await reportReading
+    enactment.committeeHearing = hearing
+    enactment.committeeVote = committeeVote
     // The adopted motions from the Verlauf, each with its movers' Klubs from
     // its own record (05.12.2026, `plenaryAmendmentsWithMovers`).
     enactment.plenaryAmendments = await amendments
@@ -453,7 +456,7 @@ export async function enactmentOfItem(
     // reason, and an item not yet debated must not look like this one.
     enactment.rvRecordUnread = true
     // RV enrichment is optional: bgblNumber/bgblRisUrl, amendedIn,
-    // committeeReport and its hearing, plenaryAmendments, both status fields, the vote, the
+    // committeeReport with its hearing and vote, plenaryAmendments, both status fields, the vote, the
     // procedure's later dates, notPromulgated, successor, the Einspruch and
     // the Bundesrat's decisions stay null, filingOpen false, and no debate
     // or article is listed.
