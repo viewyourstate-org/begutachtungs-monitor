@@ -237,7 +237,7 @@ export function federalLawsOf(laws: Pick<FederalLawsOfPeriod, 'withoutDraft' | '
 
 /**
  * Whether a view shows the treaties of `/api/staatsvertraege` (18.12.2026,
- * maintainer's decision; only under „Staatsverträge" from decision 3 of
+ * maintainer's decision; only under „Staatsverträge" from decision of
  * 14.11.2026): with nothing chosen and under „Staatsverträge". Not under
  * „Mit Entwurf" or „Ohne Entwurf", since a treaty claims nothing about a
  * Begutachtung, nor under a route, which is the laws'.
@@ -490,10 +490,9 @@ export interface FacetReasons {
  * The route's reasons depend on „Entwurf" as it APPLIES (`begutachtung`):
  * under „Mit Entwurf" a chip filters Ministerialentwürfe by their route, so
  * the route table's period, the chains and the live match decide it (the
- * Regierungsvorlage needs the chains alone); on a list of the Länder a Land's
- * law carries its route only where „ohne Begutachtung" is evidenced
- * (Salzburg), so the two chips apply only under „Ohne Entwurf" — today's
- * reach, kept (18.12.2026).
+ * Regierungsvorlage needs the chains alone); on a list of the Länder „Klubs"
+ * applies wherever a Land shown has its route named (`routeLandsApply`), but
+ * not under „Mit Entwurf".
  */
 export function facetReasonsFor(s: FacetSources, a: FacetAnswers, begutachtung: BegutachtungFilter): FacetReasons {
   return facetReasonsWith(s, a, begutachtung, begutachtungGapReason)
@@ -584,13 +583,10 @@ export function appliedViewOf(chosen: ArtView, reasonsUnder: (begutachtung: Begu
  *
  *  - „Entwurf" and the route ask what only laws have: under a norm that is
  *    no law neither stands;
- *  - the route on a list of the Länder only where it can apply, today's
- *    reach: under „Ohne Entwurf" where a Land with evidenced laws applies
- *    (Salzburg), and then only the Regierungsvorlage and the
- *    Initiativantrag (`LandLaw.route` knows no committee's motion);
- *  - „Eingebracht von" only where rows carry Klubs: the Bund's list, a law
- *    norm, „Entwurf" all or „Ohne Entwurf" (18.12.2026: there the laws that
- *    came as an Antrag are their Anträge' rows).
+ *  - the route on a list of the Länder without the Ausschussantrag
+ *    (`LandLaw.route` knows no committee's motion);
+ *  - the Klub set only where rows carry Klubs: the Bund's list and a law
+ *    norm, not under „Ohne zugeordneten Entwurf".
  *
  * A value that stands and still cannot apply for a reason of the data (a
  * period the route table does not cover, chains missing, „Ohne Entwurf"
@@ -610,7 +606,7 @@ export interface FacetsStanding {
 
 /**
  * `eu`: „Setzt EU-Recht um" is pressed. An Antrag's row carries no EU fact
- * and steps back under it (lists.md, the Klub select), so „Text nach der
+ * and steps back under it (`docs/decisions/lists.md`), so „Text nach der
  * Einbringung" could only empty the list there and is not drawn.
  */
 export function facetsStanding(o: { bund: boolean; chosen: ArtView; eu?: boolean }): FacetsStanding {

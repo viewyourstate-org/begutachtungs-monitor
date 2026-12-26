@@ -4,7 +4,7 @@
  * loading line and failure stay in its own copy object; these are the
  * defaults behind them, so a second language replaces them here.
  *
- * A LIST SHOWS ITS FRAME WHILE LOADING (docs/decisions.md, „A list shows
+ * A LIST SHOWS ITS FRAME WHILE LOADING (docs/decisions/ui.md, „A list shows
  * its frame while loading"): heading, lede, the box, its column header and
  * the controls whose content is known without the data stand at once; the
  * loading line and the failure stand inside the box where the rows will be.

@@ -1,6 +1,6 @@
 /**
  * The register of the European Citizens' Initiative, paced and cached — the
- * one door to it (step 5 of the EU cycle; the reader is `eciRegister.ts`).
+ * one door to it (the reader is `eciRegister.ts`).
  *
  * GENTLE BY CONSTRUCTION, as the portal's service: every request goes
  * through one pacer of its own (the register is another host than the

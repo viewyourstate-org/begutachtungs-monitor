@@ -26,7 +26,8 @@
  *   4. the day, where it falls in exactly one step's span of stage dates;
  *   5. else unplaced: the page lists it apart and says nothing of a step
  *      („Ab Oktober in Kraft: …", after the procedure).
- * How often each applies is measured in `docs/api-exploration.md`.
+ * Over 744 Vorlagen and 183 Anträge a phase places 3,304 of 4,238 articles
+ * (08.12.2026).
  *
  * PURE MODULE — only relative imports.
  */

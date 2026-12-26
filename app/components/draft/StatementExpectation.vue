@@ -6,7 +6,7 @@
  *
  * Closed on purpose: open beside the buttons, „keine Antwort" reads as
  * „filing is pointless" (`RvStatements`, `routeNote`). The question is
- * answered for whoever asks it. The rule: `docs/decisions.md`, „What a
+ * answered for whoever asks it. The rule: `docs/decisions/framing.md`, „What a
  * reader can expect from a Stellungnahme".
  */
 import { STATEMENT_EXPECTATION_DE, type StatementRound } from '~/utils/statementQuote'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Who gave feedback in one window on the Commission's portal, read (step 4
- * of the EU cycle, 15.11.2026): the contributions of the organisations the
+ * Who gave feedback in one window on the Commission's portal, read
+ * (15.11.2026): the contributions of the organisations the
  * naming rule allows as a list in the grammar of the Stellungnahmen
  * (`StatementsPanel`), and what is counted without a name as the list's
  * closing rows (16.11.2026).

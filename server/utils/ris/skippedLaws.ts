@@ -405,7 +405,7 @@ function relatedReason(bua: AusschussantragItem, input: SkippedLawsInput, idx: C
 }
 
 /**
- * A law from a committee's motion (decision 2 of 14.11.2026): the same
+ * A law from a committee's motion (decision of 14.11.2026): the same
  * checks as an Antrag's — the budget procedure, the title against list 81,
  * then the committee and mention looks that follow every `none`
  * (`refineByCommittee`, `refineByMention`) — and silence where its „Bezug

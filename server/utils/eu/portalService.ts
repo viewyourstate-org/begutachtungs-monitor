@@ -1,6 +1,6 @@
 /**
  * The Commission's portal „Ihre Meinung zählt", paced and cached — the one
- * door to it (step 2 of the EU cycle; the reader is `haveYourSay.ts`).
+ * door to it (the reader is `haveYourSay.ts`).
  *
  * GENTLE BY CONSTRUCTION. The interface is undocumented, so every request
  * goes through one pacer: one at a time, 2.5 s apart, process-wide

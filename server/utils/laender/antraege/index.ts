@@ -1,6 +1,6 @@
 /**
  * The Landtag motions' readers, by Land (19.12.2026,
- * `docs/research/umsetzungsplan-landtag-initiativantraege.md`).
+ * `docs/research/landtag-initiativantraege.md`).
  *
  * One reader per Land in `<land>.ts`, each pure over its pages
  * (`common.ts`); the service hands each the paced upstream client
@@ -23,7 +23,7 @@ import { stmkAntragReader } from './steiermark'
 import { vbgAntragReader } from './vorarlberg'
 import { wAntragReader } from './wien'
 
-/** Every reader there is, whether its register is read or not. Each is added here with its fixture and tests (plan, section 0, „Je Land mit Leser"). */
+/** Every reader there is, whether its register is read or not. Each is added here with its fixture and tests. */
 export const ALL_LAND_ANTRAG_READERS: Partial<Record<LandCode, LandAntragReader>> = {
   bgld: bgldAntragReader,
   noe: noeAntragReader,

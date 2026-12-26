@@ -273,7 +273,8 @@ export function amendmentOfUrl(url: string): { gp: string; inr: number } | null 
  * null where any code cannot be named. A motion's record carries no vote of
  * its own to take names from, so `CLUB_NAMES` names them. Null too where
  * the record is another item than the one asked for: the endpoint has
- * answered with one of the same number before (`docs/api-exploration.md`).
+ * answered with one of the same number before (`docs/api-exploration.md`,
+ * „The record of an item").
  */
 export function amendmentMoverClubsOf(
   content: Pick<VorlageContent, 'names'> & { gp_code?: string | null; ityp?: string | null; inr?: number | string | null } | null | undefined,

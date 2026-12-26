@@ -4,7 +4,7 @@
  * is, then one sentence or phrase on what is missing and, where it helps,
  * why. Words only — no colour, no symbol: blue means „you can do something
  * here", yellow is the highlighter, and neither means a gap
- * (docs/decisions.md, „Gap sentences").
+ * (docs/decisions/ui.md, „A gap sentence opens with one of four lead words").
  *
  * The four, by owner:
  * - `notPublished` — the source does not publish it, or not as a document of

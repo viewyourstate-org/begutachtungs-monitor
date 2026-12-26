@@ -1,6 +1,6 @@
 /**
  * Is the annex's "Geltende Fassung" really the law as it stands?
- * (docs/api-exploration.md §2c)
+ * (docs/api-exploration.md, „The Textgegenüberstellung")
  *
  * PURE MODULE — relative imports only, so vitest runs it directly.
  *

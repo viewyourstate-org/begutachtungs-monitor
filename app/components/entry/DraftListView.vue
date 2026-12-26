@@ -554,8 +554,8 @@ const ministrySelectStands = computed(() => bund.value && !ohneApplied.value && 
   (kindsButton.value ? weg.value.includes('ministerien') : true))
 const klubSelectStands = computed(() => standing.value.movers && weg.value.includes('klubs'))
 /* „Gesetzestext seit der Einbringung" (18.12.2026, maintainer's decision): a fact of
- * an Initiativantrag's row alone, so drawn only where such rows can stand
- * (`facetsStanding`); its options each say the question
+ * a motion's row alone (an Initiativantrag's, a committee's), so drawn only
+ * where such rows can stand (`facetsStanding`); its options each say the question
  * (`AFTER_MOVING_DE.select`), „alle" first, which narrows nothing. */
 const afterMovingOptions = Object.entries(AFTER_MOVING_DE.select).map(([value, label]) => ({ value, label }))
 /* The tick boxes „Themen" (03.12.2026, `TopicChips`): the period's topics
@@ -1136,7 +1136,7 @@ const leadColumn = computed(() =>
         <!-- Above the rows, like every other statement about what the list is
                doing: read afterwards it is worthless. -->
         <!-- THE NOTES ABOVE THE ROWS state, they do not explain
-             (14.11.2026, docs/decisions.md „The list's notes"): each says,
+             (14.11.2026, docs/decisions/ui.md, „A list's notes state, they do not explain"): each says,
              in one sentence, what is true of the list now and differs from
              what its controls claim. What a row's label means opens on that
              row's page, at the term; what the list leaves out by design is

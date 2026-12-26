@@ -71,7 +71,7 @@
 # Commission's portal „Ihre Meinung zählt" or the register of the European
 # Citizens' Initiative could not be read. Both are read through interfaces
 # that nobody documents and whose changes nobody announces, and the
-# Commission is not asked to warn us (docs/decisions.md): this probe is how
+# Commission is not asked to warn us (docs/decisions/eu.md): this probe is how
 # a break is noticed. It opens its OWN issue, labelled `eu-quelle` — the
 # site is up, and the page already tells its readers that the source could
 # not be read. Judged twice, 90 s apart, like the Länder. A break shows only

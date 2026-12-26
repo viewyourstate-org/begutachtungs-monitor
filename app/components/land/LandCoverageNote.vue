@@ -3,7 +3,7 @@
  * The one line naming the chosen Länder a list does not hold in full, each
  * linked to its own list, which says what is missing (`landCoverageNote`), and nothing while
  * every chosen Land is complete („A list's notes state, they do not
- * explain", docs/decisions.md). Judged per list (`landsIncompleteFor`): a
+ * explain", docs/decisions/ui.md). Judged per list (`landsIncompleteFor`): a
  * Land can be whole in one list and not in the next, so each box on
  * `/laender` has its own, and the choice „Land" the one about its counts.
  */

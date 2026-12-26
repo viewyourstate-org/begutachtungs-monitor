@@ -899,7 +899,8 @@ function paragraphBlocks(html: string): DescriptionBlock[] {
  * Headings and lists come from the upstream TAGS, never from matching words
  * like "Ziel"/"Inhalt": the section names are ministries' free text (8/ME alone
  * adds "Hauptgesichtspunkte des Entwurfs", and writes `Inhalt&nbsp;`), the same
- * trap documented for document names in docs/api-exploration.md §1.
+ * trap documented for document names in docs/api-exploration.md,
+ * „Documents and text versions".
  * Text outside a recognised block tag is kept as loose paragraphs, not dropped.
  */
 export function parseShortinfo(

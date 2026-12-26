@@ -6,7 +6,7 @@
  * PURE MODULE — no Nuxt auto-imports, only relative imports,
  * so vitest can execute the module directly.
  *
- * Row indices: docs/api-exploration.md §1,
+ * Row indices: docs/api-exploration.md, „List 142",
  * verified live on 2026-08-15 (list 142: 23 columns).
  */
 import type { StatementDocument, StatementMeta } from '../../../shared/types'

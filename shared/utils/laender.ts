@@ -350,8 +350,8 @@ export const LAND_COMMITTEE_TEXT: Partial<Record<LandCode, LandCommitteeText>> =
  *
  *  - `t` — the Landtag's record lists „Gesetz nach Beschlussfassung im
  *    Landtag am …" with 20 of the 25 Vorlagen of 2025–2026 that carry a
- *    Regierungsvorlage document (docs/research/tirol-beschlusstext.md,
- *    15.11.2026). Measured against the Vorlage: 17 of 20 compared
+ *    Regierungsvorlage document (15.11.2026). Measured against the
+ *    Vorlage: 17 of 20 compared
  *    (docs/decisions/laender.md, „Measured figures", the row „Tirol: Vorlage
  *    → Plenarfassung"); the two scans read as pages without text and are
  *    said as „Nicht lesbar" (`isOcrPage`, `withoutOcr` in

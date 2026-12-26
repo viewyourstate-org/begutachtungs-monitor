@@ -191,7 +191,7 @@ export type ConsolidatedNotRun = 'zuordnung' | 'stichtag' | 'kein-xml' | 'keine-
  */
 export type AnnexWithheldCause = 'standing' | 'alreadyStanding' | 'notInDraft' | 'repealUnproven' | 'repeated'
 
-/** One row of the Ressort's Textgegenüberstellung (docs/api-exploration.md §2c). */
+/** One row of the Ressort's Textgegenüberstellung (docs/api-exploration.md, „The Textgegenüberstellung"). */
 export interface TextComparisonRow {
   kind: 'article' | 'pair'
   /**

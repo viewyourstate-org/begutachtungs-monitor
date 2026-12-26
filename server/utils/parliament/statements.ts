@@ -171,7 +171,7 @@ export function listCountOf(res: FilterListResponse): number {
  * before it: a Stellungnahme filed between the two is a longer list, not a
  * broken one. What this catches is the documented failure of `showAll`: it
  * stops at 100,000 rows with no error, no flag and no marker
- * (`api-exploration.md`, list 142), and a list cut short aggregates exactly
+ * (`docs/api-exploration.md`, „The filter lists of Parliament"), and a list cut short aggregates exactly
  * as cleanly as a whole one.
  */
 function assertWholeList(res: FilterListResponse, rows: unknown[][]): void {
@@ -259,8 +259,8 @@ export interface RvStatements {
 
 /**
  * The organisations of an item whose list is too large to read whole — and
- * the reason the cap no longer costs the named half (`api-exploration.md`,
- * list 142). Both sides take this path since 22.10.2026: the Vorlage since
+ * the reason the cap no longer costs the named half (`docs/api-exploration.md`,
+ * „List 142"). Both sides take this path since 22.10.2026: the Vorlage since
  * 26.09.2026, the Ministerialentwurf since it has a cap at all.
  *
  * List 142's hidden column 19 (`TYP`) is a filter dimension, not only a

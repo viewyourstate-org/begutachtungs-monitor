@@ -1,6 +1,6 @@
 /**
  * One RIS Begut record, flattened from the OGD JSON
- * (docs/api-exploration.md §2).
+ * (docs/api-exploration.md, „Begut").
  *
  * PURE MODULE — no Nuxt auto-imports, only relative imports, so vitest and
  * the corpus audit in `scripts/corpus/verordnungen.ts` can execute it
@@ -52,8 +52,8 @@ export interface RisBegutFlat extends RisBegutRecord {
   mainDocument: RisDocumentUrls
   /**
    * The ressort's own Textgegenüberstellung, when the draft carries one.
-   * RIS offers it as XML, Parliament only as PDF (docs/api-exploration.md
-   * §2c) — which is why this comes from here and not from the Parliament
+   * RIS offers it as XML, Parliament only as PDF (docs/api-exploration.md,
+   * „The Textgegenüberstellung") — which is why this comes from here and not from the Parliament
    * document list the rest of the detail page uses.
    */
   textComparison: RisDocumentUrls | null
@@ -157,7 +157,7 @@ function str(v: unknown): string | null {
 /**
  * The annex is named inconsistently across ressorts: "Textgegenüberstellung",
  * "TGÜ", "TGG", and a misspelt "Textgegenbüberstellung" all occur in the
- * corpus, so the match has to be loose (docs/api-exploration.md §2c).
+ * corpus, so the match has to be loose (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * **The prefixed abbreviation is read since 26.09.2026** — "SAG_TGÜ",
  * "GuKG-Novelle_2024_TGÜ": 4 of the 400 most recent records, all readable.
@@ -465,7 +465,7 @@ export function hasDocument(d: RisDocumentUrls | null): boolean {
  *
  * Both dates are required, and that is the known bound on every count built
  * on this: `EndeBegutachtungsfrist` is optional upstream
- * (docs/api-exploration.md §2), so a record without a Frist is invisible to
+ * (docs/api-exploration.md, „Begut"), so a record without a Frist is invisible to
  * this predicate — the same bound RIS's own `InBegutachtungAm` filter has.
  * Every "N open" figure derived here is therefore a LOWER bound, and the UI
  * says so rather than claiming completeness.

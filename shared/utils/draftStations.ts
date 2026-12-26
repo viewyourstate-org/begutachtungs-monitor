@@ -30,9 +30,8 @@ export const STATUS_RECOMMITTED = '3'
 
 /**
  * `Status` 4: the Nationalrat has decided, the Bundesrat has the text —
- * AN INFERENCE FROM FOUR CASES, not a documented value. The legend in
- * docs/api-exploration.md §101 names `2` and `5` (the code knew `1` and `3`
- * besides); on 03.10.2026 four GP-XXVIII Vorlagen stood at `4` — 539, 589,
+ * AN INFERENCE FROM FOUR CASES, not a documented value (the legend is in
+ * docs/api-exploration.md, „List 101"): on 03.10.2026 four GP-XXVIII Vorlagen stood at `4` — 539, 589,
  * 590 and 592 d.B. — and every one of them had its „Beschluss im
  * Nationalrat" on 23.09.2026 and its „Einlangen im Bundesrat" the day after.
  *

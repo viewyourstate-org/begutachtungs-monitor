@@ -139,7 +139,7 @@ const SPACE_BEFORE_PUNCT_RE = /\s+([.,;:])(?![.…])/g
  * run of dots is a different length. Three dots or more are layout in a law
  * text, not punctuation.
  *
- * This is NOT the annex pipeline's line-break hyphen (`docs/api-exploration.md`);
+ * This is NOT the annex pipeline's line-break hyphen (`annex/annexPdf.ts`);
  * that one decides whether to JOIN two tokens, this one only decides equality.
  *
  * ONLY the comparison form, never the displayed one: `normalizeText` stays

@@ -29,7 +29,7 @@ import { carriedDraftsDe, itemBylineDe, itemCiteAsDe, itemCopyDe, noRvReasonDe }
  * Art.-15a-Vereinbarung). The Bund's other pages stand in folders of their
  * own, which win over the changing `[kind]`.
  *
- * THE ADDRESS NAMES THE KIND (decision 4 of 14.11.2026). Every kind of type
+ * THE ADDRESS NAMES THE KIND (decision of 14.11.2026). Every kind of type
  * `I` shares one number space, so `/vorlagen/…/14` and
  * `/ausschussantraege/…/14` read the same record; which one is the item's address only its document
  * type says, and once the record is there the other one 301s to it.
@@ -241,7 +241,7 @@ const comparisonAnchors = computed<Partial<Record<ComparisonId, string>>>(() => 
 }))
 
 /* Which station sections render — the bar's anchors read the same. */
-/* A step not reached gets no section (`docs/decisions.md`, „The detail
+/* A step not reached gets no section (`docs/decisions/ui.md`, „The detail
  * pages"): each entry is null until its station has happened. */
 const sections = computed(() => {
   const d = data.value
@@ -282,7 +282,7 @@ const byline = computed(() => (data.value ? itemBylineDe(data.value) : null))
 const citeAs = computed(() => (data.value ? itemCiteAsDe(data.value) : ''))
 
 /* An Antrag that carries consulted drafts' text: the frame's row naming
- * the drafts (decision 9 of 14.11.2026, `carriedDraftsDe`) — the one place
+ * the drafts (decision of 14.11.2026, `carriedDraftsDe`) — the one place
  * the sentence stands; the rail's Begutachtung station keeps its short fact
  * (`vorlageStations`). */
 const carried = computed(() => (data.value ? carriedDraftsDe(data.value)?.view ?? null : null))

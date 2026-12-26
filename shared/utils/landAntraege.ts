@@ -1,6 +1,6 @@
 /**
  * The Landtag motions that carry a draft law (19.12.2026,
- * `docs/research/umsetzungsplan-landtag-initiativantraege.md`, section 0):
+ * `docs/research/landtag-initiativantraege.md`):
  * which Länder are followed, their words, their page's address, the cut by
  * a span and the join to the laws they became. The readers are in
  * `server/utils/laender/antraege/`; the rows and their facets in
@@ -19,7 +19,7 @@ import { inDateWindow, type DateWindow } from './periodCalendar'
 
 /**
  * The Länder whose Landtag's motions have a reader and a page, by decision
- * 2A of 18.12.2026 (all readable registers): the seven of the plan. Which
+ * 2A of 18.12.2026 (all readable registers). Which
  * of them are read now is `LAND_ANTRAEGE_READ`; the page of one that is not
  * says so (`/api/laender/:land/antrag/:id`). A Land here without a reader in
  * `LAND_ANTRAG_READERS` answers `notFollowed`, with its gap sentence

@@ -1,7 +1,6 @@
 /**
  * THE LIST „Richtlinien, die umzusetzen sind" and the page of a directive
- * no draft names yet — joined from three sources that stay three (step 7
- * of the EU cycle): the Cellar's directives of the window, the country's
+ * no draft names yet — joined from three sources that stay three: the Cellar's directives of the window, the country's
  * notifications to the Commission, and the monitor's own map of drafts.
  *
  * PURE MODULE — relative imports only.

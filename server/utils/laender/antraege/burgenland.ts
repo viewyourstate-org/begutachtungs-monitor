@@ -1,6 +1,6 @@
 /**
  * Burgenland's Landtag motions that carry a draft law (19.12.2026,
- * `docs/research/umsetzungsplan-landtag-initiativantraege.md`).
+ * `docs/research/landtag-initiativantraege.md`).
  *
  * THE REGISTER: the Landtag's Domino application on
  * `ltmobil.bgld-landtag.at`, one XPages view per period, „Vorlagen — nach

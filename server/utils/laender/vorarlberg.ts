@@ -67,7 +67,7 @@ const FORM_HOST = 'formulare.vorarlberg.gv.at'
 
 /**
  * The form itself, read off `VBG_FORM`'s „Online-Formulare" (15.11.2026):
- * the door lands in the form, not one page before it (`docs/decisions.md`,
+ * the door lands in the form, not one page before it (`docs/decisions/ui.md`,
  * „A door lands in the form"). Read, not written down: the address carries
  * the form server's ids (`pid`, `pn`), which the Land can change unannounced.
  * Null when the page links none — the door then stays on `VBG_FORM`, one

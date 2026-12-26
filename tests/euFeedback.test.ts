@@ -50,7 +50,7 @@ import { countryNameOf } from '../shared/utils/countryNames'
 import { splitGap } from '../shared/utils/gaps'
 import { fact, withFeedback } from '../app/utils/euRail'
 
-/* Who gave feedback on the Commission's portal (step 4 of the EU cycle).
+/* Who gave feedback on the Commission's portal.
  * The fixture (tests/fixtures/eu-portal/feedback-page.json) is SYNTHETIC:
  * the shape of the portal's answer as measured on 15.11.2026, every person
  * in it invented, every text written for this test. Real organisation names

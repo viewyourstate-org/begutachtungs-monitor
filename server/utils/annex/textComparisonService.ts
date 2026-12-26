@@ -1,6 +1,6 @@
 /**
  * The ressort's Textgegenüberstellung for one consultation
- * (docs/api-exploration.md §2c).
+ * (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * Nuxt-aware glue around the pure modules of `annex/` — the row parsers
  * (`comparisonRows.ts`, `annexPdf.ts`), the gate (`verdict.ts`) and its

@@ -1,7 +1,7 @@
 /**
  * WHICH DIRECTIVES A COUNTRY HAS TO TRANSPOSE, and what it told the
- * Commission it did — read from the EUR-Lex Cellar (step 7 of the EU
- * cycle, docs/research/umsetzungsplan-eu-zyklus.md).
+ * Commission it did — read from the EUR-Lex Cellar
+ * (docs/research/eu-zyklus.md, 2.4).
  *
  * PURE MODULE — a window and a country in, `EuDirectiveToTranspose[]` out;
  * no Nitro globals, relative imports only.

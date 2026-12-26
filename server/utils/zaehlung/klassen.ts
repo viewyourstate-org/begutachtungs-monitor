@@ -53,7 +53,7 @@ export const KLASSEN = [
   'entwurf-land',
   // The page of an item without a Ministerialentwurf,
   // `/bund/<kind>/<gp>/<nr>`, whatever the kind (vorlagen, antraege,
-  // ausschussantraege, …; decision 10 of 14.11.2026), and a Landtag
+  // ausschussantraege, …; decision of 14.11.2026), and a Landtag
   // motion's (`landTreffer`). The days before
   // 14.11.2026 counted these pages as `sonstige` and stay so.
   'vorlage-bund',
@@ -86,13 +86,13 @@ export const KLASSEN = [
   // (10.12.2026); before, a section of the EU's page, counted there.
   'eu-anliegen',
   // The page of an initiative of the Commission's portal,
-  // `/eu/initiativen/<nr>` (step 3 of the EU cycle, 15.11.2026).
+  // `/eu/initiativen/<nr>` (15.11.2026).
   'eu-initiative',
   // The page of a proposal of the Commission, `/eu/vorschlaege/<year>/<nr>`
-  // (step 3 of the EU cycle, 15.11.2026).
+  // (15.11.2026).
   'eu-vorschlag',
   // The page of a European Citizens' Initiative,
-  // `/eu/buergerinitiativen/<year>/<nr>` (step 5 of the EU cycle, 15.11.2026).
+  // `/eu/buergerinitiativen/<year>/<nr>` (15.11.2026).
   'eu-buergerinitiative',
   'wege',
   // The EU's „Wege der Gesetzgebung“, `/eu-recht/wege` (16.11.2026): a page

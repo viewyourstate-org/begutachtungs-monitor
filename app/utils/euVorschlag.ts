@@ -1,6 +1,6 @@
 /**
  * The page of one proposal of the Commission that left the Commission
- * (step 3 of the EU cycle, 15.11.2026), as words:
+ * (15.11.2026), as words:
  * `/eu/vorschlaege/2026/780`, by its COM number, with the procedure as far as the Cellar
  * records it and the consultation behind it from the Commission's portal.
  *
@@ -20,7 +20,7 @@
  * THE THIRD STATION'S NAME COMES FROM THE PROCEDURE TYPE. An act's page
  * names it from the act's authors; a pending proposal has none yet. The
  * types map onto the act page's names as the 27 acts of the Council alone
- * did (docs/decisions.md): the ordinary procedure (OLP, COD) → „Parlament
+ * did (docs/decisions/eu.md): the ordinary procedure (OLP, COD) → „Parlament
  * und Rat"; consultation, consent and non-legislative procedures (CNS, APP,
  * NLE) → „Rat"; any other → „Verfahren", naming the type.
  *

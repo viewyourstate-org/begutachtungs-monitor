@@ -8,7 +8,7 @@ import { comparisonRow, draftArticles as draft } from './helpers/builders'
 const ONE_LAW = draft({ title: 'Änderung des Aktiengesetzes' })
 const parse = (xml: string, articles: DraftArticle[] = ONE_LAW) => parseTextComparison(xml, articles).rows
 
-/** A Textgegenüberstellung in the shape RIS delivers (docs/api-exploration.md §2c). */
+/** A Textgegenüberstellung in the shape RIS delivers (docs/api-exploration.md, „The Textgegenüberstellung"). */
 function annex(rows: string[]): string {
   return `<risdok><nutzdaten><abschnitt>
     <kzinhalt typ="p"><absatz typ="kz">Bundesrecht konsolidiert</absatz></kzinhalt>

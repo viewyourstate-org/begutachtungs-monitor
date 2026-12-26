@@ -2,7 +2,7 @@
 /**
  * „Vorhaben der EU" (10.12.2026), one step below the EU's own page
  * (`EU_PATH`), to which the back link leads. Where one can take part now
- * (step 3 of the EU cycle, 15.11.2026): the Commission's open feedback
+ * (15.11.2026): the Commission's open feedback
  * windows on its portal, with their heading and the anchor `eu-fenster`
  * (`EuFensterList`, its own fetch and its own states). The header's lede
  * is one sentence and the link to the EU's ways (`LEDE`, `WEGE_LEAD`).

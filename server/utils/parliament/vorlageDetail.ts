@@ -126,7 +126,7 @@ async function evidenceOfNoBegutachtung(
     return laws.withoutDraft.some((l) => l.item.kind === lawKind && l.item.gp === root.gp && l.item.inr === root.inr)
   }
   // A committee's motion not yet promulgated: its check (`skippedLaws`,
-  // decision 2 of 14.11.2026) runs on laws only, so no fact — the page says
+  // decision of 14.11.2026) runs on laws only, so no fact — the page says
   // „nicht feststellbar". The Vorlagen' title check below would otherwise
   // run on it as if it were a Regierungsvorlage. An Antrag: no check at all.
   if (kind !== 'regierungsvorlage') return false

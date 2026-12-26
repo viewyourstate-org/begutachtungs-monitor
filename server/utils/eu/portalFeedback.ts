@@ -1,8 +1,7 @@
 /**
  * WHO GAVE FEEDBACK — the contributions to one publication on the
- * Commission's portal „Ihre Meinung zählt" (step 4 of the EU cycle,
- * 15.11.2026; docs/decisions.md, „Who gave feedback on the Commission's
- * portal").
+ * Commission's portal „Ihre Meinung zählt"
+ * (15.11.2026; docs/decisions/eu-feedback.md).
  *
  * PURE MODULE — a publication's number in, URLs out; an answer in, counts
  * and the organisations the monitor may name out. No Nitro globals,
@@ -28,7 +27,7 @@
  * mistake; a test feeds both with a day and a number and finds neither in a
  * counted row.
  *
- * THE TEXT ARRIVES AND IS DROPPED (decision 9 of the plan). The portal sends
+ * THE TEXT ARRIVES AND IS DROPPED (maintainer). The portal sends
  * a contribution's text in the same row as its metadata; it is never read,
  * parsed, stored or shown. The page links the contribution on the portal
  * for it (`contributionPageUrl`).

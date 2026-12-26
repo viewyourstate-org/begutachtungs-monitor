@@ -17,7 +17,7 @@
  * Ausschussantrag (684 d.B.), Petition (21/PET), Bürgerinitiative (7/BI) —
  * each page's own `formlink` reads `?selectedStage=101&persForm=1#persForm`.
  * NOT CHECKED: a Petition an den Bundesrat (`PET-BR`); none had an open
- * window to try. The rule: `docs/decisions.md`, „A door lands in the form".
+ * window to try. The rule: `docs/decisions/ui.md`, „A door lands in the form".
  */
 
 export type StatementFormKind = 'person' | 'organisation'

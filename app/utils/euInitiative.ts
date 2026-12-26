@@ -1,6 +1,6 @@
 /**
  * The page of one initiative of the Commission's portal „Ihre Meinung
- * zählt" (step 3 of the EU cycle, 15.11.2026), as words: an initiative
+ * zählt" (15.11.2026), as words: an initiative
  * before a proposal, or a draft act of the Commission, by the portal's own
  * number (`/eu/initiativen/13192`).
  *

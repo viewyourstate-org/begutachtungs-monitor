@@ -514,9 +514,9 @@ export interface LandRechtslage {
 /**
  * Per Land, read in the RIS on 29.11.2026 (the provisions under `basis`;
  * every mention of the Begutachtung in each constitution, and the Land's law
- * searched for „Begutachtungsverfahren"). The memo
- * `docs/research/wege-zu-einer-rechtsnorm.md` („Länder · Begutachtung",
- * „Landesverordnungen") read them on 14.11.2026; corrected there since:
+ * searched for „Begutachtungsverfahren"). What this reading corrected in
+ * the first one of 14.11.2026
+ * (`docs/research/wege-zu-einer-rechtsnorm.md`, which now points here):
  * Burgenland, whose constitution says „sollen" and the Landesgesetz that
  * carries it out „hat … einzuräumen" — a duty, with an exception for
  * urgency — and lets the Vorlage reach the Landtag only after the six weeks

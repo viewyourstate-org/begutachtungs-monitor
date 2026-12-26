@@ -13,7 +13,8 @@
  *
  * WHY BY WORDING: the data has no link in either direction. A draft's stage
  * record only ever names Regierungsvorlagen (96 of 96 pointers in GP
- * XXVIII), and the Antrag does not name its draft (`docs/api-exploration.md`).
+ * XXVIII), and the Antrag does not name its draft (`docs/api-exploration.md`,
+ * „The Verlauf").
  * `scripts/corpus/meAntragJoin.ts` compares 5-word shingles of both
  * Gesetzestexte without the frame of an amendment, calibrated against
  * documented draft → Vorlage pairs and every foreign pair; only its
@@ -193,7 +194,7 @@ export const COMMITTEE_MOTION_NOT_COMPARED_DE = gapDe(
 )
 
 /**
- * The other direction (decision 9 of 14.11.2026; the committee's motion
+ * The other direction (decision of 14.11.2026; the committee's motion
  * since 04.12.2026): the drafts whose text a motion carries in full or in
  * part, for the motion's own page, by draft number — empty where none.
  * Several since 05.12.2026: a motion can join two ministries' drafts

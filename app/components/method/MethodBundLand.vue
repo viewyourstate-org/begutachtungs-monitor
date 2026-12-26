@@ -6,7 +6,7 @@
   /bund/gesetze/… (14.11.2026; until then /so-funktionierts#bund-land).
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
-  (docs/decisions.md, „A method text is the credit line in full sentences").
+  (docs/decisions/ui.md, „A method text is the credit line in full sentences").
   The counts measured 06.11.2026 are coverage facts, not method.
 -->
 <template>

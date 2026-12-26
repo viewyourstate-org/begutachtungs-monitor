@@ -1,5 +1,5 @@
 /**
- * The ministry's own Textgegenüberstellung (docs/api-exploration.md §2c).
+ * The ministry's own Textgegenüberstellung (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * PURE MODULE — relative imports only, so vitest runs it directly.
  *
@@ -21,7 +21,7 @@
  * caller picks the path (`annex/textComparisonService.ts`); this one returns an
  * empty list for a rasterised document, which must be read as "not
  * available", never as "nothing changed". Both parsers emit `ComparisonRow`,
- * so everything downstream is the same for both (api-exploration §2c).
+ * so everything downstream is the same for both (docs/api-exploration.md, „The Textgegenüberstellung").
  */
 
 import { candidateOf, headingOf, resolveBoundaries, type BoundaryCandidate } from './annexBoundaries'

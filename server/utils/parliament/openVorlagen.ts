@@ -145,7 +145,7 @@ export async function getOpenVorlagen(gp: string): Promise<DashboardSecondRound>
         // Vorlage went through a Begutachtung, if not the ministry's.
         const committee = !me && !exempt && readCommitteeConsultation(detail.content?.phase) !== null
         /* A committee's motion before its law: no check exists
-         * (`skippedLaws` classes laws, decision 2 of 14.11.2026), so its row
+         * (`skippedLaws` classes laws, decision of 14.11.2026), so its row
          * says nothing about a Begutachtung — as its page says „nicht
          * feststellbar" — unless the committee itself consulted. */
         // A motion of the Bundesrat the same: no check classes it before its law.

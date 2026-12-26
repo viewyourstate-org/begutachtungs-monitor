@@ -3,7 +3,7 @@
  * The rows' place in a list box while they are on the way or failed to
  * come (16.11.2026) — one piece for every list, so they all load alike.
  *
- * A LIST SHOWS ITS FRAME WHILE LOADING (docs/decisions.md): the caller
+ * A LIST SHOWS ITS FRAME WHILE LOADING (docs/decisions/ui.md): the caller
  * renders its heading, lede, `ListBox`, column header and the controls whose
  * content is known without the data at once, and puts its rows inside this
  * component. While `state` is `{ loading }` the list's own line stands

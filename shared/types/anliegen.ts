@@ -5,9 +5,8 @@
  *
  * A different object from a draft (`ProcedureRoot`): no law has to result
  * and none of the three walks the five stations, so it shares no type, no
- * list and no address with the Entwürfe (docs/decisions.md, „Routes to a
- * norm, and what the monitor follows";
- * docs/research/umsetzungsplan-petitionen-volksbegehren.md).
+ * list and no address with the Entwürfe (docs/decisions/anliegen.md, „What
+ * an Anliegen is").
  *
  * GDPR invariant, as for statements: no name of a private person is part of
  * any type here. Parliament names the Erstunterzeichner of a
@@ -34,7 +33,7 @@ export interface AnliegenRoot {
 }
 
 // ---------------------------------------------------------------------------
-// The course of an Anliegen, read from its Verlauf (step 1 of the plan)
+// The course of an Anliegen, read from its Verlauf
 // ---------------------------------------------------------------------------
 
 /**

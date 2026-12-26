@@ -11,7 +11,7 @@
  * WHY IT WALKS FROM THE DRAFT, not from list 101 via `preconst`. The list
  * route is half the fetches: one call for every Vorlage of the period, each
  * carrying a pointer back to the Ministerialentwurf it came from. But
- * `preconst` is not a universal field (docs/api-exploration.md §101), so a
+ * `preconst` is not a universal field (docs/api-exploration.md, „From draft to law"), so a
  * missing pointer is indistinguishable from "this draft never became a
  * Vorlage" — and that difference is exactly the claim this product must not
  * get wrong. "Bisher keine Regierungsvorlage" on a draft that has one is a

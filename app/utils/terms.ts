@@ -3,7 +3,7 @@
  *
  * A reader meets „redaktionell" or „nicht gezählt" at the tag, not on a
  * method page, so the definition stands under the tag's row (14.11.2026,
- * docs/decisions.md, „Help text"). The wording lives here and nowhere else:
+ * docs/decisions/ui.md, „Help opens in place"). The wording lives here and nowhere else:
  * this is the one file a second language replaces, and a component that
  * shows a term passes its key, never its sentence.
  *

@@ -1,8 +1,7 @@
 /**
- * Step 3 of `docs/research/umsetzungsplan-weitere-wege.md` (14.11.2026):
- * every Initiativantrag — its state (`server/utils/parliament/antraege.ts`),
+ * Every Initiativantrag (14.11.2026) — its state (`server/utils/parliament/antraege.ts`),
  * its row under „Alle Initiativanträge", and the row on an Antrag's page
- * that names the consulted draft whose text it carries (decision 9).
+ * that names the consulted draft whose text it carries.
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'

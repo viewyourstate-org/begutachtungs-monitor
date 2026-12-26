@@ -1,6 +1,6 @@
 /**
  * The ressort's Textgegenüberstellung as an oracle for the engine
- * (docs/api-exploration.md §2c).
+ * (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * PURE MODULE — relative imports only, so vitest runs it directly.
  *
@@ -628,7 +628,7 @@ function sameText(t: string): string {
  *
  * Commas, full stops inside a sentence, quotation marks and spellings stay
  * as they are: no fault class injects punctuation, so a wrong comma of the
- * engine would pass unseen (`docs/decisions.md`, „More tolerance when matching
+ * engine would pass unseen (`docs/decisions/lesefassung.md`, „More tolerance when matching
  * against the annex").
  */
 function sameLayout(t: string): string {

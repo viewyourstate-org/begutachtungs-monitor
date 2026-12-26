@@ -1,5 +1,5 @@
 /**
- * Treaties to BGBl. III (step 5 of `docs/research/umsetzungsplan-weitere-wege.md`):
+ * Treaties to BGBl. III (`docs/decisions/routes.md`):
  * the item kind and the treaty's kind, the exact Teil-III key, no 120-day
  * rule, the page's words and the list's option.
  *
@@ -196,7 +196,7 @@ describe('no 120-day rule for a treaty (decision 5)', () => {
   })
 })
 
-describe('the treaties in the list (decision 3 of 14.11.2026; in the default list since 18.12.2026)', () => {
+describe('the treaties in the list (decision of 14.11.2026; in the default list since 18.12.2026)', () => {
   it('stand in the default list and under „Staatsverträge", without „Entwurf" and route, and hold no draft (18.12.2026)', () => {
     const f = draftFiltersFromQuery({ norm: 'staatsvertrag' })
     expect(f.norm).toBe('staatsvertrag')

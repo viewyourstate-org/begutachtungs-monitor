@@ -6,7 +6,7 @@
  * WHY IT EXISTS. The Vorlage names its Ministerialentwurf in
  * `content.preconst[]` — structured, unambiguous, and therefore the only
  * basis on which a row may point at a draft page of our own. But `preconst`
- * is not a universal field (`api-exploration.md` §101): measured on
+ * is not a universal field (`docs/api-exploration.md`, „From draft to law"): measured on
  * 18.09.2026, **32 of 117 Regierungsvorlagen in GP XXVIII carry no
  * `preconst` at all** — not one of them has the list without an ME entry,
  * it is simply missing. A missing pointer therefore means only „wir haben

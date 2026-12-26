@@ -156,9 +156,9 @@ export interface DiffOptions {
    * (the matrix is capped at `MAX_DP_CELLS`, 5 MB; Hirschberg keeps two
    * rows). None reached `MAX_LINEAR_CELLS`.
    *
-   * Still off for the callers nobody has measured on it: the annex rows and
-   * the Länder's § comparison, whose guard runs the annex's rule on its
-   * units. There a missing diff stays a refusal („Wortdiff zu groß",
+   * And for the comparison of a Land's stations, which only shows the
+   * segments (`landLawDiff.ts`). Still off for the annex rows, where nobody
+   * has measured it: there a missing diff stays a refusal („Wortdiff zu groß",
    * `REASON_TOO_LONG`).
    */
   beyondCeiling?: boolean

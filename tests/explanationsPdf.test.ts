@@ -1,8 +1,8 @@
 /**
  * A Vorlage's Erläuterungen read from Parliament's PDF: what makes a block,
  * a heading, a word and a table, on pages built by hand. What the reader does
- * on real documents is measured against their HTML (`docs/decisions.md`,
- * „Laws without a Begutachtung").
+ * on real documents is measured against their HTML (`docs/decisions/comparison.md`,
+ * „Measured figures").
  */
 import { describe, expect, it } from 'vitest'
 import { explanationBlocks, type ExplanationPage, type ExplanationRun } from '../server/utils/explanations/explanationsPdf'

@@ -2611,8 +2611,8 @@ function partStruck(head: string, target: NovaoAddress): string | null {
  * designation, „in der Fassung … BGBl. I Nr. …", a title in brackets that
  * names no number („Anlage D/M (Lehrplan des …)"), the sentence or heading
  * word the address read, and a division's words only where a division is
- * the target. Any other capitalised word is a part. Census over every
- * deletion line of the cached legistic XML: docs/decisions.md, „A unit
+ * the target. Any other capitalised word is a part. The rule:
+ * docs/decisions/lesefassung.md, „A unit
  * deletion is carried out only where every noun its verb governs belongs to
  * the address".
  */

@@ -1,6 +1,6 @@
 /**
  * Vorarlberg's Landtag motions that carry a draft law (19.12.2026,
- * `docs/research/umsetzungsplan-landtag-initiativantraege.md`, step 3).
+ * `docs/research/landtag-initiativantraege.md`).
  *
  * THE SOURCE is the Landtag's LIS (Domino), `suche.vorarlberg.at/VLR/vlr_gov.nsf`,
  * read the way its own search form reads it, three steps, each URL taken

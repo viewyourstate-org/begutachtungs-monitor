@@ -456,7 +456,7 @@ export function lawsReachNoteDe(laws: Pick<FederalLawsOfPeriod, 'gp' | 'availabl
  * The list's state notes that name Länder (14.11.2026)
  *
  * One sentence each, saying only what is true of the list now and differs
- * from what its controls claim (docs/decisions.md, „The list's notes").
+ * from what its controls claim (docs/decisions/ui.md, „A list's notes state, they do not explain").
  * ------------------------------------------------------------------ */
 
 /** What a gap means for the Landesgesetze it counts, as a clause at the number: „3 Landesgesetzen …, die deshalb hier nicht stehen". */

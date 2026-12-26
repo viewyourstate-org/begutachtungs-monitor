@@ -20,7 +20,7 @@
  * Methodenverordnung Wasser's single-column Anlagen yield no rows at all.
  *
  * Kept out of the harness so it can be tested: a harness number that passes
- * judgement is tested like production code (docs/decisions.md, „Measuring").
+ * judgement is tested like production code (`docs/decisions/measuring.md`).
  */
 import { columnBoundary, linesFromPage, sameTypesetting, type AnnexPage } from '../../server/utils/annex/annexPdf'
 import type { ComparisonRow } from '../../server/utils/annex/comparisonRows'

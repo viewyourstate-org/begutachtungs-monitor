@@ -4,7 +4,7 @@
  * `{ documents: { "XXVIII/SNME/5408": { kind, url } } }` out.
  *
  * Why a batch endpoint at all: list 142 carries no document links
- * (`docs/api-exploration.md` §list 142) and there is no bulk source for
+ * (`docs/api-exploration.md`, „List 142") and there is no bulk source for
  * them — measured 2026-09-16, the only signal is the item's own detail
  * JSON, one request each. The panel needs the answer BEFORE the click now,
  * because the row shows a PDF tag exactly where a PDF exists and shows

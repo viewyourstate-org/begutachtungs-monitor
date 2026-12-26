@@ -1,9 +1,9 @@
 /**
- * The rasterised annex, read from its PDF (docs/api-exploration.md §2c).
+ * The rasterised annex, read from its PDF (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * Nitro glue over `annexPdfPages.ts` (pdf.js) and `annexPdf.ts` (geometry).
- * It exists because of one measurement: `docs/api-exploration.md` recorded that
- * about 40 % of annexes are "nur Scans" and unreadable, and that was a
+ * It exists because of one measurement: about 40 % of annexes
+ * had been recorded as "nur Scans" and unreadable, and that was a
  * property of the RIS *XML* rendering, which rasterises them into
  * `<binary datatype="gif">`. The **PDF of the same annex** is Word output
  * with a full text layer — across all 44 rasterised GP-XXVIII annexes not

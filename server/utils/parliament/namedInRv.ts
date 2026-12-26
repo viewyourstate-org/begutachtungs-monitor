@@ -14,7 +14,7 @@
  * d.B. Parliament's links are not the complete list of what became of a
  * draft; a Vorlage's own words can be the evidence the links lack.
  *
- * THE RULE, all six conditions or nothing (`docs/decisions.md`, „Joins"):
+ * THE RULE, all six conditions or nothing (`docs/decisions/parliament.md`):
  *  1. closed, no linked Vorlage, a period whose links exist, no
  *     Initiativantrag route, no same-title successor (`mayBeNamed`, and the
  *     index builder for the last two);

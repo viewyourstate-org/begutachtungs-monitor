@@ -59,7 +59,7 @@ for (const [cls, n] of [...byClass].sort((a, b) => b[1] - a[1])) {
 // --- the trap: records without a Frist -------------------------------------
 //
 // `InBegutachtungAm` filters on EndeBegutachtungsfrist, and that field is
-// optional (api-exploration.md §2). Every count of "open" records is a lower
+// optional (docs/api-exploration.md, „Begut"). Every count of "open" records is a lower
 // bound, and this is how far below the bound it can sit.
 
 const noEnde = records.filter(({ r }) => !r.ende)

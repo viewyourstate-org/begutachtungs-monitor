@@ -9,19 +9,16 @@
  * of `/zahlen`'s fold); a committee's motion names the committee its record
  * names, „eingebracht vom Verfassungsausschuss", or „eingebracht von einem
  * Ausschuss" where the record does not say which, never a Klub: Parliament
- * records none for a committee's motion. Nothing else on the list names a
- * mover.
+ * records none for a committee's motion. A law or a draft that came as one
+ * says the same.
  *
  * What the select offers (`moverSelectFor`): every set of Klubs the
  * period's Anträge record, by name in German collation and never by size,
- * and nothing else — no committees (a kind of motion, which the route's
- * chip „Ausschussantrag" chooses), no keyword, no governing Klubs first. It
- * is a property of the route „Initiativantrag": choosing a set ticks that
- * route, unticking it clears the set (`coherentMovers` in
- * `draftFilters.ts`), and a set narrows the Initiativanträge only — the rows
- * of other ticked routes stay. It is drawn only where the Initiativanträge
- * can be rows of the view (`facetsStanding`: the Bund's list, a law norm,
- * „Entwurf" all or „Ohne Entwurf"), and nowhere else. No count beside an option: a row of counts
+ * and nothing else — no committees (a kind of their own, „Ausschüsse"), no
+ * keyword, no governing Klubs first. A set is the value of the kind
+ * „Klubs": choosing one ticks the kind, unticking it clears the set
+ * (`coherentMovers` in `view.ts`), and a set narrows its own kind only — the
+ * rows of other ticked kinds stay. No count beside an option: a row of counts
  * per Klub side by side would be a figure per Klub without an official
  * yardstick (`docs/decisions/framing.md`). The list's own count line stays.
  *

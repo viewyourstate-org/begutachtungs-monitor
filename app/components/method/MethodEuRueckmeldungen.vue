@@ -1,12 +1,12 @@
 <!--
   How the list „Wer Rückmeldung gegeben hat" on an EU page is read, and who
-  in it is counted without a name (step 4 of the EU cycle; under the list
+  in it is counted without a name (under the list
   since 16.11.2026, when the paragraph left the list's foot) — the
   „Methode" under it, in the style of `MethodEuFenster`. The rule itself is
   the server's (`namedOrganisationOf`, `server/utils/eu/portalFeedback.ts`;
-  docs/decisions.md, „Who gave feedback on the Commission's portal"); this
+  docs/decisions/eu-feedback.md); this
   text describes it and changes with it. A `<dl>` in the caller's
-  `prose-flow`, each term the answer itself (docs/decisions.md, „A method
+  `prose-flow`, each term the answer itself (docs/decisions/ui.md, „A method
   text is the credit line in full sentences"). The sentence with the
   figures is pinned to the constants (`tests/euFeedback.test.ts`).
 -->

@@ -351,7 +351,7 @@ export interface NamedInRv {
  * - `gap`: the Erläuterungen could not be searched; `text` is a gap sentence
  *   (`gapDe`), never „nothing found".
  *
- * The rule and what was rejected: `docs/decisions/comparison.md`, „The
+ * The rule: `docs/decisions/comparison.md`, „The
  * Begründungen".
  */
 export type TakenUp =

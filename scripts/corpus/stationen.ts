@@ -19,7 +19,7 @@
  * And one that decides whether a whitelist is safe: what is the full station
  * VOCABULARY? Upstream titles the groups in free text, the same trap
  * documented for shortinfo headings and document names
- * (docs/api-exploration.md §1) — so the run prints every title it saw, and
+ * (docs/api-exploration.md, „Documents and text versions") — so the run prints every title it saw, and
  * anything unknown is listed rather than silently mapped.
  *
  *     pnpm corpus:stationen                     # GP XXVII + XXVIII

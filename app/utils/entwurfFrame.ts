@@ -90,7 +90,7 @@ const UNREAD_DE: Record<NonNullable<AmendedLawsResponse['unread']>, string> = {
  */
 export function entwurfFrameView(input: { laws?: AmendedLawsResponse | null; vorblatt?: VorblattFact | null; eu?: EuRechtResponse | null; bundesrecht?: LandBundesrechtResponse | null; carried?: CarriedDraftsView | null; documents?: readonly DraftDocument[] | null; citeAs?: string | null }): EntwurfFrameView {
   const facts: Fact[] = []
-  // An Initiativantrag's consulted draft first (decision 9 of 14.11.2026):
+  // An Initiativantrag's consulted draft first (decision of 14.11.2026):
   // where the text came from, before what it changes.
   if (input.carried) facts.push({ key: 'begutachtet', title: input.carried.noun })
   const a = input.laws

@@ -1,9 +1,9 @@
 /**
  * Where a proposal of the Commission stands, and what its address answers
- * — decided from what the Cellar records (step 3 of the EU cycle,
- * 15.11.2026). No words here: the page's are in `app/utils/euVorschlag.ts`.
+ * — decided from what the Cellar records
+ * (15.11.2026). No words here: the page's are in `app/utils/euVorschlag.ts`.
  *
- * WHICH FLAGS DECIDE (docs/decisions.md, „The stand of a proposal"). The
+ * WHICH FLAGS DECIDE (docs/decisions/eu.md, „The stand of a proposal"). The
  * Cellar sets three flags on a proposal's dossier — pending, withdrawn,
  * adopted — and they contradict each other in one dossier since 2019. So
  * no flag decides alone: an act needs the adopted flag AND an act the

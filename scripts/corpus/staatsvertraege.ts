@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * The treaties of a period (`DOKTYP` „RVS", step 5 of
- * `docs/research/umsetzungsplan-weitere-wege.md`) through the PRODUCTION
+ * The treaties of a period (`DOKTYP` „RVS") through the PRODUCTION
  * readers — `treatyKindOf`, `extractBgblLink`, `pickBgblForTreaty`,
  * `findHouseDecisionDate` — and what each of them answers, so the page's
  * claims rest on a measurement and not on two read records.

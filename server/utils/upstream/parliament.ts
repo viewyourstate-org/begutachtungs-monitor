@@ -93,7 +93,7 @@ export interface GegenstandResponse {
      * 3 = zurückverwiesen, 4 = beim Bundesrat — inferred from four cases on
      * 03.10.2026, `STATUS_AT_BUNDESRAT` —, 5 = erledigt), `description` the free-text
      * record of it, with markup and the voting lines
-     * (`docs/api-exploration.md` §101). Upstream prose: read by the
+     * (`docs/api-exploration.md`, „The record of an item"). Upstream prose: read by the
      * classifier in `app/utils/spine.ts`, never printed.
      */
     status?: {

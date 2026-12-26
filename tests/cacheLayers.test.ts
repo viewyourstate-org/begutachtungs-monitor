@@ -240,7 +240,7 @@ describe('the document disk', () => {
 
   it('never holds who gave feedback on the Commission\'s portal: memory only, six hours at most', () => {
     // The reading names organisations, and consent to publication can be
-    // withdrawn after a window closed (step 4 of the EU cycle, 15.11.2026):
+    // withdrawn after a window closed (15.11.2026):
     // the derived mount is memory in dev and in production, the fetched one
     // is a directory in dev.
     // Two caches since 16.11.2026: page one alone, and the readings built on it — since the same day one entry per

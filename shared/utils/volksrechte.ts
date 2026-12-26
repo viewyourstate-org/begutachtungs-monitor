@@ -13,9 +13,9 @@
  * EVERY CELL IS READ AT ITS SOURCE, on 04.12.2026 in the RIS: the
  * Landesverfassung (Wien: the Wiener Stadtverfassung) for who may demand
  * what and what follows, the Ausführungsgesetz for how one signs and where
- * the result is published. The memo of 14.11.2026
- * (`wege-zu-einer-rechtsnorm.md`, „Volksbegehren, Volksabstimmung,
- * Volksbefragung") was the starting point; this reading added Burgenland's
+ * the result is published. A first reading of 14.11.2026
+ * (`wege-zu-einer-rechtsnorm.md`, which now points here) was the starting
+ * point; this one added Burgenland's
  * Volksbegehren of Gemeinden (Art. 30 Abs. 1 Z 2, 3), the third of
  * Kärnten's Landtag that may demand a Volksbefragung (Art. 43 Abs. 2 Z 2),
  * Steiermark's year for the Landtag (Art. 69 Abs. 3) and Salzburg's

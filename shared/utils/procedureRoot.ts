@@ -26,7 +26,7 @@ export function meRoot(gp: string, inr: number): ProcedureRoot {
 }
 
 /**
- * The API's path segment of each item kind (decision 4 of 14.11.2026): the
+ * The API's path segment of each item kind (decision of 14.11.2026): the
  * address names what the item is. The pages carried the same words until
  * 25.12.2026; theirs are plurals since (`BUND_SEGMENT`, `pagePaths.ts`),
  * and an old page address is read by these (`successorPath`).

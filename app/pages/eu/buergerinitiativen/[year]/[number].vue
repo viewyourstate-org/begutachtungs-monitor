@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /**
  * One European Citizens' Initiative — `/eu/buergerinitiativen/2022/2`,
- * by its register number ECI(2022)000002 (step 5 of the EU cycle,
- * 15.11.2026). An object of its own with a rail of its own (decision 4 of
- * the plan): no field of the register joins it to a legal act.
+ * by its register number ECI(2022)000002
+ * (15.11.2026). An object of its own with a rail of its own (maintainer):
+ * no field of the register joins it to a legal act.
  *
  * THE DETAIL PAGES' GRAMMAR (`docs/decisions/ui.md`, „The detail pages"),
  * on their skeleton (`DetailPage`): the head (`DraftHeader`), the state

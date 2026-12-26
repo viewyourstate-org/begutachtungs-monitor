@@ -1,8 +1,8 @@
 <!--
   How the list „Jetzt offen: Rückmeldung an die Kommission" on /eu is
-  read (step 3 of the EU cycle, 15.11.2026) — the „Methode" under it, in the
+  read (15.11.2026) — the „Methode" under it, in the
   style of `MethodEuUmsetzung`. A `<dl>` in the caller's `prose-flow`, each
-  term the answer itself (docs/decisions.md, „A method text is the credit
+  term the answer itself (docs/decisions/ui.md, „A method text is the credit
   line in full sentences").
 -->
 <template>

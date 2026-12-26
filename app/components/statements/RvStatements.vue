@@ -84,7 +84,7 @@ const organisationsOnly = computed(() => Boolean(summary.value) && props.data.un
  * The ministry went on 15.11.2026: Parliament's general pages name it for
  * every kind of item, its form on a Regierungsvorlage names the Klubs only,
  * and the sentence keeps what both say
- * (`docs/research/stellungnahmen-empfaenger.md`).
+ * (`docs/research/stellungnahme-was-danach-passiert.md`, §2).
  * stood here as a sentence until 03.10.2026, then on /so-funktionierts
  * #parlament. That page was dissolved on 14.11.2026, so the rule is here
  * once more — beside the list, closed, behind „Was mit ihnen geschieht"

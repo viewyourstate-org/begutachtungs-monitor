@@ -129,7 +129,7 @@ const SEARCH_POLICY: UpstreamPolicy = { timeoutMs: 20_000, retries: 2, backoffMs
  * `BgblAuth` (measured 06.11.2026 over the window of GP XXVIII: together
  * 2/2026, 25/2025, 44/2025, 47/2026, 50/2025, 91/2025, 117/2025). `Suchworte`
  * works there; `Teil` and `Jahrgang` are ignored, so Teil I is filtered here and the window by
- * `VonKundmachungsdatum` (docs/api-exploration.md).
+ * `VonKundmachungsdatum` (docs/api-exploration.md, „BgblAuth").
  */
 const GRUNDSATZ_WORDS = ['"Ausführungsgesetze der Länder"', 'Grundsatzbestimmung', 'Grundsatzbestimmungen', 'Grundsatzgesetz']
 

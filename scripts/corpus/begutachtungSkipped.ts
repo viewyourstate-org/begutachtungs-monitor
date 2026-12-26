@@ -25,7 +25,7 @@
  * does not file a Regierungsvorlage without one — it routes the bill through
  * its own MPs as an Initiativantrag, which is not a Regierungsvorlage at all
  * and therefore invisible to that count. In the 54-Novellen corpus of
- * `docs/api-exploration.md`, 25 of 54 amendments came via Initiativantrag or
+ * `docs/api-exploration.md` („From draft to law"), 25 of 54 amendments came via Initiativantrag or
  * Ausschussantrag.
  *
  * So the unit here is the **BGBl I number**: of the laws that actually

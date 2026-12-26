@@ -53,7 +53,7 @@ withDefaults(defineProps<{
            lines around the row already say it leads somewhere, and a fifth
            sign was decoration. The status has the right end. The
            homepage's tiles carry one (11.12.2026): a name over a sheet
-           no longer read as a door (`docs/decisions/ui.md`). -->
+           no longer read as a door. -->
       <div class="ml-auto flex items-center">
         <GapNote v-if="status.kind === 'failed'" :text="status.text" class="text-sm text-ink-muted" />
         <p v-else-if="status.kind === 'loading'" class="text-sm text-ink-muted">

@@ -35,8 +35,8 @@
  * payload stands, or no more stretches than the instructions strike by a
  * position they only count. Where none does, the column strikes what the
  * draft keeps: `StrictCheck.struckNotInDraft`. It decides the verdict only
- * where the caller asks (`struck`, the Bund's annex); a Land's page withholds
- * a § that differs, and the Länder do not ask until the maintainer decides.
+ * where the caller asks (`struck`, the Bund's annex); a Land's page only
+ * marks the § (`struckNotHeld` in `landTguGuard.ts`), it withholds nothing.
  *
  * WHAT CANNOT BE HELD THIS WAY IS SAID, NOT PASSED (`StrictCheck.state`
  * `unchecked`, with its reason): a § no instruction of the draft names, a

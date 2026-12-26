@@ -7,10 +7,10 @@
  *
  *   npx vite-node -c vitest.config.ts scripts/harness/landLawChanges.ts -- --out <dir> [--n 10 | --umnummeriert] [--land sbg] [--cached-only] [--against <dir> [--erwartet 'a→b,c→d']]
  *
- * Until this file nothing measured it: the per-Land figures of
- * `docs/decisions.md` (20 laws per Land, five read by hand, 12.11.2026)
- * came from a run that left no script, and the reader changed three times
- * since (the Schlussteil, sub-instructions, `enactedUnread`).
+ * Until this file nothing measured it: the first per-Land figures (20 laws
+ * per Land, five read by hand, 12.11.2026) came from a run that left no
+ * script, and the reader changed three times since (the Schlussteil,
+ * sub-instructions, `enactedUnread`).
  *
  * THE PIPELINE IS THE PRODUCT'S: the population is each Land's
  * Landesgesetzblatt index (`fetchLgblIndex`, the laws `isLawEntry` takes),

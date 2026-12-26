@@ -1,9 +1,9 @@
 /**
- * The page of one European Citizens' Initiative (step 5 of the EU cycle,
- * 15.11.2026), as words: `/eu/buergerinitiativen/2022/2`, by its
+ * The page of one European Citizens' Initiative
+ * (15.11.2026), as words: `/eu/buergerinitiativen/2022/2`, by its
  * register number ECI(2022)000002.
  *
- * AN OBJECT OF ITS OWN, WITH A RAIL OF ITS OWN (maintainer's decision 4 of
+ * AN OBJECT OF ITS OWN, WITH A RAIL OF ITS OWN (maintainer's decision of
  * 14.11.2026): no field of the register joins an initiative to a legal act,
  * so it is no station of an act and its page links none.
  *

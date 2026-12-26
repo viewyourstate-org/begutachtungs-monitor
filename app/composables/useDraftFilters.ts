@@ -96,8 +96,7 @@ export interface DraftFilters {
   /**
    * The URL query of the filters as they stand, with `patch` applied — what
    * the page's own write-back puts in the address, so a link built with it
-   * changes exactly the patched filter and keeps every other (16.11.2026,
-   * the pointer to the other Parliament tab).
+   * changes exactly the patched filter and keeps every other (16.11.2026).
    */
   urlQueryWith: (patch: Partial<DraftFilterValues>) => LocationQueryRaw
   /** Runs `handler` after a navigation has set the filters from its URL —

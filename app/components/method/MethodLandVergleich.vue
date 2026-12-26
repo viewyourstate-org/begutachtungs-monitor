@@ -4,7 +4,7 @@
   Vorlage on (15.11.2026). The Land's counterpart of `MethodVergleich`.
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
-  (docs/decisions.md, „A method text is the credit line in full sentences").
+  (docs/decisions/ui.md, „A method text is the credit line in full sentences").
   Which text the Vorlage is held against after it — the committee's report,
   the text the Landtag passed or the Kundmachung — and, where not the
   report, whose gap that is, is the Land's configuration

@@ -1,8 +1,8 @@
 <!--
   What the list of drafts leaves out by design and how a row gets its span —
   the „Methode" at the foot of each level's list (14.11.2026). The list's
-  notes say only what is true of the list now (docs/decisions.md, „The
-  list's notes"); what holds always is here.
+  notes say only what is true of the list now (docs/decisions/ui.md, „A
+  list's notes state, they do not explain"); what holds always is here.
 
   Since the lists were split by level (10.12.2026) each item stands only on
   a list it is true of: the Vorlagen and Anträge on the Bund's, the Länder's
@@ -10,7 +10,7 @@
   sentence true on one page and false on another is the fault to avoid.
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
-  (docs/decisions.md, „A method text is the credit line in full sentences").
+  (docs/decisions/ui.md, „A method text is the credit line in full sentences").
 -->
 <script setup lang="ts">
 // Used only in the template: imported explicitly (`tests/templateImports.test.ts`).

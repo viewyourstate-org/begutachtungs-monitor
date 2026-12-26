@@ -5,8 +5,8 @@
  * figures (maintainer, 29.11.2026; the same day a table of figures still
  * stood in the grey frame). On the grey frame the row lines fell to 1.14:1
  * and nearly vanished, the muted head text to 7.55:1, and the light grey of
- * the charts to 2.94:1, under the 3:1 of WCAG 1.4.11, so a grey table could
- * not hold a bar; on white they are 1.36, 9.0 and 3.51:1, computed. The
+ * the charts to 3.02:1, on the edge of the 3:1 of WCAG 1.4.11; on white they
+ * are 1.36, 9.0 and 3.61:1, computed. The
  * grey frame stays for a box of a few facts (`FactList`, `YardstickFrame`,
  * `StatTiles`). A row that leads on says so by its hover ground and its
  * underlined name, not by the ground of the table.

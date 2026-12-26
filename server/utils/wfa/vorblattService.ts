@@ -38,7 +38,7 @@ const NO_RIS_RECORD: VorblattResponse = { reading: null, gap: 'no-ris-record', s
 /**
  * The record's Vorblätter, each read. A Vorblatt listed without a PDF counts
  * as one without text: its RIS XML and HTML are page images
- * (`docs/api-exploration.md` §2d). `sources` are the PDFs read, unreadable
+ * (`docs/api-exploration.md`, „The Vorblatt and the WFA"). `sources` are the PDFs read, unreadable
  * ones included, so a reader can open what the monitor could not read.
  */
 async function readVorblatt(record: RisBegutFlat): Promise<VorblattResponse> {

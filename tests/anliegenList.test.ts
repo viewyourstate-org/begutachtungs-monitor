@@ -1,6 +1,5 @@
 /**
- * Step 3 of `docs/research/umsetzungsplan-petitionen-volksbegehren.md`: the
- * list of Anliegen. The state decision (`anliegenStateOf`) shared by the
+ * The list of Anliegen. The state decision (`anliegenStateOf`) shared by the
  * page's headline and the list's row, the row's words, the sort by the last
  * step, the count line, the empty states, and the words no row may carry.
  */

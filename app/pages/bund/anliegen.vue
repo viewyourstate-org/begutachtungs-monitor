@@ -52,8 +52,8 @@ import { levelBackDe } from '#shared/utils/levelPaths'
  * The list of Anliegen an den Bund (`/bund/anliegen` since 10.12.2026,
  * one of the Bund's pages, its back link to the Bund's own page; until
  * then `/anliegen`) — Petitionen, Bürgerinitiativen
- * and Volksbegehren of a period in the Nationalrat (step 3 of
- * `docs/research/umsetzungsplan-petitionen-volksbegehren.md`), and the
+ * and Volksbegehren of a period in the Nationalrat
+ * (`docs/decisions/anliegen.md`), and the
  * Petitionen an den Bundesrat: a tab of their own and a part of „Alle",
  * both with those that arrived within the period's days
  * (`anliegenRowsInView`; the tab listed all of them until 07.12.2026). The

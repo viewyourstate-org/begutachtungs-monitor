@@ -1,10 +1,10 @@
 /**
  * The Landtag motions for the Länder lists and a motion's page
- * (19.12.2026, `docs/research/umsetzungsplan-landtag-initiativantraege.md`,
- * section 0): each Land's reader (`index.ts`) over the one HTTP client, at
- * its site's pace, cached per Land and Landtag period, joined to the laws
- * the motions became (`join.ts`). What the answer says for what the reads
- * came back with is `outcome.ts`.
+ * (19.12.2026, `docs/research/landtag-initiativantraege.md`): each Land's
+ * reader (`index.ts`) over the one HTTP client, at its site's pace, cached
+ * per Land and Landtag period, joined to the laws the motions became
+ * (`join.ts`). What the answer says for what the reads came back with is
+ * `outcome.ts`.
  *
  * PACE. Every request of every motions reader goes through the fetch it
  * is handed here: the allowlist on every hop (`upstreamHostsOnly`), one

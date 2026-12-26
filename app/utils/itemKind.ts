@@ -5,7 +5,7 @@
  * the page's template carries no kind-specific copy of its own and a second
  * language replaces this file, not the template.
  *
- * „Ausschussantrag" is the one term for a committee's motion (decision 8 of
+ * „Ausschussantrag" is the one term for a committee's motion (decision of
  * 14.11.2026): on the rail, in rows, in the address and on `/wege`.
  *
  * Pure module: no Nuxt auto-imports.
@@ -185,7 +185,7 @@ export function draftNounDe(n: number): string {
 /**
  * An Initiativantrag or a committee's motion that carries consulted
  * drafts' text (`VorlageDetail.carriedDrafts`, the motion routes read on
- * the server; decision 9 of 14.11.2026, the committee's motion since
+ * the server; decision of 14.11.2026, the committee's motion since
  * 04.12.2026, several drafts since 05.12.2026): the frame's row that names
  * the drafts and links each, worded by the match, and the drafts the
  * Begutachtung station may show as reached (`whole`, `carriesDraft`).

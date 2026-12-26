@@ -179,7 +179,7 @@ export const getItemsForGp = defineCachedFunction(
  * The `Status` column narrows it to the handful still before the
  * Nationalrat before any detail JSON is fetched; without it this would be
  * one Gegenstand request per Vorlage, which is why the section was not
- * built until the column was found (`docs/api-exploration.md` §101).
+ * built until the column was found (`docs/api-exploration.md`, „List 101").
  */
 export async function getVorlagenForGp(gp: string): Promise<VorlageRow[]> {
   return (await getItemsForGp(gp)).filter((row) => row.doktyp === 'RV')

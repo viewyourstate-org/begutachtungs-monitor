@@ -4,9 +4,9 @@
  * level headings of `/wege` (through `SITE_LEVEL_LABEL_DE`) and every other
  * grouping say the same words.
  *
- * The EU is no level here: its lawmaking is a jurisdiction of its own
- * (`docs/decisions/routes.md`, „One page of ways per jurisdiction"). A
- * second country's levels join this list when it comes.
+ * The EU is no level of a country and not in this list; the site's own
+ * ladder, EU included, is `SITE_LEVELS` (`levelPaths.ts`). A second
+ * country's levels join this list when it comes.
  *
  * German copy lives here, beside the keys, so a second language can replace
  * it without touching a page. Pure module (auto-imported; vitest imports

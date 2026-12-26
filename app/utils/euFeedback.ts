@@ -1,5 +1,5 @@
 /**
- * „Wer Rückmeldung gegeben hat" (step 4 of the EU cycle, 15.11.2026): the
+ * „Wer Rückmeldung gegeben hat" (15.11.2026): the
  * block under a section's frame that reads who answered in one feedback
  * window on the Commission's portal — a list of the contributions of the
  * organisations the server's naming rule allows (`namedOrganisationOf`,

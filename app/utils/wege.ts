@@ -13,8 +13,8 @@
  *
  * THE LAW IS THE SOURCE (14.11.2026, second pass). The first version was
  * built from what the monitor's code knows; it was then held against the
- * law in `docs/research/wege-zu-einer-rechtsnorm.md` („Abgleich mit der
- * Grafik") and corrected row by row. Every cell names the provision it
+ * law in `docs/research/wege-zu-einer-rechtsnorm.md` and corrected row by
+ * row. Every cell names the provision it
  * stands on, as the memo cites it; what the memo lists under „Offen" is
  * `teils` (the grey dot, which claims no Stellungnahme) or left out, never
  * drawn as a fact. A row the monitor does not
@@ -419,15 +419,15 @@ export const WEGE: readonly Weg[] = [
    * Abs. 1 admits Stellungnahmen on „Anträge … von Ausschüssen" — one is
    * counted on 14/BUA XXVIII. Until 14.11.2026 the row said „kein eigener
    * Gegenstand im Parlament", which was wrong.
-   *  - Begutachtung: `teils` as in the memo („? (§ 40)"); no
-   *    Ministerialentwurf exists.
+   *  - Begutachtung: `teils` — a committee may ask for written opinions
+   *    (§ 40 GOG-NR); no Ministerialentwurf exists.
    *  - Kundgemacht: Art. 49 B-VG.
    * Followed since 14.11.2026: each BUA item has its own page
    * (`/bund/ausschussantraege/<gp>/<nr>`), and the list's view „Ohne
    * Entwurf" with the chip „Ausschussantrag": the law's RIS
    * record names the motion as its Ausschussbericht, and the list classes it
    * like an Antrag (`skippedLaws.ts`, decision 2). One term,
-   * „Ausschussantrag", here as on the page (decision 8 of 14.11.2026). */
+   * „Ausschussantrag", here as on the page (decision of 14.11.2026). */
   {
     id: 'ausschussantrag',
     level: 'bund',
@@ -449,12 +449,12 @@ export const WEGE: readonly Weg[] = [
    * 1.8.2021) — hence blue. The motion of a third of the Bundesrat's members
    * (§ 21 Abs. 6 GO-BR, type GABR13) is the same route, but whether § 23b
    * covers it is „Offen" in the memo, so the note says so instead of a mark.
-   * Kundgemacht `teils` as in the memo: rare, and most stayed in committee
+   * Kundgemacht `teils`: rare, and most stayed in committee
    * (one became BGBl. I Nr. 44/2015). Counts (list 101, 14.11.2026): GABR
    * 3 · 2 · 0 · 2 · 0 and GABR13 0 · 0 · 2 · 4 · 0 in GP XXIV–XXVIII.
    * Followed since 14.11.2026: each has its own page
    * (`/bund/bundesratsantraege/<gp>/<nr>`), and a law from one is
-   * classed like an Antrag (`skippedLaws.ts`). No link (decision 3 of
+   * classed like an Antrag (`skippedLaws.ts`). No link (decision of
    * 14.11.2026): no chip of its own — its rows stand under „Ohne Entwurf"
    * with no route ticked, too few for a chip. Not a link to that list either
    * (15.11.2026): a name's link leads to its own kind, and the running
@@ -502,8 +502,8 @@ export const WEGE: readonly Weg[] = [
    * oder die Mehrheit der Mitglieder des Nationalrates es verlangt", before
    * the Beurkundung; Art. 44 Abs. 3: a total revision of the constitution
    * always, a partial one on demand of a third of either chamber. Art. 45
-   * Abs. 1: the majority decides, so a „no" ends the path (memo, „Gesetz mit
-   * Volksabstimmung", route table: „fehlt").
+   * Abs. 1: the majority decides, so a „no" ends the path (memo, „Bund — im
+   * Parlament").
    *  - Entwurf, Begutachtung, Regierungsvorlage: `teils` — „wie Herkunft",
    *    any of the paths above can lead here. Grey, not the outlined blue,
    *    although a Ministerialentwurf before it took Stellungnahmen
@@ -545,8 +545,8 @@ export const WEGE: readonly Weg[] = [
     href: `${BUND_DRAFTS_PATH}?norm=verordnung`,
   },
   /* § 9 Abs. 4 WFA-GV counts on Verordnungen for which „ein
-   * Begutachtungsverfahren … nicht vorgesehen ist". Entwurf `teils` (memo:
-   * „?"); Kundgemacht BGBl. II (BGBlG § 4 Abs. 1 Z 2). Not followed: that a
+   * Begutachtungsverfahren … nicht vorgesehen ist". Entwurf `teils`;
+   * Kundgemacht BGBl. II (BGBlG § 4 Abs. 1 Z 2). Not followed: that a
    * Verordnung had no Begutachtung is a claim about absence, and no source
    * states it — RIS records the drafts that were put out, never that one
    * was not. The only witness would be our own join of drafts to
@@ -652,10 +652,10 @@ export const WEGE: readonly Weg[] = [
    * (`routeOf`, as RIS states it; Salzburg and Oberösterreich compare the
    * Antrag with the Kundmachung, `antrag>lgbl`). The Begutachtung is known
    * only in Salzburg (decisions.md, „Ohne Begutachtung"). `teils`, the
-   * grey dot, not the outlined blue (07.12.2026, review): the memo's route
-   * table marks this row's Begutachtung „?", and Salzburg, the one Land
-   * where it can be seen, does not regulate who may comment (memo,
-   * „Begutachtung"). Regierungsvorlage `teils`: some came as a motion. The list's value
+   * grey dot, not the outlined blue (07.12.2026, review): whether there was
+   * a Begutachtung is open for this row, and Salzburg, the one Land
+   * where it can be seen, does not regulate who may comment
+   * (`shared/utils/rechtslage.ts`). Regierungsvorlage `teils`: some came as a motion. The list's value
    * of „Entwurf" of the same name (14.11.2026), every Land as the sources. */
   {
     id: 'landesgesetz-ohne-entwurf',
@@ -679,8 +679,8 @@ export const WEGE: readonly Weg[] = [
    * Art. 58 Abs. 2, St Art. 68 Abs. 2), by its own decision, nowhere else
    * by the constitution — so `stellungnahme-teils`: unlike the Bund's
    * § 40, these are open to the public (B „Jede Landesbürgerin und jeder
-   * Landesbürger", K and St „jede Person", O Landesbürger; memo,
-   * „Begutachtung"). Kundgemacht: Art. 97 Abs. 1 B-VG.
+   * Landesbürger", K and St „jede Person", O Landesbürger;
+   * `shared/utils/rechtslage.ts`). Kundgemacht: Art. 97 Abs. 1 B-VG.
    * Followed since 19.12.2026, in the Landtage whose register is read
    * (`LAND_ANTRAEGE_READ`): a motion of members that
    * carries a draft law is a row of the Länder's lists under „Eingebracht
@@ -726,7 +726,7 @@ export const WEGE: readonly Weg[] = [
    * Volksbegehren of 50 Gemeinden becomes a Vorlage too (Art. 26 Abs. 2),
    * so the Regierungsvorlage stays `teils`. The note counts the Länder
    * instead of listing them: Land letters are unreadable to a citizen.
-   * Kundgemacht `teils` (memo „?"). Not followed (volksrechte-laender.md,
+   * Kundgemacht `teils`. Not followed (volksrechte-laender.md,
    * 04.12.2026, decision C1): no Landtag register read lists them as a kind
    * of its own (landtagsregister.md), and the Ausführungsgesetze have the
    * Länder announce them in the Landesamtsblatt, the Kärntner Landeszeitung,
@@ -745,7 +745,7 @@ export const WEGE: readonly Weg[] = [
     href: null,
   },
   /* A Land's law put to a Volksabstimmung after the Landtag's Beschluss,
-   * in all nine (memo, „Volksbegehren, Volksabstimmung, Volksbefragung"):
+   * in all nine (`shared/utils/volksrechte.ts`):
    * on the Landtag's decision everywhere; also on demand of voters or
    * Gemeinden in B (Art. 33), N (Art. 27), St (Art. 72), T (Art. 39) and V
    * (Art. 35) — five, which the note counts (Land letters are unreadable,
@@ -879,7 +879,7 @@ export const WEG_LEGEND: readonly { cell: WegCell; label: string }[] = [
  * first; an EU act, a European Citizens' Initiative and an Anliegen an den
  * Bund each have their own, because each walks the rail of its own
  * page and none of them is a sixth station of the national one
- * (docs/decisions.md, „The five stations stay five"). One page template
+ * (docs/decisions/routes.md, „The five stations stay five"). One page template
  * draws them all (`WegMatrix`).
  *
  * THE STATIONS ARE THE RAILS' (names and order): read from the code that
@@ -1054,7 +1054,7 @@ export function wegCellLinkRest(row: Pick<WegMatrixRow, 'label' | 'stationLabels
 
 /* The windows open on the Commission's portal, on the EU's page, and the
  * Citizens' Initiatives in collection, on the EU's Anliegen page since
- * 10.12.2026 (steps 3 and 5 of the EU cycle). Exported for the homepage's
+ * 10.12.2026. Exported for the homepage's
  * doors (`app/utils/doors.ts`, 16.11.2026), which lead to the same two
  * lists. */
 export const EU_FENSTER_HREF = `${EU_VORHABEN_PATH}#eu-fenster`
@@ -1151,8 +1151,7 @@ export const NATIONAL_MATRICES: readonly WegMatrix[] = wegGroups().map((g) => ({
  * station, „Umsetzung" for a directive and „Geltung" for what applies by
  * itself (`effectStation`) — one column, each row naming its own.
  * The memo's own proposal for the rail (eu-zyklus.md § 2.4) has the same
- * five; wege-zu-einer-rechtsnorm.md („Einschätzung", EU) calls the last
- * „Umsetzungsfrist", the code „Umsetzung" — the code's word stands.
+ * five.
  */
 const EU_STATIONS: WegMatrixStation[] = [
   { id: 'konsultation', label: EU_RAIL_DE.name.konsultation, href: EU_FENSTER_HREF },
@@ -1291,7 +1290,7 @@ export const ECI_MATRIX: WegMatrix = {
     /* Art. 11 Abs. 4 EUV; VO (EU) 2019/788 Art. 3 (memo, „Wo man sich
      * äußern kann", EU).
      *  - Registrierung: passed — every initiative in the register is
-     *    registered (REGISTERED on 28 of 28, docs/decisions.md, „The rail
+     *    registered (REGISTERED on 28 of 28, docs/decisions/eu.md, „The rail
      *    comes from the register's progress").
      *  - Sammlung: blue — Unionsbürger support it (memo, same row); the door
      *    stands while the collection runs (decisions.md, „The door stands
@@ -1362,8 +1361,7 @@ export const ANLIEGEN_MATRIX: WegMatrix = {
     /* § 100 Abs. 1 Z 1 GOG-NR: handed in by a member of the Nationalrat.
      *  - Eingebracht: passed (§ 100 Abs. 1 Z 1).
      *  - Erste Lesung: none — the rail of a Petition has none
-     *    (`petitionSteps`; plan umsetzungsplan-petitionen-volksbegehren.md,
-     *    step 2).
+     *    (`petitionSteps`).
      *  - Ausschuss für Petitionen und Bürgerinitiativen: blue — electronic
      *    support on Parliament's page (legal basis not found, memo
      *    „Offen") and Stellungnahmen during its treatment, § 23b Abs. 2.
@@ -1507,9 +1505,9 @@ export const LAENDER_ANLIEGEN_MATRIX: WegMatrix = {
      *    Befassung des Landtages"); in O only on the committee's motion:
      *    § 24 Abs. 5 Z 3 applies the duty to move only „sinngemäß", and § 59
      *    lets the committee end a petition with a letter on its own
-     *    resolution (petitionen-laender-und-eu.md, „Offen", 8.).
+     *    resolution (petitionen-laender-und-eu.md, § 5).
      * Not followed: readable in Oberösterreich, Vorarlberg, Burgenland and
-     * Niederösterreich, none built (umsetzungsplan-petitionen-laender.md). */
+     * Niederösterreich, none built (petitionen-laender-und-eu.md, „Nicht gebaut"). */
     {
       id: 'laender-anliegen-petition',
       label: 'Petition an den Landtag',
@@ -1575,7 +1573,7 @@ export const WEG_INSTRUMENT_LEVEL_LABEL: Record<WegInstrumentLevel, string> = {
  * An instrument the monitor does not follow: a way to say something about
  * a law, listed without stations. Source: the memo's „Wo man sich äußern
  * kann", each line's provision in the comment above it; the reason it is
- * not followed from the memo's „Was sich verfolgen ließe", in the words
+ * not followed from the memo's „Einschätzung", in the words
  * the national matrix uses for its rows (`notFollowed`). The followed ones
  * (the Commission's consultations, the European Citizens' Initiative, the
  * Petition, the Petition an den Bundesrat, the Bürgerinitiative, the
@@ -1625,9 +1623,8 @@ export const WEG_INSTRUMENTS: readonly WegInstrument[] = [
    * Art. 76); it is a row of the Länder's Anliegen now
    * (`LAENDER_ANLIEGEN_MATRIX`), and neither instrument left here carries
    * a duty the line could name.
-   * Not followed: whether the Landtage's systems hold them was „nicht
-   * geprüft" (memo, „Was sich verfolgen ließe", „Anträge, Volksbegehren,
-   * Petitionen in den Landtagen").
+   * Not followed: no Landtag register read shows one
+   * (volksrechte-laender.md).
    * The Volksbegehren im Land (with the Gemeinden's) and the
    * Volksabstimmung are rows of the Länder matrix (16.11.2026), the
    * Volksbegehren also of their Anliegen (11.12.2026). The petitions' sources were read on 15.11.2026

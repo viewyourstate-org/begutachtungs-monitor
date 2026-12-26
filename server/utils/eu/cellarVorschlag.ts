@@ -1,7 +1,7 @@
 /**
  * A PROPOSAL OF THE COMMISSION THAT LEFT THE COMMISSION — its procedure
- * between the institutions as far as the EUR-Lex Cellar records it (step 3
- * of the EU cycle, docs/research/umsetzungsplan-eu-zyklus.md).
+ * between the institutions as far as the EUR-Lex Cellar records it
+ * (docs/research/eu-zyklus.md, 2.1).
  *
  * PURE MODULE — a CELEX in, an `EuProposalRecord` out; no Nitro globals,
  * relative imports only. The service caches the raw answer per CELEX

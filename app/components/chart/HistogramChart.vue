@@ -16,7 +16,7 @@
  * `edges`: the axis values, one more than columns; `unit` names them once
  * under the axis. `marker`: one value on the axis, as a dashed rule with
  * its label (the median), no tone, so it never reads as a zone; a ring of
- * the ground cuts it out of a column (`docs/decisions/ui.md`). Its label
+ * the ground cuts it out of a column. Its label
  * stands to the right of the rule in the left half and to the left in the
  * right half, so it stays in the frame at phone width. A column's count
  * stands over the rule, on the ground, so a median inside a column cuts no

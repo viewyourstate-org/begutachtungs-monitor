@@ -19,7 +19,7 @@ import { BUND_BLOCKS_DE } from '../app/utils/levelPages'
 
 /* The homepage's doors (16.11.2026): what is open, said only once the
  * source answered, never as a zero for a failure, and the same number the
- * linked list states (docs/decisions.md, „The homepage"). */
+ * linked list states (docs/decisions/lists.md, „The homepage"). */
 
 const anliegenRow = (over: Partial<AnliegenRow> & { kind?: AnliegenRow['root']['kind']; inr?: number }): AnliegenRow => ({
   root: { gp: 'XXVIII', kind: over.kind ?? 'petition', inr: over.inr ?? 1 },

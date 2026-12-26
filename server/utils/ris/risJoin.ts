@@ -18,7 +18,7 @@
  * before committing, every changed RIS id is a claim that needs a look.
  *
  * WHAT EACH SIGNAL IS WORTH, measured on the 337 true pairs of GP XXVII
- * (results and hand checks: docs/decisions.md, Joins and measured figures):
+ * (results and hand checks: docs/decisions/parliament.md):
  *  - Ende == Frist: equal in 336. The one deviation is a RIS typo one month
  *    off (84/ME), proven by the cover letters. The strongest signal; no
  *    one-sided deadline extension occurred in the whole period.

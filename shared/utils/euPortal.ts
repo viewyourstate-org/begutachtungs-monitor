@@ -82,7 +82,7 @@ export const EU_FEEDBACK_ORGANISATION_TYPES: readonly EuFeedbackOrganisationType
 
 /**
  * How far the list of contributions to one window is read (16.11.2026,
- * docs/decisions.md, „On approach, the newest 1,000; more on request"). The
+ * docs/decisions/eu-feedback.md, „The newest 1,000 are read when the block nears the viewport"). The
  * portal answers 100 rows a page (it caps `size` there); a step is five
  * pages, 500 rows — what one request to the server reads through the
  * pacer in its 30 s. The block reads by itself up to `EU_FEEDBACK_AUTO_PAGES`

@@ -26,7 +26,7 @@
  * time: the joins know one, and RIS's archive across all periods is linked.
  * The Begutachtungen are asked newest Frist first and read until their Frist
  * ends before the period (RIS has no period filter for them,
- * `docs/api-exploration.md` §2), at most `BEGUT_MAX_PAGES` pages; the
+ * `docs/api-exploration.md`, „RIS"), at most `BEGUT_MAX_PAGES` pages; the
  * Vorlagen by the Ministerrat's day (`regvSearchService.ts`). Both in pages
  * of 20, four at a time: RIS's time grows with the hits a page holds, and
  * a common word took 4–7 s in pages of 100 (`readPagesUntil`).
@@ -259,7 +259,7 @@ const BEGUT_MAX_PAGES = 25
  * ignored), so the hits come newest Frist first and the read stops at the
  * first page whose last Frist ends before the period began. The corpus then
  * keeps the period's own (`inWindow`). Paging is not stable within a shared
- * day (`docs/api-exploration.md` §2): a record on a page boundary can come
+ * day (`docs/api-exploration.md`, „RIS"): a record on a page boundary can come
  * twice and another not at all, which the repair below asks for again.
  *
  * AN EARLIER PERIOD starts where its hits do (10.12.2026, branch review):

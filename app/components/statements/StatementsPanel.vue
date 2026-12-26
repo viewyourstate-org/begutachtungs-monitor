@@ -117,7 +117,7 @@ const showSort = computed(() => props.summary.total > 1)
  * different questions — "who mobilized" and "what came in last". Neueste
  * leads since 23.11.2026: a first row ranked by Zustimmungen puts the
  * best-mobilised on top and reads as a vote, which a Stellungnahme is not.
- * The date ranks nobody (`docs/decisions.md`, „Statements open newest first").
+ * The date ranks nobody (`docs/decisions/framing.md`, „Statements open newest first").
  *
  * ISO dates sort lexicographically, and a missing date ends up last, where it
  * belongs: it carries no position in a chronology. The two keys themselves

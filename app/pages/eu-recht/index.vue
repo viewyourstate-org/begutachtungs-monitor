@@ -242,7 +242,7 @@ const [bundItem, eurLexItem] = sourceItemsDe([risSource('Vorblatt'), risSource('
       </p>
     </header>
 
-    <!-- From the directives' side (step 7 of the EU cycle): what has
+    <!-- From the directives' side: what has
          to be transposed, whether or not a draft exists. Its own fetch and
          its own states, so neither list waits for the other. -->
     <EuUmsetzungList />

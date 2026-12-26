@@ -75,7 +75,7 @@ export function finalDecisionOf(dates: DecisionDates): string | null {
  * (`finalDecisionOf`) is older than the window. Without one there is
  * nothing to be overdue.
  *
- * NEVER FOR A TREATY (decision 5 of 14.11.2026). The window was measured on
+ * NEVER FOR A TREATY (decision of 14.11.2026). The window was measured on
  * laws; a Staatsvertrag is promulgated once it is ratified and in force,
  * which the Nationalrat's approval does not decide — 119 d.B. XXVIII came
  * out in BGBl. III 330 days after it (`pnpm corpus:staatsvertraege` has the

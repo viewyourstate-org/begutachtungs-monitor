@@ -7,7 +7,7 @@
  * WHY A PAGE OF ITS OWN. The promise „only what is verified, and say what
  * cannot be shown" stood in the method notes at each comparison, one claim
  * per section, and the measurements that back it stood in
- * `docs/decisions.md`, where no reader goes. A reader who wants to know how
+ * `docs/decisions/`, where no reader goes. A reader who wants to know how
  * far to trust a red-and-green comparison needs both in one place: what it
  * is held against, how often it is right, and — the part a comparable site
  * never publishes — which faults pass the check. `/vision` says what the

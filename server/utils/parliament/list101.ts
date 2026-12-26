@@ -4,7 +4,7 @@
  * PURE MODULE — no Nuxt auto-imports, only relative imports,
  * so vitest can execute the module directly.
  *
- * Row indices: docs/api-exploration.md §101.
+ * Row indices: docs/api-exploration.md, „List 101".
  */
 import { parseFristsort } from './dates'
 import { absolutizeUrl, PARLIAMENT_BASE, stripHtmlToText } from './htmlText'
@@ -24,7 +24,7 @@ import { topicsOfListCell } from './topics'
 //
 // `Status` is the cheap half of "does this Vorlage still take
 // Stellungnahmen": it agreed with the detail JSON's `statementsstate` on
-// 117 of 117 GP-XXVIII Vorlagen (2026-09-15, `docs/api-exploration.md` §101).
+// 117 of 117 GP-XXVIII Vorlagen (2026-09-15).
 // It is used to NARROW the candidates, never to make the claim — the flag
 // itself is read per item before anything is shown.
 // ---------------------------------------------------------------------------
@@ -180,7 +180,7 @@ export function mapAntragRow(row: unknown[]): AntragListRow {
   }
 }
 
-/** Column 31 of list 101: the third-reading vote, `1` where it carried (`docs/api-exploration.md` §101). */
+/** Column 31 of list 101: the third-reading vote, `1` where it carried (`docs/api-exploration.md`, „List 101"). */
 export const VOTE_COLUMN = 31
 
 /** Whether a row's third reading carried (`VOTE_COLUMN`). */

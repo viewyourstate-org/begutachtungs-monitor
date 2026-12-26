@@ -183,7 +183,7 @@ function submitSearch() {
          sentence and the count lie under it while the link's name stays
          the level's (as `DoorRow`). The arrow says the tile leads on: as a
          row of a list a bare name in blue read as a door, as a name over a
-         sheet it no longer did (`docs/decisions/ui.md`). From `md` the
+         sheet it no longer did. From `md` the
          tiles share their rows (`subgrid`), so the three counts stand on
          one line whatever the sentences' length; a note stands under its
          count. -->

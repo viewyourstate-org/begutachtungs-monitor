@@ -1,8 +1,8 @@
 /**
  * How a Petition, a Bürgerinitiative and a Volksbegehren run through the
  * Nationalrat, in Parliament's own words — the measurement that gates the
- * pages under `/anliegen` (step 0 of
- * `docs/research/umsetzungsplan-petitionen-volksbegehren.md`).
+ * Anliegen's pages (`docs/decisions/anliegen.md`); „step 0" below and in
+ * the reader's comments.
  *
  * No page may name a step that was not counted here first. The readers of
  * the Vorlagen know a law's course; these items have another one, and two

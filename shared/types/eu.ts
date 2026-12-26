@@ -401,7 +401,7 @@ export interface EuRelatedAct {
 }
 
 /* ------------------------------------------------------------------ *
- * Directives a country has to transpose (step 7 of the EU cycle)
+ * Directives a country has to transpose
  * ------------------------------------------------------------------ */
 
 /**
@@ -470,7 +470,7 @@ export interface EuUmsetzungResponse {
 }
 
 /* ------------------------------------------------------------------ *
- * The Commission's portal „Ihre Meinung zählt" (step 2 of the EU cycle)
+ * The Commission's portal „Ihre Meinung zählt"
  * ------------------------------------------------------------------ */
 
 /**
@@ -524,7 +524,7 @@ export interface EuInitiative {
 }
 
 /* ------------------------------------------------------------------ *
- * Open feedback windows on the portal (step 3 of the EU cycle)
+ * Open feedback windows on the portal
  * ------------------------------------------------------------------ */
 
 /**
@@ -587,7 +587,7 @@ export type EuInitiativeResponse =
   | { state: 'ungelesen'; id: number; url: string }
 
 /* ------------------------------------------------------------------ *
- * Who gave feedback (step 4 of the EU cycle)
+ * Who gave feedback
  * ------------------------------------------------------------------ */
 
 /**
@@ -817,7 +817,7 @@ export interface EuVorschlagResponse {
 }
 
 /* ------------------------------------------------------------------ *
- * The European Citizens' Initiative (step 5 of the EU cycle)
+ * The European Citizens' Initiative
  * ------------------------------------------------------------------ */
 
 /**

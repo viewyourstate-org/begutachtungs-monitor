@@ -41,9 +41,9 @@ import { TOPIC_DE, topicButtonLabelDe, type TopicChip } from '~/utils/topics'
  *    tagged yet — the newest — and every Verordnungsentwurf.
  *
  * A chosen value the menu lacks is drawn as a ticked chip all the same
- * (`topicChipsFor`). Unavailable (without the Bund, under „Ohne Entwurf"),
- * the button is drawn dashed with its reason and opens nothing, as the
- * Länder button where no Land can join.
+ * (`topicChipsFor`). Unavailable (without the Bund), the button is drawn
+ * dashed with its reason and opens nothing, as the Länder button where no
+ * Land can join.
  */
 const props = defineProps<{
   /** The tick boxes, in the menu's order (`topicChipsFor`). */

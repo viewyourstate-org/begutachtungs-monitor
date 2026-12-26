@@ -1,11 +1,11 @@
 /**
- * The Textgegenüberstellung as it survives in the PDF (docs/api-exploration.md §2c).
+ * The Textgegenüberstellung as it survives in the PDF (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * PURE MODULE — relative imports only, so vitest runs it directly. The PDF is
  * turned into positioned text runs by the caller; this module never opens a
  * file, which is what makes the geometry testable without a fixture binary.
  *
- * **Why this exists.** `docs/api-exploration.md` recorded that ~40 % of annexes are
+ * **Why this exists.** About 40 % of annexes had been recorded as
  * "nur Scans" and unreadable. That was measured on the RIS *XML* rendering,
  * which rasterises them into `<binary datatype="gif">`. The **PDF** of the very
  * same annex is Word output with a full text layer: across all 44 rasterised

@@ -2,8 +2,7 @@
  * Everything the page of an Anliegen an den Bund says in words — a
  * Petition, a Bürgerinitiative, a Volksbegehren, a Petition an den
  * Bundesrat — built from its
- * `AnliegenDetail` (step 2 of
- * `docs/research/umsetzungsplan-petitionen-volksbegehren.md`).
+ * `AnliegenDetail` (the rules: `docs/decisions/anliegen.md`).
  *
  * The template only places what this module returns, so a second language
  * replaces this module and not the page.
@@ -15,11 +14,11 @@
  *    Bürgerinnen und Bürgern eingebracht", whoever stands in `names[]`. The
  *    members who hand a Petition in are no private persons: they are named
  *    with their Klub, an act of their own (08.12.2026; until then by club
- *    only, decision 6 of the plan);
+ *    only);
  *  - whom the committee asked for a statement: the addressee names persons
  *    (step 0), so the committee's section counts the requests and says so
  *    in a gap sentence;
- *  - „einstimmig": „alle Klubs dafür" (docs/decisions.md, „Club votes");
+ *  - „einstimmig": „alle Klubs dafür" (docs/decisions/framing.md, „Club votes");
  *  - a cause, or a verdict on an outcome. Every fact is temporal, and the
  *    states of the headline are words of one weight; no colour tells them
  *    apart (framing rule: success and shelving get one colour).
@@ -473,7 +472,7 @@ function presentersFact(presenters: AnliegenDetail['presenters'], bundesrat: boo
  * date, plain), and the ROWS its section shows (everything the record says
  * about the step, with links). `section: false` keeps a step without more
  * to say than its summary — the Erste Lesung, a date — off the page as a
- * section, so its rail row is no link (docs/decisions.md, „A step not
+ * section, so its rail row is no link (docs/decisions/ui.md, „A step not
  * reached gets no section", which holds for an empty one too).
  */
 interface Step {
@@ -577,8 +576,9 @@ function elsewhereRows(d: AnliegenDetail): AnliegenSectionRow[] {
  * result as the Beilage reprints it, gültige Eintragungen with the
  * Unterstützungserklärungen and the share of those entitled to vote, the
  * Bundeswahlbehörde's own words; the rail's summary is the count. The
- * Eintragungszeitraum stands only in the Innenministerium's table, which
- * states no licence, so a row links it. Without a result read, the rail
+ * Eintragungszeitraum stands only on the Innenministerium's pages, so a
+ * row links its table; reading it is not decided (the memo, „Nicht
+ * gebaut"). Without a result read, the rail
  * says where it happened and the row links the table. No link on the
  * rail, as on every rail row: the row leads to the section.
  */
@@ -1089,7 +1089,7 @@ export function anliegenParticipation(
   if (supportOpen) {
     actions.push({ kind: 'link', label: 'Unterstützen', href: anliegenSupportFormUrl(d.root), group: 'support', section: 'eingebracht' })
   }
-  // Both of Parliament's forms, each opened (`docs/decisions.md`, „A door
+  // Both of Parliament's forms, each opened (`docs/decisions/ui.md`, „A door
   // lands in the form"). A Petition an den Bundesrat keeps the one, the
   // `formlink` Parliament gives: `orgForm` is not checked on its pages.
   const statement = { group: 'statement', section: statementsAt } as const

@@ -23,7 +23,7 @@ export interface RisMapRow {
   /**
    * The Ressort's Textgegenüberstellung — current law against proposed law,
    * written by the ministry itself. Null when the draft carries none;
-   * `xml` null when RIS offers only a scan (docs/api-exploration.md §2c).
+   * `xml` null when RIS offers only a scan (docs/api-exploration.md, „The Textgegenüberstellung").
    */
   textComparison: { html: string | null; xml: string | null; pdf: string | null } | null
   /**

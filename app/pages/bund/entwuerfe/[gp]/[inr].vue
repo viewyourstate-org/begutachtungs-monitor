@@ -276,7 +276,7 @@ const motion = computed(() => {
  * by hand, and a paraphrase would have had the bar promise chapters the
  * page did not render. The two parliamentary stations carry the Vorlage
  * they render for, null where they do not render. */
-/* A step not reached gets no section (`docs/decisions.md`, „The detail
+/* A step not reached gets no section (`docs/decisions/ui.md`, „The detail
  * pages"): each entry is null until its station has happened. */
 const sections = computed(() => {
   // The Vorlage's, or the motion's that carried the draft (`motion`).
@@ -746,7 +746,7 @@ const ministryLinks = computed(() => {
                  carries text, Erläuterungen and Gegenüberstellung itself,
                  and whoever works from RIS needs the door, not a copy of
                  its catalogue. "Not in RIS" is a state worth showing, not
-                 an error (docs/decisions.md, Joins). -->
+                 an error (docs/decisions/parliament.md). -->
             <p v-if="data.risDraft" class="mt-4 text-sm text-ink-secondary">
               <ExternalLink
                 v-if="data.risDraft.risUrl"

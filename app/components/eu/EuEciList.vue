@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * „Jetzt unterstützbar: Europäische Bürgerinitiativen" on `/eu/anliegen`
- * (step 5 of the EU cycle, 15.11.2026): every initiative the register lists
+ * (15.11.2026): every initiative the register lists
  * in collection today, by the last day of its collection (`euEciListView`,
  * which holds every word and the rule: dates first, no threshold).
  *

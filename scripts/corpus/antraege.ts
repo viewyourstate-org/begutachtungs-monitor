@@ -2,8 +2,7 @@
 /**
  * Every Initiativantrag of one period through the PRODUCTION decisions of
  * `/api/antraege` (`server/utils/parliament/antraege.ts`) — and the
- * question the plan asked before the list column may stand in for the flag
- * (`docs/research/umsetzungsplan-weitere-wege.md`, step 3): does list 101's
+ * question before the list column may stand in for the flag: does list 101's
  * `Status` predict `statementsstate`?
  *
  * Usage:   pnpm corpus:antraege -- XXVIII [cacheDir] [perState]

@@ -9,7 +9,7 @@ import { doorsIn } from '../app/utils/pageDoors'
 import { EU_ECI_LIST_DE, euEciListView, sortEciRows } from '../app/utils/euEciList'
 
 /**
- * The European Citizens' Initiative (step 5 of the EU cycle, 15.11.2026):
+ * The European Citizens' Initiative (15.11.2026):
  * the register's reader with its fixed list of fields, the page's rail and
  * door, the list's order, the addresses. The fixtures are real register
  * answers of 15.11.2026, the list's of 25.12.2026, with organisers, funders,

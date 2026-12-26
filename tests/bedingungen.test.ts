@@ -206,7 +206,7 @@ describe('bedingungen record, GP XXVIII counted 28.11.2026', () => {
    * match stopped counting the frame every Novelle shares (460d1695), and
    * 628/A and 667/A, which share nothing else with 5/ME and 20/ME, left
    * `ANTRAG_PARTIAL` for „ohne Begutachtung" (docs/decisions/framing.md,
-   * „Condition 4 against the older figures"). */
+   * „The conditions for taking part, GP XXVIII"). */
   it('counts the laws with and without a Begutachtung', () => {
     const l = r.laws
     expect([l.total, l.consulted, l.none, l.committee, l.exempt, l.unknown]).toEqual([205, 96, 62, 8, 7, 32])

@@ -80,7 +80,7 @@ beforeEach(() => {
   // The sitemap's EU pages: no map built, only `/eu-recht`.
   vi.stubGlobal('getEuMap', async () => null)
   vi.stubGlobal('getBundLandMap', async () => null)
-  // The directives to transpose, each with a page of its own (step 7 of the EU cycle).
+  // The directives to transpose, each with a page of its own.
   vi.stubGlobal('directivesToTranspose', async () => [{ celex: '32024L1069' }])
   // The laws without a draft: not built, so none.
   vi.stubGlobal('getFederalLaws', async () => ({ gp: 'XXVIII', available: false, gap: 'pending', withoutDraft: [], others: [] }))
@@ -91,7 +91,7 @@ beforeEach(() => {
   vi.stubGlobal('getAnliegenForGp', async () => ({ entries: [], unreadKinds: [] }))
   vi.stubGlobal('getBundesratPetitions', async () => [])
   vi.stubGlobal('withinBudget', <T>(p: Promise<T>) => p)
-  // The windows open on the Commission's portal (step 3 of the EU cycle): one open, one closed since the list was read.
+  // The windows open on the Commission's portal: one open, one closed since the list was read.
   vi.stubGlobal('openWindows', async () => ({
     initiatives: [
       { id: 18953, reference: null, actType: 'PROP_REG', title: 'Offen', titleIsGerman: true, topics: [], windows: [{ stage: 'PLANNING_WORKFLOW', start: '2026-11-13', end: '2099-01-08' }] },

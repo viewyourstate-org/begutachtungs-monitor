@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * "Was ändert der Entwurf?" — the Ressort's own Textgegenüberstellung
- * (docs/api-exploration.md §2c).
+ * (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * Different question from LawDiffSection, and available much earlier. That
  * one asks what became of the draft after the Begutachtung and needs a

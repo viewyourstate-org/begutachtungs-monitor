@@ -6,7 +6,7 @@
  * themselves `shared/data/genauigkeit.json`, written by a measurement round
  * (`scripts/harness/genauigkeit.ts`); this page only lays them out.
  *
- * ONE JOB (docs/decisions.md, „Each of the prose pages has one job"):
+ * ONE JOB (docs/decisions/legal.md, „Each of the prose pages has one job"):
  * `/vision` says what the sources publish, this page what the monitor
  * makes of it. The short „Methode" at each comparison stays where it is —
  * it is about that document — and links here for the measurement, by the

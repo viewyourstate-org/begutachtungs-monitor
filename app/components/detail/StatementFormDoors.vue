@@ -5,7 +5,7 @@
  * on a tab that is not the one it opens on; each button lands in its form,
  * open (`statementFormUrl`). The reader chooses here, where the labels say
  * what the choice is, instead of being told where to click over there.
- * The rule: `docs/decisions.md`, „A door lands in the form".
+ * The rule: `docs/decisions/ui.md`, „A door lands in the form".
  *
  * Each label names the whole action, so it reads alone in a link list.
  * The item is named by the door card's heading, never by the label: two

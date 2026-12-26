@@ -83,8 +83,8 @@
  *     for Parliament and the Länder, `namedOrganisationOf` in
  *     server/utils/eu/portalFeedback.ts for the Commission's portal (its
  *     limits and the six hours in memory stood in the Impressum's licence
- *     entry until 16.11.2026), and docs/decisions.md, „Anliegen an den
- *     Nationalrat", for who is never named there.
+ *     entry until 16.11.2026), and docs/decisions/anliegen.md, „Who is
+ *     named", for who is never named there.
  * Art 14 (names from the official sources) is the part standard texts do not
  * know at all — here it is the actual content, in one section (`names`),
  * which is also where the pages' „Warum ohne Namen" links lead.

@@ -34,7 +34,7 @@
  *   - The comparisons read the draft's Gesetzestext and Erläuterungen from
  *     Parliament's copy where one exists (23.09.2026). The same documents
  *     stand in RIS under CC BY; the entry names what is shown instead of
- *     claiming a licence. Open: docs/decisions.md, „Open questions".
+ *     claiming a licence. Open: docs/decisions/legal.md, „Open questions".
  *   - Petitionen and Bürgerinitiativen (dataset pages read 14. and
  *     15.11.2026): lists and Geschichtsseiten CC BY 4.0, the statements area
  *     excluded. No dataset is named for Volksbegehren, so none is claimed.

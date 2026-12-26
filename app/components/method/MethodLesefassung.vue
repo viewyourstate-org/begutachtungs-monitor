@@ -6,7 +6,7 @@
   /so-funktionierts#lesefassung).
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
-  (docs/decisions.md, „A method text is the credit line in full sentences").
+  (docs/decisions/ui.md, „A method text is the credit line in full sentences").
 -->
 <template>
   <dl>

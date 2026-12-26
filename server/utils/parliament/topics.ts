@@ -34,7 +34,7 @@ function labelOf(bubble: unknown): string | null | undefined {
 /**
  * The labels of a detail record's `content.topics` — `{ rendertype:
  * 'bubbles', data: { bubbles: [{ label, link }] } }`, the shape `headwords`
- * and `eurovoc` share (`docs/api-exploration.md`).
+ * and `eurovoc` share (`docs/api-exploration.md`, „Topics").
  *
  * Trimmed, empty labels dropped, order kept, no repeats. No `topics` key:
  * `[]` (not tagged yet). `content` null or undefined, or a `topics` key in

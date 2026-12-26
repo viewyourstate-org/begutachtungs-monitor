@@ -14,8 +14,8 @@ import { PARLIAMENT_RECORD_DE, placedByMonitor, recordSources, type RowRecord } 
  * (`/bund/volksbegehren/<GP>/<nr>`, its d.B. number), or a Petition an den
  * Bundesrat (`/bund/bundesratspetitionen/<nr>`: the Bundesrat has no
  * period). One page file per kind hands the item over
- * (`anliegenRootOfRoute`, 25.12.2026). Step 2 of
- * `docs/research/umsetzungsplan-petitionen-volksbegehren.md`.
+ * (`anliegenRootOfRoute`, 25.12.2026). The rules:
+ * `docs/decisions/anliegen.md`.
  *
  * A DIFFERENT OBJECT FROM A DRAFT: no law has to result and none of the
  * three walks the five stations, so the page has a rail of its own
@@ -32,7 +32,7 @@ import { PARLIAMENT_RECORD_DE, placedByMonitor, recordSources, type RowRecord } 
  * one chapter that was no step of the rail. The Einbringung's section holds the documents and the
  * Unterstützungen with their door, the committee's the Stellungnahmen with
  * theirs (`statementsAt`) — each door once more at the end of the section
- * where one decides to act (docs/decisions.md, „The door stands twice").
+ * where one decides to act (docs/decisions/ui.md, „The door stands twice").
  * The frame, the door cards and the sections are the detail pages' shared
  * skeleton (`DetailPage`, `DetailSection`, 05.12.2026).
  *

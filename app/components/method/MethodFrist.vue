@@ -5,7 +5,7 @@
   /so-funktionierts#stationen).
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
-  (docs/decisions.md, „A method text is the credit line in full sentences"),
+  (docs/decisions/ui.md, „A method text is the credit line in full sentences"),
   in the order of what the bar draws: the Regelfall's tick, the median's
   rule. The three levels of the Frist (`fristClassOf`, 29.11.2026) are
   defined here because the rail and the list print them (`fristLevelDe`);

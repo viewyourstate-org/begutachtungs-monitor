@@ -1,7 +1,6 @@
 /**
- * THE REGISTER OF THE EUROPEAN CITIZENS' INITIATIVE — step 5 of the EU
- * cycle (docs/research/umsetzungsplan-eu-zyklus.md, „Step 5"; facts in
- * docs/research/eu-zyklus.md).
+ * THE REGISTER OF THE EUROPEAN CITIZENS' INITIATIVE
+ * (docs/research/eu-zyklus.md, 1.3).
  *
  * PURE MODULE — numbers in, URLs out; an answer in, an object out. No Nitro
  * globals, relative imports only.

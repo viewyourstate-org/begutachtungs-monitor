@@ -395,7 +395,7 @@
  * at words it shares with the next one, a placeholder „…" read as an
  * omission, a citation's last number lost to a chain's cut. All three are
  * read correctly now (`unplacedEitherWay`, `GLUED_ELLIPSIS_RE`, the second
- * cut of `keysOf`); `docs/decisions.md` keeps check 6 among the rejected.
+ * cut of `keysOf`); `docs/decisions/lesefassung.md` keeps check 6 among the rejected.
  *
  * **What the oracle still cannot see.**
  * - A change whose four-word window also stands where the annex shows a

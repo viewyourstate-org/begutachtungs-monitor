@@ -2,7 +2,7 @@
  * GET /api/eu-recht/buergerinitiativen → EuBuergerinitiativenResponse: the
  * European Citizens' Initiatives one can support today — every initiative
  * the register lists as ONGOING, each with the last day of its collection
- * (step 5 of the EU cycle, 15.11.2026) — and the register's own head counts.
+ * (15.11.2026) — and the register's own head counts.
  *
  * One request for the list a day, one per initiative in collection for its
  * day (`eciOpen`, cached; the details wait at most `ECI_OPEN_BUDGET_MS`

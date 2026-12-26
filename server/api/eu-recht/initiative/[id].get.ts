@@ -2,7 +2,7 @@
  * GET /api/eu-recht/initiative/:id → EuInitiativeResponse: one initiative
  * of the Commission's portal „Ihre Meinung zählt", by the portal's number —
  * an open window of the list on `/eu/vorhaben`, or one that closed long ago:
- * a closed window stays a page (step 3 of the EU cycle).
+ * a closed window stays a page.
  *
  * The same cached read and fixed list of fields as the consultation behind
  * an act (`initiativeById`, `parseInitiative`): no official's name, address

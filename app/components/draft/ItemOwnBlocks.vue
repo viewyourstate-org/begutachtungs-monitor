@@ -16,7 +16,7 @@ import { filingClosedDe, filingClosedSourceDe } from '~/utils/itemKind'
  * showed them as two sections of their own, „Der Entwurf" and
  * „Stellungnahmen an den Nationalrat" — neither a station of the page's
  * rail, which has no „Entwurf" for these kinds (`vorlageStations`), against
- * the rule of one section per station (`docs/decisions.md`, „The detail
+ * the rule of one section per station (`docs/decisions/ui.md`, „The detail
  * pages"). Now they stand in the section of the station the item is:
  * „Die Regierungsvorlage" for a Vorlage or a treaty's, as on a draft's page
  * (`RvStationSection`, which holds the Vorlage's Stellungnahmen too), and

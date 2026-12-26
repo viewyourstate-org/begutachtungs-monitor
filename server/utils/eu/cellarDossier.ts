@@ -1,7 +1,7 @@
 /**
  * HOW AN EU ACT CAME ABOUT — its procedure between the institutions, read
- * from the act's dossier in the EUR-Lex Cellar (docs/api-exploration.md
- * §2d; the rail of an EU act, docs/research/eu-zyklus.md 2.1).
+ * from the act's dossier in the EUR-Lex Cellar (docs/api-exploration.md,
+ * „The EUR-Lex Cellar"; the rail of an EU act, docs/research/eu-zyklus.md 2.1).
  *
  * PURE MODULE — a CELEX in, an `EuActRail` out; no Nitro globals, relative
  * imports only. The service caches the raw answer per CELEX

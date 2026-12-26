@@ -4,7 +4,7 @@
  * PURE MODULE — relative imports only, so vitest runs it directly.
  *
  * RIS `BrKons` publishes consolidated law **one document per paragraph**,
- * with a validity interval on each version (docs/api-exploration.md §2a).
+ * with a validity interval on each version (docs/api-exploration.md, „BrKons").
  * This module turns one such document into the tree a Novellierungsanordnung
  * addresses: § → Absatz → Ziffer/Litera, plus the Schlussteil that trails a
  * list. `kons/lawApply.ts` operates on that tree; nothing here changes

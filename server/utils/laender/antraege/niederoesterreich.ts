@@ -1,6 +1,6 @@
 /**
  * Niederösterreich's Landtag motions that carry a draft law (19.12.2026,
- * `docs/research/umsetzungsplan-landtag-initiativantraege.md`, step 4).
+ * `docs/research/landtag-initiativantraege.md`).
  *
  * THE SOURCE is the Landtag's register of Verhandlungsgegenstände,
  * `https://noe-landtag.gv.at/gegenstaende`, read only through its GET

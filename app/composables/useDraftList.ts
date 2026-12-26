@@ -226,7 +226,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   /**
    * Every Initiativantrag of the period in view, with its state — rows of
    * the default list since 18.12.2026 (`antragRowsOf`; until then only under
-   * their own option, decision 1 of 14.11.2026, and the open ones under
+   * their own option, decision of 14.11.2026, and the open ones under
    * „Stellungnahme möglich", 16.11.2026). On the client and lazily,
    * as the laws: up to a hundred records are read for the running period.
    */
@@ -247,7 +247,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   /**
    * Every treaty's Vorlage of the period in view — rows of the default list
    * and of „Staatsverträge" since 18.12.2026 (`treatyRowsOf`; only under their
-   * own option until then, decision 3 of 14.11.2026). List rows and cached Jahrgänge, no
+   * own option until then, decision of 14.11.2026). List rows and cached Jahrgänge, no
    * detail records (`/api/staatsvertraege`).
    */
   const treatiesWanted = listRequests.treaties.wanted

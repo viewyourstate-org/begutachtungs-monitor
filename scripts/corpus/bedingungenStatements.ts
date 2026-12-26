@@ -22,7 +22,7 @@
  *
  * Fails, and writes nothing, when the list is short of its own count, a row
  * belongs to another parent, or a draft's rows differ from the counter of
- * list 81: list 142 can under-deliver silently (`docs/api-exploration.md`).
+ * list 81: list 142 can under-deliver silently (`docs/api-exploration.md`, „List 142").
  */
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'

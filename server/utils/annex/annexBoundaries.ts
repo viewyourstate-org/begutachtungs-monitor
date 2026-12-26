@@ -1,6 +1,6 @@
 /**
  * Which law of a package a row of the Textgegenüberstellung belongs to
- * (docs/api-exploration.md §2c).
+ * (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * PURE MODULE — relative imports only, so vitest runs it directly.
  *

@@ -1,6 +1,6 @@
 /**
  * What every Landtag's reader of motions shares (19.12.2026,
- * `docs/research/umsetzungsplan-landtag-initiativantraege.md`).
+ * `docs/research/landtag-initiativantraege.md`).
  *
  * A reader is pure over its pages: it is handed a fetch (`AntragFetch`),
  * so its tests run on the copies saved under

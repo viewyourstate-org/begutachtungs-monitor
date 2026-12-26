@@ -1,6 +1,6 @@
 /**
- * The Erläuterungen of a draft, read from the RIS XML (docs/api-exploration.md
- * §2).
+ * The Erläuterungen of a draft, read from the RIS XML (docs/api-exploration.md,
+ * „Begut").
  *
  * PURE MODULE — relative imports only, so vitest runs it directly.
  *

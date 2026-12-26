@@ -1,8 +1,9 @@
 /**
  * The course of an Anliegen an den Bund — a Petition, a
  * parlamentarische Bürgerinitiative or a Volksbegehren in the Nationalrat,
- * a Petition an den Bundesrat — read from its Verlauf, and the rest of its page from the detail JSON (step 1 of
- * `docs/research/umsetzungsplan-petitionen-volksbegehren.md`).
+ * a Petition an den Bundesrat — read from its Verlauf, and the rest of its
+ * page from the detail JSON (`docs/decisions/anliegen.md`). „Step 0" is the
+ * measurement before it, `pnpm corpus:anliegen`.
  *
  * PURE MODULE — no Nuxt auto-imports, only relative imports, so vitest and
  * `scripts/corpus/anliegen.ts` run the same reading as the endpoint.
@@ -1171,7 +1172,7 @@ export function citationOf(root: AnliegenRoot, zitation: string | null | undefin
 // List 101 rows of the three kinds
 // ---------------------------------------------------------------------------
 
-/** List 101, 0-based (`docs/api-exploration.md` §101): GP, ITYP, INR, …, DOKTYP. */
+/** List 101, 0-based (`docs/api-exploration.md`, „List 101"): GP, ITYP, INR, …, DOKTYP. */
 const L101_GP = 0
 const L101_ITYP = 1
 const L101_DOKTYP = 11

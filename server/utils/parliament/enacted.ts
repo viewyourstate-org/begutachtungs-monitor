@@ -87,7 +87,7 @@ async function enactedOf(gp: string): Promise<ClosedOutcome[]> {
          * 2026-09-18). A list of what became of a Begutachtung would
          * answer "aus welcher Begutachtung?" with silence for them.
          * `preconst` is not a universal field, so its absence is never
-         * proof on its own (docs/api-exploration.md §101). */
+         * proof on its own (docs/api-exploration.md, „From draft to law"). */
         const pre = detail.content?.preconst ?? []
         const me = pre.find((p) => p?.ityp === 'ME' && p.gp_code && p.inr != null)
         if (!me) return null

@@ -51,7 +51,7 @@ describe('annexSource — the Parliament copy stays linked, not read', () => {
       'annex/textComparisonService.ts: „lesen wir nicht aus" becomes ' +
       '„ließ sich nicht auslesen" again.\n' +
       'And it presupposes an answer to the open licence question ' +
-      '(docs/decisions.md, Open questions). Then re-measure the annex coverage.',
+      '(docs/decisions/legal.md, Open questions). Then re-measure the annex coverage.',
     ).toBe(true)
   })
 

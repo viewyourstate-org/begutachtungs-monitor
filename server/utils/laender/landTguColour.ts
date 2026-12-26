@@ -1,7 +1,6 @@
 /**
  * The one-column Textgegenüberstellung marked in colour: Vorarlberg's
- * „Kunsttext" and the Steiermark's — 03.12.2026 (research memo
- * `docs/research/tgu-steiermark-vorarlberg.md`, package 2 of its plan).
+ * „Kunsttext" and the Steiermark's — 03.12.2026.
  *
  * Both Länder print Word's tracked changes: ONE text, the law as the draft
  * would have it, what it adds in one colour and what it deletes in another,

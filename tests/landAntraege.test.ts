@@ -1,6 +1,6 @@
 /**
  * The Landtag motions on the Länder lists (19.12.2026,
- * `docs/research/umsetzungsplan-landtag-initiativantraege.md`, section 0),
+ * `docs/research/landtag-initiativantraege.md`),
  * driven by a stub reader with two motions: one open, one promulgated and
  * tied to its law by the route RIS names. The join, the views a motion
  * stands under, the gap sentences, the endpoint's cut and the page's 301.

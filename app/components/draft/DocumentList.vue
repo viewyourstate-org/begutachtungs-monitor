@@ -31,7 +31,7 @@ function formatOf(doc: DraftDocument, type: 'pdf' | 'html') {
 /* The standard draft-document types, explained for non-insiders — the
  * Textgegenüberstellung line quietly routes first-timers to the one
  * document written for "what would actually change". Doc names are
- * ministries' free text (docs/api-exploration.md §1): exact/prefix match
+ * ministries' free text (docs/api-exploration.md, „Documents and text versions"): exact/prefix match
  * only, unknown titles get no sub-line.
  *
  * The RIS page names its three documents itself (`[id].vue`), so the same

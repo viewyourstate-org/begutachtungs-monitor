@@ -1,6 +1,6 @@
 #!/usr/bin/env vite-node
 /**
- * Checks the annex PDF parser against the standing law in RIS (docs/api-exploration.md §2c).
+ * Checks the annex PDF parser against the standing law in RIS (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * The annex's *left* column claims to be the law as it stands when the draft
  * is published. RIS holds that text independently, so the claim is checkable —

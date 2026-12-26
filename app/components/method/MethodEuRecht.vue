@@ -5,7 +5,7 @@
   /so-funktionierts#eu-recht).
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
-  (docs/decisions.md, „A method text is the credit line in full sentences").
+  (docs/decisions/ui.md, „A method text is the credit line in full sentences").
   The measured shares (04.11.2026) and what each Land's documents allow are
   coverage facts, not method (`shared/utils/datenlage.ts`).
 -->

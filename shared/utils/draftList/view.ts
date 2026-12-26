@@ -177,7 +177,7 @@ const LAW_ITEM_ROUTE: Record<LawWithoutBegutachtung['item']['kind'], RouteFilter
  * holds everything it can hold, and every control only narrows): a law
  * norm, „Entwurf" all, and no route ticked or „Initiativantrag" among them.
  * In every state; the status filter narrows them as every row. This
- * reverses decision 1 of 14.11.2026 (the Anträge only under their own
+ * reverses decision of 14.11.2026 (the Anträge only under their own
  * option) and the rule of 16.11.2026 (in the default list only under
  * „Stellungnahme möglich"). Under „Ohne Entwurf" every Antrag no draft's
  * row names, in every state (`antragStandsIn`); under „Mit Entwurf" none
@@ -219,8 +219,8 @@ export function moversApplyTo(v: ArtView): boolean {
 
 /**
  * Whether „Gesetzestext seit der Einbringung" can narrow the view (18.12.2026,
- * maintainer's decision): only an Initiativantrag's row carries the fact,
- * so the select stands where such rows can — every Antrag where
+ * maintainer's decision): only a motion's row carries the fact, an
+ * Initiativantrag's or a committee's, so the select stands where such rows can — every Antrag where
  * `antragRowsOf` holds, and under „Ohne Entwurf" those no draft's row names
  * (`antragStandsIn`). Not under „Mit Entwurf": an Antrag that carries a
  * draft's text is that draft's row there, and a draft's row has no such

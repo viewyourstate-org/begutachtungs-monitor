@@ -1,6 +1,6 @@
 /**
  * THE CONSULTATION BEHIND AN EU ACT — read from the Commission's portal
- * „Ihre Meinung zählt" (Have your say), step 2 of the EU cycle
+ * „Ihre Meinung zählt" (Have your say)
  * (docs/research/eu-zyklus.md 1.2 and 2.2).
  *
  * PURE MODULE — a COM number in, URLs out; an answer in, an `EuInitiative`
@@ -234,7 +234,7 @@ function germanTitleOf(translations: unknown): string | null {
 }
 
 /* ------------------------------------------------------------------ *
- * The open windows (step 3 of the EU cycle)
+ * The open windows
  * ------------------------------------------------------------------ */
 
 /** How many initiatives one page of the list asks for: every open window fit on one (49 on 15.11.2026). */

@@ -24,8 +24,8 @@
  *
  * Measured before it was built as a set per law (10.11.2026: 57 of 176
  * laws with equal sets, the first § of each instruction only) — too coarse
- * to show; per § with these guards it is a different question, measured
- * per Land in `docs/decisions.md`.
+ * to show; per § with these guards it is a different question
+ * (`scripts/harness/landLawChanges.ts`).
  *
  * PURE: RIS records, § XML and the Landesgesetzblatt's units come in.
  */

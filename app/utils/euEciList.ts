@@ -1,6 +1,6 @@
 /**
  * The list „Jetzt unterstützbar: Europäische Bürgerinitiativen" on
- * `/eu/anliegen` (step 5 of the EU cycle, 15.11.2026; on `/eu-recht` until
+ * `/eu/anliegen` (15.11.2026; on `/eu-recht` until
  * 10.12.2026), as words: every
  * initiative the register lists in collection today, by the last day of its
  * collection, the soonest first.

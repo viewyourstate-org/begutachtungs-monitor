@@ -1,7 +1,7 @@
 /**
  * Where a Stellungnahme's own document is — asked on click, never in advance.
  *
- * List 142 carries no document links (`docs/api-exploration.md` §list 142);
+ * List 142 carries no document links (`docs/api-exploration.md`, „List 142");
  * the PDF sits in the item's detail JSON, one request per Stellungnahme. A
  * page with 700 rows must not make 700 upstream calls to decorate its links,
  * so each row links a redirect of ours (`/api/stellungnahmen/…/dokument`),

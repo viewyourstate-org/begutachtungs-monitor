@@ -3,7 +3,7 @@ import type { AfterMoving } from '../utils/antragAfterMoving'
 /**
  * Every selbständiger Antrag on a Bundesgesetz of one period (list 101,
  * `ITYP A`, `ART A`) — the rows of the list's option „Alle Initiativanträge"
- * (`/api/antraege`, decision 1 of 14.11.2026) — and since 22.12.2026 every
+ * (`/api/antraege`, decision of 14.11.2026) — and since 22.12.2026 every
  * committee's own motion (`ITYP I`, `DOKTYP BUA`, „Ausschussantrag") once
  * no Stellungnahme is possible on it (`kind`). An open one is the second
  * round's row (`/api/dashboard/zweite-runde`), as before; until this day

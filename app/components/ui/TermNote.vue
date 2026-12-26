@@ -3,7 +3,7 @@
  * A tag that opens its definition in place, below its row (14.11.2026):
  * „redaktionell", „nicht gezählt", „kurz". The reader meets the word at the
  * tag, so the definition is there too, not on a method page. The help-text
- * rule in docs/decisions.md: no tooltip, no (i) icon, no `title`.
+ * rule in docs/decisions/ui.md: no tooltip, no (i) icon, no `title`.
  *
  * Usage: a direct child of a `flex flex-wrap` row (a block container works
  * too, it stacks). The default slot is the visible tag, typically a pill;

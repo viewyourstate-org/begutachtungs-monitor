@@ -1,5 +1,5 @@
 /**
- * An annex PDF's bytes → its positioned text runs (docs/api-exploration.md §2c).
+ * An annex PDF's bytes → its positioned text runs (docs/api-exploration.md, „The Textgegenüberstellung").
  *
  * The one place pdf.js is called. `annexPdf.ts` deliberately never opens a
  * file — it reads the geometry, which is what makes it testable without a

@@ -3,7 +3,7 @@
  * Cellar records them — the Commission's proposal, who decided, the Official
  * Journal, and what the act does after it (transposed by the Member States,
  * or in force and applying). A rail of its own on the act's page, not a
- * sixth station of the national one (docs/decisions.md, „Routes to a norm").
+ * sixth station of the national one (docs/decisions/eu.md).
  *
  * DATES ONLY, NO VERDICT (rule D6): no duration between two steps, no „it
  * took", no word on whether a deadline has passed. A station that cannot be
@@ -200,8 +200,8 @@ export interface EuRailView {
   /**
    * The card's heading: where the act stands, as the draft's card says
    * „Gesetz geworden" (`ProcedureCard`) — „Umsetzungsfrist läuft", „Gilt".
-   * A state in a few words and no date since 16.11.2026 (`docs/decisions.md`,
-   * „The detail pages"): the day stands at the rail's last station. Never a
+   * A state in a few words and no date since 16.11.2026 (`docs/decisions/ui.md`,
+   * „The state card names the state"): the day stands at the rail's last station. Never a
    * verdict (rule D6): a passed deadline is „Umsetzungsfrist beendet", not
    * „abgelaufen" and not „nicht umgesetzt" — whether the Member State
    * transposed in time is nothing the monitor can see. Null where no date
@@ -483,7 +483,7 @@ function consultationGap(c: EuConsultation): string | null {
 }
 
 /**
- * Station „Konsultation" (step 2 of the EU cycle): what the Commission
+ * Station „Konsultation": what the Commission
  * asked the public before its proposal, from its portal. Dates and the
  * portal's count, nothing about what was said or by whom. Each way of not
  * knowing is its own sentence — „im Portal nicht gefunden" is never „keine

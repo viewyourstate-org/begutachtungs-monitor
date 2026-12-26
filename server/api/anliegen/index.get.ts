@@ -1,7 +1,7 @@
 /**
  * GET /api/anliegen?gp= → AnliegenListResponse: every Petition,
- * Bürgerinitiative and Volksbegehren of a period with where it stands (step 3
- * of `docs/research/umsetzungsplan-petitionen-volksbegehren.md`).
+ * Bürgerinitiative and Volksbegehren of a period with where it stands
+ * (`docs/decisions/anliegen.md`).
  *
  * A state per row, never ranked or counted by outcome (the framing rule);
  * the page sorts by the last step. A kind whose list could not be read is

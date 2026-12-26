@@ -3,7 +3,7 @@
  * own bookkeeping — which § a RIS label is, which draft Artikel a BGBl
  * Artikel is, why a § stood still. Pure, so they are tested
  * (`tests/konsJudge.test.ts`): a harness that judges is held to the rules
- * of production code (decisions.md, „Measuring").
+ * of production code (`docs/decisions/measuring.md`).
  */
 import { annexKeepsUnit } from '../../server/utils/kons/consolidate'
 import { sameStammnormCited } from '../../server/utils/lawtext/bgblCitation'

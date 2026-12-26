@@ -4,7 +4,7 @@
   /so-funktionierts#vergleich).
 
   A `<dl>` in the caller's `prose-flow`, each term the answer itself
-  (docs/decisions.md, „A method text is the credit line in full sentences").
+  (docs/decisions/ui.md, „A method text is the credit line in full sentences").
   „redaktionell" is not defined here; its pill opens the definition at the
   row (`TermNote`, `app/utils/terms.ts`).
 -->

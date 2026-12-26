@@ -2,8 +2,8 @@
  * GET /api/eu-recht/fenster → EuFensterResponse: every window in which the
  * Commission takes feedback on its portal „Ihre Meinung zählt" today —
  * calls for evidence, public consultations, feedback on adopted proposals,
- * drafts of its own acts (decision 2 of 14.11.2026: all of them, not only
- * the legislative ones). Step 3 of the EU cycle.
+ * drafts of its own acts (decision of 14.11.2026: all of them, not only
+ * the legislative ones).
  *
  * One request to the portal a day (`openWindows`, cached), the windows that
  * closed since then dropped by today's date. `initiatives` is null where

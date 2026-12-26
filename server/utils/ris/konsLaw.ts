@@ -1,6 +1,6 @@
 /**
  * RIS OGD client for `Applikation=BrKons` — the consolidated standing law
- * (docs/api-exploration.md §2a).
+ * (docs/api-exploration.md, „BrKons").
  *
  * Deliberately free of Nitro globals (no `defineCachedFunction`), so the
  * verification harness in `scripts/` can run it under vite-node. Caching is

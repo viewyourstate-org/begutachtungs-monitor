@@ -23,7 +23,7 @@ export interface ProcedureRoot {
 /**
  * What an item of type `I` or `A` is, read from its document type (`DOKTYP`)
  * — the item kinds a law can start from in the Nationalrat (14.11.2026,
- * `docs/research/umsetzungsplan-weitere-wege.md`): a Regierungsvorlage
+ * `docs/research/wege-zu-einer-rechtsnorm.md`): a Regierungsvorlage
  * (`RV`), a selbständiger Antrag of members (`A`, Art `A`), a committee's
  * own motion (`BUA`, „Bericht und Antrag"), a motion of the Bundesrat
  * (`GABR`, `GABR13`) and a treaty (`RVS`). The type alone names none of

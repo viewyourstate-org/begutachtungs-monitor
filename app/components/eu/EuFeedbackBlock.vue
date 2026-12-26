@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * „Wer Rückmeldung gegeben hat" (step 4 of the EU cycle, 15.11.2026): an
+ * „Wer Rückmeldung gegeben hat" (15.11.2026): an
  * open block under a section's frame, one per feedback window the frame
  * shows, as the Stellungnahmen stand under a draft's Begutachtung
  * (`DraftStatementsBlock`): a heading and the list, no fold (16.11.2026;

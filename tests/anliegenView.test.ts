@@ -1,6 +1,5 @@
 /**
- * Step 2 of `docs/research/umsetzungsplan-petitionen-volksbegehren.md`: what
- * the page of an Anliegen says (`app/utils/anliegenView.ts`), built from the
+ * What the page of an Anliegen says (`app/utils/anliegenView.ts`), built from the
  * recorded items through the real reader (`assembleAnliegenDetail`) — the
  * rail's rows and their order per kind with each row's summary, the station
  * sections under the rail's names with the details, the headline's

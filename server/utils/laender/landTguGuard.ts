@@ -10,7 +10,7 @@
  * würde es lauten", against anything. A Land's Textgegenüberstellung is its
  * reading aid as the Bund's is the ministry's, and the Bund's measured 10–13 %
  * of proposed versions that differ from the draft itself is why the rule
- * exists there (docs/decisions.md, „The annex confirms text, it never
+ * exists there (docs/decisions/annex.md, „The annex confirms text, it never
  * supplies it").
  *
  * WHAT IS CHECKED: the words a § SHOWS AS NEW — the inserted segments of the
@@ -284,8 +284,8 @@ export function draftUncheckedReason(reason: string | null): Exclude<LandDraftUn
 /**
  * Whether what a § strikes stands unconfirmed although its new text holds
  * (23.11.2026). A Land's § that differs is withheld, and the struck-text
- * objection has false alarms, so it withholds nothing here (`docs/decisions.md`,
- * „Struck text on the Länder"): it sets the mark. The rule is the Bund's
+ * objection has false alarms, so it withholds nothing here
+ * (`docs/decisions/draft-check.md`): it sets the mark. The rule is the Bund's
  * (`annex/annexMark.ts`), without its oracle, which no Land has: a § with
  * struck words no instruction strikes, and one with no new word whose struck
  * text the draft does not name by a quotation, a repeal or a unit written anew.

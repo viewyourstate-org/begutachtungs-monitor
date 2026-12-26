@@ -12,7 +12,7 @@ import {
 } from '../server/utils/ris/risRecord'
 
 /**
- * The RIS Begut record mapper (docs/api-exploration.md §2).
+ * The RIS Begut record mapper (docs/api-exploration.md, „Begut").
  *
  * The documents are what earn the tests here: the Erläuterungen and the
  * Begleitschreiben were added for the Verordnungen facet,

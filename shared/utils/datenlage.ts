@@ -18,17 +18,15 @@
  * Each cell is its two answers and one text: the words after the cell's
  * label and a colon (the label composed of both answers,
  * `datenlageCellLabel`). The text never says what the label says;
- * `tests/datenlage.test.ts` holds that for every cell. The states and the
- * Länder's texts are derived from `docs/research/laender-luecken.md`, which
- * says per gap whether the Land does not publish it or the monitor does not
- * read it. `docs/research/datenlage-pruefung.md` checked those states
- * against the Länder's own pages and the lists (14.11.2026); the cells it
+ * `tests/datenlage.test.ts` holds that for every cell. The Länder's states
+ * were first derived from `docs/research/laender-luecken.md` (October 2026)
+ * and checked against the Länder's own pages and the lists in
+ * `docs/research/datenlage-pruefung.md` (from 14.11.2026); the cells it
  * corrected say so beside them. Where neither memo nor another measured
  * source settles a cell, it is `unknown` („nicht erhoben") — never a guess.
  *
- * The Bund's cells come from `docs/api-exploration.md` (§1 Parliament, §2
- * RIS Begut, §2c Textgegenüberstellung, §2d Vorblatt and Cellar, §3 the
- * chain) and from the explanations on /so-funktionierts as of 14.11.2026.
+ * The Bund's cells come from `docs/api-exploration.md` (cited below by its
+ * headings) and from the explanations on /so-funktionierts as of 14.11.2026.
  *
  * A count of the monitor's own lists checks the states (since 03.12.2026,
  * `shared/data/datenlage.json`): `tests/datenlageRecord.test.ts` holds each
@@ -360,12 +358,11 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     tgu: ['closed', 'nicht jedem ändernden Gesetzesentwurf beigelegt; die Dokumente der Gesetzesentwürfe stehen nur in der Landtagsevidenz, die der Landtag Programme nicht lesen lässt'],
     // 15.11.2026, the Landtag's 52 Gegenstände of the type Regierungsvorlage (cached
     // pages of `tirol.ts`): „Bericht und Antrag" with 38, „Gesetz nach Beschlussfassung
-    // im Landtag" with 20. One report read: a page of reasoning, no law text
-    // (docs/research/tirol-beschlusstext.md); eight by 12.12.2026, each so, and the report
-    // is linked since (`tirol.ts`, `LAND_COMMITTEE_TEXT`). The text the Landtag passed is
-    // read since 12.12.2026 (`LAND_PLENUM_TEXT`): Vorlage against it, 17 of 20 compared, the
-    // two scans of 2025 said as „Nicht lesbar", one Vorlage without a unit the reader finds
-    // (2026-9). The words as the Bund's row names its texts („Vorlage, Ausschuss, Nationalrat, Gesetz").
+    // im Landtag" with 20. One report read: a page of reasoning, no law text; eight by
+    // 12.12.2026, each so, and the report is linked since (`tirol.ts`, `LAND_COMMITTEE_TEXT`).
+    // The text the Landtag passed is read since 12.12.2026 (`LAND_PLENUM_TEXT`): Vorlage
+    // against it, 17 of 20 compared, the two scans of 2025 said as „Nicht lesbar", one Vorlage
+    // without a unit the reader finds (2026-9). The words as the Bund's row names its texts („Vorlage, Ausschuss, Nationalrat, Gesetz").
     // Not read since 15.12.2026: Vorlage and the text the Landtag passed stand only in the
     // Landtagsevidenz, which the Landtag does not let programs read; the Gesetzblatt stands in
     // RIS, and without the Vorlage there is nothing to hold it against.
@@ -485,7 +482,7 @@ const LAND_EXTRA: Record<LandCode, Record<'statementCount' | 'eu', StateAndText>
 const LAND_VOTE: Record<LandCode, StateAndText> = {
   // landtagsregister.md, Burgenland: a Gegenstand's timeline ends in „Beschluss —
   // Abstimmungsergebnis: angenommen (dafür: …)" (one Initiativantrag read, 22 - 2004). The
-  // monitor reads nothing of the Landtag's register.
+  // monitor reads the register's motions, not their vote.
   bgld: ['publishedNone', 'das Register des Landtags nennt beim Beschluss das Abstimmungsergebnis und wer dafür stimmte; gelesen an einem Initiativantrag'],
   // `LAND_VOTE_GAP_DE.ktn`: the Verfassungsdienst's pages give the Beschluss with its sitting
   // and no vote (35 of 35, 2021 and 2026). The Landtag's protocols stand on www.ktn.gv.at,
@@ -554,22 +551,22 @@ const BUND: DatenlageSource = {
   key: 'bund',
   name: 'Bund',
   cells: {
-    // api-exploration §2: 3.012 of 4.574 records are Verordnungen; 3.033 of 4.627 in the corpus
+    // api-exploration, „Begut": 3.012 of 4.574 records are Verordnungen; 3.033 of 4.627 in the corpus
     // of 28.11.2026 (14.12.2026).
     verordnungen: { source: 'published', monitor: 'all', text: 'im RIS' },
-    // api-exploration §2: closed consultations are retained, practical coverage from ~2004: the
+    // api-exploration, „Begut": closed consultations are retained, practical coverage from ~2004: the
     // oldest regular records end in December 2003 and January 2004 (14.12.2026).
     archive: { source: 'published', monitor: 'all', text: 'seit etwa 2004' },
-    // api-exploration §2c; so-funktionierts #gegenueberstellung.
+    // api-exploration, „The Textgegenüberstellung"; so-funktionierts #gegenueberstellung.
     // The rule of 14.12.2026 (vision.md): of the 116 amending drafts of GP XXVIII that stand in RIS
     // without a Ministerialentwurf (mostly Verordnungen), 93 carry one; 23 do not, among them the
     // Bäderhygienegesetz (BEGUT_B171591E_…, draft, Erläuterungen and cover letter only) and
     // Ausbildungsordnungen. The Ministerialentwürfe: the figure beside the cell.
     tgu: { source: 'partial', monitor: 'all', text: 'zu den meisten ändernden Entwürfen; im RIS teils nur als Bild, der Monitor liest dann das PDF' },
-    // api-exploration §2d; so-funktionierts #eu-recht. All 47 drafts of GP XXVIII marked
+    // api-exploration, „The Vorblatt and the WFA"; so-funktionierts #eu-recht. All 47 drafts of GP XXVIII marked
     // „umsetzung" (14.12.2026): the act from the law text in 37, from the Vorblatt in none.
     eu: { source: 'published', monitor: 'all', text: 'im Vorblatt, in festen Sätzen; den Akt nennt meist erst der Gesetzestext' },
-    // api-exploration §2 (Beginn/Ende in RIS) and §1 (list 81). 1 of 4.627 records in the corpus
+    // api-exploration, „Begut" (Beginn/Ende in RIS) and „List 81". 1 of 4.627 records in the corpus
     // of 28.11.2026 carries neither date: BEGUT_COO_2026_100_2_364137, a Novelle of the
     // Flughafen-Bodenabfertigungsgesetz (14.12.2026). One proven gap: „teilweise" (vision.md).
     frist: { source: 'partial', monitor: 'all', text: 'einem Eintrag im RIS fehlen Beginn und Ende' },
@@ -577,17 +574,17 @@ const BUND: DatenlageSource = {
     // Verordnungen: RIS's Begut record has no field for Stellungnahmen, and no other source
     // lists them (any of the 3.033 Verordnungen of the corpus, 14.12.2026).
     statements: { source: 'partial', monitor: 'all', text: 'zu Gesetzesentwürfen, beim Parlament; zu Verordnungen gibt es keine öffentliche Liste' },
-    // api-exploration §1 (list 81, statement count); so-funktionierts #ohne-stellungnahmen.
+    // api-exploration, „List 81" (statement count); so-funktionierts #ohne-stellungnahmen.
     // Verordnungen: no source counts them; list 81's column 13 counts the Ministerialentwürfe'
     // only (14.12.2026).
     statementCount: { source: 'partial', monitor: 'all', text: 'zu Gesetzesentwürfen; Stellungnahmen zu Verordnungen zählt niemand' },
-    // api-exploration §1 (stages, preconst) and §3. `partial` since datenlage-pruefung.md
+    // api-exploration, „The Verlauf" and „From draft to law". `partial` since datenlage-pruefung.md
     // (14.11.2026): two known gaps of the source, and „veröffentlicht“ has none by the rule (vision.md).
     // A merged draft without the link: 44/ME and 93/ME (parliament.md); in the multi-draft
     // Vorlagen of the cache every draft carries it (14.12.2026), so „manchmal".
     way: { source: 'partial', monitor: 'all', text: 'ein Entwurf, der als Antrag weitergeht, trägt keinen Verweis; von zusammengeführten Entwürfen verknüpft das Parlament manchmal nur einen mit der Vorlage' },
-    // api-exploration §1 (statements.documents); so-funktionierts #vergleich.
-    // api-exploration §1 „How the clubs voted" and List 101 (the third reading, `content.vote`),
+    // api-exploration, „Documents and text versions"; so-funktionierts #vergleich.
+    // api-exploration, „How the clubs voted" and „List 101" (the third reading, `content.vote`),
     // „The Bundesrat's decision and its vote" (`findBundesratDecisions`) and „The movers of an
     // Abänderungsantrag" (`amendmentMoverClubsOf`), 05.12.2026. Where upstream has no club
     // list it ships its own word („Einstimmig", „Namentliche Abstimmung"). A treaty's Genehmigung
@@ -601,7 +598,7 @@ const BUND: DatenlageSource = {
     // Every station's text where it changed: 129 d.B. and 12/ME read on 14.12.2026 (Gesetzestext,
     // „Geändert im Ausschuss", „Geändert im Plenum"), the BGBl from RIS.
     texts: { source: 'published', monitor: 'all', text: 'Vorlage, Ausschuss, Nationalrat, Gesetz' },
-    // api-exploration §3 (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
+    // api-exploration, „From draft to law" (bgbllinks); so-funktionierts, step „bundesgesetzblatt-ii".
     // Verordnungen: RIS's Begut record has no BGBl field, and Parliament names none
     // (14.12.2026); the monitor's search finds 263 of 304 (the figure).
     kundmachung: { source: 'partial', monitor: 'all', text: 'für Gesetze vom Parlament genannt, für Verordnungen von keiner Quelle; der Monitor sucht sie über Titel, Ministerium und Datum' },

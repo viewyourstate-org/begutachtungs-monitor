@@ -6,8 +6,7 @@
  * read with the draft's changes marked in it: what the draft deletes in
  * colour and struck through, what it adds in colour and underlined, the rest
  * in black. Tirol does (`landTguTirol.ts`: blue #2e97d3, red deletions);
- * Vorarlberg and the Steiermark do too (research memo
- * `docs/research/tgu-steiermark-vorarlberg.md`). Their readers need the
+ * Vorarlberg and the Steiermark do too (`landTguColour.ts`). Their readers need the
  * drawing, not only the text layer: the rules come from the operator list,
  * the colour with each glyph.
  *

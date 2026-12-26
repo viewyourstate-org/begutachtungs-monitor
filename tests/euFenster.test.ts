@@ -14,8 +14,8 @@ import { doorsIn, doorStationsShown } from '../app/utils/pageDoors'
 import { feedbackBlocksOf } from '../app/utils/euFeedback'
 import { sectionPartsOf } from '../app/utils/euRail'
 
-/* The open windows of the Commission's portal „Ihre Meinung zählt" (step 3
- * of the EU cycle): six rows cut from the answer of 15.11.2026 (49 rows) —
+/* The open windows of the Commission's portal „Ihre Meinung zählt":
+ * six rows cut from the answer of 15.11.2026 (49 rows) —
  * one per stage, one with two windows at once, only the German and English
  * titles kept. The rows carry no person: no name, no address, no number. */
 

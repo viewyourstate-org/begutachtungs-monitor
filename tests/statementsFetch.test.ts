@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 /**
  * How list 142 is READ — sized, capped and held against its own count
- * (`server/utils/parliament/statements.ts`, docs/api-exploration.md list 142).
+ * (`server/utils/parliament/statements.ts`, docs/api-exploration.md, „List 142").
  *
  * WHY THIS FILE EXISTS. Until 22.10.2026 the Ministerialentwurf's list had
  * no cap and no count check: 164/ME of GP XXVII, 106,183 Stellungnahmen,

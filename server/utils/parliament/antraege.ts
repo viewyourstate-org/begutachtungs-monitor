@@ -1,6 +1,5 @@
 /**
- * Where every Initiativantrag of a period stands (step 3 of
- * `docs/research/umsetzungsplan-weitere-wege.md`, 14.11.2026) — the pure
+ * Where every Initiativantrag of a period stands (14.11.2026) — the pure
  * half of `/api/antraege`.
  *
  * PURE MODULE — no Nuxt auto-imports, only relative imports, so vitest and

@@ -7,8 +7,7 @@ import { NOT_FOLLOWED_DE, notFollowedOf, notFollowedVolksbegehrenDe } from '../a
 
 /**
  * The doors into the Anliegen an den Bund that are not pages of their
- * own (step 4 of `docs/research/umsetzungsplan-petitionen-volksbegehren.md`):
- * the old address of a Volksbegehren, and the refusal text that named what
+ * own: the old address of a Volksbegehren, and the refusal text that named what
  * the monitor follows.
  */
 describe('the old address of a Volksbegehren, /bund/vorlagen/<gp>/<nr>', () => {

@@ -4,7 +4,7 @@
  * `/api/eu-recht/vorschlag/2026/780` — with its procedure as far as the
  * Cellar records it (`proposalOf`), and beside it the consultation behind
  * it on the Commission's portal (`consultationOf`), within the act page's
- * portal budget (step 3 of the EU cycle, 15.11.2026).
+ * portal budget (15.11.2026).
  *
  * 400 for a year that is no four digits between 1990 and next year, or a
  * number that is not one to four digits without a leading zero (the page

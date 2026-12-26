@@ -261,7 +261,7 @@ const BGBL = /\b(I{1,3})\s+Nr\.\s*(\d+)\/(\d{4})\b/
  * WHY THE NUMBER AND NOT A DATE: within a year BGBl numbers are handed out
  * in publication order, and no date of promulgation reaches us — the
  * Parliament record carries the BGBl link without one, and every date column
- * of list 101 is the Einlangen date (`docs/api-exploration.md` §101).
+ * of list 101 is the Einlangen date (`docs/api-exploration.md`, „List 101").
  * Measured 2026-09-18 over the 30 most recently finished Vorlagen of GP
  * XXVIII: the decision dates do NOT order the promulgations (443 d.B. was
  * decided on 03.06. and published as 81/2026, after laws decided on 16.07.

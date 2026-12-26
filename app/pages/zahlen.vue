@@ -83,8 +83,8 @@
  * nach Klubs" is the one part of the page that names Klubs, held back by
  * `KLUBS_SECTION_LIVE` and previewed by a Klub's own key on the same
  * parameter. A key is a ministry's or a Klub's, never both, so one key
- * never reveals the other section. Its rows are no links: there is no
- * list filtered by Klub (`docs/decisions/parliament.md`).
+ * never reveals the other section. Its rows are no links: the list
+ * filters by a recorded set of Klubs, never by one Klub (`docs/decisions/lists.md`).
  */
 import { KLUBS_SECTION_LIVE, MINISTRIES_SECTION_LIVE, MINISTRY_PREVIEW_PARAM, previewKlubNoteDe, previewKlubOf, previewMinistryOf, previewNoteDe } from '#shared/utils/bedingungenSections'
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
@@ -915,7 +915,7 @@ const shareFigures = (m: (typeof allMinistries)[number]) => [
       </template>
 
       <!-- One table in the white box. The rows hold figures and lead nowhere
-           (no list is filtered by Klub): no hover ground, no underline. The
+           (no list is filtered by one Klub): no hover ground, no underline. The
            head is one tier, for the eye only, and sticks to the window; each
            share names itself to a screen reader, with its parts in words. -->
       <ChartFigure :caption="moversWholeDe(movers)">

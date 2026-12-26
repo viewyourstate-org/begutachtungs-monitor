@@ -1,8 +1,7 @@
 /**
- * Step 1 of `docs/research/umsetzungsplan-petitionen-volksbegehren.md`: the
- * course of a Petition, a Bürgerinitiative and a Volksbegehren read from the
- * Verlauf (`server/utils/parliament/anliegen.ts`), each trap that step 0
- * measured (15.11.2026), and the rule that no private person's name reaches
+ * The course of a Petition, a Bürgerinitiative and a Volksbegehren read from
+ * the Verlauf (`server/utils/parliament/anliegen.ts`), each trap that step 0,
+ * the first `pnpm corpus:anliegen`, measured (15.11.2026), and the rule that no private person's name reaches
  * the answer.
  */
 import { readFileSync } from 'node:fs'

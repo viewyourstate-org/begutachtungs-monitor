@@ -1418,7 +1418,7 @@ export function laterStations(d: LaterStationFacts, today: string = todayIso()):
                       : outcome === 'decided'
                         // A treaty approved in an ended period: a statement
                         // about our search, never „nicht kundgemacht"
-                        // (decision 5 of 14.11.2026, `TREATY_UNLISTED_DE`).
+                        // (decision of 14.11.2026, `TREATY_UNLISTED_DE`).
                         ? [e?.treaty && e.bgblUnread ? 'gerade nicht abrufbar' : e?.treaty && periodEnded ? TREATY_UNLISTED_DE : 'ausstehend']
                         : periodEnded
                           ? []
@@ -1617,7 +1617,7 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
     ), 'walked')
   }
   // An Initiativantrag or a committee's motion that carries consulted
-  // drafts' text (decision 9 of 14.11.2026, `carriedDraftsDe`; the
+  // drafts' text (decision of 14.11.2026, `carriedDraftsDe`; the
   // committee's motion since 04.12.2026, and before its parent: the motion's
   // own text is the stronger evidence; several drafts since 05.12.2026): the
   // Begutachtung as reached for the drafts the Antrag carries whole;
@@ -1649,7 +1649,7 @@ function vorlageBegutachtung(d: VorlageDetail): Station {
   if (consulted) return { ...begutachtungStation([...RELATED_CONSULTED_FACTS_DE], 'unknown'), followUp: consulted }
   const related = d.itemKind === 'ausschussantrag' ? relatedFollowUpDe(d.relatedItems) : null
   // Only where the list classed the law `none` (`skippedLaws`; for a
-  // committee's motion decision 2 of 14.11.2026) — else „nicht feststellbar".
+  // committee's motion decision of 14.11.2026) — else „nicht feststellbar".
   // The budget procedure (10.12.2026): the class the list's row and
   // `/zahlen` name, pale as a station without a Begutachtung; what it means
   // opens under the rail (`bedingungen-budgetverfahren`).
