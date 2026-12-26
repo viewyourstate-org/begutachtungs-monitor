@@ -32,18 +32,36 @@ import type { LandConsultation, LandDocument } from '#shared/types'
 import { gapDe } from '#shared/utils/gaps'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
+import type { UpstreamPolicy } from '../upstream/fetch'
 import { landDate } from './draftKind'
 import { LandEntryError, LandSourceError } from './gate'
+import { pauseFile } from './pauseFile'
+import { LandSession, SitePacer } from './session'
 
-const ORIGIN = 'https://vorarlberg.at'
-export const VBG_LIST = `${ORIGIN}/-/aktuelle-begutachtungsverfahren`
+export const VBG_ORIGIN = 'https://vorarlberg.at'
+export const VBG_LIST = `${VBG_ORIGIN}/-/aktuelle-begutachtungsverfahren`
+
+/**
+ * Every request to the Land's site, from every read in this process (its
+ * lists, its pages and its documents): one every 1.5 s, where its
+ * `robots.txt` asks for one a second, and six hours of silence after a 403,
+ * whatever it was the answer to (26.12.2026).
+ */
+const VBG_PACER = new SitePacer(1_500, 6 * 60 * 60 * 1000, 60_000, pauseFile('vbg'))
+
+export const isVbgUrl = (url: string): boolean => url.startsWith(`${VBG_ORIGIN}/`)
+
+/** The one door to the Land's site. */
+export async function readVbg(url: string, policy: UpstreamPolicy): Promise<Uint8Array<ArrayBuffer>> {
+  return (await new LandSession(VBG_ORIGIN, policy, VBG_PACER).open(url)).bytes
+}
 
 /**
  * The page the Land links under every draft for a Stellungnahme. It is not
  * the form: it links on to it, one form for every draft, on the Land's form
  * server (`parseVbgFormUrl`).
  */
-export const VBG_FORM = `${ORIGIN}/-/stellungnahme-begutachtungsentwurf`
+export const VBG_FORM = `${VBG_ORIGIN}/-/stellungnahme-begutachtungsentwurf`
 
 const FORM_HOST = 'formulare.vorarlberg.gv.at'
 
@@ -78,16 +96,31 @@ export const VBG_RETENTION = 'Das Land Vorarlberg führt nur laufende und kürzl
 
 /** A draft without a page per Gesetzesvorhaben: the Land's whole list was read, and it is not there. */
 export const VBG_STATEMENTS_GAP = gapDe('notPublished', 'Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht Stellungnahmen auf der Seite des Gesetzesvorhabens, und auf der Liste dieser Seiten steht der Entwurf noch nicht.')
-/** The same while that list, or a page of it, did not read. */
-export const VBG_STATEMENTS_UNREAD = gapDe('unavailable', 'Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht Stellungnahmen auf der Seite des Gesetzesvorhabens, und die Liste dieser Seiten ist nicht vollständig gelesen.')
+/** The same while that list, a page of it or the draft's own does not answer. */
+export const VBG_STATEMENTS_UNREAD = gapDe('unavailable', 'Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht Stellungnahmen auf der Seite des Gesetzesvorhabens, und nicht alle diese Seiten sind gerade abrufbar.')
+/** The same where every page answered, and one is not the page the reader knows. */
+export const VBG_STATEMENTS_UNREADABLE = gapDe('unreadable', 'Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht Stellungnahmen auf der Seite des Gesetzesvorhabens, und nicht alle diese Seiten konnte der Monitor lesen.')
+/** Only the second law's page is left, which points to the first's for the Begutachtung (`furtherLaws`). */
+export const VBG_STATEMENTS_GONE = gapDe('notPublished', 'Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht sie auf der Seite des ersten Gesetzes aus diesem Entwurf, und die führt es nicht mehr.')
 /** The page was read and lists none, but holds documents under a label the reader does not know: they could be some. */
 export const VBG_STATEMENTS_UNCLEAR = gapDe('unreadable', 'ob das Land Stellungnahmen zu diesem Entwurf veröffentlicht. Die Seite des Gesetzesvorhabens führt Dokumente, deren Bezeichnung der Monitor nicht kennt.')
 
-function text(html: string): string {
+/** A piece of the Land's page as plain text. */
+export function vbgText(html: string): string {
   return decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim()
 }
 
-const FOLDER_RE = /^\/documents\/\d+\/(\d+)\//
+/** A document's path: its folder, which is the draft's number, and its file's name. */
+export const VBG_DOCUMENT_RE = /^\/documents\/\d+\/(\d+)\/([^/?]+)/
+
+/** What the monitor calls the Land's „Kunsttext". */
+export const VBG_TGU_TITLE = 'Textgegenüberstellung (Kunsttext)'
+
+/** „Ende der Begutachtungsfrist: 10. November 2026", in whatever elements the Land sets it. */
+export function vbgDeadline(html: string): string | null {
+  const day = /Ende der Begutachtungsfrist:\s*(?:<[^>]+>\s*)*([^<]+)</.exec(html)?.[1]
+  return day ? landDate(decodeEntities(day).replace(/\u00a0/g, ' ')) : null
+}
 
 /** The page → every draft on it, running or — should the Land leave one standing — closed. */
 export function parseVbgList(html: string): LandConsultation[] {
@@ -99,19 +132,18 @@ export function parseVbgList(html: string): LandConsultation[] {
   const body = html.slice(start, end > 0 ? end : undefined).replace(/<h4>(?:\s|&nbsp;)*<\/h4>/g, '')
   const out: LandConsultation[] = []
   for (const block of body.split(/<h4>/).slice(1)) {
-    const title = text(block.slice(0, block.indexOf('</h4>')))
-    const fristText = /Ende der Begutachtungsfrist:\s*(?:<[^>]+>\s*)*([^<]+)</.exec(block)?.[1]
-    const deadline = fristText ? landDate(decodeEntities(fristText).replace(/\u00a0/g, ' ')) : null
+    const title = vbgText(block.slice(0, block.indexOf('</h4>')))
+    const deadline = vbgDeadline(block)
     const documents: LandDocument[] = []
     let folder: string | null = null
     for (const [, href, label] of block.matchAll(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)) {
       const path = decodeEntities(href!)
-      const id = FOLDER_RE.exec(path)?.[1]
+      const id = VBG_DOCUMENT_RE.exec(path)?.[1]
       if (!id) continue
       folder ??= id
-      const url = safeExternalUrl(new URL(path, ORIGIN).href)
-      const name = text(label!)
-      if (url && name) documents.push({ title: /^Kunsttext$/i.test(name) ? 'Textgegenüberstellung (Kunsttext)' : name, url })
+      const url = safeExternalUrl(new URL(path, VBG_ORIGIN).href)
+      const name = vbgText(label!)
+      if (url && name) documents.push({ title: /^Kunsttext$/i.test(name) ? VBG_TGU_TITLE : name, url })
     }
     if (!title || !deadline || !folder) throw new LandEntryError('vbg', `Eintrag nicht lesbar: ${title || '?'}`)
     out.push({

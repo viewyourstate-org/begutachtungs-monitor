@@ -23,7 +23,7 @@ import type { LandEnacted, LandLandtag, LandLawRoute, LandProcedureStep, LandSta
 import type { BgldEntry, BgldOutcome } from './burgenland'
 import { landDate } from './draftKind'
 import { isLawEntry, risLawRecord, routeOf } from './landLaws'
-import { lawDecidedAt, lgblWords, matchLgbl, MONTHS, type LgblEntry } from './lgblSearch'
+import { lawDecidedAt, matchLgbl, MONTHS, sameMatter, type LgblEntry } from './lgblSearch'
 
 /** What the reader lays onto a closed draft that carries the line. */
 export interface BgldStand {
@@ -59,13 +59,6 @@ const AMENDS_RE = /(?<!\p{L})(?:geändert|Novelle|Änderung)(?!\p{L})/u
 const amends = (title: string) => AMENDS_RE.test(title)
 /** The years a title names, without the day it was decided on. */
 const yearsOf = (title: string) => new Set(title.replace(new RegExp(DAY_IN_TITLE_RE, 'giu'), ' ').match(/\b(?:19|20)\d\d\b/g) ?? [])
-
-/** Whether a Landesgesetzblatt is about the draft's matter: at least half of the draft's distinctive words stand in its title. */
-export function sameMatter(draftTitle: string, lgblTitle: string): boolean {
-  const words = lgblWords(draftTitle)
-  const other = lgblWords(lgblTitle)
-  return words.size > 0 && [...words].filter((w) => other.has(w)).length / words.size >= 0.5
-}
 
 /**
  * How a Landesgesetzblatt's title fits a draft's, in three questions, the

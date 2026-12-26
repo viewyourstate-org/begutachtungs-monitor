@@ -117,13 +117,12 @@ import {
   type StmkLandtagMatch,
   type StmkLandtagReads,
 } from './stmkLandtag'
-import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, VBG_STATEMENTS_UNCLEAR, VBG_STATEMENTS_UNREAD, parseVbgFormUrl, parseVbgList } from './vorarlberg'
-import { VBG_ORIGIN, VBG_PROJECTS, parseVbgProject, parseVbgProjects, vbgBegutachtungen, vbgCoversFrom, vbgDraftOf, vbgProcedure, type VbgProject, type VbgRead } from './vbgVorhaben'
+import { VBG_FORM, VBG_LIST, VBG_NUMBER_RE, VBG_RETENTION, VBG_STATEMENTS_GAP, VBG_STATEMENTS_GONE, VBG_STATEMENTS_UNCLEAR, VBG_STATEMENTS_UNREAD, VBG_STATEMENTS_UNREADABLE, isVbgUrl, parseVbgFormUrl, parseVbgList, readVbg } from './vorarlberg'
+import { VBG_PROJECTS, parseVbgProject, parseVbgProjects, vbgBegutachtungen, vbgCoversFrom, vbgDraftOf, vbgProcedure, type VbgListed, type VbgProject, type VbgRead } from './vbgVorhaben'
 import { LandEntryError, LandNotReadError, LandReadingError, LandSourceError, landSourceStateOf } from './gate'
 import { coldReads } from './coldReads'
 import { draftKindOfTitle } from './draftKind'
-import { pauseFile } from './pauseFile'
-import { LandSession, SitePacer } from './session'
+import { LandSession } from './session'
 import { pdfPages } from './texts/read'
 import { fetchLgblIndex } from './lgblIndex'
 import { hasTgu } from './landTguService'
@@ -157,7 +156,8 @@ const LAND_POLICY: UpstreamPolicy = {
  * (`LIST_STALE_S`).
  */
 export const fetchLandPage = defineCachedFunction(
-  (url: string): Promise<string> => upstreamText(url, LAND_POLICY),
+  async (url: string): Promise<string> =>
+    isVbgUrl(url) ? new TextDecoder().decode(await readVbg(url, LAND_POLICY)) : upstreamText(url, LAND_POLICY),
   { name: 'land-list-page', getKey: storageKeyOf, ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S) },
 )
 
@@ -219,6 +219,14 @@ const gone = (reason: string) => createError({ statusCode: 410, statusMessage: '
 
 const unavailable = (land: string) => createError({ statusCode: 503, statusMessage: `${land} gerade nicht abrufbar` })
 
+/**
+ * From which Kundmachung on a Land's register holds every law's draft: a
+ * day, null for no day, and `coversUnread` where nobody can say, because a page of
+ * it did not read. Not the same: the first is the register's limit, the
+ * other a failure of the read.
+ */
+interface LandReach { coversFrom: string | null; coversUnread?: LandUnreadEntry['state'] }
+
 interface LandReader {
   /** The page a reader is sent to when the Land cannot be read. */
   listUrl: string
@@ -254,9 +262,9 @@ interface LandReader {
    * From which Kundmachung on `all` holds every law's draft, where the
    * Land's list says it better than its drafts' dates
    * (`registerCoversFrom`): Vorarlberg's drops its oldest closed entries by
-   * hand. Null where nothing is known.
+   * hand.
    */
-  coversFrom?: () => Promise<string | null>
+  reach?: () => Promise<LandReach>
   /** One draft by the Land's number; null when unknown (404). */
   detail: (number: string) => Promise<LandDraftRecord | null>
   /**
@@ -1476,36 +1484,45 @@ const vbgFormUrl = async () => {
 
 /*
  * The pages per Gesetzesvorhaben (26.12.2026, `vbgVorhaben.ts`): one list
- * and, on that day, 35 pages, asked one after the other. The pages carry the
- * submitters' names, so the page itself is held nowhere, only what the
- * parser gives out (the rule of list 142, `cache/base.ts`).
+ * and, on that day, 35 pages, asked one after the other (`readVbg`). The
+ * pages carry the submitters' names, so the page itself is held nowhere,
+ * only what the parser gives out (the rule of list 142, `cache/base.ts`).
  */
-/** One request every 1.5 s, and six hours of silence after a 403. */
-const VBG_PACER = new SitePacer(1_500, 6 * 60 * 60 * 1000, 60_000, pauseFile('vbg'))
-
-const readVbgProject = async (url: string): Promise<VbgProject> =>
-  parseVbgProject((await new LandSession(VBG_ORIGIN, LAND_POLICY, VBG_PACER).text(url)).html, url)
+const readVbgProject = async (entry: Pick<VbgListed, 'title' | 'url'>): Promise<VbgProject> =>
+  parseVbgProject(new TextDecoder().decode(await readVbg(entry.url, LAND_POLICY)), entry)
 
 /** A project's page as its draft's page shows it. `swr: false`: it lists the Stellungnahmen, and the Land lets the monitor fetch only a document its page links now (`foundations.md`). */
-const fetchVbgProject = defineCachedFunction(readVbgProject, { name: 'land-vbg-project', base: DERIVED_CACHE, getKey: storageKeyOf, maxAge: UPSTREAM_LIST_TTL_S, swr: false })
+const fetchVbgProject = defineCachedFunction(readVbgProject, { name: 'land-vbg-project', base: DERIVED_CACHE, getKey: (entry: Pick<VbgListed, 'url'>) => storageKeyOf(entry.url), maxAge: UPSTREAM_LIST_TTL_S, swr: false })
+
+/**
+ * Each listed page's last good reading, for a renewal that gets no answer:
+ * one 403 ends every read for hours, and the pages behind it would empty the
+ * list (36 rows became 11). For a day at most, for the current list's
+ * entries alone, and never for a page that answered and did not read.
+ */
+const vbgLastRead = new Map<string, { at: number; project: VbgProject }>()
 
 /**
  * The same page as the lists read it, without its Stellungnahmen, held for
- * hours. A page that did not answer or did not read is an answer too, kept
- * for half an hour: else every read of the list would ask for it again.
- * `swr: false`: a renewal behind the answer would book a turn per page at
- * once, and a draft's page would wait behind all of them.
+ * hours. A page that did not answer, or not as the page the reader knows, is
+ * an answer too, kept for half an hour: else every read of the list would
+ * ask for it again. `swr: false`: a renewal behind the answer would book a
+ * turn per page at once, and a draft's page would wait behind all of them.
  */
 const fetchVbgListed = defineCachedFunction(
-  async (url: string): Promise<Gathered<VbgProject | LandUnreadEntry['state']>> => {
+  async (entry: VbgListed): Promise<Gathered<VbgProject | LandUnreadEntry['state']>> => {
     try {
-      return { value: { ...await readVbgProject(url), statements: [] }, complete: true }
+      const project = { ...await readVbgProject(entry), statements: [] }
+      vbgLastRead.set(entry.url, { at: Date.now(), project })
+      return { value: project, complete: true }
     } catch (err) {
-      console.warn('[laender] vbg Gesetzesvorhaben nicht gelesen:', url, err instanceof Error ? err.message : err)
-      return { value: err instanceof LandEntryError ? 'unreadable' : 'unavailable', complete: false }
+      console.warn('[laender] vbg Gesetzesvorhaben nicht gelesen:', entry.url, err instanceof Error ? err.message : err)
+      if (err instanceof LandEntryError) return { value: 'unreadable', complete: false }
+      const last = vbgLastRead.get(entry.url)
+      return { value: last && Date.now() - last.at < DAY_STALE_S * 1000 ? last.project : 'unavailable', complete: false }
     }
   },
-  { name: 'land-vbg-listed', base: DERIVED_CACHE, getKey: storageKeyOf, maxAge: DAY_SCALE_TTL_S, swr: false, validate: keepIncompleteFor(UPSTREAM_LIST_TTL_S * 1000) },
+  { name: 'land-vbg-listed', base: DERIVED_CACHE, getKey: (entry: VbgListed) => storageKeyOf(entry.url), maxAge: DAY_SCALE_TTL_S, swr: false, validate: keepIncompleteFor(UPSTREAM_LIST_TTL_S * 1000) },
 )
 
 interface VbgArchive { read: VbgRead[]; unread: LandUnreadEntry[] }
@@ -1515,8 +1532,11 @@ const fetchVbgArchive = defineCachedFunction(
   async (): Promise<VbgArchive> => {
     const read: VbgRead[] = []
     const unread: LandUnreadEntry[] = []
-    for (const entry of parseVbgProjects(await fetchLandPage(VBG_PROJECTS))) {
-      const { value } = await fetchVbgListed(entry.url)
+    const listed = parseVbgProjects(await fetchLandPage(VBG_PROJECTS))
+    const urls = new Set(listed.map((e) => e.url))
+    for (const url of vbgLastRead.keys()) if (!urls.has(url)) vbgLastRead.delete(url)
+    for (const entry of listed) {
+      const { value } = await fetchVbgListed(entry)
       if (typeof value === 'string') unread.push({ title: entry.title, url: entry.url, state: value })
       else read.push({ ...entry, project: value })
     }
@@ -1528,8 +1548,8 @@ const fetchVbgArchive = defineCachedFunction(
 
 /** How long a visitor waits for the pages. The first read after a start takes about a minute and goes on behind the answer. */
 const VBG_COLD_BUDGET_MS = 2_000
-/** A request that waits for fresh values (the prewarm, the archive job) waits that read out. */
-const VBG_WHOLE_READ_MS = 150_000
+/** A request that waits for fresh values (the prewarm, the archive job) waits that read out: 52 s measured (26.12.2026), and well under the 120 s the prewarm gives `/api/dashboard/laender`, whose failure would end the lines after it. */
+const VBG_WHOLE_READ_MS = 90_000
 
 /** The projects; while they are being read after a start Vorarlberg's closed drafts are „nicht abrufbar", never fewer without a word (as Steiermark's periods). */
 async function vbgArchive(): Promise<VbgArchive> {
@@ -1538,80 +1558,105 @@ async function vbgArchive(): Promise<VbgArchive> {
   throw archive.state === 'failed' ? archive.error : new LandSourceError('vbg', 'Gesetzesvorhaben werden gerade gelesen')
 }
 
-const vbgLgblIndex = () => fetchLgblIndex('vbg').catch(() => null)
+/** `null` and a line in the log where the read fails: what depends on it is then said to be open. */
+const vbgOr = <T>(what: string, read: Promise<T>): Promise<T | null> => read.catch((err: unknown) => {
+  console.warn(`[laender] vbg ${what}:`, err instanceof Error ? err.message : err)
+  return null
+})
+const vbgLgblIndex = () => vbgOr('Landesgesetzblatt im RIS nicht gelesen', fetchLgblIndex('vbg'))
+const vbgProjects = ({ read, unread }: VbgArchive) => vbgBegutachtungen(read, !unread.length)
 
-/** The page of the running Begutachtungen: nothing came of a draft whose Frist runs. One the page still shows after its Frist proves nothing. */
-const vbgRunning = async () => withLandActiveOn(await vbgList()).map((d): LandConsultation => ({ ...d, stage: d.active ? null : 'unknown' }))
+/**
+ * The drafts of the page of the running Begutachtungen, by the state of the
+ * projects' list. Nothing came of a draft whose Frist runs. One the page
+ * still shows after its Frist, and no project has: the Land opened none yet,
+ * which only a list read in full can say.
+ */
+const vbgRunning = async (archive: VbgArchive | null = null) => {
+  const stageGap = archive && vbgUnreadKind(archive) === null ? { stageGap: 'noPage' as const } : {}
+  return withLandActiveOn(await vbgList()).map((d): LandConsultation => ({ ...d, ...(d.active ? { stage: null } : { stage: 'unknown', ...stageGap }) }))
+}
+
+/** Why the projects' list is not whole: a page without an answer before one in a form the reader does not know; null where every page was read. */
+const vbgUnreadKind = ({ unread }: VbgArchive): LandUnreadEntry['state'] | null =>
+  unread.some((e) => e.state === 'unavailable') ? 'unavailable' : unread.length ? 'unreadable' : null
+
+const VBG_STATEMENTS_NOT_READ = { unavailable: VBG_STATEMENTS_UNREAD, unreadable: VBG_STATEMENTS_UNREADABLE } as const
 
 const vorarlberg: LandReader = {
   listUrl: VBG_LIST,
   wholeUrl: VBG_PROJECTS,
   stagesKnown: true,
-  current: vbgRunning,
-  open: vbgRunning,
+  current: () => vbgRunning(),
+  open: () => vbgRunning(),
   /* The Land opens a draft's project page some time after its Begutachtung
    * began: two of two running drafts had none on 26.12.2026. */
   all: async () => {
-    const [running, archive, index] = await Promise.all([vbgRunning(), vbgArchive(), vbgLgblIndex()])
-    const projects = vbgBegutachtungen(archive.read).map((b) => vbgDraftOf(b, index))
+    const [archive, index] = await Promise.all([vbgArchive(), vbgLgblIndex()])
+    const running = await vbgRunning(archive)
+    const projects = vbgProjects(archive).map((b) => vbgDraftOf(b, index))
     const known = new Set(projects.map((d) => d.id))
     return [...running.filter((d) => !known.has(d.id)), ...projects]
   },
   unreadEntries: async () => (await vbgArchive()).unread,
-  // With a page unread, a law could be called without a draft whose draft is on it.
-  coversFrom: async () => {
-    const { read, unread } = await vbgArchive()
-    return unread.length ? null : vbgCoversFrom(read)
+  // With a page unread, or a document on one, a law could be called without a draft whose draft is there.
+  reach: async () => {
+    const archive = await vbgArchive()
+    const unread = vbgUnreadKind(archive) ?? (archive.read.some(({ project }) => project.unknownDocuments && !project.lgbl) ? 'unreadable' as const : null)
+    return unread ? { coversFrom: null, coversUnread: unread } : { coversFrom: vbgCoversFrom(archive.read) }
   },
+  /* The projects first: the running list is asked only for a draft they do
+   * not have, or whose own page does not read now, so its failure takes no
+   * closed draft's page down, and theirs no running one's. */
   detail: async (number) => {
     if (!VBG_NUMBER_RE.test(number)) return null
-    const [running, archive] = await Promise.all([vbgRunning(), vbgArchive().catch(() => null)])
-    const found = archive && vbgBegutachtungen(archive.read).find((b) => b.number === number)
-    const live = running.find((d) => d.id === `vbg-${number}`)
-    if (!found && !live) {
-      if (!archive || archive.unread.length) throw unavailable('Vorarlberg')
+    const rest = async () => ({ filing: { kind: 'form' as const, url: await vbgFormUrl() }, summary: null, retentionNote: VBG_RETENTION })
+    const archive = await vbgOr('Gesetzesvorhaben nicht gelesen', vbgArchive())
+    const found = archive && vbgProjects(archive).find((b) => b.number === number)
+    let unread = archive ? vbgUnreadKind(archive) : 'unavailable'
+    if (found) {
+      const [project, index] = await Promise.all([
+        fetchVbgProject(found.main).catch((err: unknown) => {
+          console.warn('[laender] vbg Gesetzesvorhaben nicht gelesen:', found.main.url, err instanceof Error ? err.message : err)
+          return err instanceof LandEntryError ? 'unreadable' as const : 'unavailable' as const
+        }),
+        vbgLgblIndex(),
+      ])
+      if (typeof project !== 'string') {
+        const main = { ...found.main, project }
+        const draft = withLandActiveOn([vbgDraftOf({ ...found, main }, index)])[0]!
+        const statementsGap = project.statements.length
+          ? null
+          : project.unknownDocuments ? VBG_STATEMENTS_UNCLEAR : project.deadline ? null : VBG_STATEMENTS_GONE
+        return {
+          ...await rest(),
+          draft,
+          statements: statementsGap ? null : project.statements,
+          statementsUrl: main.url,
+          statementsGap,
+          ...(project.unknownDocuments ? { documentsUnread: project.unknownDocuments } : {}),
+          ...vbgProcedure(main, draft.stage, index),
+          listUrl: VBG_PROJECTS,
+        }
+      }
+      unread = project
+    }
+    const draft = (await vbgRunning(found ? null : archive)).find((d) => d.id === `vbg-${number}`)
+    if (!draft) {
+      if (unread) throw unavailable('Vorarlberg')
       throw gone(`${VBG_RETENTION} Unter dieser Nummer führt es keinen Entwurf (mehr).`)
     }
-    const rest = { filing: { kind: 'form' as const, url: await vbgFormUrl() }, summary: null, retentionNote: VBG_RETENTION }
-    if (!found) {
-      return {
-        ...rest,
-        draft: withLandActiveOn([live!])[0]!,
-        statements: null,
-        statementsUrl: null,
-        statementsGap: archive && !archive.unread.length ? VBG_STATEMENTS_GAP : VBG_STATEMENTS_UNREAD,
-        procedure: null,
-        landtag: null,
-        listUrl: VBG_LIST,
-      }
-    }
-    const [project, index] = await Promise.all([fetchVbgProject(found.main.url), vbgLgblIndex()])
-    const main = { ...found.main, project }
-    const draft = vbgDraftOf({ ...found, main }, index)
-    const unclear = project.unread > 0 && !project.statements.length
     return {
-      ...rest,
-      draft: withLandActiveOn([draft])[0]!,
-      statements: unclear ? null : project.statements,
-      statementsUrl: main.url,
-      statementsGap: unclear ? VBG_STATEMENTS_UNCLEAR : null,
-      ...(project.unread ? { documentsUnread: project.unread } : {}),
-      ...vbgProcedure(main, draft.stage ?? null, index),
-      listUrl: VBG_PROJECTS,
+      ...await rest(),
+      draft,
+      statements: null,
+      statementsUrl: null,
+      statementsGap: unread ? VBG_STATEMENTS_NOT_READ[unread] : VBG_STATEMENTS_GAP,
+      procedure: null,
+      landtag: null,
+      listUrl: VBG_LIST,
     }
   },
-}
-
-/**
- * Whether every page of Vorarlberg's Gesetzesvorhaben still reads, for the
- * daily check of the Länder: the list's gate in the thrown error, a refused
- * page by its count. A page that did not answer is an outage, not a changed
- * page, and does not count.
- */
-export async function vbgProjectsState(): Promise<{ read: number; unreadable: number; unavailable: number }> {
-  const { read, unread } = await vbgArchive()
-  const count = (state: LandUnreadEntry['state']) => unread.filter((e) => e.state === state).length
-  return { read: read.length, unreadable: count('unreadable'), unavailable: count('unavailable') }
 }
 
 const READERS: Record<LandCode, LandReader> = {
@@ -1897,7 +1942,7 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
   return { ...detail, comparisons: comparisonsOf(land, detail, hasTgu(land, detail.draft.documents)) }
 }
 
-interface LandJoins { drafts: LandConsultation[]; joins: Map<string, string>; coversFrom: string | null }
+type LandJoins = { drafts: LandConsultation[]; joins: Map<string, string> } & LandReach
 
 /**
  * The joins being read, one read for all who ask in the same moment
@@ -1948,5 +1993,5 @@ async function readLandJoins(land: LandCode): Promise<LandJoins> {
     const key = r.state === 'gefunden' && r.stage.detail ? lgblNrKey(r.stage.detail) : null
     if (key && !joins.has(key)) joins.set(key, id)
   }
-  return { drafts, joins, coversFrom: reader.coversFrom ? await reader.coversFrom() : registerCoversFrom(drafts) }
+  return { drafts, joins, ...(reader.reach ? await reader.reach() : { coversFrom: registerCoversFrom(drafts) }) }
 }

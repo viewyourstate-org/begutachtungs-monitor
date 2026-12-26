@@ -103,11 +103,16 @@ interface LandRead {
   laws: LawEntry[]
   joins: Map<string, string> | null
   drafts: Parameters<typeof hasSimilarDraft>[2] | null
-  /** `registerCoversFrom`: from this day the register covers a law; null where nothing is known. */
+  /** `registerCoversFrom`: from this day the register covers a law; null: for no day. */
   coversFrom: string | null
+  /** A page of the register did not read (`landJoins`): which laws it covers, nobody can say. */
+  coversUnread?: 'unavailable' | 'unreadable'
 }
 
-const covers = (read: LandRead, e: LawEntry) => read.coversFrom !== null && e.datum >= read.coversFrom
+/** What the register's reach says of a law; null where the register, or a page of it, was not read. */
+const covers = (read: LandRead, e: LawEntry): boolean | null => (!read.joins || read.coversUnread ? null : read.coversFrom !== null && e.datum >= read.coversFrom)
+/** The same as the row and the page carry it, with whose gap a null is. */
+const registerOf = (read: LandRead, e: LawEntry) => ({ registerCovers: covers(read, e), ...(read.coversUnread === 'unreadable' ? { registerUnreadable: true as const } : {}) })
 
 function classifyEntry(land: LandCode, e: LawEntry, read: LandRead, signal: (url: string) => Read<DocSignal> | undefined): { begutachtung: LandLawBegutachtung; pending: boolean } {
   const key = lgblNrKey(e.nr)
@@ -120,7 +125,7 @@ function classifyEntry(land: LandCode, e: LawEntry, read: LandRead, signal: (url
   const begutachtung = classifyLandLaw({
     land,
     joined,
-    covered: covers(read, e),
+    covered: covers(read, e) === true,
     budget: isLandBudgetLaw(e.titel, e.meta.kurztitel),
     similarDraft: read.drafts ? hasSimilarDraft(e, e.meta.beschluss, read.drafts) : null,
     route,
@@ -148,7 +153,7 @@ async function readLandWindow(land: LandCode, window: { from: string; to: string
   const joins = register?.joins ?? null
   const drafts = register?.drafts ?? null
   const from = register?.coversFrom ?? null
-  const read: LandRead = { laws, joins, drafts, coversFrom: from }
+  const read: LandRead = { laws, joins, drafts, coversFrom: from, coversUnread: register?.coversUnread }
   const urls = new Map<string, Promise<DocSignal>>()
   for (const e of laws) {
     const key = lgblNrKey(e.nr)
@@ -167,7 +172,7 @@ async function readLandWindow(land: LandCode, window: { from: string; to: string
     tally[cls] = (tally[cls] ?? 0) + 1
     const isRow = c.begutachtung.kind !== 'consulted' || c.begutachtung.by !== 'draft'
     if (!isRow) continue
-    const law = landLawOf(land, e, c.begutachtung, register ? covers(read, e) : null)
+    const law = landLawOf(land, e, c.begutachtung, registerOf(read, e))
     if (law) items.push(law)
   }
   return {
@@ -249,9 +254,9 @@ export async function readLandLawPage(land: LandCode, year: number, number: numb
   const urls = new Map<string, Promise<DocSignal>>()
   for (const url of docsNeeded(land, e, draftId !== null)) urls.set(url, landDocSignal(url))
   const signals = urls.size ? await settleWithin(urls, PAGE_SIGNAL_BUDGET_MS) : new Map<string, Read<DocSignal>>()
-  const read: LandRead = { laws: [e], joins: joined?.joins ?? null, drafts: joined?.drafts ?? null, coversFrom: joined?.coversFrom ?? null }
+  const read: LandRead = { laws: [e], joins: joined?.joins ?? null, drafts: joined?.drafts ?? null, coversFrom: joined?.coversFrom ?? null, coversUnread: joined?.coversUnread }
   const { begutachtung } = classifyEntry(land, e, read, (url) => signals.get(url))
-  const law = landLawOf(land, e, begutachtung, joined ? covers(read, e) : null)
+  const law = landLawOf(land, e, begutachtung, registerOf(read, e))
   if (!law) return null
 
   // RIS's record for the XML; Salzburg's Landtag off its links.

@@ -119,12 +119,15 @@ export interface LandConsultation {
    * claimed for the first one.
    */
   stage?: LandStage | null | 'unknown'
+  /** Why `stage` is `'unknown'`, where it is not a source that failed (`LandStageGap`). */
+  stageGap?: LandStageGap
   /**
    * Why a closed draft the Land does not follow has no Kundmachung here
    * (`matchLgbl`; a find sets `stage` instead): `nicht-gefunden` — our
    * search found none, which is not „nicht kundgemacht"; `vor-ris` — begun
    * before RIS holds the Landesgesetzblatt (2015); `nicht-abrufbar` — the
-   * Landesgesetzblatt could not be read just now; `widerlegt` — the search
+   * Landesgesetzblatt could not be read just now (also beside a stage the
+   * Land records, where RIS alone could say the rest); `widerlegt` — the search
    * found one, and its Regierungsvorlage does not hold the draft's text
    * (`texts/kundmachung.ts`, 23.10.2026; on the lists where the period's
    * map of the page's decisions is built, `laender/verdicts.ts`).
@@ -151,7 +154,17 @@ export interface LandLawOfDraft {
   /** Its Regierungsvorlage, „108/2025". */
   vorlage: string | null
   stage: LandStage | null | 'unknown'
+  stageGap?: LandStageGap
 }
+
+/**
+ * Why nobody can say how far a draft came although its Land answered
+ * (Vorarlberg's page per Gesetzesvorhaben, 26.12.2026): the Land calls it
+ * closed and names no Landesgesetzblatt (`noLaw`); it has no page for it yet
+ * (`noPage`); the page contradicts itself or holds a document the reader
+ * does not know (`unreadable`). The words: `LAND_STAGE_GAP_DE`.
+ */
+export type LandStageGap = 'noLaw' | 'noPage' | 'unreadable'
 
 /** A station a Land's draft reached, in the Bund's station vocabulary. */
 export interface LandStage {
@@ -162,8 +175,15 @@ export interface LandStage {
   detail: string | null
   /** ISO date the station was reached, for the „Neu" chip. */
   date: string | null
-  /** The Kundmachung in RIS, where the station is `bgbl` (`lgblEliUrl`). */
+  /** The Kundmachung in RIS, where the station is `bgbl` (`lgblEliUrl`); with `from: 'land'` the Land's own file. */
   url?: string | null
+  /**
+   * With the station `bgbl` of a Land whose page links the Landesgesetzblatt
+   * (Vorarlberg, 26.12.2026): where number, day and link come from. `land`:
+   * RIS does not hold the number yet, or was not read (`lgblSearch`
+   * `nicht-abrufbar`), so the law has no page here and no text to compare.
+   */
+  from?: 'ris' | 'land'
   /**
    * `suche`: found by the monitor's own search of the Landesgesetzblatt
    * (`matchLgbl`), not recorded by the Land — the page says whose finding
@@ -908,6 +928,8 @@ export interface LandLaw {
    * the Land's Gesetzesentwürfe are not read (`LAND_DRAFTS_MISSING`).
    */
   registerCovers: boolean | null
+  /** Beside `registerCovers: null`: the register answered, and a page of it is not in the form the reader knows („Nicht lesbar", not „Gerade nicht abrufbar"). */
+  registerUnreadable?: true
 }
 
 /** Per Land, whether its laws could be read for the list, and from when its register covers them (`registerCoversFrom`). */

@@ -351,7 +351,7 @@ export function lgblNrKey(nr: string): string | null {
 }
 
 /** The law as a row and a page know it, before the statement. */
-export function landLawOf(land: LandCode, e: LawEntry, begutachtung: LandLawBegutachtung, registerCovers: boolean | null): LandLaw | null {
+export function landLawOf(land: LandCode, e: LawEntry, begutachtung: LandLawBegutachtung, register: Pick<LandLaw, 'registerCovers' | 'registerUnreadable'>): LandLaw | null {
   const parts = lgblParts(e.nr)
   if (!parts) return null
   return {
@@ -367,7 +367,7 @@ export function landLawOf(land: LandCode, e: LawEntry, begutachtung: LandLawBegu
     url: e.url,
     route: routeOf(land, e.meta),
     begutachtung,
-    registerCovers,
+    ...register,
   }
 }
 
@@ -375,8 +375,9 @@ export function landLawOf(land: LandCode, e: LawEntry, begutachtung: LandLawBegu
  * From which day the Land's register covers a law: every draft that could
  * join it — begun up to two years before it — would still stand there.
  * Before that day, no draft in the register proves nothing: Wien keeps a
- * year, Niederösterreich and Vorarlberg only what runs, Tirol its
- * Gesetzesentwürfe some weeks. It decides the WORDING, never whether a law
+ * year, Niederösterreich only what runs, Tirol its Gesetzesentwürfe some
+ * weeks. Vorarlberg's list says it by its Landesgesetzblätter instead
+ * (`vbgCoversFrom`). It decides the WORDING, never whether a law
  * is a row (since 10.11.2026, second round): a covered law without a draft
  * is „ohne zugeordneten Entwurf", an uncovered one a plain „Landesgesetz",
  * and its page says a draft may have existed and been taken down. Null:

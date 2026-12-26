@@ -102,6 +102,13 @@ export function lgblWords(title: string): Set<string> {
   return new Set(lgblNorm(title).split(' ').filter((w) => w.length > 1 && !STOP.has(w)))
 }
 
+/** Whether a Landesgesetzblatt is about the draft's matter: at least half of the draft's distinctive words stand in its title. */
+export function sameMatter(draftTitle: string, lgblTitle: string): boolean {
+  const words = lgblWords(draftTitle)
+  const other = lgblWords(lgblTitle)
+  return words.size > 0 && [...words].filter((w) => other.has(w)).length / words.size >= 0.5
+}
+
 const LAW_DATE_RE = new RegExp(`^\\s*(?:Landes)?(?:verfassungs)?gesetz\\s+vom\\s+(\\d{1,2})\\.\\s*(${MONTHS})\\s+(\\d{4})`, 'iu')
 
 /**
