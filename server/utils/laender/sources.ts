@@ -126,7 +126,7 @@ import { hasTgu } from './landTguService'
 import { resolveKundmachung } from './texts/kundmachung'
 import { listVerdictOf, withListVerdicts, withVerdict } from './verdicts'
 import { comparisonsOf, type LandDraftRecord } from './texts/stations'
-import { lawDecidedAt, matchLgbl, type LgblResult } from './lgblSearch'
+import { lawDecidedAt, lgblSearchDay, matchLgbl, type LgblResult } from './lgblSearch'
 import { lgblNrKey } from './landLaws'
 
 const LAND_POLICY: UpstreamPolicy = {
@@ -455,8 +455,23 @@ const ooePastYear = defineCachedFunction(
  * requests cold. The Land moves a draft there months after its Frist (one of
  * November 2024 stands under 2025), so the year just past is read like the
  * running one, hours old.
+ *
+ * All of them share one deadline, a single read's worst case, as the
+ * Landtag's pages do (`withOoeRecords`). Past it the archive counts as not
+ * read; the pages still under way go on and fill their caches, so a slow
+ * archive is there for the next request.
  */
 async function ooeVerordnungArchiv(): Promise<OoeVerordnungEntry[]> {
+  let failure: unknown
+  const entries = await withinBudget(readOoeVerordnungArchiv().catch((err: unknown) => {
+    failure = err
+    throw err
+  }), readDeadlineOf(LAND_POLICY))
+  if (!entries) throw failure ?? new LandSourceError('ooe', 'Archiv der Verordnungen antwortet nicht rechtzeitig')
+  return entries
+}
+
+async function readOoeVerordnungArchiv(): Promise<OoeVerordnungEntry[]> {
   const today = todayIso()
   const out: OoeVerordnungEntry[] = []
   for (const { year, url } of parseOoeArchivYears(await fetchLandRecord(OOE_VERORDNUNGEN_ARCHIV), today)) {
@@ -464,6 +479,12 @@ async function ooeVerordnungArchiv(): Promise<OoeVerordnungEntry[]> {
   }
   return out
 }
+
+/** One of the two places that hold the Verordnungsentwürfe, null where it could not be read. */
+const ooeOrNull = (what: string, read: Promise<OoeVerordnungEntry[]>) => read.catch((err: unknown) => {
+  console.warn(`[laender] ooe ${what} nicht abrufbar:`, err instanceof Error ? err.message : err)
+  return null
+})
 
 /**
  * Each Gesetz's station from its Landtag page (`ooeStageOf`) — at most
@@ -511,22 +532,29 @@ const oberoesterreich: LandReader = {
     const byId = new Map(started ?? [])
     return items.map((d) => ({ ...d, startedAt: byId.get(d.id) ?? d.startedAt }))
   },
-  // The running lists alone, so that an archive that fails hides no open Frist.
+  // The running lists alone: what still runs stands on them, so neither a slow archive nor a failed one touches this tab.
   open: async () => withOoeRecords(withLandActiveOn(await ooeCurrent()).filter((d) => d.active)),
   all: async () => {
-    // Side by side: the Landtag's pages and the Verordnungen's archive, each with a wait of its own.
+    // Side by side: the Landtag's pages and the Verordnungen's archive, each under a deadline of its own.
     const [gesetze, listed, archived] = await Promise.all([ooeGesetze(), ooeVerordnungenListed(), ooeVerordnungArchiv()])
     return [...gesetze, ...ooeVerordnungDrafts([...listed, ...archived]).map((v) => v.draft)]
   },
   detail: async (number) => {
     const verordnung = OOE_VERORDNUNG_ID_RE.exec(number)
     if (verordnung) {
-      const listed = await ooeVerordnungenListed()
-      const archive = ooeVerordnungArchiv()
-      // A listed draft asks the archive only whether one there has taken over a file of its (`ooeVerordnungDrafts`), so it does not wait for it.
-      const archived = listed.some((e) => `v${e.linkId}` === number) ? await withinBudget(archive, GARNISH_BUDGET_MS) : await archive
-      const found = ooeVerordnungDrafts([...listed, ...(archived ?? [])]).find((v) => v.draft.id === `ooe-${number}`)
+      /* Either place may fail alone: the page needs the one that holds the
+       * draft. The other is still asked, for only both together show a file
+       * another draft has taken over (`ooeVerordnungDrafts`); without it the
+       * page shows the documents as the Land links them. A listed draft gives
+       * the archive no more than an extra's time. */
+      const archive = ooeOrNull('Archiv der Verordnungen', ooeVerordnungArchiv())
+      const listed = await ooeOrNull('Liste der Verordnungen', ooeVerordnungenListed())
+      const isListed = listed?.some((e) => `v${e.linkId}` === number)
+      const archived = await (isListed ? withinBudget(archive, GARNISH_BUDGET_MS) : archive)
+      const found = ooeVerordnungDrafts([...(listed ?? []), ...(archived ?? [])]).find((v) => v.draft.id === `ooe-${number}`)
       if (!found) {
+        // Gone only where both were read and neither has it.
+        if (!listed || !archived) throw unavailable('Oberösterreich')
         throw gone('Das Land Oberösterreich führt diesen Verordnungsentwurf weder auf seiner Liste noch in seinem Archiv (mehr).')
       }
       return {
@@ -1500,20 +1528,33 @@ const lgblSearched = (land: LandCode) => lgblAssignment(land).catch((err: unknow
 })
 
 /**
+ * How long a draft's page waits for the search, which reads the Land's
+ * whole list: one read's worst case. Then the page says „gerade nicht
+ * abrufbar", and the search goes on behind it for the next reader.
+ */
+const LGBL_SEARCH_BUDGET_MS = readDeadlineOf(LAND_POLICY)
+
+/**
  * The search's answer laid onto each draft: a find becomes its station, a
  * miss says which kind of miss. Where the search failed, every closed draft
  * it would have covered says so rather than „not followed". The drafts'
  * read and the search run side by side: both can rest on RIS's index
- * (Burgenland), and one that does not answer is then waited for once.
+ * (Burgenland), and one that does not answer is then waited for once. The
+ * search reads every draft of the Land, its archive with them, so it is
+ * waited for only where one of these drafts can have an answer
+ * (`lgblSearchDay`).
  */
-async function withLgblSearch(land: LandCode, read: Promise<LandConsultation[]>): Promise<LandConsultation[]> {
-  const [drafts, results] = await Promise.all([read, lgblSearched(land)])
+async function withLgblSearch(read: Promise<LandConsultation[]>, search: Promise<Record<string, LgblResult> | null>): Promise<LandConsultation[]> {
+  const drafts = await read
+  const today = todayIso()
+  if (!drafts.some((d) => lgblSearchDay(d, today))) return drafts
+  const results = await search
   return drafts.map((d) => {
     if (d.stage !== undefined) return d
     const r = results?.[d.id]
     if (r?.state === 'gefunden') return { ...d, stage: r.stage }
     if (r) return { ...d, lgblSearch: r.state }
-    return !results && !d.active ? { ...d, lgblSearch: 'nicht-abrufbar' as const } : d
+    return !results && !d.active && lgblSearchDay(d, today) ? { ...d, lgblSearch: 'nicht-abrufbar' as const } : d
   })
 }
 
@@ -1612,7 +1653,10 @@ export async function readLaenderInWindow(
   keepRunning = false,
 ): Promise<Required<LaenderRead>> {
   const results = await Promise.allSettled(lands.map((land) => readLandRows(land, async (reader) => {
-    const rows = await withLgblSearch(land, (status === 'open' && reader.open ? reader.open() : reader.all()).then((drafts) => withLandActiveOn(drafts)))
+    // Read through `open`, the tab keeps the running drafts alone, and none of them can have a Landesgesetzblatt: no search, which would read `all`.
+    const rows = status === 'open' && reader.open
+      ? withLandActiveOn(await reader.open())
+      : await withLgblSearch(reader.all().then((drafts) => withLandActiveOn(drafts)), lgblSearched(land))
     return reader.listStages ? reader.listStages(rows) : rows
   })))
   /* The tab: a draft without a Frist is neither open nor closed and stands
@@ -1690,8 +1734,10 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
   const reader = readerOf(land)
   const record = await reader.detail(number)
   if (!record) return null
-  // Where the Land's record has the stage, the search has nothing to add.
-  const draft = record.draft.stage !== undefined ? record.draft : (await withLgblSearch(land, Promise.resolve([record.draft])))[0]!
+  // Where the Land's record has the stage, or the Frist still runs, the search has nothing to add and is not asked.
+  const draft = lgblSearchDay(record.draft, todayIso())
+    ? (await withLgblSearch(Promise.resolve([record.draft]), withinBudget(lgblSearched(land), LGBL_SEARCH_BUDGET_MS)))[0]!
+    : record.draft
   let detail: LandDraftRecord = { ...record, draft }
   if (opts.chain && reader.chain) detail = await reader.chain(detail, number)
   const resolved = await resolveKundmachung(land, detail.draft).then((r) => r.value, (err: unknown) => {

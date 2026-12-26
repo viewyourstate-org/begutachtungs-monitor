@@ -231,9 +231,18 @@ function settleDoubleClaims(searched: readonly Searched[], index: readonly Index
 interface IndexedEntry { entry: LgblEntry; words: Set<string>; decidedAt: string | null }
 
 /**
- * Every closed draft of one Land against that Land's Landesgesetzblatt.
- * Drafts the Land records itself (`stage` set) and running ones are left
- * out: the first have their answer, the second cannot have one yet.
+ * The day a draft's search starts from, or null where no search can answer:
+ * the Land records its stage itself, its Frist still runs, or the Land
+ * names neither start nor Frist and so no window to search.
+ */
+export function lgblSearchDay(draft: Pick<LandConsultation, 'stage' | 'startedAt' | 'deadline'>, today: string): string | null {
+  if (draft.stage !== undefined || (draft.deadline !== null && draft.deadline >= today)) return null
+  return draft.startedAt ?? draft.deadline
+}
+
+/**
+ * Every closed draft of one Land against that Land's Landesgesetzblatt;
+ * those no search can answer are left out (`lgblSearchDay`).
  */
 export function matchLgbl(
   drafts: readonly LandConsultation[],
@@ -247,9 +256,8 @@ export function matchLgbl(
 
   const searched: Searched[] = []
   for (const draft of drafts) {
-    if (draft.stage !== undefined) continue
-    const ref = draft.startedAt ?? draft.deadline
-    if (!ref || (draft.deadline !== null && draft.deadline >= today)) continue
+    const ref = lgblSearchDay(draft, today)
+    if (!ref) continue
     const taken = new Set<string>()
     searched.push({ draft, ref, claim: bestFor(draft, index, ref, taken), taken })
   }
