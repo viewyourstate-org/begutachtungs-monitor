@@ -26,7 +26,7 @@ import { bundPagePath } from '#shared/utils/pagePaths'
 import { draftPath } from '#shared/utils/procedureRoot'
 import { DERIVED_CACHE } from '../cache/base'
 import { fingerprintOf } from '../cache/factStore'
-import { onlyComplete, type Gathered } from '../cache/gathered'
+import { keepIncompleteFor, onlyComplete, type Gathered } from '../cache/gathered'
 import { storageKeyOf } from '../cache/key'
 import { rebuildMark, staleWithin } from '../cache/stale'
 import type { Population, PopulationJob, PopulationReport } from '../cache/population'
@@ -177,19 +177,23 @@ async function assembleFromStore(gp: string): Promise<Gathered<BundLandMap | nul
     today: todayIso(),
   })
   // Without the federal search the acts no Land has reached are missing: served, not kept.
-  return { value: map, complete: federal !== null }
+  // While a Land's cold read is under way: kept a minute. A Land that is down is named in the map and kept with it (`eu/euMapService.ts`).
+  const reading = laender.sources.some((s) => s.reading)
+  return { value: map, complete: federal !== null && !reading, ...(federal !== null && reading ? { pending: true } : {}) }
 }
+
+const keepIncomplete = keepIncompleteFor(0, 60 * 1000)
 
 const cachedMap = defineCachedFunction(assembleFromStore, {
   name: 'bund-land-karte',
   base: DERIVED_CACHE,
   getKey: (gp: string) => gp,
   // Complete: served up to a day old while it reassembles; without the
-  // federal search: served, never kept. Assembled before the last build
+  // federal search: served, never kept; while a Land is still being read, a minute. Assembled before the last build
   // replaced the store: refused, so the build reads its own map back.
   // As long as the EU map, the same constant.
-  ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S, (entry: Parameters<typeof onlyComplete>[0]) =>
-    storeReplaced.accepts(entry) && onlyComplete(entry)),
+  ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S, (entry: Parameters<typeof keepIncomplete>[0]) =>
+    storeReplaced.accepts(entry) && keepIncomplete(entry)),
 })
 
 /** The period's map, or null where no build has finished yet. Read, never built. */
