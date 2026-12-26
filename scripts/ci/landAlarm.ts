@@ -11,15 +11,16 @@
  *                  restart is still under way (`LandSourceState.reading`), or
  *                  „api" where the endpoint gave no answer
  *   ASKED_WHOLE    „true" where this run asked `/api/laender?status=all` too
- *   WHOLE_1, _2    the same of that answer: each Land's closed drafts
+ *   WHOLE_1, _2    the same of that answer: each Land's closed drafts, and a
+ *                  Land that reads but for single pages (`unreadEntries`)
  *   OPEN           the open issues, one „<number> <title>" a line
  * Prints one JSON object, `Decision`; the workflow only calls `gh` with it.
  *
  * One issue per name, and the title says which: a Land's running list
- * („ooe"), its closed drafts where the running list reads („ooe-archiv"),
- * or an endpoint of ours („api", „api-archiv"). A name opens an issue where
- * it failed at both tries, and closes one only on proof, an answer that
- * reads it. What a run did not ask, was not answered or is still being read
+ * („ooe"), its closed drafts, or pages of them, where the running list
+ * reads („ooe-archiv"), or an endpoint of ours („api", „api-archiv"). A name
+ * opens an issue where it failed at both tries, and closes one only on
+ * proof, an answer that reads it. What a run did not ask, was not answered or is still being read
  * says nothing either way.
  *
  * Out of the workflow's shell since 26.12.2026. Plain erasable TypeScript,

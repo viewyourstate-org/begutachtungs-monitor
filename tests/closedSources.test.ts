@@ -358,7 +358,8 @@ describe('Kärnten, whose drafts are not read', () => {
 
   it('raises no alarm: the Uptime probe passes over that state, and over no failure', () => {
     const workflow = readFileSync(join(import.meta.dirname, '..', '.github', 'workflows', 'uptime.yml'), 'utf8')
-    const filter = workflow.match(/\.sources\[\] \| select\(([^)]+)\) \| \.land/)![1]!
+    // Beside the state stands only the Land that reads but for a page (`unreadEntries`, `landAlarm.test.ts`).
+    const filter = workflow.match(/\.sources\[\] \| select\(\(([^)]+)\) or \(\.unreadEntries [^)]+\)\) \| \.land/)![1]!
     expect([...filter.matchAll(/\.state != "(\w+)"/g)].map((m) => m[1])).toEqual(['ok', 'outOfScope'])
     expect(filter.replace(/\.state != "\w+"/g, '')).toBe(' and ')
   })

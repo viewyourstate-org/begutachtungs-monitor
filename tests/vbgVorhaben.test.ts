@@ -342,7 +342,7 @@ describe('Vorarlberg\'s drafts', () => {
     expect((await readAll()).sources[0]!.state).toBe('unavailable')
   })
 
-  it('are „gerade nicht abrufbar" where the projects\' list itself does not read, never fewer without a word', async () => {
+  it('are „gerade nicht abrufbar" or „nicht lesbar" where the projects\' list itself does not read, never fewer without a word', async () => {
     served.set(VBG_PROJECTS, '<html></html>')
     expect(await readAll()).toMatchObject({ items: [], sources: [{ land: 'vbg', state: 'unavailable' }] })
     expect((await sources.readLaender()).items.some((d) => d.land === 'vbg')).toBe(true)
@@ -358,7 +358,8 @@ describe('Vorarlberg\'s drafts', () => {
       return new Response(served.get(url), { status: 200 })
     }))
     const from = Date.now()
-    expect((await readAll()).sources[0]!.state).toBe('unavailable')
+    // „reading": the uptime probe passes a restart over (`coldReads`).
+    expect((await readAll()).sources[0]).toMatchObject({ state: 'unavailable', reading: true })
     expect(Date.now() - from).toBeLessThan(4_000)
     // The site is asked one request at a time (`SitePacer`): the open one would hold the next test's.
     answer()
@@ -415,6 +416,17 @@ describe('a draft of Vorarlberg on its page', () => {
   })
 
   it('leaves the second law\'s page to say what it can once the first\'s is off the list, and nothing while that one is unread', async () => {
+    // One of its entries in a form the reader does not know is no outage.
+    served.set(VBG_PROJECTS, LIST.replace('href="https://vorarlberg.at/-/', 'href="https://vorarlberg.example/-/'))
+    expect((await readAll()).sources[0]!.state).toBe('unreadable')
+  })
+
+  it('are not „being read" where the list was refused, nor while it is asked again', async () => {
+    served.delete(VBG_PROJECTS)
+    for (const _ of [1, 2]) expect((await readAll()).sources[0]).toEqual({ land: 'vbg', state: 'unavailable', listUrl: VBG_PROJECTS })
+    vi.useRealTimers()
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    expect((await readAll()).sources[0]).toEqual({ land: 'vbg', state: 'unavailable', listUrl: VBG_PROJECTS })
     served.delete(urlOf('30112569'))
     await expect(sources.readLandDraft('vbg', '30112569')).rejects.toMatchObject({ statusCode: 503 })
     served.set(VBG_PROJECTS, LIST.replace(new RegExp(`<div class="avlr-standard-ap-mit-bild">(?:(?!<div class="avlr)[\\s\\S])*?href="${urlOf('30112569')}"(?:(?!<div class="avlr)[\\s\\S])*`), ''))

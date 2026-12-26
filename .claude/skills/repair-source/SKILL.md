@@ -20,7 +20,7 @@ before a real alarm was repaired with it. See the last section.
 
 | Issue label | What fired | Where it goes |
 |---|---|---|
-| `land-quelle`, one issue per Land | a Land's `state` in `/api/laender` is neither `ok` nor `outOfScope` (not read, `shared/utils/closedSources.ts`), twice, 90 s apart; „<land>-archiv": only in `/api/laender?status=all`, asked once a day, so the running list reads and an archive or register behind the reader's `all()` does not (`scripts/ci/landAlarm.ts`) | this skill |
+| `land-quelle`, one issue per Land | a Land's `state` in `/api/laender` is neither `ok` nor `outOfScope` (not read, `shared/utils/closedSources.ts`), twice, 90 s apart; „<land>-archiv": only in `/api/laender?status=all`, asked once a day, so the running list reads and an archive or register behind the reader's `all()` does not, or single pages of it do not (`unreadEntries`) (`scripts/ci/landAlarm.ts`) | this skill |
 | `eu-quelle` | the portal's or the register's list answers `initiatives: null` | this skill |
 | `downtime`, reason opens „canary:" | a known organisation is missing from a draft's Stellungnahmen | section 2 only, then stop and report. The fix is in list 142's mapping or `privacy.ts`, where who is named changes only with the maintainer (CLAUDE.md, "Legal") |
 | `downtime`, any other reason | the site does not answer | `deploy/infrastructure.md` |
@@ -75,7 +75,8 @@ Read the area file first: `docs/decisions/laender.md` or `eu.md`, and in
    an „-archiv" issue `api/laender?status=all`) and
    `.sources[] | select(.state != "ok" and .state != "outOfScope")`
    (`reading: true` beside it: the first read since a restart is under way,
-   no failure); for the EU `api/eu-recht/fenster`
+   no failure; `unreadEntries` on an `ok` Land: the pages that did not
+   read, each with whether it answered); for the EU `api/eu-recht/fenster`
    and `api/eu-recht/buergerinitiativen`, where `initiatives` is null. If
    everything reads again, it was an outage: say so and stop. An EU break
    shows only once the last good answer has aged out, so it began up to a day

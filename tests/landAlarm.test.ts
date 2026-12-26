@@ -100,9 +100,12 @@ describe('the workflow around it (.github/workflows/uptime.yml)', () => {
       { land: 'ooe', state: 'unavailable' },
       { land: 'sbg', state: 'unreadable' },
       { land: 'stmk', state: 'unavailable', reading: true },
+      // It reads, but for a page of its closed drafts.
+      { land: 'vbg', state: 'ok', unreadEntries: [{ title: 'Gesetz, das jemand „a,b" nennt', url: 'https://vorarlberg.at/-/x', state: 'unreadable' }] },
+      { land: 'bgld', state: 'ok', unreadEntries: [] },
     ]
     const jq = (read: typeof sources) => spawnSync('jq', ['-er', filter], { input: JSON.stringify({ sources: read }), encoding: 'utf8' })
-    expect(jq(sources).stdout.trim()).toBe('ooe,sbg,stmk=reading')
+    expect(jq(sources).stdout.trim()).toBe('ooe,sbg,stmk=reading,vbg')
     // „Every Land reads" is an empty line and no error, which would say „api".
     expect(jq(sources.slice(0, 2))).toMatchObject({ status: 0, stdout: '\n' })
   })

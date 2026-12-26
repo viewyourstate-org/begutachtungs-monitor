@@ -53,7 +53,8 @@ the others are the sweep's reading, each with the place to confirm it.
     Rechtsanwaltskammertag); each Land's `state` in `/api/laender`, which
     is `ok` whenever its `current()` read did not throw ✓, and once a day
     in `/api/laender?status=all`, the same for `all()`: its closed drafts,
-    named „<land>-archiv" where only that fails (26.12.2026; below); the EU lists,
+    named „<land>-archiv" where only that fails, or single pages of it
+    (`unreadEntries`; 26.12.2026; below); the EU lists,
     on `initiatives: null` only ✓; the Wortlaut of every Volksbegehren of
     the running period.
   - *Drift* (`annex-drift.yml`, weekly): the Bund's annexes against a
@@ -73,7 +74,10 @@ the others are the sweep's reading, each with the place to confirm it.
   once, behind an answer from the cache. The price is the delay: a break
   shows once the last good pages have run out, after up to a day, and up to
   a day later for the next question; one on a settled year's or period's
-  page alone after up to 14 days (`SETTLED_STALE_S`). A Land whose first
+  page alone after up to 14 days (`SETTLED_STALE_S`). Vorarlberg's page per
+  Gesetzesvorhaben that gives no answer counts after a day as well, until
+  then its last good reading stands (`vbgLastRead`), and at once after a
+  restart; one that answers and does not read counts at once. A Land whose first
   read since a restart is under way (`reading`) is passed over, a blocked
   one is not.
 - A server-side throw that answers 502 is loud on the page but tells
@@ -147,7 +151,7 @@ the others are the sweep's reading, each with the place to confirm it.
 | `tirol.ts` decided text, `texts/read.ts` `plenumSource` (not read since 15.12.2026, row above) | The decided text is titled „Gesetz nach Beschlussfassung im Landtag …", its Anlagen „… - Anlage n" and the Vorlage's „Regierungsvorlage/Anlage n"; it ends with „Das verfassungsmäßige Zustandekommen wird beurkundet."; a scan carries its recognition as invisible text | Safe for a renamed title: no decided text, and the page compares with the Kundmachung as before. Loud for a scan without invisible text if no § is read („Nicht lesbar"). Silent: a renamed Anlage is taken for no Anlage and not said; a changed certification sentence reads as a change of the last § | Nothing (harness rounds by hand) | `laender.md`, „Where the Landtag publishes the text it passed …" |
 | `tirol.ts` Verordnungen (data.gv.at) | Keyword id, office name, a Stellungnahme's file title | Loud for the envelope and the count. Silent: a renamed keyword or office shortens the list | Uptime (the refusal, since 26.12.2026) | none |
 | `vorarlberg.ts` `parseVbgList` | `<h4>` blocks under the heading, each with a Frist and a numbered folder | Loud for an empty list under a Frist or a document | Uptime | `laender.md`, „A Land's running list is empty only where …" |
-| `vbgVorhaben.ts` `parseVbgProjects`, `parseVbgProject` (26.12.2026) | The list's two `<h2>`, an entry per `avlr-standard-ap-mit-bild` with its `<h3>`; on a page the article `basis-artikel-content`, the Land's labels („Begutachtungsentwurf", „Regierungsvorlage N/YYYY - Teil A", „Gesetzesbeschluss N/YYYY", „Landesgesetzblatt Nr. N/YYYY vom …"), the Frist sentence, a heading with „Stellungnahme" | Loud for the list's headings and an empty list; one page that no longer reads is „Nicht lesbar" beside the others, named in the list, the feed and the calendar, and written to the server's log (`vbg Gesetzesvorhaben nicht gelesen`). Silent: a label in a new form counts as an unread document, which the draft's page says | Uptime for the list alone, through the Land's state; a single page, or a label, no job reports | `laender.md`, „Vorarlberg is read from its page per Gesetzesvorhaben" |
+| `vbgVorhaben.ts` `parseVbgProjects`, `parseVbgProject` (26.12.2026) | The list's two `<h2>`, an entry per `avlr-standard-ap-mit-bild` with its `<h3>`; on a page the article `basis-artikel-content`, the Land's labels („Begutachtungsentwurf", „Regierungsvorlage N/YYYY - Teil A", „Gesetzesbeschluss N/YYYY", „Landesgesetzblatt Nr. N/YYYY vom …"), the Frist sentence, a heading with „Stellungnahme" | Loud for the list's headings and an empty list; one page that no longer reads is „Nicht lesbar" beside the others, named in the list, the feed and the calendar, and written to the server's log (`vbg Gesetzesvorhaben nicht gelesen`). Silent: a label in a new form counts as an unread document, and a page that contradicts itself has no stage; the draft's page says either | Uptime: the list and, once a day, each page of it that does not read (`unreadEntries`); a label or a contradiction no job reports | `laender.md`, „Vorarlberg is read from its page per Gesetzesvorhaben" |
 | `wien.ts` | Section ids, „Auflagefrist", entry titles as `<h4>` or as a bold paragraph right before the „Auflagefrist" list, Stellungnahmen named `<number>s<n>.pdf` | Loud for the list; a title in another form merges two entries, refused as „Nicht lesbar" by the gate on one draft number per entry (14.12.2026, silent until then). Silent: a changed file name scheme gives zero Stellungnahmen without a gap | Uptime (list only) | none |
 | `draftKind.ts`, per-Land title rules | A title names its kind in its first law word | Silent: a wrong kind picks the wrong reader and LGBl type | Nothing | none |
 | `landTguService.ts`, `texts/read.ts` | Document titles tell draft, TGÜ, Erläuterungen and letter apart | Mostly loud (a gap naming what was searched); a wrong document that looks like a draft silent | Nothing | `laender.md`, „A document a Land files as the draft but that is not one is not read as the draft" |
@@ -190,7 +194,7 @@ or a sentence in its area file saying why none.
    (Oberösterreich's Landtag page, Steiermark's chain), whose refusal
    reaches the journal at best; Salzburg's register, Tirol's Verordnungen
    and the archives of Burgenland and Oberösterreich are asked once a day
-   since 26.12.2026. The probe
+   since 26.12.2026, and so are Vorarlberg's project pages. The probe
    passes over a Land whose drafts are not read (Kärnten since 24.12.2026,
    Tirol's Gesetzesentwürfe since 26.12.2026): its reader is held against
    the Land's pages before it is switched on again.

@@ -36,6 +36,17 @@ describe('coldReads', () => {
     expect(reads.notIn()).not.toBeInstanceOf(LandReadingError)
   })
 
+  it('hands a failure on with its own error, and one read more time than the others', async () => {
+    const reads = coldReads('vbg', 1)
+    const error = new LandSiteBlockedError(0)
+    expect(await reads.settled('Liste', Promise.reject(error))).toEqual({ state: 'failed', error })
+    const late = () => new Promise<string>((resolve) => setTimeout(() => resolve('there'), 20))
+    expect(await reads.settled('Liste', late())).toEqual({ state: 'pending' })
+    expect(await reads.settled('Liste', late(), 1_000)).toEqual({ state: 'answered', value: 'there' })
+    expect(await reads.settled('Liste', Promise.reject(new LandSiteBusyError()))).toEqual({ state: 'pending' })
+    expect(reads.notIn()).toBeInstanceOf(LandReadingError)
+  })
+
   it('takes a refusal by our own queue for no failure of the source', async () => {
     const reads = coldReads('stmk', 1)
     expect(await reads.within('XVIII', Promise.reject(new LandSiteBusyError()))).toBeNull()

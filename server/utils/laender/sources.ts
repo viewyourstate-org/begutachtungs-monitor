@@ -34,7 +34,7 @@ import { DAY_SCALE_TTL_S, DAY_STALE_S, DERIVED_ANALYSIS_TTL_S, LIST_STALE_S, SET
 import { storageKeyOf } from '../cache/key'
 import { isWaitingForFresh, staleWithin } from '../cache/stale'
 import { keepIncompleteFor, type Gathered } from '../cache/gathered'
-import { settleWithinBudget, withinBudget } from '../http/budget'
+import { withinBudget } from '../http/budget'
 import {
   SALZBURG_FILING_EMAIL,
   SALZBURG_LISTS,
@@ -1548,14 +1548,15 @@ const fetchVbgArchive = defineCachedFunction(
 
 /** How long a visitor waits for the pages. The first read after a start takes about a minute and goes on behind the answer. */
 const VBG_COLD_BUDGET_MS = 2_000
+const vbgColdReads = coldReads('vbg', VBG_COLD_BUDGET_MS)
 /** A request that waits for fresh values (the prewarm, the archive job) waits that read out: 52 s measured (26.12.2026), and well under the 120 s the prewarm gives `/api/dashboard/laender`, whose failure would end the lines after it. */
 const VBG_WHOLE_READ_MS = 90_000
 
-/** The projects; while they are being read after a start Vorarlberg's closed drafts are „nicht abrufbar", never fewer without a word (as Steiermark's periods). */
+/** The projects; while they are being read after a start Vorarlberg's closed drafts are „nicht abrufbar", never fewer without a word (as Steiermark's periods, `coldReads`). */
 async function vbgArchive(): Promise<VbgArchive> {
-  const archive = await settleWithinBudget(fetchVbgArchive(), isWaitingForFresh() ? VBG_WHOLE_READ_MS : VBG_COLD_BUDGET_MS)
+  const archive = await vbgColdReads.settled('Gesetzesvorhaben', fetchVbgArchive(), isWaitingForFresh() ? VBG_WHOLE_READ_MS : VBG_COLD_BUDGET_MS)
   if (archive.state === 'answered') return archive.value
-  throw archive.state === 'failed' ? archive.error : new LandSourceError('vbg', 'Gesetzesvorhaben werden gerade gelesen')
+  throw archive.state === 'failed' ? archive.error : vbgColdReads.notIn()
 }
 
 /** `null` and a line in the log where the read fails: what depends on it is then said to be open. */

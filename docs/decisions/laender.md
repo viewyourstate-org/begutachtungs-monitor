@@ -178,7 +178,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     pacer (`readVbg`), so a refusal of one stops all. The first read after a
     start takes about a minute (52 s); a visitor waits two seconds of it, the
     prewarm all of it. Until it is in, Vorarlberg is „Gerade nicht abrufbar"
-    but for its running drafts, never a shorter list. What is held carries no
+    but for its running drafts, never a shorter list; the uptime probe passes
+    that over and takes a failed read for a failure, as with Steiermark's
+    periods (`coldReads`). What is held carries no
     Stellungnahme; a draft's page reads its project page anew, at most half
     an hour old, and with it the addresses of its documents
     (`foundations.md`, the Land's condition).
