@@ -212,8 +212,8 @@ describe('the row and the state', () => {
 
 describe('what the list says of the motions', () => {
   it('names each Land once, by whose gap it is', () => {
-    expect(landAntraegeGapNotesDe({ ktn: 'notFollowed', t: 'notFollowed', bgld: 'notFollowed', w: 'notFollowed', stmk: 'unavailable', vbg: 'unreadable' })).toEqual([
-      'Nicht im Monitor: Initiativanträge in den Landtagen Burgenland, Kärnten, Tirol und Wien. Die Website des Landes Kärnten ist für Programme gesperrt. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen. Ob der Monitor die Initiativanträge der Landtage Burgenland und Wien lesen darf, ist mit diesen Landtagen noch nicht geklärt.',
+    expect(landAntraegeGapNotesDe({ ktn: 'notFollowed', t: 'notFollowed', noe: 'notFollowed', w: 'notFollowed', stmk: 'unavailable', vbg: 'unreadable' })).toEqual([
+      'Nicht im Monitor: Initiativanträge in den Landtagen Kärnten, Niederösterreich, Tirol und Wien. Die Website des Landes Kärnten ist für Programme gesperrt. Tirols Landtag lässt seine Landtagsevidenz nicht von Programmen lesen. Ob der Monitor die Initiativanträge der Landtage Niederösterreich und Wien lesen darf, ist mit diesen Landtagen noch nicht geklärt.',
       'Gerade nicht abrufbar: Initiativanträge im Landtag Steiermark.',
       'Nicht lesbar: Initiativanträge im Landtag Vorarlberg.',
     ])

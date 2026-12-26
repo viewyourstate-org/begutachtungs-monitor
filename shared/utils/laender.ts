@@ -61,12 +61,35 @@ export const LAND_SHORT: Record<LandCode, string> = {
 export const LAND_DRAFTS_CLOSED: readonly LandCode[] = LAND_CODES.filter((land) => isClosedSource(`entwuerfe-${land}`))
 
 /**
+ * The Länder whose Gesetzesentwürfe alone are not read (Tirol since
+ * 26.12.2026): its Verordnungsentwürfe come from a source of their own and
+ * go on. So the Land reads wherever a list holds both, with a sentence on
+ * what is missing beside its rows, and is not read where only a running
+ * draft counts: the Verordnungen carry no Frist (`fristUnknown`).
+ */
+export const LAND_LAW_DRAFTS_CLOSED: readonly LandCode[] = LAND_CODES.filter((land) => isClosedSource(`gesetzentwuerfe-${land}`))
+
+/** The Länder of either kind: what a page may not say of a Land whose Gesetzesentwürfe it does not have. */
+export const LAND_DRAFTS_MISSING: readonly LandCode[] = LAND_CODES.filter((land) => LAND_DRAFTS_CLOSED.includes(land) || LAND_LAW_DRAFTS_CLOSED.includes(land))
+
+/** A Tirol Verordnung's number, the register's dataset id: the one draft of it that is read (`TIROL_VO_NUMBER_RE`). */
+const VERORDNUNG_NUMBER_RE = /^v[0-9a-f]{32}$/
+
+/** Whether the draft of this number is not read: every draft of the Land, or its Gesetzesentwürfe. */
+export function isLandDraftClosed(land: LandCode, number: string): boolean {
+  return LAND_DRAFTS_CLOSED.includes(land) || (LAND_LAW_DRAFTS_CLOSED.includes(land) && !VERORDNUNG_NUMBER_RE.test(number))
+}
+
+/**
  * What is missing of a Land whose drafts are not read, and why: the words
  * after „Nicht im Monitor", without the full stop, since the way to the
  * Land's own list may follow (`landLookUpParts`). The reason names the Land
  * again, since other gaps can stand between the two (`mergeGaps.ts`).
  */
 export function landDraftsClosedDe(land: LandCode): string {
+  if (LAND_LAW_DRAFTS_CLOSED.includes(land)) {
+    return `Gesetzesentwürfe aus ${LAND_NAME[land]}. Das Land ${LAND_NAME[land]} verlangt für die Weiterverwendung einen Antrag, und seine Zustimmung steht noch aus`
+  }
   return `Entwürfe aus ${LAND_NAME[land]}. Die Website des Landes ${LAND_NAME[land]} ist für Programme gesperrt`
 }
 
@@ -75,8 +98,8 @@ export function unansweredLandState(land: LandCode): 'unavailable' | 'outOfScope
   return LAND_DRAFTS_CLOSED.includes(land) ? 'outOfScope' : 'unavailable'
 }
 
-/** „ außer Kärnten", behind „der Länder" in a sentence on what the monitor found or did not find in the Länder's drafts; empty where all nine are read. */
-export const EXCEPT_CLOSED_DE = LAND_DRAFTS_CLOSED.length ? ` außer ${listDe(LAND_DRAFTS_CLOSED.map((land) => LAND_NAME[land]))}` : ''
+/** „ außer Kärnten und Tirol", behind „der Länder" in a sentence on what the monitor found or did not find in the Länder's drafts; empty where all nine are read. A Land with its Verordnungen alone is left out too: the sentences speak of all its drafts. */
+export const EXCEPT_CLOSED_DE = LAND_DRAFTS_MISSING.length ? ` außer ${listDe(LAND_DRAFTS_MISSING.map((land) => LAND_NAME[land]))}` : ''
 
 /** The Länder whose drafts are read, as the pages speak of them together: „der neun Länder", with one that is not read named as left out. */
 export function laenderReadDe(grammaticalCase: 'gen' | 'dat'): string {

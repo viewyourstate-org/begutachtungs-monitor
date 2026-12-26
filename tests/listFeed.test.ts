@@ -220,7 +220,7 @@ describe('the channel', () => {
     const laws = channelOf((await feed({ liste: 'sbg', begutachtung: 'ohne' }, oracleAnswers('lawsFailed'))).body, 'description')
     expect(laws).toContain('„Ohne Entwurf“: gerade nicht abrufbar; die Liste ist deshalb nicht danach gefiltert.')
     const notes = channelOf((await feed({ liste: 'laender' })).body, 'description')
-    expect(notes).toContain('Nicht im Monitor: Initiativanträge in den Landtagen Kärnten und Tirol.')
+    expect(notes).toContain('Nicht im Monitor: Gesetzesentwürfe aus Tirol; Initiativanträge in den Landtagen Kärnten und Tirol.')
   })
 
   it('drops the page\'s own actions from a gap sentence', () => {

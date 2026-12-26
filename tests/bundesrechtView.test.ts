@@ -58,9 +58,9 @@ describe('the Bundesgesetzblatt station\'s line on a Ministerialentwurf', () => 
 
   it('says „noch kein Entwurf" and the Frist span as a plain fact — no link, no zero', () => {
     const v = bundesrechtFollowUp({ path: '/p', drafts: 0, lands: [], citation: 'c', rows: [], fristClause: 'Die Ausführungsgesetze der Länder sind binnen sechs Monaten nach Inkrafttreten der Grundsatzbestimmungen gemäß Absatz 8, zu erlassen.' })
-    expect(v).toEqual({ before: 'Ausführung durch die Länder außer Kärnten: noch kein Entwurf · Frist: binnen sechs Monaten nach Inkrafttreten der Grundsatzbestimmungen', links: [], after: '' })
+    expect(v).toEqual({ before: 'Ausführung durch die Länder außer Kärnten und Tirol: noch kein Entwurf · Frist: binnen sechs Monaten nach Inkrafttreten der Grundsatzbestimmungen', links: [], after: '' })
     expect(JSON.stringify(v)).not.toMatch(/\b0\b/)
-    expect(bundesrechtFollowUp({ path: '/p', drafts: 0, lands: [], fristClause: null, citation: 'c', rows: [] })).toEqual({ before: 'Ausführung durch die Länder außer Kärnten: noch kein Entwurf', links: [], after: '' })
+    expect(bundesrechtFollowUp({ path: '/p', drafts: 0, lands: [], fristClause: null, citation: 'c', rows: [] })).toEqual({ before: 'Ausführung durch die Länder außer Kärnten und Tirol: noch kein Entwurf', links: [], after: '' })
   })
 
   it('puts it at the Bundesgesetzblatt and nowhere without an answer', () => {

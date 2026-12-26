@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LandConsultation } from '../shared/types'
+import type * as ClosedSources from '../shared/utils/closedSources'
+import { withoutClosed } from './helpers/closedSources'
 
 /**
  * A Land's RSS feed while its whole list cannot be read (23.11.2026): the
@@ -7,6 +9,8 @@ import type { LandConsultation } from '../shared/types'
  * calendar stays an error throughout.
  */
 vi.stubGlobal('createError', (e: { statusCode: number; statusMessage: string }) => Object.assign(new Error(e.statusMessage), e))
+/* An entry without its number is Tirol's, whose list is not read since 26.12.2026; here it is (what its feed says now: `closedSources.test.ts`). */
+vi.mock('../shared/utils/closedSources', async (actual) => withoutClosed(await actual<typeof ClosedSources>(), 'gesetzentwuerfe-t'))
 vi.mock('../server/utils/laender/sources', () => ({ readLaenderInWindow: vi.fn() }))
 
 const { readLaenderInWindow } = vi.mocked(await import('../server/utils/laender/sources'))

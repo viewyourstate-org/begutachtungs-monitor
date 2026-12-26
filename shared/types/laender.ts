@@ -827,7 +827,7 @@ export interface LandLaw {
    * law's — begun up to two years before it (`registerCoversFrom`). False: a draft may
    * have existed and been taken down; the page says so, and the row makes no
    * claim about a draft. Null: the register could not be read just now, or
-   * the Land's drafts are not read (`LAND_DRAFTS_CLOSED`).
+   * the Land's Gesetzesentwürfe are not read (`LAND_DRAFTS_MISSING`).
    */
   registerCovers: boolean | null
 }

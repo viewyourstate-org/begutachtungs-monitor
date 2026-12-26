@@ -117,6 +117,11 @@ Quellennachweise (z.B. „Quelle: Land Oberösterreich") anzuführen." Ob das
 Landtagsinformationssystem als „Internetseite des Landes" gilt, sagt die
 Seite nicht; das Register selbst nennt keine eigenen Bedingungen.
 
+Nachtrag 26.12.2026: Das Register verlinkt diese Nutzungsbedingungen
+selbst, unter „Nutzungsbedingungen" auf jeder der 24 gespeicherten Seiten
+(zwei vom 22.10.2026, 22 vom 19.12.2026, die Fehlerseite eingeschlossen;
+`tests/fixtures/laender`, `tests/fixtures/landtag-antraege/ooe`).
+
 ## Tirol
 
 **Register:** Landtagsevidenz, `https://lte.tirol.gv.at/public/index.xhtml`

@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createFactStore } from '../server/utils/cache/factStore'
 import { bundLandStore } from '../server/utils/bund-land/bundLandStore'
 import { landKey, loadEuStore, meKey, saveEuStore, STORE_VERSION } from '../server/utils/eu/euMapStore'
-import { LAND_CODES, LAND_DRAFTS_CLOSED } from '../shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_MISSING } from '../shared/utils/laender'
 
 /*
  * The store on a real disk, in a temp directory (`BM_STATE_DIR`, as
@@ -66,14 +66,14 @@ describe('createFactStore', () => {
 describe('what a source no longer read has left behind', () => {
   const entries = Object.fromEntries([meKey('XXVIII', 81), ...LAND_CODES.map((land) => landKey(land, '2026-1'))]
     .map((key) => [key, { fingerprint: 'f', readAt: '2026-12-24T04:43:00.000Z', fact: { findings: [], sources: [] } }]))
-  const kept = [meKey('XXVIII', 81), ...LAND_CODES.filter((land) => !LAND_DRAFTS_CLOSED.includes(land)).map((land) => landKey(land, '2026-1'))]
+  const kept = [meKey('XXVIII', 81), ...LAND_CODES.filter((land) => !LAND_DRAFTS_MISSING.includes(land)).map((land) => landKey(land, '2026-1'))]
   const onDisk = async (subdir: string) => Object.keys(JSON.parse(await readFile(join(dir, subdir, 'XXVIII.json'), 'utf8')).entries)
 
   it.each([
     ['eu-recht', STORE_VERSION, loadEuStore, saveEuStore],
     ['bund-land', bundLandStore.version, bundLandStore.load, bundLandStore.save],
   ] as const)('%s: a closed Land\'s facts are not loaded, and are off the disk with the next save', async (subdir, version, load, save) => {
-    expect(LAND_DRAFTS_CLOSED).not.toEqual([])
+    expect(LAND_DRAFTS_MISSING).not.toEqual([])
     // As the version before the Land was closed wrote it.
     await (save as (key: string, file: unknown) => Promise<boolean>)('XXVIII', { version, builtAt: '2026-12-24T04:43:00.000Z', window: null, incomplete: [], entries })
     expect(await onDisk(subdir)).toHaveLength(LAND_CODES.length + 1)

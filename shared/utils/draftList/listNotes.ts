@@ -60,7 +60,7 @@ import type { ListAnswer, ListRows, ListRowsData, ListRowsFilters } from './rows
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from './topics'
 import { ANTRAG_KINDS, UNZUGEORDNET_VIEW, viewAdmitsLandLaw } from './view'
 import { RETRY_INLINE_DE } from '../gaps'
-import { LAND_DRAFTS_CLOSED, unansweredLandState } from '../laender'
+import { LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, unansweredLandState } from '../laender'
 import { landAntraegeGapNotesDe, type LandAntraegeState } from '../landAntraege'
 import { withoutNumberListParts } from '../landWithoutNumber'
 
@@ -123,6 +123,14 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
   /* The Länder the list names: each an answer named unreadable, and one
    * that is not read whatever the answer. */
   const listedUnreadableLaender = halfStates.laender === 'failed' ? unreadableLaender.filter((s) => s.state === 'outOfScope') : unreadableLaender
+  /* A Land whose Gesetzesentwürfe alone are not read (26.12.2026) answers
+   * with its Verordnungen, or fails to: either way the list says what it
+   * never has. Not twice where the answer itself says so (the running drafts). */
+  const lawDraftsClosedLaender: UnreadLand[] = !landsApply || halfStates.laender === 'loading' || halfStates.laender === 'off'
+    ? []
+    : chosenLaender
+        .filter((land) => LAND_LAW_DRAFTS_CLOSED.includes(land) && !listedUnreadableLaender.some((s) => s.land === land && s.state === 'outOfScope'))
+        .map((land) => ({ land, state: 'outOfScope', listUrl: laenderData?.sources.find((s) => s.land === land)?.listUrl ?? null }))
   /* Every source the list asked failed (30.11.2026); and none of them is
    * read (24.12.2026, `LAND_DRAFTS_CLOSED`), which is no failure. */
   const noDraftsRead = noSourceReadable(bund, chosenLaender, unreadableLaender)
@@ -139,7 +147,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
   if (appliedView.begutachtung === 'unzugeordnet') {
     for (const l of list.landLawsOfView) {
       if (viewAdmitsLandLaw(UNZUGEORDNET_VIEW, l)) continue
-      const counts = LAND_DRAFTS_CLOSED.includes(l.land) ? landLawsDraftsClosed : landLawsBeyondReach
+      const counts = LAND_DRAFTS_MISSING.includes(l.land) ? landLawsDraftsClosed : landLawsBeyondReach
       counts[l.land] = (counts[l.land] ?? 0) + 1
     }
   }
@@ -198,7 +206,7 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     : []
   const lawsGaps: ListGap[] = lawsUnreadable ? [listGapOf('lawsUnreadable', 'unavailable', [LAWS_UNREADABLE_DE])] : []
   // Its laws or motions can stand beside it: a bare name would not say what of the Land is missing.
-  const landGaps = unreadLaenderGaps(listedUnreadableLaender, { one: (land) => laenderFailedTerm([land]), many: 'die Entwürfe der Länder ' })
+  const landGaps = unreadLaenderGaps([...listedUnreadableLaender, ...lawDraftsClosedLaender], { one: (land) => laenderFailedTerm([land]), many: 'die Entwürfe der Länder ' })
   const sourceGaps: ListGap[] = [
     ...lawsGaps,
     ...(lawsReachNote ? [listGapOfText('lawsReach', lawsReachNote)] : []),

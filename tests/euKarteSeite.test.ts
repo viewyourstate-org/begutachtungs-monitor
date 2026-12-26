@@ -245,11 +245,15 @@ describe('euActPageView', () => {
     // The Länder without a draft and the window are the method's, not the page's.
     expect(v).not.toHaveProperty('landsWithout')
     expect(v).not.toHaveProperty('window')
-    const KTN = 'Nicht im Monitor: Entwürfe aus Kärnten. Die Website des Landes Kärnten ist für Programme gesperrt.'
-    expect(v.incomplete).toEqual(['Gerade nicht abrufbar: Steiermark – Entwürfe von dort können fehlen.', KTN])
-    expect(euActPageView(response({})).incomplete).toEqual([KTN])
+    // A sentence per Land, joined under one lead word where they are drawn (`GapNotes`).
+    const CLOSED = [
+      'Nicht im Monitor: Entwürfe aus Kärnten. Die Website des Landes Kärnten ist für Programme gesperrt.',
+      'Nicht im Monitor: Gesetzesentwürfe aus Tirol. Das Land Tirol verlangt für die Weiterverwendung einen Antrag, und seine Zustimmung steht noch aus.',
+    ]
+    expect(v.incomplete).toEqual(['Gerade nicht abrufbar: Steiermark – Entwürfe von dort können fehlen.', ...CLOSED])
+    expect(euActPageView(response({})).incomplete).toEqual(CLOSED)
     // Kärnten is not read, so it is never named as an outage, whatever the map names incomplete.
-    expect(incompleteNotesDe(['bund', 'ktn', 'stmk'])).toEqual(['Gerade nicht abrufbar: Bund und Steiermark – Entwürfe von dort können fehlen.', KTN])
+    expect(incompleteNotesDe(['bund', 'ktn', 'stmk'])).toEqual(['Gerade nicht abrufbar: Bund und Steiermark – Entwürfe von dort können fehlen.', ...CLOSED])
   })
 })
 

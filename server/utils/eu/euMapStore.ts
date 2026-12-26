@@ -8,7 +8,7 @@
  * PURE MODULE — only relative imports, so vitest can execute it directly.
  */
 import type { EuPublisher, EuRechtResponse } from '../../../shared/types/eu'
-import { LAND_DRAFTS_CLOSED } from '../../../shared/utils/laender'
+import { isLandDraftClosed, LAND_DRAFTS_MISSING } from '../../../shared/utils/laender'
 import { createFactStore, type StoreEntry, type StoreFile } from '../cache/factStore'
 import { EU_READER_VERSION } from './readerVersion'
 
@@ -24,11 +24,14 @@ export const risKey = (id: string): string => `ris:${id}`
 /** The map's key for a Land's draft, by the Land's own number (the id without `<land>-`). */
 export const landKey = (land: string, number: string): string => `land:${land}-${number}`
 /**
- * Whether an entry is a draft's of a Land whose drafts are not read
- * (`LAND_DRAFTS_CLOSED`): neither map keeps what it once read of them
+ * Whether an entry is a draft's that is not read (`isLandDraftClosed`):
+ * neither map keeps what it once read of them
  * (25.12.2026). Switched on again, the Land's drafts are read anew.
  */
-export const isClosedLandKey = (key: string): boolean => LAND_DRAFTS_CLOSED.some((land) => key.startsWith(landKey(land, '')))
+export const isClosedLandKey = (key: string): boolean => LAND_DRAFTS_MISSING.some((land) => {
+  const prefix = landKey(land, '')
+  return key.startsWith(prefix) && isLandDraftClosed(land, key.slice(prefix.length))
+})
 
 const store = createFactStore<EuRechtResponse, EuPublisher>({ subdir: 'eu-recht', shape: 1, readerVersion: EU_READER_VERSION, label: 'eu-karte', isClosedEntry: isClosedLandKey })
 

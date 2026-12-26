@@ -18,7 +18,7 @@ import type { EuActDraft, EuActResponse, EuActSummary, EuActsResponse, EuPublish
 import { euActSubject } from '#shared/utils/eu'
 import { formatDateDe } from '#shared/utils/format'
 import { gapDe } from '#shared/utils/gaps'
-import { LAND_DRAFTS_CLOSED, LAND_NAME, landDraftsClosedDe, landShortTitle } from '#shared/utils/laender'
+import { LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_NAME, landDraftsClosedDe, landShortTitle } from '#shared/utils/laender'
 import { PUBLISHER_NAME_DE, eurLexSource, parliamentProcedureSource, risSource, type SourceEntry } from '#shared/utils/provenance'
 import { viewOfRow, type EntryState, type EntryView } from './entryView'
 import { countCell, draftsWhoseDe, type EuCountCell } from './euCountCell'
@@ -288,13 +288,13 @@ export function euRestatingRows(r: Pick<EuActsResponse, 'restatingOnly'>, today:
  * What the map lacks, in the list's Land notes' register: „Gerade nicht
  * abrufbar: Steiermark – Entwürfe von dort können fehlen." for the
  * publishers the last build could not read whole, then a sentence of its
- * own per Land whose drafts are not read. Empty where it read everyone.
+ * own per Land whose drafts, or Gesetzesentwürfe, are not read. Empty where it read everyone.
  */
 export function incompleteNotesDe(incomplete: readonly EuPublisher[]): string[] {
   const failed = incomplete.filter((p) => p === 'bund' || !LAND_DRAFTS_CLOSED.includes(p))
   return [
     ...(failed.length ? [gapDe('unavailable', `${listDe(failed.map(publisherDe))} – Entwürfe von dort können fehlen.`)] : []),
-    ...LAND_DRAFTS_CLOSED.map((land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}.`)),
+    ...LAND_DRAFTS_MISSING.map((land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}.`)),
   ]
 }
 

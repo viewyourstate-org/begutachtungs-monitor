@@ -11,7 +11,7 @@ import { countLabelDe, formatDateDe, formatNumberDe } from '../format'
 import { GAP_LEAD_DE, type GapKind, gapDe } from '../gaps'
 import { gapInPartsOf, mergeGaps } from '../mergeGaps'
 import { periodAgainstSource } from '../gp'
-import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, landDraftsClosedDe } from '../laender'
+import { LAND_CODES, LAND_DRAFTS_MISSING, LAND_NAME, landDraftsClosedDe } from '../laender'
 import { ANTRAG_PATH_GPS } from '../motionPath'
 import { type CustomSpan, type DateWindow, windowDatesDe } from '../periodCalendar'
 import { choiceButtonLabelDe } from './choiceChips'
@@ -493,7 +493,7 @@ export function registerReachNote(counts: Partial<Record<LandCode, number>>): st
 
 /**
  * Under „Landesgesetze ohne zugeordneten Entwurf" too: the laws left out
- * because their Land's drafts are not read (`LAND_DRAFTS_CLOSED`,
+ * because their Land's drafts are not read (`LAND_DRAFTS_MISSING`,
  * 24.12.2026), so a missing tie says nothing. Null where none is.
  */
 export function draftsClosedNoteDe(counts: Partial<Record<LandCode, number>>): string | null {
@@ -643,8 +643,8 @@ export const LAWS_UNREADABLE_DE = 'die Gesetze des Bundes ohne Entwurf.'
 
 /** The Länder whose laws could not be read: those without a draft where a Land's drafts came, all of them where its drafts are not read. */
 export function landLawsUnreadableDe(lands: readonly LandCode[]): string {
-  const read = lands.filter((land) => !LAND_DRAFTS_CLOSED.includes(land))
-  const closed = lands.filter((land) => LAND_DRAFTS_CLOSED.includes(land))
+  const read = lands.filter((land) => !LAND_DRAFTS_MISSING.includes(land))
+  const closed = lands.filter((land) => LAND_DRAFTS_MISSING.includes(land))
   const what = [
     ...(read.length ? [`die Gesetze ${landGenitiveDe(read)} ohne zugeordneten Entwurf`] : []),
     ...(closed.length ? [`die Gesetze ${landGenitiveDe(closed)}`] : []),

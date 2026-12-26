@@ -22,7 +22,7 @@ import type {
   LaenderResponse,
   LandStatement,
 } from '#shared/types'
-import { LAND_CODES, LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
+import { isLandDraftClosed, LAND_CODES, LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED } from '#shared/utils/laender'
 import { landDraftDate, landDraftInWindow } from '#shared/utils/draftOrder'
 import { todayIso } from '#shared/utils/format'
 import { readDeadlineOf, type UpstreamPolicy, UpstreamHttpError, upstreamText } from '../upstream/fetch'
@@ -753,12 +753,20 @@ async function tirolVerordnungen(read: (url: string) => Promise<string> = fetchL
 
 /** Tirol's list of Gesetzentwürfe: its drafts, and the entries it names without their Landtag number. */
 const tirolList = async () => parseTirolList(await fetchLandPage(TIROL_LIST))
+/** Whether that list is read (`gesetzentwuerfe-t` in `closedSources.ts`, closed since 26.12.2026); the Verordnungen stand elsewhere and always are. */
+const tirolListRead = !LAND_LAW_DRAFTS_CLOSED.includes('t')
+/** The drafts that may be running, the list's alone; without it nobody can say what runs, and the Land is „Nicht im Monitor" there. */
+const tirolRunning = async () => {
+  if (!tirolListRead) throw new LandNotReadError('t')
+  return (await tirolList()).drafts
+}
 
 const tirol: LandReader = {
   listUrl: TIROL_LIST,
   // Its Verordnungen have no Frist, so none of them is running (`fristUnknown`).
-  current: async () => (await tirolList()).drafts,
-  withoutNumber: async () => (await tirolList()).withoutNumber,
+  current: tirolRunning,
+  open: tirolRunning,
+  withoutNumber: async () => (tirolListRead ? (await tirolList()).withoutNumber : []),
   /* The list is everything the Land still lists — weeks back, no archive.
    * No station from the Landtag's record since 15.12.2026: the Landtag does
    * not let programs read its Landtagsevidenz (`tirol.ts`). Without a stage
@@ -766,8 +774,8 @@ const tirol: LandReader = {
    * (`withLgblSearch`, `matchLgbl`), which joins a closed draft to its
    * Landesgesetzblatt from RIS. */
   all: async () => {
-    const [gesetze, verordnungen] = await Promise.all([tirolList(), tirolVerordnungen()])
-    return [...gesetze.drafts, ...verordnungen.map((v) => v.draft)]
+    const [gesetze, verordnungen] = await Promise.all([tirolListRead ? tirolRunning() : [], tirolVerordnungen()])
+    return [...gesetze, ...verordnungen.map((v) => v.draft)]
   },
   detail: async (number) => {
     if (TIROL_VO_NUMBER_RE.test(number)) {
@@ -1616,9 +1624,10 @@ export function isLandNumber(land: LandCode, number: string): boolean {
  * `chain`: the Land's own join a page asks for (`LandReader.chain`); the
  * readers that go through every draft leave it off. Throws for a Land
  * whose drafts are not read (`LandNotReadError`); a page's route refuses
- * it first (`refuseUnreadLand`).
+ * it first (`refuseUnreadDraft`).
  */
 export async function readLandDraft(land: LandCode, number: string, opts: { chain?: boolean } = {}): Promise<LandDraftDetail | null> {
+  if (isLandDraftClosed(land, number)) throw new LandNotReadError(land)
   const reader = readerOf(land)
   const record = await reader.detail(number)
   if (!record) return null
@@ -1656,11 +1665,11 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
  * Landesgesetzblatt leaves that one without a join, where Salzburg's
  * Vorlage heading still says „consulted". Throws where the register or the
  * index could not be read: then nothing about joins is known. Null where
- * the Land's drafts are not read (`LAND_DRAFTS_CLOSED`): nothing is known
+ * the Land's Gesetzesentwürfe are not read (`LAND_DRAFTS_MISSING`): nothing is known
  * either, and that is no failure.
  */
 export async function landJoins(land: LandCode): Promise<{ drafts: LandConsultation[]; joins: Map<string, string> } | null> {
-  if (LAND_DRAFTS_CLOSED.includes(land)) return null
+  if (LAND_DRAFTS_MISSING.includes(land)) return null
   // First, and for itself: a reader whose stages rest on the index goes on without it (Burgenland, `bgldStandsOf`), and its joins would be missing in silence.
   await fetchLgblIndex(land)
   const [drafts, assigned] = await Promise.all([readerOf(land).all(), lgblAssignment(land)])

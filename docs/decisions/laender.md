@@ -18,7 +18,9 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 ## Länder
 
 - **Tirol is read from the Land's list alone; the Landtagsevidenz is
-  linked, never read** (15.12.2026). The Tiroler Landtag does not allow
+  linked, never read** (15.12.2026; the list neither since 26.12.2026, „A
+  Land whose Gesetzesentwürfe alone are not read" below, so this describes
+  the reader until that day, and again once the Land agrees). The Tiroler Landtag does not allow
   programs to read its Landtagsevidenz (`foundations.md`, „A `robots.txt`
   that excludes everything …"). Until then each list entry took its
   station from the Landtag's record, and a draft's page read the record's
@@ -77,6 +79,34 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     which are read anew (`tests/closedSources.test.ts`). The
     reader, its fixtures and its tests stay. The entries below that
     describe Kärnten's documents describe the reader until that day.
+- **A Land whose Gesetzesentwürfe alone are not read answers with the rest,
+  and says what is missing beside it** (maintainer, 26.12.2026; the reason in
+  `foundations.md`, „A publisher is asked where its terms demand consent").
+  Tirol is the first: `gesetzentwuerfe-t` in `closedSources.ts` closes the
+  Land's list, `LAND_LAW_DRAFTS_CLOSED` names the Land, and its
+  Verordnungsentwürfe go on, from the Informationsregister on data.gv.at.
+  - **Where only a running draft counts, Tirol is `outOfScope`** like
+    Kärnten: the homepage, `/laender`, the choice „Land", „Frist läuft".
+    None of its Verordnungsentwürfe names a Frist, so nobody can say from
+    them what runs. The box for enacted laws too (`recent.ts`): it holds
+    Gesetze alone.
+  - **In a list over a period it is `ok`** with its Verordnungsentwürfe and
+    its laws as rows, and the list says once: „Nicht im Monitor:
+    Gesetzesentwürfe aus Tirol. Das Land Tirol verlangt für die
+    Weiterverwendung einen Antrag, und seine Zustimmung steht noch aus."
+    Its feed and its calendar say it in their description.
+  - **A Gesetzesentwurf's address answers 404** with the reason and the
+    Land's list, whatever its number; a Verordnungsentwurf's page stays
+    (`isLandDraftClosed`: the register's id has a form of its own). The
+    same test drops its facts from the EU and the Bund-zu-Land map.
+  - **`/abonnieren` offers no Tirol**: a calendar without a Frist is
+    empty. The addresses go on answering.
+  - **A sentence about all the Länder's drafts leaves Tirol out by name**
+    (`EXCEPT_CLOSED_DE`), and none of its laws is called one without a
+    draft (`landJoins`).
+  Rejected: closing Tirol as a whole, which would have taken away 15
+  Verordnungsentwürfe that stand under CC BY 4.0; and `outOfScope` beside
+  rows in the period's lists, a state every caller reads as „no rows".
 - **A Land's running list is empty only where the page shows no trace of
   an entry** (09.12.2026). Tirol's reader had the rule since 23.11.2026;
   Niederösterreich, Vorarlberg and Burgenland now share it: a list link
@@ -338,11 +368,12 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   is on its way or did not answer, 502 („nicht lesbar") where a register
   answered and could not be read. A new Landtag period is read only once
   it stands in `LAND_PERIODS`; until then its motions are missing, said
-  by nothing (`watch.md`). Since 24.12.2026 the service asks the readers of
-  Steiermark and Vorarlberg only (maintainer; `LAND_ANTRAG_READERS`,
-  `closedSources.ts`): the other five stay in the code
-  (`ALL_LAND_ANTRAG_READERS`), and their Länder answer `notFollowed`
-  (`foundations.md`, „A source is read only where …").
+  by nothing (`watch.md`). The service asks the readers of Burgenland,
+  Oberösterreich, Steiermark and Vorarlberg (`LAND_ANTRAG_READERS`,
+  `closedSources.ts`; the first two not from 24.12. to 26.12.2026): the
+  other three stay in the code (`ALL_LAND_ANTRAG_READERS`), and their
+  Länder answer `notFollowed` (`foundations.md`, „A publisher is asked
+  where …").
 - **A motion's state passes only in the forms read** (branch review,
   19.12.2026), as a Landtag's vote does (next entries): Burgenland's
   Beschluss as a vote word, with Klubs only from `BGLD_KLUBS`, else

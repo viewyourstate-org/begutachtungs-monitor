@@ -1,6 +1,14 @@
 /**
  * Tirol's drafts in Begutachtung (23.10.2026).
  *
+ * THE LIST IS NOT READ SINCE 26.12.2026. The Land's Impressum demands an
+ * application before any use beyond one's own information, and none was
+ * granted (`gesetzentwuerfe-t` in `closedSources.ts`; `docs/decisions/
+ * foundations.md`, „A publisher is asked where its terms demand consent").
+ * So of Tirol only the Verordnungsentwürfe are read, from data.gv.at
+ * (below). What follows on the list holds for the day the Land agrees; its
+ * parser is held by the tests until then.
+ *
  * TWO SYSTEMS, one object:
  *
  *  - The Land's list (`gesetzentwuerfe-in-begutachtung/`, TYPO3): per entry

@@ -230,20 +230,39 @@ holds, and the other areas: `docs/decisions.md`.
   interface"), and the web pages are not asked. A local test does not show where a
   firewall draws its line, so after a deploy that adds or changes a session
   reader the journal is read for 403s.
-- **A source is read only where a licence, its terms or its publisher allow
-  it, or once its publisher has been asked** (maintainer, 24.12.2026). What
-  falls short of that is not read, and stands with what a publisher refused
-  in one list, `shared/utils/closedSources.ts` (it took over
-  `LINK_ONLY_HOSTS`): the five registers of Landtag motions of Burgenland,
-  Niederösterreich, Oberösterreich, Salzburg and Wien since that day
-  (`legal.md`, „A Landtag's register of motions …"), Kärnten's drafts since
-  that day too, and Tirol's Landtagsevidenz (both next entry). Three
-  sources without a stated permission stay on until their publishers have
-  been asked (maintainer, 24.12.2026): Oberösterreich's
-  Landtagsinformationssystem for the drafts and the laws, Salzburg's
-  Landtag PDFs on `www.salzburg.gv.at`, and Tirol's list on
-  `www.tirol.gv.at`. Switching them off at once would have emptied two
-  Länder. The readers stay in the code with their
+- **A publisher is asked where its terms demand consent. What its terms
+  allow, or say nothing about, is read with its source named, until the
+  publisher says no** (maintainer, 26.12.2026). From 24.12.2026 the rule was
+  stricter: only what a licence, the terms or the publisher allowed was
+  read, or what had been asked for. The publishers' own terms, read again on
+  26.12.2026, separate two things that rule had put together, a consent that
+  is demanded and a permission that is merely not stated. Where nothing is
+  stated, we found no provision that requires asking: a title, a day and a
+  state are no works, official texts are free (§ 7 UrhG), and each of the
+  nine Länder's acts on reuse bars a public body from using the database
+  right (§ 76d UrhG) against it. Our reading, no legal advice; what it
+  leaves open stands in `legal.md`, „Open questions". So the registers of
+  Landtag motions of Burgenland, whose Landtag says nothing of reuse, and
+  of Oberösterreich, whose pages link the Land's terms that permit it, are
+  read again since that day (`legal.md`, „A Landtag's register of motions
+  …"). What is not read stands in one list, `shared/utils/closedSources.ts`
+  (it took over `LINK_ONLY_HOSTS`): the registers of motions of
+  Niederösterreich, whose Impressum demands a written permission, and of
+  Wien, whose Impressum demands consent and exempts the city's official,
+  free information, both until the consent is there; Salzburg's, whose terms
+  demand none, until the maintainer decides in January 2027; Kärnten's
+  drafts and Tirol's Landtagsevidenz (both next entry); and Tirol's list of
+  Gesetzesentwürfe on `www.tirol.gv.at`, for whose reuse the Land's terms
+  demand an application beforehand, until the Land agrees (maintainer,
+  26.12.2026). That list had been left on two days earlier until the Land
+  was asked, since switching it off empties Tirol of its running drafts; a
+  source whose terms demand consent first is no exception to a rule that
+  says so. Tirol's Verordnungsentwürfe come from data.gv.at under CC BY 4.0
+  and go on (`laender.md`, „A Land whose Gesetzesentwürfe alone are not
+  read"). Oberösterreich's
+  Landtagsinformationssystem and Salzburg's Landtag PDFs on
+  `www.salzburg.gv.at`, which waited for a question under the stricter rule,
+  need none under this one. The readers stay in the code with their
   fixtures and tests; switching a source on is removing its entry. Two locks
   read the list, so that no page, prewarm, harness or script asks by
   mistake. By address: the upstream client refuses it before anything is
@@ -251,16 +270,19 @@ holds, and the other areas: `docs/decisions.md`.
   follows by hand for all (`fetchHopByHop`); before that only the policies
   held to the upstream hosts had their hops checked, and the scripts'
   policy is none of them. By use: the motions' registry leaves the reader
-  out (`LAND_ANTRAG_READERS`), because Oberösterreich's motions stand at
-  the address its drafts are read from, and a Land's drafts are not asked
+  out (`LAND_ANTRAG_READERS`), because a register can stand at the address
+  its Land's drafts are read from, as Oberösterreich's does (closed until
+  26.12.2026), and a Land's drafts are not asked
   for (`readerOf`), so that a list says „Nicht im Monitor" and no outage
   (`laender.md`, „A Land whose drafts are not read …"). A path is closed,
   not its host,
   where the host also serves what is read: `/lpi/` beside Salzburg's
   `/pub/`, `/infodat` beside Wien's `/recht`. What the lists offer and the
   pages name as read is derived from the list (`LAND_ANTRAEGE_READ`,
-  `LAND_DRAFTS_CLOSED`).
-  Rejected: deleting the readers, whose rules were measured and would have
+  `LAND_DRAFTS_CLOSED`, `LAND_LAW_DRAFTS_CLOSED`).
+  Rejected: going on to ask everybody first (the rule of 24.12.2026), which
+  turned a silent page into a closed one and left readers without what the
+  Landtage publish; deleting the readers, whose rules were measured and would have
   to be measured again; and a register of every source with its basis,
   which would be a second place for what `/quellen` and `legal.md` say.
 - **A `robots.txt` that excludes everything is a question to the publisher;
@@ -274,17 +296,16 @@ holds, and the other areas: `docs/decisions.md`.
   its usual pace and asked the Landtag. The Landtag answered no on
   15.12.2026: it does not allow automated access to the Landtagsevidenz,
   the petition overview included. The reading ended the same day, as this rule says.
-  The monitor reads Tirol's list on `www.tirol.gv.at` alone and finds a
-  draft's Landesgesetzblatt by its title (`matchLgbl`); it links the
-  draft's page in the Landtagsevidenz, and its pages say in the row that
-  links it that the Landtag does not let programs read it
+  From then until 26.12.2026 the monitor read Tirol's list on
+  `www.tirol.gv.at` alone (now closed too, entry above) and found a
+  draft's Landesgesetzblatt by its title (`matchLgbl`); it linked the
+  draft's page in the Landtagsevidenz, and its pages said in the row that
+  linked it that the Landtag does not let programs read it
   (`server/utils/laender/tirol.ts`, `tirolLandtagPage`). The host is
   linked and never fetched, refused in the upstream fetch itself
   (`closedSources.ts`, entry above). A link is no automated access;
   a request is. The record's parser and its fixtures stay, for the tests
-  and for the day the Landtag allows it. A draft the Land no longer lists
-  is no longer shown: its number answers 410 with the reason, as for
-  Vorarlberg and Wien. The file is a convention, not a
+  and for the day the Landtag allows it. The file is a convention, not a
   licence term. Where it carries legal weight is the reservation against
   text and data mining (§ 42h Abs. 6 UrhG), and what is read there is
   Landtag material, taken to be free official works (§ 7 UrhG); statement

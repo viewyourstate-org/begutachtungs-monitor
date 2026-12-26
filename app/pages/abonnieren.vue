@@ -31,7 +31,7 @@
  * nothing here to click but the lists. What is counted when a calendar or reader
  * fetches an address stands on `/datenschutz#feeds`, not here.
  */
-import { LAND_CODES, LAND_DRAFTS_CLOSED, SOURCE_NAME, type SourceCode, landDraftsClosedDe, sourceSlug } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_MISSING, SOURCE_NAME, type SourceCode, landDraftsClosedDe, sourceSlug } from '#shared/utils/laender'
 import { gapDe } from '#shared/utils/gaps'
 import { RSS_MAX_ITEMS } from '#shared/utils/feedCap'
 import { BUND_DRAFTS_PATH, LAENDER_DRAFTS_PATH } from '#shared/utils/levelPaths'
@@ -54,10 +54,12 @@ usePageSeo({
 const { siteUrl } = useRuntimeConfig().public
 const rowOf = (code: SourceCode, name: string) => ({ code, name, anchor: sourceSlug(code), ...feedUrlsOf(siteUrl, code) })
 const bund = rowOf('bund', 'Alle Entwürfe des Bundes')
-const laender = LAND_CODES.filter((code) => !LAND_DRAFTS_CLOSED.includes(code)).map((code) => rowOf(code, SOURCE_NAME[code]))
+const laender = LAND_CODES.filter((code) => !LAND_DRAFTS_MISSING.includes(code)).map((code) => rowOf(code, SOURCE_NAME[code]))
 /* A Land whose drafts are not read has nothing to subscribe to: said under
- * the rows, at the anchor its row had. */
-const laenderClosed = LAND_DRAFTS_CLOSED.map((code) => ({ code, anchor: sourceSlug(code), text: gapDe('outOfScope', `${landDraftsClosedDe(code)}.`) }))
+ * the rows, at the anchor its row had, in one sentence for all of them. Nor one whose Gesetzesentwürfe are
+ * not (Tirol): its Verordnungsentwürfe carry no Frist, so its calendar
+ * would be empty. Its two addresses go on answering, with the reason. */
+const laenderClosed = LAND_DRAFTS_MISSING.map((code) => gapDe('outOfScope', `${landDraftsClosedDe(code)}.`))
 
 /* Until 11.12.2026 awaited with no deadline, so a cold list held the whole
  * page. 10 s, as the dashboard's Ministerialentwürfe: it reads the cached
@@ -174,7 +176,8 @@ const MINISTRY_GAP = gapDe(
           {{ row.name }}
         </SubscribeRow>
       </ul>
-      <GapNote v-for="land in laenderClosed" :id="land.anchor" :key="land.code" :text="land.text" class="mt-2 scroll-mt-24 text-sm text-ink-secondary" />
+      <div v-for="code in LAND_DRAFTS_MISSING" :id="sourceSlug(code)" :key="code" class="scroll-mt-24" />
+      <GapNotes :notes="laenderClosed" class="mt-2 text-sm text-ink-secondary" />
     </section>
 
     <!-- A filtered list's feed (22.12.2026): its link stands on the list

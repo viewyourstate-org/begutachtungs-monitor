@@ -24,7 +24,7 @@
  */
 import type { H3Event } from 'h3'
 import type { LandCode, LandDraftDetail, LandLawDetail, SourceClosedData } from '#shared/types'
-import { LAND_CODES, LAND_DRAFTS_CLOSED } from '#shared/utils/laender'
+import { isLandDraftClosed, LAND_CODES } from '#shared/utils/laender'
 import { LAND_ADDRESSES } from '#shared/utils/quellenAdressen'
 import { lawParams } from './landLawParams'
 import { readLandLawPage } from './landLawsService'
@@ -45,13 +45,13 @@ export function landDraftParams(event: H3Event): { land: LandCode; number: strin
 }
 
 /**
- * The 404 of a draft whose Land is not read (`closedSources.ts`,
- * 24.12.2026), with the reason and the Land's own list for its page
+ * The 404 of a draft that is not read, with its Land's others or with its
+ * Gesetzesentwürfe (`isLandDraftClosed`, 24.12.2026), with the reason and the Land's own list for its page
  * (`error.vue`). Before anything is read, wherever a draft is asked for by
  * its number.
  */
-export function refuseUnreadLand(land: LandCode): void {
-  if (!LAND_DRAFTS_CLOSED.includes(land)) return
+export function refuseUnreadDraft(land: LandCode, number: string): void {
+  if (!isLandDraftClosed(land, number)) return
   const data: SourceClosedData = { closed: 'entwuerfe', land, sourceUrl: LAND_ADDRESSES[land].drafts.href }
   throw createError({ statusCode: 404, statusMessage: 'Quelle des Landes wird nicht gelesen', data })
 }
@@ -60,7 +60,7 @@ export function refuseUnreadLand(land: LandCode): void {
  * The draft's record as its page reads it, the Land's own join with it
  * (`readLandDraft` with `chain`: the page and the sections it loads), then
  * `run` on it. 404 where the Land knows no such number or is not read
- * (`refuseUnreadLand`). `label` names the
+ * (`refuseUnreadDraft`). `label` names the
  * route in the warning (`[laender] <label> <land>/<number>: …`); the
  * draft's own route logs without one.
  */
@@ -70,7 +70,7 @@ export async function withLandDraft<T>(
   label: string,
   run: (detail: LandDraftDetail) => T | Promise<T>,
 ): Promise<T> {
-  refuseUnreadLand(land)
+  refuseUnreadDraft(land, number)
   try {
     const detail = await readLandDraft(land, number, { chain: true })
     if (!detail) throw createError({ statusCode: 404, statusMessage: NO_DRAFT })

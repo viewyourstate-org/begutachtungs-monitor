@@ -1035,7 +1035,7 @@ filters and spans, the homepage and the site search. What an entry holds, and th
     law, read 18.12.2026) and Tirol (its Landtag lets no program read the
     Landtagsevidenz, 15.12.2026), each with its reason; the Länder whose
     register is not read (maintainer, 24.12.2026, `closedSources.ts`): „Ob
-    der Monitor die Initiativanträge der Landtage Burgenland, … und Wien
+    der Monitor die Initiativanträge der Landtage Niederösterreich, Salzburg und Wien
     lesen darf, ist mit diesen Landtagen noch nicht geklärt." All of them are one enumeration
     with the reasons after it, each naming its Länder (25.12.2026; two
     sentences until then, so that no reason read as another Land's); a span before the

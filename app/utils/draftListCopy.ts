@@ -16,7 +16,7 @@
  */
 import type { LandCode } from '#shared/types'
 import { gapDe } from '#shared/utils/gaps'
-import { LAND_DRAFTS_CLOSED, LAND_NAME, laenderReadDe } from '#shared/utils/laender'
+import { LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, LAND_NAME, laenderReadDe } from '#shared/utils/laender'
 import { LAND_ANTRAEGE_READ, landtageDe } from '#shared/utils/landAntraege'
 import { landListNameDe } from '#shared/utils/levelPaths'
 
@@ -44,11 +44,15 @@ export const LAENDER_LIST_DE = {
  * laws' term is the „Art" option's. The Landtag's Initiativanträge only where
  * the monitor reads them (19.12.2026, `LAND_ANTRAEGE_READ`). A Land whose
  * drafts are not read (`LAND_DRAFTS_CLOSED`, 24.12.2026) has its laws here,
- * from RIS; why not its drafts, the list says (`landDraftsClosedDe`).
+ * from RIS; one whose Gesetzesentwürfe alone are not (Tirol, 26.12.2026)
+ * its Verordnungsentwürfe beside them. Why, the list says (`landDraftsClosedDe`).
  */
 export function landListLedeDe(land: LandCode): string {
   if (LAND_DRAFTS_CLOSED.includes(land)) {
     return `Die Gesetze des Landes ${LAND_NAME[land]} eines Zeitraums, aus dem Rechtsinformationssystem des Bundes. Entwürfe des Landes zeigt der Monitor nicht.`
+  }
+  if (LAND_LAW_DRAFTS_CLOSED.includes(land)) {
+    return `Die Verordnungsentwürfe des Landes ${LAND_NAME[land]} eines Zeitraums und die Landesgesetze aus dem Rechtsinformationssystem des Bundes. Gesetzesentwürfe des Landes zeigt der Monitor nicht.`
   }
   const motions = LAND_ANTRAEGE_READ.includes(land) ? ', die Initiativanträge im Landtag, die einen Gesetzesentwurf tragen,' : ''
   return `Alle Entwürfe des Landes ${LAND_NAME[land]} eines Zeitraums – in Begutachtung und abgeschlossen –${motions} und die Landesgesetze ohne zugeordneten Entwurf.`
@@ -56,12 +60,15 @@ export function landListLedeDe(land: LandCode): string {
 
 /** A Land's search title: „Gesetzesentwürfe des Landes Salzburg", or by its laws, as its page's name (`landListNameDe`). */
 export function landListSearchTitleDe(land: LandCode): string {
-  return LAND_DRAFTS_CLOSED.includes(land) ? landListNameDe(land) : `Gesetzesentwürfe des Landes ${LAND_NAME[land]}`
+  return LAND_DRAFTS_MISSING.includes(land) ? landListNameDe(land) : `Gesetzesentwürfe des Landes ${LAND_NAME[land]}`
 }
 
 export function landListDescriptionDe(land: LandCode): string {
   if (LAND_DRAFTS_CLOSED.includes(land)) {
     return `Die Gesetze des Landes ${LAND_NAME[land]} aus dem Rechtsinformationssystem des Bundes, filterbar nach Zeitraum. Entwürfe des Landes zeigt der Monitor nicht.`
+  }
+  if (LAND_LAW_DRAFTS_CLOSED.includes(land)) {
+    return `Die Verordnungsentwürfe des Landes ${LAND_NAME[land]} und die Landesgesetze aus dem Rechtsinformationssystem des Bundes, filterbar nach Station und Zeitraum. Gesetzesentwürfe des Landes zeigt der Monitor nicht.`
   }
   const motions = LAND_ANTRAEGE_READ.includes(land) ? ', die Initiativanträge im Landtag' : ''
   return `Alle Gesetzes- und Verordnungsentwürfe des Landes ${LAND_NAME[land]}, in Begutachtung und abgeschlossen${motions} und die Landesgesetze ohne zugeordneten Entwurf – filterbar nach Station, Zeitraum, wer es eingebracht hat, und EU-Bezug.`

@@ -326,11 +326,11 @@ an entry holds, and the other areas: `docs/decisions.md`.
 - **A Landtag's register of motions is read as the Landtag's material, a
   free work, for what a row shows** (maintainer, decision 3A of 18.12.2026;
   `server/utils/laender/antraege/`, `docs/research/landtag-initiativantraege.md`).
-  Read are the registers of Steiermark and Vorarlberg; those of
-  Burgenland, Niederösterreich, Oberösterreich, Salzburg and Wien were read
-  from 19.12. to 24.12.2026 and are not until their Landtag has been asked
-  (maintainer, 24.12.2026; `foundations.md`, „A source is read only where
-  …"). Of a motion
+  Read are the registers of Burgenland, Oberösterreich, Steiermark and
+  Vorarlberg. Those of Niederösterreich, Salzburg and Wien were read from
+  19.12. to 24.12.2026 and are not now, as Burgenland's and
+  Oberösterreich's were not from 24.12. to 26.12.2026 (maintainer;
+  `foundations.md`, „A publisher is asked where …"). Of a motion
   that carries a draft law the monitor shows its title, number, dates, state, committee and
   the Klubs the register names, never a deputy's name, and links the
   register's entry. The motion's text is read only to measure what it
@@ -338,12 +338,23 @@ an entry holds, and the other areas: `docs/decisions.md`.
   site. No register states a licence itself. On data.gv.at the Landtag
   Steiermark licenses the interface the monitor reads under CC BY 4.0, and
   the Vorarlberger Landtag its homepage with the Landtagsinformationssystem
-  (both entries read 24.12.2026). The other terms differ: Niederösterreich
-  and Wien ask for consent to reuse, Salzburg and the Land Steiermark
-  reserve rights on their websites. The readers went live under 3A without asking first, the
-  question to follow (maintainer, 19.12.2026); since 24.12.2026 the
-  question comes first. `/quellen` names the two licences
-  (maintainer, 24.12.2026; until then that no register states one), which
+  (both entries read 24.12.2026). Every page saved from Oberösterreich's
+  register (24, October and December 2026) links the Land's terms of use,
+  which release the Land's pages for reuse with the source named and keep
+  the rights of third parties. Burgenland's register and its Landtag's
+  Impressum say nothing of reuse. The other terms differ in kind (read
+  26.12.2026; Niederösterreich's in November): the Landtag
+  Niederösterreich demands a written permission without exception. The
+  city of Wien demands consent and exempts its „offiziellen, kostenlosen
+  Informationen", and whether the Infodat is among them is open. Salzburg
+  states that its pages are protected by copyright and demands no consent.
+  The Land Steiermark forbids any use of its Plattform Landesrecht without
+  consent, which the monitor does not read. The readers went live under 3A without asking first, the
+  question to follow (maintainer, 19.12.2026); from 24.12.2026 the
+  question came first for all, and since 26.12.2026 for those whose terms
+  demand a consent. `/quellen` says of each register that is read what it
+  may be reused under (since 26.12.2026 for four, since 24.12.2026 for two;
+  until then that no register states a licence), which
   registers are not read, and that whether
   they may be is not settled with the Landtage (24.12.2026). A motion's
   page of such a register answers 404 with the same reason and a link to
@@ -762,5 +773,8 @@ an entry holds, and the other areas: `docs/decisions.md`.
   One more since 18.12.2026: whether a Landtag motion of deputies, and a
   register's entry about it, is an official work under § 7 Abs. 1 UrhG;
   the motions' readers rest on it (entry „A Landtag's register of
-  motions …"), and since 24.12.2026 not on it alone: five of the seven
-  registers are not read until their Landtag has been asked.
+  motions …"). Two more since 26.12.2026, under the rule that a publisher
+  is asked where its terms demand consent (`foundations.md`): whether a
+  Landtag is „the Land" in the Länder's acts on reuse, which none of the
+  nine says, and whether a clause in an Impressum that demands consent
+  binds a reader who never agreed to it.

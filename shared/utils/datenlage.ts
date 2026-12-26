@@ -337,10 +337,13 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     verordnungen: ['partial', 'nur im Informationsregister, ohne Fristfeld'],
     // The list of 14.12.2026 holds one entry, and no archive page exists; a Gegenstand opens at
     // its address once its number is known. The Landtagsevidenz, where it stays, is shut to
-    // programs since the Landtag's no of 15.12.2026 (`docs/decisions/foundations.md`).
-    archive: ['partial', 'die Liste hält einen Entwurf nur einige Wochen; der Landtag führt ihn weiter, in seiner Landtagsevidenz, die er Programme nicht lesen lässt'],
-    // 16 of 16 Verordnungsentwürfe without a Frist (count of 14.12.2026).
-    frist: ['partial', 'Verordnungsentwürfe ohne Frist'],
+    // programs since the Landtag's no of 15.12.2026 (`docs/decisions/foundations.md`). The list
+    // is not read since 26.12.2026 (`gesetzentwuerfe-t` in `closedSources.ts`): the Land wants
+    // an application first. No program is shut out of it, so „nicht gelesen" and not „closed".
+    archive: ['partialPart', 'die Liste hält einen Gesetzesentwurf nur einige Wochen, und für ihre Weiterverwendung verlangt das Land einen Antrag; der Landtag führt ihn weiter, in seiner Landtagsevidenz, die er Programme nicht lesen lässt'],
+    // 16 of 16 Verordnungsentwürfe without a Frist (count of 14.12.2026); a Gesetzesentwurf's
+    // stands on the list alone, not read since 26.12.2026.
+    frist: ['partialNone', 'Verordnungsentwürfe ohne Frist; die der Gesetzesentwürfe steht in der Liste, für deren Weiterverwendung das Land einen Antrag verlangt'],
     // 135/2026 read on 14.12.2026: Vorlage, „Annahme Ausschuss“, „Annahme Landtag“ and LGBl.
     // Nr. 39/2026 in its own fields. Only there, in the Landtagsevidenz: „closed" since the
     // Landtag's no of 15.12.2026 (vision.md, „What a program may not read").
@@ -352,7 +355,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // (15.12.2026): for programs the Land names none, and the monitor finds it by the title
     // alone, as the Steiermark's (`matchLgbl`). `derived`, not `closed`: the monitor's own
     // claim keeps its mark (vision.md), and the words say where the Landtag names it.
-    kundmachung: ['derived', 'für Gesetze nennt es nur die Landtagsevidenz, die der Landtag Programme nicht lesen lässt, für Verordnungen niemand; der Monitor sucht es über den Titel'],
+    kundmachung: ['derived', 'für Gesetze nennt es nur die Landtagsevidenz, die der Landtag Programme nicht lesen lässt, für Verordnungen niemand; der Monitor sucht es zu den Entwürfen, die er liest, über den Titel'],
     // The rule of 14.12.2026 (vision.md): the amending draft 841/2026 (Sportförderungsgesetz, a new
     // Abschnitt and two §§ renumbered) carries none, in the Landtagsevidenz or inside its draft.
     // The documents of a Gesetzesentwurf stand only in the Landtagsevidenz: „closed" since the

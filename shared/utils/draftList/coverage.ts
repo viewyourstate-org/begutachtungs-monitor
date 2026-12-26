@@ -9,7 +9,7 @@
  */
 import type { LandCode } from '../../types'
 import { formatNumberDe } from '../format'
-import { LAND_DRAFTS_CLOSED, LAND_NAME } from '../laender'
+import { LAND_DRAFTS_MISSING, LAND_NAME } from '../laender'
 import { LAND_LIST_GAP_DE } from '../laenderCoverage'
 import { landListPath } from '../levelPaths'
 
@@ -40,7 +40,7 @@ export function coverageParts(incomplete: readonly LandCode[], opening: string, 
  * sentence of its own (`landDraftsClosedDe`) and is not named here too.
  */
 export function listCoverageParts(lands: readonly LandCode[], undatedKtn?: number): CoverageNotePart[] | null {
-  const incomplete = lands.filter((land) => LAND_LIST_GAP_DE[land] && !LAND_DRAFTS_CLOSED.includes(land))
+  const incomplete = lands.filter((land) => LAND_LIST_GAP_DE[land] && !LAND_DRAFTS_MISSING.includes(land))
   return incomplete.length ? coverageParts(incomplete, 'Nicht vollständig in der Liste: ', undatedKtn) : null
 }
 
@@ -52,7 +52,7 @@ export function listCoverageParts(lands: readonly LandCode[], undatedKtn?: numbe
  */
 export function oneLandGapDe(lands: readonly LandCode[], undatedKtn?: number): string | null {
   const [land] = lands
-  const gap = lands.length === 1 && land && !LAND_DRAFTS_CLOSED.includes(land) ? LAND_LIST_GAP_DE[land] : undefined
+  const gap = lands.length === 1 && land && !LAND_DRAFTS_MISSING.includes(land) ? LAND_LIST_GAP_DE[land] : undefined
   if (!gap) return null
   return land === 'ktn' && undatedKtn ? `${gap} Derzeit sind es ${formatNumberDe(undatedKtn)}.` : gap
 }

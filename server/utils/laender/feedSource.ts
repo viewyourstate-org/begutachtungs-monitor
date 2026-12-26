@@ -14,7 +14,7 @@
 import type { H3Event } from 'h3'
 import type { LandCode, LandConsultation, LandSourceState } from '#shared/types'
 import { type FeedEntry, landWithoutNumberEntry } from '../feeds'
-import { LAND_CODES, landDraftsClosedDe } from '#shared/utils/laender'
+import { LAND_CODES, LAND_LAW_DRAFTS_CLOSED, landDraftsClosedDe } from '#shared/utils/laender'
 import { gapDe } from '#shared/utils/gaps'
 import { withoutNumberFeedDe } from '#shared/utils/landWithoutNumber'
 import { gpWindow } from '#shared/utils/gp'
@@ -34,7 +34,9 @@ export function feedSourceOf(event: H3Event): FeedSource {
  * A Land's drafts for its calendar, and the entries its list names without
  * the Landtag's number as events of their own (23.12.2026): a subscriber
  * keeps the Frist while the number is missing. `gap`: a Land whose drafts
- * are not read has no event, and the calendar says why (`notReadGap`).
+ * are not read has no event, and the calendar says why (`notReadGap`);
+ * one whose Gesetzesentwürfe alone are not (Tirol) says that beside its
+ * Verordnungen (`lawDraftsGap`).
  */
 export async function landFeedItems(land: LandCode, gp: string): Promise<{ items: LandConsultation[]; withoutNumber: FeedEntry[]; gap: string | null }> {
   const window = gpWindow(gp)
@@ -46,7 +48,7 @@ export async function landFeedItems(land: LandCode, gp: string): Promise<{ items
   if (source?.state === 'outOfScope') return { items: [], withoutNumber: [], gap: notReadGap(land) }
   // A Land that cannot be read is an error, never an empty feed: a reader would take „nothing new" for an answer.
   if (source?.state !== 'ok') throw createError({ statusCode: 503, statusMessage: 'Gerade nicht abrufbar' })
-  return { items, withoutNumber: (source.withoutNumber ?? []).map((e) => landWithoutNumberEntry(land, e, source.listUrl)), gap: null }
+  return { items, withoutNumber: (source.withoutNumber ?? []).map((e) => landWithoutNumberEntry(land, e, source.listUrl)), gap: lawDraftsGap(land) }
 }
 
 /**
@@ -58,6 +60,9 @@ export async function landFeedItems(land: LandCode, gp: string): Promise<{ items
 function notReadGap(land: LandCode): string {
   return gapDe('outOfScope', `${landDraftsClosedDe(land)}.`)
 }
+
+/** The same for a Land whose Gesetzesentwürfe alone are not read, beside its Verordnungen; null for every other. */
+const lawDraftsGap = (land: LandCode): string | null => (LAND_LAW_DRAFTS_CLOSED.includes(land) ? notReadGap(land) : null)
 
 /** The gap a Land's RSS feed names while only its running drafts could be read. */
 export const LAND_FEED_RUNNING_ONLY_GAP = gapDe('unavailable', 'die abgeschlossenen Entwürfe dieses Landes. Der Feed nennt derzeit nur die laufenden.')
@@ -77,7 +82,7 @@ export async function landRssItems(land: LandCode, gp: string): Promise<{ items:
   const { readLaenderInWindow } = await import('./sources')
   const whole = await readLaenderInWindow(window, 'all', [land], true)
   if (whole.sources[0]?.state === 'outOfScope') return { items: [], gap: notReadGap(land) }
-  if (whole.sources[0]?.state === 'ok') return { items: whole.items, gap: withoutNumberGap(land, whole.sources[0]) }
+  if (whole.sources[0]?.state === 'ok') return { items: whole.items, gap: lawDraftsGap(land) ?? withoutNumberGap(land, whole.sources[0]) }
   const running = await readLaenderInWindow(window, 'open', [land], true)
   if (running.sources[0]?.state !== 'ok' || !running.items.length) {
     throw createError({ statusCode: 503, statusMessage: 'Gerade nicht abrufbar' })

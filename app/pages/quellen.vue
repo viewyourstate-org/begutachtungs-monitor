@@ -68,8 +68,10 @@
  *     reuse free of charge, unless stated otherwise at the single item,
  *     with a source line („z.B. ‚Quelle: Land Oberösterreich'"), and not
  *     what the Land offers „auf externen Internetseiten". The entry gives
- *     the terms in the Land's own words and says what they leave open,
- *     whether the Landtag's information system is such a page. It opens
+ *     the terms in the Land's own words. Until 26.12.2026 it said that they
+ *     leave open whether the Landtag's information system is such a page;
+ *     the system's own pages link these terms (every page saved from it in
+ *     October and December 2026), and the entry says that. It opens
  *     with no label of ours: „Keine Open-Data-Lizenz, aber eine Erlaubnis"
  *     made the entry after it, „Keine Open-Data-Lizenz ausgewiesen", read
  *     as „no permission" (maintainer, 05.12.2026). The credit lines name
@@ -100,10 +102,11 @@
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { LandCode } from '#shared/types'
-import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_NAME, landDraftsClosedDe } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_NAME, landDraftsClosedDe } from '#shared/utils/laender'
 import { isClosedUrl } from '#shared/utils/closedSources'
 import { EU_ADDRESSES, LAND_ADDRESSES, landtagRegisterAddress, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { LAND_ANTRAEGE_CLOSED, LAND_ANTRAEGE_READ, landRegistersClosedDe, landtageDe } from '#shared/utils/landAntraege'
+import { gapDe } from '#shared/utils/gaps'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { VISION_GAPS_PATH, VISION_OVERVIEW_PATH } from '#shared/utils/visionAddress'
 
@@ -131,7 +134,8 @@ const CC_BY = 'https://creativecommons.org/licenses/by/4.0/deed.de'
  * the Landtag's pages, which the answer does not reach: they left the list
  * of the Länder without a licence with the Land, 20.12.2026). Tirol's
  * Verordnungsentwürfe have an entry of their own too (`TIROL_VERORDNUNGEN`);
- * its list and its Landtag stand among the others. A Land's place is
+ * its list stood among the others until 26.12.2026 and is not read since
+ * (`closedSources.ts`: the Land wants an application first). A Land's place is
  * stated, never derived: the typecheck holds the map complete, so a new
  * Land cannot land in the list unread.
  *
@@ -158,7 +162,7 @@ const LICENCE_PLACE = {
   w: 'own-entry',
 } as const satisfies Record<LandCode, 'own-entry' | 'no-licence-stated'>
 /* A Land whose drafts are not read (`closedSources.ts`) is no source, so not among them; a sentence after them names it. */
-const WITHOUT_LICENCE: readonly LandCode[] = LAND_CODES.filter((land) => LICENCE_PLACE[land] === 'no-licence-stated' && !LAND_DRAFTS_CLOSED.includes(land))
+const WITHOUT_LICENCE: readonly LandCode[] = LAND_CODES.filter((land) => LICENCE_PLACE[land] === 'no-licence-stated' && !LAND_DRAFTS_MISSING.includes(land))
 const LAENDER_WITHOUT_LICENCE: { name: string; label: string; href: string; also?: SourceAddress }[] = WITHOUT_LICENCE.map((land) => {
   const { drafts, landtag }: LandAddresses = LAND_ADDRESSES[land]
   return { name: LAND_NAME[land], ...drafts, ...(landtag && !isClosedUrl(landtag.href) ? { also: landtag } : {}) }
@@ -177,10 +181,12 @@ const WIEN_LANDTAG = LAND_ADDRESSES.w.landtag
  * The Landtage whose registers of motions the monitor reads (19.12.2026,
  * `docs/decisions/legal.md`, „A Landtag's register of motions is read as
  * the Landtag's material"; `LAND_ANTRAEGE_READ`), each linked to its
- * register, Steiermark's being PALLAST. The licence of both is their entry
- * on data.gv.at (`DATA_GV`); until 24.12.2026 the page said that no register
- * states one, as the registers themselves do not. A register read again
- * needs its own word in that sentence (`tests/closedSources.test.ts`). Those with a reader that are not read are named
+ * register, Steiermark's being PALLAST. What each may be reused under
+ * stands register by register: Steiermark's and Vorarlberg's entries on
+ * data.gv.at (`DATA_GV`), the Land's terms Oberösterreich's register links,
+ * and that Burgenland's Landtag says nothing of it (26.12.2026, when the two
+ * were read again). A register read again needs its own word there
+ * (`tests/closedSources.test.ts`). Those with a reader that are not read are named
  * after them (24.12.2026, `closedSources.ts`), and Wien's entry speaks of
  * its register only while it is read.
  */
@@ -381,9 +387,8 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             <ExternalLink :href="OOE.land.href" class="link-inline">{{ OOE.land.label }}</ExternalLink>
             kostenlos zur Weiterverwendung bereit, mit Quellenangabe und
             soweit bei der einzelnen Information nichts anderes festgelegt
-            ist. Ob das auch für das
-            <ExternalLink :href="OOE.landtag.href" class="link-inline">{{ OOE.landtag.label }}</ExternalLink>
-            gilt, sagen die Bedingungen nicht.
+            ist. Auf dieselben Bedingungen verlinken auch die Seiten im
+            <ExternalLink :href="OOE.landtag.href" class="link-inline">{{ OOE.landtag.label }}</ExternalLink>.
           </dd>
         </div>
         <div id="landtag-antraege">
@@ -395,12 +400,16 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
             Gesetzesentwurf trägt, Titel, Nummer, Daten, Stand, Ausschuss und
             die Klubs, wo das Register sie nennt, mit Link auf den Antrag im
             Register. Abgeordnete nennt er nicht, den Text eines Antrags zeigt
-            er nicht. Für beide steht auf data.gv.at
-            <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>:
+            er nicht. Auf data.gv.at steht
+            <ExternalLink :href="CC_BY" class="link-inline">CC BY 4.0</ExternalLink>
             beim <ExternalLink :href="DATA_GV.stmk" class="link-inline">Landtag Steiermark</ExternalLink>
-            für die Schnittstelle, aus der der Monitor liest, beim
+            für die Schnittstelle, aus der der Monitor liest, und beim
             <ExternalLink :href="DATA_GV.vbgLandtag" class="link-inline">Vorarlberger Landtag</ExternalLink>
-            für seine Homepage samt Landtagsinformationssystem.
+            für seine Homepage samt Landtagsinformationssystem. Zum Register in
+            Oberösterreich siehe
+            <a href="#oberoesterreich" class="link-inline">„Land Oberösterreich“</a>.
+            Im Register und im Impressum des Burgenländischen Landtags steht
+            nichts zur Weiterverwendung.
             <template v-if="LAND_DRAFTS_CLOSED.includes('ktn')">Die Website des
               Landes Kärnten ist für Programme gesperrt</template><template v-else>Kärnten
               veröffentlicht seine Anträge nur als Liste je Sitzung ohne
@@ -463,7 +472,7 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
               (<ExternalLink :href="land.href" class="link-inline">{{ land.label }}</ExternalLink><template v-if="land.also">
                 und
                 <ExternalLink :href="land.also.href" class="link-inline">{{ land.also.label }}</ExternalLink></template>)</template>.
-            <GapNote v-for="land in LAND_DRAFTS_CLOSED" :key="land" as="span" kind="outOfScope" :text="`${landDraftsClosedDe(land)}.`" />
+            <GapNotes :notes="LAND_DRAFTS_MISSING.map((land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}.`))" />
           </dd>
         </div>
       </dl>

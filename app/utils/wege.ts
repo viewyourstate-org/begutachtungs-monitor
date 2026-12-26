@@ -682,7 +682,7 @@ export const WEGE: readonly Weg[] = [
    * Landesbürger", K and St „jede Person", O Landesbürger; memo,
    * „Begutachtung"). Kundgemacht: Art. 97 Abs. 1 B-VG.
    * Followed since 19.12.2026, in the Landtage whose register is read
-   * (`LAND_ANTRAEGE_READ`; seven until 24.12.2026): a motion of members that
+   * (`LAND_ANTRAEGE_READ`): a motion of members that
    * carries a draft law is a row of the Länder's lists under „Eingebracht
    * von: Klubs" with a page of its own (`server/utils/laender/antraege/`),
    * and the law it becomes carries its facts. A committee's Begutachtung of

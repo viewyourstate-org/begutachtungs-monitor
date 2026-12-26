@@ -24,7 +24,7 @@ import { ANLIEGEN_SECTION_DE } from '#shared/utils/anliegen'
 import { gapDe } from '#shared/utils/gaps'
 import { BUND_ANLIEGEN_PATH, BUND_PATH } from '#shared/utils/levelPaths'
 import { GP_RE } from '#shared/utils/gp'
-import { LAND_CODES, LAND_NAME, landDraftsClosedDe } from '#shared/utils/laender'
+import { LAND_CODES, LAND_LAW_DRAFTS_CLOSED, LAND_NAME, landDraftsClosedDe } from '#shared/utils/laender'
 import { LAND_ANTRAG_DE, landRegisterClosedDe, landtageDe } from '#shared/utils/landAntraege'
 import { isSafeLinkHref } from '#shared/utils/safeExternalUrl'
 
@@ -87,7 +87,7 @@ export const SOURCE_CLOSED_DE: Readonly<Record<SourceClosedData['closed'], { tit
     link: 'Zum Register des Landtags',
   },
   entwuerfe: {
-    title: (land) => `Entwürfe aus ${LAND_NAME[land]} zeigt der Monitor nicht`,
+    title: (land) => `${LAND_LAW_DRAFTS_CLOSED.includes(land) ? 'Gesetzesentwürfe' : 'Entwürfe'} aus ${LAND_NAME[land]} zeigt der Monitor nicht`,
     text: (land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}. Die Entwürfe stehen auf der Website des Landes.`),
     link: 'Zur Liste des Landes',
   },

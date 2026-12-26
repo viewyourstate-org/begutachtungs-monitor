@@ -37,7 +37,7 @@ import { answerOf, type DataState } from './helpers/draftListFixtures'
  * `tests/closedSources.test.ts` (24.12.2026). */
 vi.mock('../shared/utils/closedSources', async (actual) => {
   const real = await actual<typeof ClosedSources>()
-  return { ...real, isClosedSource: (key: ClosedSources.ClosedSourceKey) => !key.startsWith('entwuerfe-') && real.isClosedSource(key) }
+  return { ...real, isClosedSource: (key: ClosedSources.ClosedSourceKey) => !key.startsWith('entwuerfe-') && !key.startsWith('gesetzentwuerfe-') && real.isClosedSource(key) }
 })
 
 /** „Today" of the oracle: the span's open end reads it as the address is read. */

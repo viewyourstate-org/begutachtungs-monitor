@@ -465,6 +465,7 @@ export const VISION_EIGENES: Readonly<Record<VisionStelle, Eigenes>> = {
       'antrag.klub': ['fehlt', 'Im Register stehen höchstens die Abgeordneten, nicht ihr Klub.'],
       'verfahren.abstimmung': ['fehlt', 'Bei 17 von 81 Beschlüssen steht nur „mehrstimmig“, nicht, wer wie gestimmt hat.'],
       'verfahren.verzeichnis': ['fehlt', 'Dort stehen nur ältere Wortprotokolle des Landtags.'],
+      'verfahren.lizenz': ['ja', 'Das Register verlinkt die Bedingungen des Landes. Sie erlauben die Weiterverwendung, wenn man die Quelle nennt.'],
       'aeltere-texte.daten': NUR_SEITEN,
       'aeltere-verfahren.daten': NUR_SEITEN,
     },

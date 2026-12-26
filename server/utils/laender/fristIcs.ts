@@ -10,7 +10,7 @@
 import type { H3Event } from 'h3'
 import { landOfListSlug } from '#shared/utils/levelPaths'
 import { isLandDraftNumber } from '#shared/utils/pageNumbers'
-import { refuseUnreadLand } from './landRoute'
+import { refuseUnreadDraft } from './landRoute'
 import { readLandDraft } from './sources'
 import { buildIcsCalendar } from '../feeds'
 import { respondWithEtag } from '../http/respond'
@@ -20,7 +20,7 @@ export async function landFristIcs(event: H3Event) {
   const land = landOfListSlug((getRouterParam(event, 'land') ?? '').toLowerCase())
   const number = getRouterParam(event, 'id') ?? ''
   if (!land || !isLandDraftNumber(land, number)) throw createError({ statusCode: 404, statusMessage: 'Entwurf nicht gefunden' })
-  refuseUnreadLand(land)
+  refuseUnreadDraft(land, number)
   const detail = await readLandDraft(land, number)
   if (!detail) throw createError({ statusCode: 404, statusMessage: 'Entwurf nicht gefunden' })
   if (!detail.draft.deadline) throw createError({ statusCode: 404, statusMessage: 'Dieser Entwurf hat keine Frist' })

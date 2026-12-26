@@ -44,8 +44,7 @@ Frage für alles vor dem Gesetzblatt. `tests/vision.test.ts` vergleicht jede
 Zeile unten mit den Worten in `app/utils/visionBestand.ts` und prüft, dass
 jede Antwort auf der Seite steht.
 
-250 Prüfungen, keine offen: 123 ja, 3 ja bis auf Einzelfälle, 2 ja an ein bis
-zwei Fällen, 88 Lücken, 34 gesperrt.
+250 Prüfungen, keine offen: 125 ja, 3 ja bis auf Einzelfälle, 2 ja an ein bis zwei Fällen, 86 Lücken, 34 gesperrt.
 
 ## 2. Wo gesucht wurde
 
@@ -224,26 +223,26 @@ nicht, wenn das Land die Website öffnet.
 | Entwurf | Was ist an der Station passiert? | ja | Beginn und Ende bei 93 von 94 Gesetzesentwürfen (Zählung vom 14.12.2026, `shared/data/datenlage.json`); beim 94. lädt die Seite nicht (siehe Begutachtung) |
 | Entwurf | Was steht im Text? | ja | PDF bei allen 12 gelesenen Gesetzen |
 | Entwurf | Womit hängt die Station zusammen? | ja | eigener Abschnitt V bei 26 von 30 Gesetzesentwürfen seit Oktober 2024; alle 7, die eine Richtlinie umsetzen, nennen sie (Messung vom 04.11.2026) |
-| Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | das Land erlaubt die Weiterverwendung seiner Seiten mit Quelle; ob das System des Landtags dazugehört, sagt es nicht (`landtagsregister.md`) |
+| Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | das Land erlaubt die Weiterverwendung seiner Seiten mit Quelle, und das System des Landtags verlinkt diese Bedingungen; Rechte Dritter nehmen sie aus, nach unserer Lesart also auch die an Stellungnahmen (`landtagsregister.md`, Nachtrag vom 26.12.2026) |
 | Begutachtung | Bleibt alles auffindbar? | ja | Fristende bei allen 91 abgeschlossenen Gesetzesentwürfen seit 2020 (Zählung vom 14.12.2026, `shared/data/datenlage.json`), die Stellungnahmen auf derselben Seite. Bei einem, der Oö. Umweltschutzgesetz-Novelle 2021 (2021/16032), meldet die verlinkte Seite des Landtags „FEHLER: Informationen zur Landtagsbeilage konnten nicht geladen werden“, am 14. und am 23.12.2026: ein Fehler der Website, darum keine Lücke |
 | Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende bei 93 von 94 Gesetzesentwürfen (dieselbe Zählung); beim 94. lädt die Seite nicht (siehe oben) |
 | Begutachtung | Womit hängt die Station zusammen? | ja | Frist und Stellungnahmen auf der Seite des Entwurfs, bei allen 12 gelesenen Gesetzen |
 | Begutachtung | Wie kann ich mitreden? | ja | die Liste des Landes nennt den Link „Stellungnahme abgeben“ am Ende jedes Gesetzesentwurfs (gespeicherte Seite vom 22.10.2026), Stellungnahmen ab der Vorlage bei allen 12 gelesenen Gesetzen |
-| Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob die Erlaubnis gilt |
+| Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: erlaubt, bis auf die Rechte Dritter an Stellungnahmen |
 | Regierungsvorlage | Wo finde ich die Dokumente? | ja | beim Entwurf im System des Landtags, bei allen 12 gelesenen Gesetzen |
 | Regierungsvorlage | Bleibt alles auffindbar? | ja | dieselben 12 Gesetze seit 2020 gelesen. Das Register selbst nennt die „vollständige Abfrage ab der XXV. Gesetzgebungsperiode (Beilage 1/1997 vom 31. Oktober 1997) möglich“ (`landtagsregister.md`) |
 | Regierungsvorlage | Was ist an der Station passiert? | ja | „Einlangen“ mit Tag bei allen 12 gelesenen Gesetzen |
 | Regierungsvorlage | Was steht im Text? | ja | PDF bei allen 12 gelesenen Gesetzen |
 | Regierungsvorlage | Womit hängt die Station zusammen? | ja | Entwurf und Vorlage auf derselben Seite, 88 der 91 abgeschlossenen sind schon so weit (dieselbe Zählung; `datenlage.ts`) |
 | Regierungsvorlage | Wie kann ich mitreden? | Lücke belegt | 16 von 25 gespeicherten Vorlagen nennen weder Begutachtung noch Stellungnahmen, auch Beilage 1191/2025 nicht, zu deren Entwurf 13 Stellungnahmen veröffentlicht sind (23.12.2026) |
-| Regierungsvorlage | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob die Erlaubnis gilt |
+| Regierungsvorlage | Darf ich die Daten weiterverwenden? | ja | wie beim Entwurf: erlaubt, wenn man die Quelle nennt |
 | Parlament | Wo finde ich die Dokumente? | ja | Ausschussbericht und Wortprotokolle bei 11 von 12 gelesenen Gesetzen auf ihrer Seite; beim zwölften (LGBl. Nr. 59/2025) steht der Bericht bei den Beilagen des Landtags (1171/2025) |
 | Parlament | Bleibt alles auffindbar? | ja | dieselben 12 Gesetze seit 2020 gelesen. Das Register selbst nennt die „vollständige Abfrage ab der XXV. Gesetzgebungsperiode (Beilage 1/1997 vom 31. Oktober 1997) möglich“ (`landtagsregister.md`) |
 | Parlament | Was ist an der Station passiert? | ja | Abstimmung bei 81 von 81 Beschlüssen, 17 davon nur „mehrstimmig“ (`laender.md`, „Measured figures“) |
 | Parlament | Was steht im Text? | Lücke belegt | der Ausschussbericht trägt den Gesetzestext (`datenlage.ts`). Bei 2 von 12 gelesenen Gesetzen hat der Landtag ihn danach noch geändert (LGBl. Nr. 56/2023 und 79/2024); dort stehen Bericht und Abänderungsantrag, kein beschlossener Text |
 | Parlament | Womit hängt die Station zusammen? | ja, bis auf Einzelfälle | alles auf einer Seite, mit dem Landesgesetzblatt, bei 11 von 12 gelesenen Gesetzen. Bei LGBl. Nr. 59/2025 fehlen Ausschuss und Bericht, den das RIS nennt (Beilage 1171/2025); dessen eigene Seite verweist nicht auf das Gesetz (24.12.2026) |
 | Parlament | Wie kann ich mitreden? | Lücke belegt | kein Eintrag sagt, ob man sich noch äußern kann (6 Anträge, 12 Vorlagen) |
-| Parlament | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: nicht gesagt, ob die Erlaubnis gilt |
+| Parlament | Darf ich die Daten weiterverwenden? | ja | wie beim Entwurf: erlaubt, wenn man die Quelle nennt |
 
 ### Salzburg
 
@@ -469,7 +468,7 @@ Kurzinhalt, Würdigung).
 | alle neun Länder | Entwurf mit Frist | RIS‑Format | fehlt ganz oder teils | die Anwendung `Begut` des RIS enthält nur Entwürfe des Bundes (`docs/api-exploration.md`) |
 | alle neun Länder | Regierungsvorlage | RIS‑Format | fehlt ganz oder teils | die Anwendung `RegV` enthält nur Vorlagen des Bundes |
 | alle neun Länder | Beschlossener Text | RIS‑Format | fehlt ganz oder teils | im RIS steht erst das Gesetzblatt; in welcher Form der Text vorher steht, sagt Abschnitt 3 („Was steht im Text?“) |
-| alle neun Länder | Stellungnahmen und Verfahren | Lizenz | fehlt ganz oder teils | Abschnitt 3, letzte Frage jeder Station. Beim Verfahren ausgenommen sind die Landtage der Steiermark, Tirols und Vorarlbergs, siehe unten. Auch bei Entwurf, Vorlage, Antrag und beschlossenem Text steht fast nirgends eine; danach fragt die Liste seit 25.12.2026 nicht mehr, weil im RIS für alles CC BY 4.0 gilt (`vision-datenstruktur.md`, Abschnitt 6) |
+| alle neun Länder | Stellungnahmen und Verfahren | Lizenz | fehlt ganz oder teils | Abschnitt 3, letzte Frage jeder Station. Beim Verfahren ausgenommen sind die Landtage Oberösterreichs, der Steiermark, Tirols und Vorarlbergs, siehe unten. Auch bei Entwurf, Vorlage, Antrag und beschlossenem Text steht fast nirgends eine; danach fragt die Liste seit 25.12.2026 nicht mehr, weil im RIS für alles CC BY 4.0 gilt (`vision-datenstruktur.md`, Abschnitt 6) |
 | alle zehn | Stellungnahmen | gemeinsame Felder | fehlt ganz oder teils | es gibt keine gemeinsame Festlegung (`mitreden-formate-europa.md`) |
 | alle zehn | Verfahren | ELI‑DL | fehlt ganz oder teils | kein Register eines Landtags und keine Schnittstelle des Parlaments gibt ELI‑DL aus (`landtagsregister.md`, `docs/api-exploration.md`) |
 | Bund | Entwurf mit Frist | RIS‑Format | vorhanden | von den 165 Entwürfen der XXVIII. GP fehlt im RIS einer (60/ME); in der XXVII. GP waren es 12 von 350 |
@@ -509,6 +508,7 @@ Kurzinhalt, Würdigung).
 | Tirol | Entwurf mit Frist | Wohin man schreibt | vorhanden | die Adresse steht auf der Liste des Landes (gespeicherte Seite vom 29.11.2026). In der Übersicht ist die Frage gesperrt, weil dort auch die Stellungnahmen dazugehören |
 | Kärnten | Verfahren | Eingang der Vorlage | fehlt ganz oder teils | die Seite nennt den Tag der Regierungssitzung (`kaernten.ts`). In der Übersicht zählt das als beantwortet, denn dort ist nach irgendeinem Tag gefragt |
 | Oberösterreich | Verfahren | Wer wie gestimmt hat | fehlt ganz oder teils | 17 von 81 Beschlüssen sagen nur „mehrstimmig“ (Abschnitt 3). In der Übersicht zählt das als beantwortet |
+| Oberösterreich | Verfahren | Lizenz | vorhanden | jede der 24 gespeicherten Seiten des Registers verlinkt die Nutzungsbedingungen des Landes, die eine Weiterverwendung mit Quellenangabe erlauben (`landtagsregister.md`, Nachtrag vom 26.12.2026) |
 | Steiermark | Verfahren | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
 | Tirol | Verfahren | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
 | Vorarlberg | Verfahren | Lizenz | vorhanden | Eintrag des Landtags auf data.gv.at, CC BY 4.0, gelesen am 23.12.2026 |
@@ -696,7 +696,7 @@ Schweiz stehen seit 24.12.2026 nicht mehr auf der Seite:
 | 264 von 264 Salzburger Regierungsvorlagen mit dem Ergebnis der Begutachtung | `docs/decisions/laender.md`, „Measured figures“; nur Vorlagen, die der Monitor einem Entwurf zuordnen konnte |
 | 4.639 Entwürfe des Bundes im RIS | Anwendung `Begut` des RIS, 23.12.2026, Gesetze und Verordnungen |
 | Entwürfe und Regierungsvorlagen des Bundes im RIS seit 2004 | Anwendungen `Begut` und `RegV` des RIS, 23.12.2026, jeweils die ältesten Einträge gelesen: Die ersten Entwürfe gingen im Dezember 2003 in Begutachtung, der älteste Beschluss einer Vorlage ist vom 11.03.2003, dicht werden beide ab Anfang 2004 |
-| Die meisten Lücken hängen an sechs Dingen, rund sieben von zehn Kästchen ohne Häkchen | gezählt aus den zehn Listen (`visionHaekchen.ts`, `visionBrocken.ts`), 25.12.2026, von `tests/vision.test.ts` gehalten: 390 Kästchen, 225 ohne Häkchen. 77-mal wartet die gemeinsame Datenstruktur auf eine Lösung für alle zehn (RIS 47, Regel 30), 34 Angaben sind für Programme gesperrt, 114 fehlen und lassen sich vom Bund oder einem Land selbst ergänzen; fünf davon brauchen ein neues Feld im RIS, beim Bund. Vor den Zeilen für ältere Dokumente (25.12.2026) waren es 350 Kästchen und 100 Angaben. Bis zum 24.12.2026 waren es 390 Kästchen und 130 Angaben: Vierzig Kästchen fragten bei Dokumenten nach einer Lizenz, die im RIS einmal für alles gilt, 30 davon waren leer. Die sechs Dinge: RIS 47, Regel 30, gesperrt 34, Verweise 17, Antworten 17, Lizenz 16, zusammen 161 |
+| Die meisten Lücken hängen an sechs Dingen, rund sieben von zehn Kästchen ohne Häkchen | gezählt aus den zehn Listen (`visionHaekchen.ts`, `visionBrocken.ts`), 25.12.2026, von `tests/vision.test.ts` gehalten: 390 Kästchen, 224 ohne Häkchen. 77-mal wartet die gemeinsame Datenstruktur auf eine Lösung für alle zehn (RIS 47, Regel 30), 34 Angaben sind für Programme gesperrt, 113 fehlen und lassen sich vom Bund oder einem Land selbst ergänzen; fünf davon brauchen ein neues Feld im RIS, beim Bund. Seit dem 26.12.2026 hat Oberösterreichs Lizenz beim Verfahren ihr Häkchen; davor waren es 225 ohne. Vor den Zeilen für ältere Dokumente (25.12.2026) waren es 350 Kästchen und 100 Angaben. Bis zum 24.12.2026 waren es 390 Kästchen und 130 Angaben: Vierzig Kästchen fragten bei Dokumenten nach einer Lizenz, die im RIS einmal für alles gilt, 30 davon waren leer. Die sechs Dinge: RIS 47, Regel 30, gesperrt 34, Verweise 17, Antworten 17, Lizenz 15, zusammen 160 |
 | 50 Staaten durchgesehen, feste Stufen in sieben | `mitreden-formate-europa.md`; zwei weitere Staaten kennen sie nur aus zweiter Hand. Die Seite nennt die Zahl nicht, nur „auch nicht anderswo in Europa“. |
 
 ## 7. Was offen ist

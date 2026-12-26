@@ -11,8 +11,9 @@
  * 400 KB (30.10.2026) — not something the homepage may wait for or ship.
  * So the few rows are cut here and kept for a list's lifetime.
  */
-import type { DashboardLaender, LandConsultation } from '#shared/types'
+import type { DashboardLaender, LandConsultation, LandSourceState } from '#shared/types'
 import { gpWindow } from '#shared/utils/gp'
+import { LAND_LAW_DRAFTS_CLOSED } from '#shared/utils/laender'
 import { isEnactedLandLaw, newestPerLand } from '#shared/utils/landRecent'
 import { DERIVED_CACHE } from '../cache/base'
 import { keepIncompleteFor, type Gathered } from '../cache/gathered'
@@ -27,6 +28,13 @@ const INCOMPLETE_TTL_MS = 5 * 60 * 1000
 const rowOnly = (d: LandConsultation): LandConsultation => ({ ...d, documents: [] })
 
 /**
+ * A Land's state for a list that holds Gesetze alone (`isEnactedLandLaw`):
+ * one whose Gesetzesentwürfe are not read answers with its Verordnungen, and
+ * of its laws nothing is known (Tirol, 26.12.2026).
+ */
+const forLawsAlone = (s: LandSourceState): LandSourceState => (LAND_LAW_DRAFTS_CLOSED.includes(s.land) ? { ...s, state: 'outOfScope' } : s)
+
+/**
  * `enactedGp` is the period the Bund's half of „Zuletzt Gesetz geworden"
  * speaks about — the running one, or the one before while the running one
  * has promulgated nothing.
@@ -35,14 +43,15 @@ const recentLandStations = defineCachedFunction(
   async (enactedGp: string): Promise<Gathered<DashboardLaender>> => {
     const window = gpWindow(enactedGp)
     const read = window ? await readLaenderInWindow(window, 'closed') : { items: [], sources: [] }
+    const sources = read.sources.map(forLawsAlone)
     return {
       value: {
         gp: enactedGp,
         enacted: newestPerLand(read.items.filter(isEnactedLandLaw)).map(rowOnly),
-        sources: read.sources,
+        sources,
       },
       // A Land that is not read is no gap a retry could close.
-      complete: read.sources.every((s) => s.state === 'ok' || s.state === 'outOfScope'),
+      complete: sources.every((s) => s.state === 'ok' || s.state === 'outOfScope'),
     }
   },
   {
