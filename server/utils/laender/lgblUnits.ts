@@ -15,6 +15,7 @@ import { decodeEntities } from '../parliament/htmlText'
 import { parseLawUnitsFromRis, type LawUnit } from '../lawtext/lawUnits'
 import { stripMarkup } from '../lawtext/normalize'
 import { withoutSignature } from './lgblSignature'
+import { raisedPowers } from './raisedPowers'
 
 const HEADING_RE = /<ueberschrift typ="([^"]+)"([^>]*)>([\s\S]*?)<\/ueberschrift>/g
 /** An instruction of a Novelle, as RIS types it. */
@@ -249,7 +250,7 @@ function mistypedInstructions(xml: string): string {
  * a whole new law while the gate was the document).
  */
 function lgblByArticle(xml: string): string[] {
-  const words = closedUpWords(mistypedInstructions(withoutSignature(withoutPageFrame(xml))))
+  const words = raisedPowers(closedUpWords(mistypedInstructions(withoutSignature(withoutPageFrame(xml)))))
   const headings = joinedTitles(restoreLostSigns(notesOnHeadings(otherArtHeadings(ownArticles(paragraphHeadings(words))))))
   return atArticles(headings).map((part) => (amends(part) ? part : enacted(part)))
 }

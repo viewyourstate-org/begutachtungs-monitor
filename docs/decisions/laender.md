@@ -979,6 +979,12 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Novelle quotes needs two signs, an open quotation and a number that breaks
   the count, because RIS loses closing marks. Rejected: teaching the shared
   parser the Länder's types, which renamed 105 units of federal drafts.
+- **„m²" is one sign, on the page and in a comparison** (26.12.2026,
+  `raisedPowers.ts`). RIS raises the 2 in an element of its own, which read
+  as „30 m 2"; a Land's PDF prints „30 m2". Only right behind a metre, and in
+  a PDF only unspaced: „über 1.000 m 2,5 %" and „70 km 3 v.H." are two
+  numbers. Read over 1,973 cached texts, every unspaced one is an area or a
+  volume.
 - **The signature that closes a Landesgesetzblatt is taken out by one rule,
   anchored to the end** (26.12.2026, `lgblSignature.ts`). RIS has an element
   for it that the parser does not read; Burgenland, Vorarlberg,

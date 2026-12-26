@@ -110,6 +110,10 @@ describe('the words', () => {
     expect(read(enacting, head('para', '§ 1<br />Ziele'), abs('Erstens.'), abs('Für die Landesregierung:', 'unterschr'), abs('Der Landeshauptmann', 'unterschr'))[0]![3]).toBe('Erstens.')
   })
 
+  it('keep a raised 2 as its sign (`raisedPowers.ts`)', () => {
+    expect(read(enacting, head('para', '§ 1<br />Ziele'), abs('Höchstens 30 m<super>2</super>.'))[0]![3]).toBe('Höchstens 30 m².')
+  })
+
   it('closes up a word broken over two lines of a table cell, and leaves „und" behind a hyphen', () => {
     const cell = (...lines: string[]) => `<table><tr><td>${lines.map((l) => abs(l, 'tabtext')).join('')}</td></tr></table>`
     expect(read(changes('Erste Gesetz'), abs('1. § 5 lautet:', 'novao1'), cell('„Entlohnungs-', 'stufe'), cell('Verwendungs-', 'und Funktionsgruppe“'))[0]![3])

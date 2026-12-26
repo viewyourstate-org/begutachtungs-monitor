@@ -34,6 +34,7 @@ import { normalizeText, stripMarkup } from '../lawtext/normalize'
 import { decodeEntities } from '../parliament/htmlText'
 import { FIGURE_MARK } from '../../../shared/utils/figureMark'
 import { lgblWords } from './lgblSearch'
+import { raisedPowers } from './raisedPowers'
 
 /** One version of a § in RIS's consolidated Landesrecht. */
 export interface LandKonsVersion {
@@ -155,7 +156,7 @@ const BINARY_RE = /<binary\b[^>]*?(?:\/>|>[\s\S]*?<\/binary\s*>)/g
  * no „[Abbildung]" and no sentence that images are not compared.
  */
 const decode = (s: string) => normalizeText(decodeEntities(stripMarkup(
-  s.replace(BINARY_RE, ` ${FIGURE_MARK} `).replace(/<gdash\s*\/>/g, '-').replace(/<nbsp\s*\/>/g, ' ').replace(/<amp\s*\/>/g, '&amp;'),
+  raisedPowers(s).replace(BINARY_RE, ` ${FIGURE_MARK} `).replace(/<gdash\s*\/>/g, '-').replace(/<nbsp\s*\/>/g, ' ').replace(/<amp\s*\/>/g, '&amp;'),
 )))
 
 /**

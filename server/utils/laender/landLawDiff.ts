@@ -17,6 +17,7 @@ import type { LawDiffUnit } from '#shared/types'
 import { articlePairs, diffAtSamePlace } from '../diff/lawDiff'
 import { segmentUnits, type LawUnit } from '../lawtext/lawUnits'
 import { lawBlocksFromPdfPages } from './draftPdfLaw'
+import { printedPowers } from './raisedPowers'
 
 /* Double quotes, and the single inner ones Salzburg nests („‚erneuerbare
    Energie‘"); not the apostrophe ’, which is part of a word. */
@@ -29,7 +30,7 @@ const QUOTES_RE = /[„“”"»«‚‘]/g
    text, which is how the comparison finds a unit as read again
    (`announcedText.ts`). */
 function clean(text: string): string {
-  return text.replace(QUOTES_RE, '').replace(/(\p{L})- (?=\p{Lu})/gu, '$1-').replace(/\s*&\s*/g, '&')
+  return printedPowers(text).replace(QUOTES_RE, '').replace(/(\p{L})- (?=\p{Lu})/gu, '$1-').replace(/\s*&\s*/g, '&')
     // One bullet glyph („•" in the PDF, „●" in RIS), and no image path RIS
     // leaves in the text of a table („/Dokumente/LgblAuth/…/image002.jpg").
     .replace(/[•●▪◦]/g, '•').replace(/\S*\/Dokumente\/\S+\.(?:jpe?g|png|gif)\b/gi, ' ').replace(/\s+/g, ' ').trim()

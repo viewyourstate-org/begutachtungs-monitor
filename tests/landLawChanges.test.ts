@@ -236,7 +236,7 @@ describe('konsUnit', () => {
       '<absatz typ="abs" ct="text">(2) Das Muster: <binary nr="1" shapetype="is" datatype="png"><src>/Dokumente/Landesnormen/LST40032790/hauptdokument.img1is.png</src></binary> gilt.</absatz></nutzdaten>'
     const gt = konsUnit(xml('gt'), { key: '§5', law: 'X' }, 'X')!
     expect(gt.blocks.map((b) => b.text)).toEqual([
-      '(1) Die Abgabe beträgt bei Flächen > 500 m 2 ein Prozent; CO2-Ausstoß, Bau-Ordnung & Recht.',
+      '(1) Die Abgabe beträgt bei Flächen > 500 m² ein Prozent; CO2-Ausstoß, Bau-Ordnung & Recht.',
       '(2) Das Muster: [Abbildung] gilt.',
     ])
     // A change made only in the sign is a change.
