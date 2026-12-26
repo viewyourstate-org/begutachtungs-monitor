@@ -249,7 +249,7 @@ function mistypedInstructions(xml: string): string {
  * amend another in Artikel II (16087, 16099, 16022 read one to two units of
  * a whole new law while the gate was the document).
  */
-function lgblByArticle(xml: string): string[] {
+export function lgblByArticle(xml: string): string[] {
   const words = raisedPowers(closedUpWords(mistypedInstructions(withoutSignature(withoutPageFrame(xml)))))
   const headings = joinedTitles(restoreLostSigns(notesOnHeadings(otherArtHeadings(ownArticles(paragraphHeadings(words))))))
   return atArticles(headings).map((part) => (amends(part) ? part : enacted(part)))
@@ -257,6 +257,31 @@ function lgblByArticle(xml: string): string[] {
 
 /** Cut before each Artikel `ownArticles` marked. */
 const atArticles = (xml: string): string[] => xml.split(/(?=<ueberschrift typ="g1"[^>]*>\s*(?:<[^>]+>\s*)*Artikel\b)/)
+
+/** Whether anything but headings stands in it, in an element of whatever name. */
+const holdsText = (xml: string): boolean => plainText(xml.replace(HEADING_RE, '')) !== ''
+
+/**
+ * What the headings of a Landesgesetzblatt name, read off RIS's XML as it
+ * comes, with none of the passes above but the one that tells its own
+ * Artikel from a quoted one: the witness `lgblText` holds the reading
+ * against. A § or an Artikel only where text stands under it („§ 12
+ * entfällt" has none to read), a § only before the first instruction, behind
+ * which it is quoted.
+ */
+export function namedInHeadings(xml: string): { article: string | null; paragraphs: string[] }[] {
+  return atArticles(ownArticles(withoutSignature(withoutPageFrame(xml)))).flatMap((part) => {
+    const instruction = part.search(INSTRUCTION_RE)
+    const headings = [...part.matchAll(HEADING_RE)].map((m) => ({ lines: m[3]!.split(LINE_BREAK_RE).map(plainText), at: m.index }))
+    const numbered = headings.flatMap(({ lines, at }) => {
+      const number = /^§\s*(\d+[a-z]*)/.exec(lines.find((line) => PARAGRAPH_NUMBER_RE.test(line)) ?? lines[0]!)?.[1]
+      return number && (instruction < 0 || at < instruction) ? [{ id: `§${number}`, at }] : []
+    })
+    const paragraphs = numbered.filter(({ at }, i) => holdsText(part.slice(at, numbered[i + 1]?.at))).map(({ id }) => id)
+    const article = /^Artikel\s+[\dIVXLC]+[a-z]?/.exec(headings[0]?.lines[0] ?? '')?.[0] ?? null
+    return paragraphs.length || (article && holdsText(part)) ? [{ article, paragraphs }] : []
+  })
+}
 
 /** The Kundmachung's units, from the Landesgesetzblatt's RIS XML. */
 export function lgblUnits(xml: string): LawUnit[] {

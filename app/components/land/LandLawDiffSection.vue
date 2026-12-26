@@ -14,6 +14,7 @@ import { displayId, extraHeading, renumberedFrom, unitName } from '#shared/utils
 import { BADGE_CLASS, CHECK_PILL_DE, type DiffBadge, PILL_CLASS, UNCHECKED_PILL, badgeCounts, badgeLabels } from '~/utils/diffBadges'
 import { IN_FORCE_MARK, moveTargets, reachesGroups, renumberedNote, withheldGroups, withheldMatches, type Reach } from '~/utils/landWithheld'
 import { annexDroppedPagesNote } from '~/utils/annexNotes'
+import { landLawPartsUncomparedNote } from '~/utils/landLaw'
 import { landReasoningGapNote, reasoningGapNote } from '~/utils/reasoningNotes'
 import { comparisonLaws, landReasonsAt, unplacedLandReasons } from '~/utils/landReasons'
 import { unitList } from '~/utils/lesefassung'
@@ -319,6 +320,7 @@ const unshownLaws = computed(() => [...new Set([...unshownByLaw.value.keys(), ..
 
 /* Pages of the document the reader did not read: said above the list, as the Bund's annex says it. */
 const droppedNote = computed(() => annexDroppedPagesNote(data.value?.droppedPages ?? 0))
+const unreadNote = computed(() => landLawPartsUncomparedNote(data.value?.unreadText))
 /* Anlagen a text's record files as documents of their own, which no reader
    opens (`annexesUnread`, 12.12.2026: Tirol's 2026-271 and 2026-277): said
    above the list, so a list without them is not read as all that changed,
@@ -456,7 +458,7 @@ const hasUnits = computed(() => units.value.length > 0)
            Begutachtung (2023-16039 and 2024-16064, LGBl. Nr. 95/2024). The
            one sentence that stays above, in the Bund's form for a warning
            that what follows may be misread. -->
-      <ComparisonCaveats v-if="data.sharedWith.length || data.sharedUnknown || droppedNote || annexSides.length || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, renumberNote, annexSides.length ? ANNEX_NOTE_DE : null, reasoningGap]" class="mb-4">
+      <ComparisonCaveats v-if="data.sharedWith.length || data.sharedUnknown || droppedNote || unreadNote || annexSides.length || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, unreadNote, renumberNote, annexSides.length ? ANNEX_NOTE_DE : null, reasoningGap]" class="mb-4">
         <!-- The Anlagen not compared, each text's as links: the gap says it among the notes above. -->
         <div v-if="annexSides.length">
           <p v-for="side in annexSides" :key="side.station">

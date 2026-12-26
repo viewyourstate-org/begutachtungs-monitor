@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LandLaw, LandLawBegutachtung } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
-import { landLawBegutachtungFacts, landLawTerm } from '../app/utils/landLaw'
+import { landLawBegutachtungFacts, landLawPartsUncomparedNote, landLawPartsUnreadDe, landLawTerm, landLawUnitName } from '../app/utils/landLaw'
 import { TERMS } from '../app/utils/terms'
 import { landLawStations } from '../app/utils/spine'
 
@@ -94,5 +94,21 @@ describe('landFassungFacts', () => {
     const empty = { bgbl: 'LGBl. Nr. 1/2026', laws: [], repealed: [] }
     expect(landFassungFacts(empty, '2026-11-01', '2026-11-10')[0]!.text).toMatch(/noch nicht eingearbeitet/)
     expect(landFassungFacts(empty, '2020-01-01', '2026-11-10')[0]!.text).toBe('Nicht veröffentlicht: Eine konsolidierte Fassung, die dieses Landesgesetzblatt nennt, verzeichnet das RIS nicht.')
+  })
+})
+
+describe('the text of a law as kundgemacht (26.12.2026)', () => {
+  it('names a unit by its number and heading, and an Artikel\'s plain text by nothing of its own', () => {
+    const name = (id: string | null, heading: string | null) => landLawUnitName({ id, heading, text: 'Text.' })
+    expect([name('§3', 'Begriffe'), name('Z4', null), name(null, 'Präambel'), name(null, null)]).toEqual(['§ 3 – Begriffe', 'Z 4', 'Präambel', null])
+  })
+
+  it('names the parts not read as law cites them, on the law\'s page and over a comparison', () => {
+    expect(landLawPartsUnreadDe([{ article: null, id: '§28' }])).toBe('§ 28. Den Text dazu konnte der Monitor aus dem Landesgesetzblatt nicht auslesen.')
+    const parts = [{ article: 'Artikel I', id: '§12' }, { article: 'Artikel I', id: '§14' }, { article: 'Artikel III', id: null }]
+    expect(landLawPartsUnreadDe(parts)).toMatch(/^Artikel I §§ 12 und 14 sowie Artikel III\. /)
+    expect(landLawPartsUncomparedNote(parts)).toMatch(/^Nicht lesbar: Artikel I §§ 12 und 14 sowie Artikel III im Landesgesetzblatt\. /)
+    expect(landLawPartsUncomparedNote([])).toBeNull()
+    expect(landLawPartsUncomparedNote(undefined)).toBeNull()
   })
 })

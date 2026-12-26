@@ -979,6 +979,24 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Novelle quotes needs two signs, an open quotation and a number that breaks
   the count, because RIS loses closing marks. Rejected: teaching the shared
   parser the Länder's types, which renamed 105 units of federal drafts.
+- **The law's page prints the whole law, the comparison only its §§ and
+  instructions** (26.12.2026, `lgblText.ts`). An Artikel without either
+  („Dieses Gesetz tritt am … in Kraft.", in 97 of the 461 laws), a law of one
+  sentence (three; their page was empty), a Präambel and what an instruction
+  quotes of a table of contents or a division's heading are text of the law
+  and no unit of a comparison. The raw text of every element was held against
+  the page: it still leaves out, as before, the tables of contents and the
+  division headings of a new law.
+- **What of a Landesgesetzblatt was not read is named, by its own headings**
+  (26.12.2026, `namedInHeadings`, `lgblText`). The §§ and Artikel its
+  headings name are read off RIS's XML apart from the reader's rules and held
+  against what was read; missing ones stand first in the fold („Nicht lesbar:
+  Artikel I § 28. …") and over every comparison with the Landesgesetzblatt,
+  which would show them as removed or as a change of the § before. A law none of whose text was found says
+  so in the fold's place; until then the page showed nothing there. A heading
+  with nothing under it („§ 12 entfällt") is not named. Not built: a witness
+  by the instructions' numbers, since the Länder themselves leave some out
+  (Salzburg LGBl. Nr. 61/2024, Z 38 to 40).
 - **„m²" is one sign, on the page and in a comparison** (26.12.2026,
   `raisedPowers.ts`). RIS raises the 2 in an element of its own, which read
   as „30 m 2"; a Land's PDF prints „30 m2". Only right behind a metre, and in

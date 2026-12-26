@@ -177,6 +177,17 @@ describe('compareReadTexts — pages without text inside a document', () => {
   })
 })
 
+describe('compareReadTexts — a part of the Landesgesetzblatt not read (26.12.2026)', () => {
+  it('names it, so that the comparison does not show it as removed in silence', () => {
+    const doc = (label: string) => ({ label, url: null, publisher: 'Land Salzburg' })
+    const unit = (id: string, text: string) => ({ article: null, articleNumber: null, id, heading: null, quotedHeadings: [], text, blocks: [] }) as never
+    const unread = [{ article: null, id: '§2' }]
+    const compare = (lgbl: object) => compareReadTexts('entwurf', 'lgbl', [{ units: [unit('§1', 'Erstens.'), unit('§2', 'Zweitens.')], text: '' }, { units: [unit('§1', 'Erstens.')], text: '', ...lgbl }], [doc('Entwurf'), doc('LGBl. Nr. 1/2026')])
+    expect(compare({ unread }).unreadText).toEqual(unread)
+    expect(compare({}).unreadText).toBeUndefined()
+  })
+})
+
 // The Bund's fault classes set into a Land's units, compared as the Länder
 // station harness compares them (`scripts/harness/landStations.ts`,
 // 21.11.2026): through the comparison the route serves, the Land's cleaning

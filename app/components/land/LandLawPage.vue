@@ -8,9 +8,8 @@ import { allRoutesLink, landFirstTextToLgbl, landLawStations } from '~/utils/spi
 import { LAND_NAME, landLawName, landLawPath } from '#shared/utils/laender'
 import { citeLineDe } from '#shared/utils/citations'
 import { risSource } from '#shared/utils/provenance'
-import { displayId } from '#shared/utils/unitName'
 import { fassungSources } from '~/utils/geltendeFassung'
-import { landFassungFacts, landLawTerm } from '~/utils/landLaw'
+import { LAND_LAW_TEXT_UNREAD_DE, landFassungFacts, landLawPartsUnreadDe, landLawTerm, landLawUnitName } from '~/utils/landLaw'
 import { landStationAnchors, landStationView } from '~/utils/landStationView'
 
 /**
@@ -194,19 +193,26 @@ useSeoMeta({
              instructions themselves stay in the fold below. -->
         <LandLawDiffSection v-if="changesLaw" :land="land" :number="lawNumber" from="vorher" to="nachher" />
         <FoldSection v-if="detail.text?.length" :heading="`Gesetzestext, wie kundgemacht (${detail.text.reduce((n, g) => n + g.units.length, 0)})`">
-          <div class="space-y-6 pb-2">
+          <div class="space-y-6 pb-2 text-sm">
+            <GapNote v-if="detail.unreadText.length" kind="unreadable" class="text-ink-secondary">
+              {{ landLawPartsUnreadDe(detail.unreadText) }}
+              <ExternalLink v-if="detail.law.url" :href="detail.law.url" class="link-inline">Im RIS ansehen</ExternalLink>
+            </GapNote>
             <div v-for="(g, i) in detail.text" :key="i">
-              <p v-if="g.article" class="text-sm font-semibold text-ink">{{ g.article }}</p>
-              <dl class="mt-2 space-y-3 text-sm">
-                <div v-for="u in g.units" :key="u.id">
-                  <dt class="font-medium text-ink">{{ displayId(u.id) }}<template v-if="u.heading"> – {{ u.heading }}</template></dt>
-                  <dd class="mt-0.5 whitespace-pre-line text-ink-secondary">{{ u.text }}</dd>
-                </div>
-              </dl>
+              <p v-if="g.article" class="font-semibold text-ink">{{ g.article }}</p>
+              <!-- Paragraphs, not a list of terms: an Artikel's plain text has no name of its own. -->
+              <div v-for="(u, j) in g.units" :key="j" :class="j ? 'mt-3' : 'mt-2'">
+                <p v-if="landLawUnitName(u)" class="font-medium text-ink">{{ landLawUnitName(u) }}</p>
+                <p class="mt-0.5 whitespace-pre-line text-ink-secondary">{{ u.text }}</p>
+              </div>
             </div>
           </div>
         </FoldSection>
-        <GapNote v-else-if="!detail.text" kind="unavailable" text="der Text dieses Gesetzes; er steht im Rechtsinformationssystem unter dem Link oben." class="text-sm text-ink-secondary" />
+        <GapNote v-else-if="detail.text" kind="unreadable" class="text-sm text-ink-secondary">
+          {{ LAND_LAW_TEXT_UNREAD_DE }}
+          <ExternalLink v-if="detail.law.url" :href="detail.law.url" class="link-inline">Im RIS ansehen</ExternalLink>
+        </GapNote>
+        <GapNote v-else kind="unavailable" text="der Text dieses Gesetzes; er steht im Rechtsinformationssystem unter dem Link oben." class="text-sm text-ink-secondary" />
         <SectionCredits v-if="detail.text?.length" :sources="[risSource('Gesetzestext')]" :marked="false" />
       </DetailSection>
 

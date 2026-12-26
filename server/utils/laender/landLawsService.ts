@@ -35,7 +35,7 @@ import { createSlots } from '../upstream/slots'
 import { upstreamText } from '../upstream/fetch'
 import { fetchLgblIndex, lgblRecord, type LgblRecord } from './lgblIndex'
 import { landLawsOfLgbl } from './landKonsLaws'
-import { lgblUnits } from './lgblUnits'
+import { lgblText } from './lgblText'
 import { fetchLandPage, landJoins } from './sources'
 import { ooeBeilagePdf } from './oberoesterreich'
 import { pdfPages, TEXT_POLICY } from './texts/read'
@@ -207,28 +207,11 @@ export async function readLandLaws(gp: string, window: { from: string; to: strin
  * One law's page
  * ------------------------------------------------------------------ */
 
-type TextGroups = NonNullable<LandLawDetail['text']>
-
-/** The law text as promulgated, from RIS's XML (`lgblUnits`), grouped by Artikel — held a week, a failed read nowhere. */
-export const landLawText = defineCachedFunction(
-  async (xmlUrl: string): Promise<TextGroups> => {
-    const units = lgblUnits(await upstreamText(xmlUrl, TEXT_POLICY))
-    const groups: TextGroups = []
-    for (const u of units) {
-      // „Artikel I – Änderung des …" where the Artikel has a title; its number alone where it has none.
-      const named = u.article && u.article !== u.articleNumber ? u.article : null
-      const article = u.articleNumber ? (named ? `${u.articleNumber} – ${named}` : u.articleNumber) : null
-      let g = groups.at(-1)
-      if (!g || g.article !== article) {
-        g = { article, units: [] }
-        groups.push(g)
-      }
-      // A Ziffer's heading is its instruction line, which its text repeats.
-      g.units.push({ id: u.id, heading: u.id.startsWith('§') ? u.heading : null, text: u.text })
-    }
-    return groups
-  },
-  { name: 'land-law-text-2', base: DERIVED_CACHE, getKey: storageKeyOf, maxAge: SETTLED_TTL_S, swr: false },
+/** The law text as promulgated, from RIS's XML (`lgblText`), and what of it was not read — held a week, a failed read nowhere. */
+const landLawText = defineCachedFunction(
+  async (xmlUrl: string) => lgblText(await upstreamText(xmlUrl, TEXT_POLICY)),
+  // -3 since 26.12.2026: `lgblText`, with the §§, Artikel and quoted headings the reader before it left out.
+  { name: 'land-law-text-3', base: DERIVED_CACHE, getKey: storageKeyOf, maxAge: SETTLED_TTL_S, swr: false },
 )
 
 /** Salzburg's Landtag, read off the law's own record (`salzburgLandtag`) — a day, and only when the report was read. */
@@ -270,7 +253,7 @@ export async function readLandLawPage(land: LandCode, year: number, number: numb
   // RIS's record for the XML; Salzburg's Landtag off its links.
   const record = await lgblRecord(land, e.nr).catch(() => null)
   const sbg = land === 'sbg' && record?.vorlageUrl ? (await salzburgLawLandtag(e.nr, record).catch(() => null))?.value ?? null : null
-  const text = record?.xmlUrl ? await landLawText(record.xmlUrl).catch(() => null) : null
+  const lawText = record?.xmlUrl ? await landLawText(record.xmlUrl).catch(() => null) : null
   const ris = risLawRecord(law, e.meta)
   const procedure = sbg?.procedure ?? ris.procedure
   const landtag = sbg?.landtag ?? ris.landtag
@@ -291,7 +274,8 @@ export async function readLandLawPage(land: LandCode, year: number, number: numb
     periode: e.meta.periode,
     comparisons,
     firstText,
-    text,
+    text: lawText?.text ?? null,
+    unreadText: lawText?.unread ?? [],
   }
 }
 

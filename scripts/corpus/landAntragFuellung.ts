@@ -407,6 +407,7 @@ async function measure(land: LandCode, m: LandAntragRead, ties: Tie[]): Promise<
       comparisons: [['antrag', 'lgbl']],
       firstText: { station: 'antrag', label: `Initiativantrag ${m.number}`, url: filedUrl },
       text: null,
+      unreadText: [],
     }
     const sources = textSources(land, lawAsDraftDetail(detail))
     const a = sources.antrag ?? (vbgPdf ? pdfSource(`Initiativantrag ${m.number}`, vbgPdf, 'Vorarlberger Landtag', scriptPages) : undefined)

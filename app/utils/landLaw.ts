@@ -11,8 +11,10 @@
  */
 import { gapDe, gapLabelDe } from '#shared/utils/gaps'
 import { LAND_CONSOLIDATION_DAYS, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED } from '#shared/utils/laender'
-import type { BgblLawsResponse, LandCode, LandLaw } from '#shared/types'
+import { displayId } from '#shared/utils/unitName'
+import type { BgblLawsResponse, LandCode, LandLaw, LandLawDetail, LandLawUnread } from '#shared/types'
 import { fassungFacts, type FassungFact } from './geltendeFassung'
+import { unitList } from './lesefassung'
 import { UNZUGEORDNET_VIEW, viewAdmitsLandLaw } from './draftFilters'
 import type { TermKey } from './terms'
 
@@ -102,4 +104,34 @@ export function landFassungFacts(fassung: BgblLawsResponse | null | undefined, k
   return facts.map((f) => (f.key === 'fassung' && f.text && old
     ? { ...f, text: gapDe('notPublished', 'Eine konsolidierte Fassung, die dieses Landesgesetzblatt nennt, verzeichnet das RIS nicht.') }
     : f))
+}
+
+/** „§ 3 – Begriffsbestimmungen", „Z 4", „Präambel"; null for an Artikel's plain text, which the Artikel's own line names. */
+export function landLawUnitName({ id, heading }: NonNullable<LandLawDetail['text']>[number]['units'][number]): string | null {
+  return [id && displayId(id), heading].filter(Boolean).join(' – ') || null
+}
+
+/** „Artikel I §§ 12 und 14 sowie Artikel III", as law cites them. */
+function unreadParts(unread: readonly LandLawUnread[]): string {
+  const byArticle = new Map<string | null, string[]>()
+  for (const { article, id } of unread) byArticle.set(article, [...(byArticle.get(article) ?? []), ...(id ? [id.replace(/^§/, '')] : [])])
+  const parts = [...byArticle].map(([article, ids]) => [article, unitList(ids)].filter(Boolean).join(' '))
+  return parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} sowie ${parts.at(-1)}`
+}
+
+/**
+ * The two gaps of a law's text (26.12.2026), after „Nicht lesbar:"; the link
+ * to the RIS stands behind them. Until that day a law none of whose §§ was
+ * read showed no text and no word about it (Burgenland LGBl. Nr. 79/2025).
+ */
+export const LAND_LAW_TEXT_UNREAD_DE = 'der Text dieses Gesetzes. Der Monitor konnte ihn aus dem Landesgesetzblatt nicht auslesen.'
+
+export function landLawPartsUnreadDe(unread: readonly LandLawUnread[]): string {
+  return `${unreadParts(unread)}. Den Text dazu konnte der Monitor aus dem Landesgesetzblatt nicht auslesen.`
+}
+
+/** The same over a comparison with the Landesgesetzblatt, where a missing § reads as removed or as a change of the § before it; null where all of it was read. */
+export function landLawPartsUncomparedNote(unread: readonly LandLawUnread[] | undefined): string | null {
+  if (!unread?.length) return null
+  return gapDe('unreadable', `${unreadParts(unread)} im Landesgesetzblatt. Den Text dazu konnte der Monitor nicht auslesen; was der Vergleich an dieser Stelle zeigt, kann deshalb falsch sein.`)
 }

@@ -613,6 +613,8 @@ export interface LandLawDiffResponse {
   unreadAnnounced?: { law: string | null; id: string }[]
   /** Pages of the Land's document the reader did not read; said as the Bund's annex says it (`annexDroppedPagesNote`). */
   droppedPages?: number
+  /** Parts of the Landesgesetzblatt the reader did not read (`LandLawDetail.unreadText`): what the comparison shows of them is no change. */
+  unreadText?: LandLawUnread[]
   /**
    * Anlagen of either text filed as documents of their own and not read
    * (`LandProcedureStep.annexes`, 12.12.2026), per side: the page says the
@@ -923,8 +925,21 @@ export interface LandLawDetail {
    * read off it (`ooeBeilagePdf`). Null where there is none to read.
    */
   firstText: { station: 'rv' | 'antrag'; label: string; url: string } | null
-  /** The law text as promulgated, grouped by Artikel where it has them; null where RIS's XML could not be read. */
-  text: { article: string | null; units: { id: string; heading: string | null; text: string }[] }[] | null
+  /**
+   * The law text as promulgated, grouped by Artikel where it has them: its
+   * §§ and instructions, and an Artikel without either as one entry without
+   * an id. Null where RIS's XML could not be fetched, empty where no text of
+   * the law was found in it.
+   */
+  text: { article: string | null; units: { id: string | null; heading: string | null; text: string }[] }[] | null
+  /** What the Landesgesetzblatt's own headings name and `text` lacks (`lgblText.ts`): a §, or a whole Artikel (`id` null). */
+  unreadText: LandLawUnread[]
+}
+
+/** A part of a Landesgesetzblatt the reader did not read: „§28" in „Artikel I", or the Artikel as a whole. */
+export interface LandLawUnread {
+  article: string | null
+  id: string | null
 }
 
 /**

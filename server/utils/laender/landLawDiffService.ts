@@ -167,6 +167,8 @@ export function compareReadTexts(from: LandTextStation, to: LandTextStation, rea
     withheld,
     ...(unread.length ? { unreadAnnounced: unread } : {}),
     ...(droppedPages ? { droppedPages } : {}),
+    // Only a Landesgesetzblatt carries it, and none is compared with another.
+    ...(read[0].unread || read[1].unread ? { unreadText: read[0].unread ?? read[1].unread } : {}),
   }
 }
 
