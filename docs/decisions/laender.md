@@ -994,7 +994,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   headings name are read off RIS's XML apart from the reader's rules and held
   against what was read; missing ones stand first in the fold („Nicht lesbar:
   Artikel I § 28. …") and over every comparison with the Landesgesetzblatt,
-  which would show them as removed or as a change of the § before. A law none
+  which would show them as removed or as a change of the § before; while one
+  is missing, no § is said to be named by no instruction. A law none
   of whose text was found says so in the fold's place; until then the page
   showed nothing there. A heading with nothing under it („§ 12 entfällt") is
   not named. Not built: a witness by the instructions' numbers, since the

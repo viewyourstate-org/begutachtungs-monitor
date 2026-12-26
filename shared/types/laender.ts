@@ -701,8 +701,9 @@ export interface LandLawDiffResponse {
  *  - `unpaired`: an instruction names it, its wording before and after is
  *    not certain in RIS;
  *  - `lawUnmatched`: RIS ties its version to the Landesgesetzblatt, and no
- *    instruction's law could be matched to its law, so whether one names it
- *    is not known (20.11.2026);
+ *    instruction's law could be matched to its law, or a part of the
+ *    Landesgesetzblatt was not read, so whether one names it is not known
+ *    (20.11.2026);
  *  - `enactedUnread`: a § of a law the Landesgesetzblatt enacts anew whose
  *    text RIS holds in no single version the monitor reads with certainty
  *    (19.11.2026);

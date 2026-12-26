@@ -40,6 +40,7 @@ import {
   shiftedRecord,
   type LandKonsVersion,
 } from './landLawChanges'
+import { lgblText } from './lgblText'
 import { lgblUnits } from './lgblUnits'
 import { TEXT_POLICY } from './texts/read'
 
@@ -103,6 +104,7 @@ export async function compareLandLawChanges(land: LandCode, nr: string, lgblXmlU
 
   const laws = [...new Set(versions.map((v) => v.law))]
   const lgbl = lgblUnits(lgblXml)
+  const { unread } = lgblText(lgblXml)
   const instructions = lgblInstructedParagraphs(lgbl)
   const lawKeys = instructionLawsOf(versions, lgbl, lgblXml)
   const renumbered = lgblRenumbered(lgbl)
@@ -142,7 +144,8 @@ export async function compareLandLawChanges(land: LandCode, nr: string, lgblXmlU
     // 22.11.2026): RIS's versions under it are two paragraphs, and compared they read as a change nobody made.
     if (isNamed(renumbered.get(lawKey), v.key)) return void withheld.push({ law: v.law, id: v.key, reason: 'renumbered' })
     const named = isNamed(instructions.get(lawKey), v.key)
-    if (!named) return void withheld.push({ law: v.law, id: v.key, reason: 'uninstructed' })
+    // Where a part of the Landesgesetzblatt was not read, an instruction for the § can stand in it: that none names it is not proven.
+    if (!named) return void withheld.push({ law: v.law, id: v.key, reason: unread.length ? 'lawUnmatched' : 'uninstructed' })
     if (vs.length !== 1) return void withheld.push({ law: v.law, id: v.key, reason: 'unpaired' })
     try {
       const history = (await konsParagraphHistory(land, v.gesetzesnummer, v.key)).map(konsVersionOf).filter((h): h is LandKonsVersion => h !== null)
@@ -214,6 +217,7 @@ export async function compareLandLawChanges(land: LandCode, nr: string, lgblXmlU
       sharedWith: [],
       withheld,
       ...repealFields,
+      ...(unread.length ? { unreadText: unread } : {}),
     },
     complete,
   }

@@ -138,6 +138,37 @@ describe('compareLandLawChanges — a law no instruction could be matched to (20
   })
 })
 
+describe('compareLandLawChanges — a part of the Landesgesetzblatt not read (26.12.2026)', () => {
+  // Artikel II stands in an element the parser does not know: whether it holds an instruction for § 66a cannot be told.
+  const lgbl = (second: string) => '<risdok><nutzdaten>' +
+    '<ueberschrift typ="g1">Artikel I</ueberschrift><absatz typ="promkleinlsatz">Das Oö. Beispielgesetz 2026, LGBl. Nr. 91/1990, wird wie folgt geändert:</absatz>' +
+    `<absatz typ="novao1">1. § 29 entfällt.</absatz><ueberschrift typ="g1">Artikel II</ueberschrift>${second}</nutzdaten></risdok>`
+  const version = (para: string) => {
+    const r = ref(para, 'p1.xml')
+    Object.assign(r.Data.Metadaten.Landesrecht.LrKons, { Kundmachungsorgan: 'LGBl. Nr. 91/1990 zuletzt geändert durch LGBl. Nr. 56/2026', StammnormBgblnummer: '91/1990' })
+    return r
+  }
+  const compare = async (second: string) => {
+    XML['teil.xml'] = lgbl(second)
+    konsRefsOfLgbl.mockResolvedValue({ refs: [version('§ 29'), version('§ 66a')], complete: true })
+    konsParagraphHistory.mockResolvedValue([version('§ 29')])
+    return (await compareLandLawChanges('ooe', 'LGBl. Nr. 56/2026', 'teil.xml', null, '2026-06-30')).value
+  }
+
+  it('names it over the comparison, and claims of no § that no instruction names it', async () => {
+    const value = await compare('<neu>Dieses Gesetz tritt in Kraft.</neu>')
+    expect(value.units.map((u) => u.id)).toEqual(['§29'])
+    expect(value.unreadText).toEqual([{ article: 'Artikel II', id: null }])
+    expect(value.withheld).toEqual([{ law: LAW, id: '§66a', reason: 'lawUnmatched' }])
+  })
+
+  it('says so of a § where all of it was read', async () => {
+    const value = await compare('<absatz typ="abs">Dieses Gesetz tritt in Kraft.</absatz>')
+    expect(value.unreadText).toBeUndefined()
+    expect(value.withheld).toEqual([{ law: LAW, id: '§66a', reason: 'uninstructed' }])
+  })
+})
+
 describe('compareLandLawChanges — Artikel titled with their number alone (22.11.2026)', () => {
   it('finds each Artikel’s law in its promulgation clause, never withholds its §§ as unmatched (Wien LGBl. Nr. 42/2019)', async () => {
     XML['wien42.xml'] = '<risdok><nutzdaten>' +
