@@ -145,7 +145,7 @@ export function compareReadTexts(from: LandTextStation, to: LandTextStation, rea
     return unavailable(from, to, gapDe('unreadable', `In „${missing}“ fand der Monitor keinen Gesetzestext, den er Paragraph für Paragraph lesen kann.`), docs)
   }
   const all = diffLandDraft(x, y)
-  const { added, dropped } = packageChanges(x, y)
+  const { added, dropped, replaced } = packageChanges(x, y)
   const overall = summarizeDiff(all)
   if (!overall.unchanged && !overall.changed) return unavailable(from, to, NOTHING_PAIRS, docs)
   const { units, withheld, unread } = settleAnnounced(all, x, y)
@@ -163,6 +163,7 @@ export function compareReadTexts(from: LandTextStation, to: LandTextStation, rea
     ...docs,
     addedLaws: added,
     droppedLaws: dropped,
+    ...(replaced.length ? { replacedArticles: replaced } : {}),
     sharedWith: [],
     withheld,
     ...(unread.length ? { unreadAnnounced: unread } : {}),

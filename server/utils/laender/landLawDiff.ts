@@ -233,9 +233,11 @@ export function diffLandDraft(draftAsRead: LawUnit[], kundmachungAsRead: LawUnit
 /**
  * The Artikel only one side has: a law the Landtag added to the package, or
  * one it dropped. Paired as the comparison pairs them (`landArticlePairs`), by
- * title before number.
+ * title before number. `replaced`: one it dropped whose number a later
+ * Artikel has moved up to, so both stand under one name (Vorarlberg
+ * 30112569, 26.12.2026).
  */
-export function packageChanges(draftAsRead: LawUnit[], kundmachungAsRead: LawUnit[]): { added: string[]; dropped: string[] } {
+export function packageChanges(draftAsRead: LawUnit[], kundmachungAsRead: LawUnit[]): { added: string[]; dropped: string[]; replaced: string[] } {
   const draft = romanArticles(draftAsRead)
   const kundmachung = romanArticles(kundmachungAsRead)
   const pairs = landArticlePairs(draft, kundmachung)
@@ -246,6 +248,6 @@ export function packageChanges(draftAsRead: LawUnit[], kundmachungAsRead: LawUni
   const before = new Set(draft.map((u) => u.article))
   const after = new Set(kundmachung.map((u) => u.article))
   const added = [...new Set(kundmachung.map((u) => u.article).filter((a): a is string => a !== null && !paired.has(a) && !before.has(a)))]
-  const dropped = pairs.filter((p) => p.from !== null && p.to === null && !after.has(p.from)).map((p) => p.from!)
-  return { added, dropped }
+  const unpaired = pairs.flatMap((p) => (p.from !== null && p.to === null ? [p.from] : []))
+  return { added, dropped: unpaired.filter((a) => !after.has(a)), replaced: unpaired.filter((a) => paired.has(a)) }
 }

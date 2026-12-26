@@ -622,6 +622,8 @@ export interface LandLawDiffResponse {
   addedLaws: string[]
   /** Artikel only the earlier text has — no longer in the later one. */
   droppedLaws: string[]
+  /** Of those, the ones whose number another law carries in the later text: both stand under this name. */
+  replacedArticles?: string[]
   /**
    * Other drafts the Land's record sends into the same Kundmachung: what
    * reads as new here may come from them (`draftsSharingKundmachung`).

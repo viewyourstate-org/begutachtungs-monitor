@@ -321,6 +321,8 @@ describe('diffLandDraft — the draft against the Landesgesetzblatt', () => {
     const units = diffLandDraft(untitled(texts.a, texts.b, texts.c), untitled(texts.a, texts.c))
     // The one dropped is gone; the one that moved up is held against itself, not against its neighbour.
     expect(units.map((u) => u.change)).toEqual(['unchanged', 'unchanged', 'removed', 'removed', 'unchanged', 'unchanged'])
+    // Both stand under „Artikel II": the one dropped is no „dropped" Artikel of its own name, and is said all the same.
+    expect(packageChanges(untitled(texts.a, texts.b, texts.c), untitled(texts.a, texts.c))).toEqual({ added: [], dropped: [], replaced: ['Artikel II'] })
   })
 
   it('leaves the numbers their pairs where a small Artikel\'s one instruction also stands in a large one', () => {
@@ -354,7 +356,7 @@ describe('diffLandDraft — the draft against the Landesgesetzblatt', () => {
       '<ueberschrift typ="art">Artikel II<br />Änderung des Oö. Y-Gesetzes</ueberschrift><absatz typ="promkleinlsatz">Das Oö. Y-Gesetz wird wie folgt geändert:</absatz><absatz typ="novao1">1. § 9 entfällt.</absatz></abschnitt>'))
     const units = diffLandDraft(single, kundmachung)
     expect(units.filter((u) => u.change === 'unchanged').map((u) => u.id)).toEqual(['Z1', 'Z2'])
-    expect(packageChanges(single, kundmachung)).toEqual({ added: ['Artikel II Änderung des Oö. Y-Gesetzes'], dropped: [] })
+    expect(packageChanges(single, kundmachung)).toEqual({ added: ['Artikel II Änderung des Oö. Y-Gesetzes'], dropped: [], replaced: [] })
   })
 
   // Kärnten 67907-2025-9, Steiermark's Wohnunterstützungsgesetz (21.11.2026):
