@@ -93,8 +93,9 @@ so the maintainer can answer "1. A 2. B". Do not build.
 - Write `docs/research/umsetzungsplan-<topic>.md` with a „Stand des Baus"
   section that the build keeps current. Once everything is built, delete the
   plan: its rules stand in `docs/decisions/`, the rest is in git.
-- Build only after approval. Implementation goes to Opus agents. The lead
-  reviews and re-measures.
+- Build only after approval. Give a part to an agent only where it is
+  independent and large enough to repay the agent's reading, and re-measure
+  what it reports.
 - Rules that outlive the plan go into their area file in `docs/decisions/`.
 
 ## Provisional: refine on first use

@@ -103,8 +103,9 @@ from there, so the script stays the single source.
       the fix.
    6. **Diff the two logs whole.** A diff cut to its first lines hides the
       class that moved; every unmarked fault that is new is named.
-4. **Agents** implement on `fx-*` branches, each with an independent reviewer.
-   You re-measure their figures yourself. Set up their worktrees yourself:
+4. **Implement on `fx-*` branches,** each with an independent reviewer. Write
+   a single fix yourself; give fixes to agents where they do not depend on
+   each other, and re-measure their figures. Set up the worktrees yourself:
    - `scripts/dev/worktree.sh new fx-<name> --base <base> --dir <scratchpad>/wt`,
      naming the exact base commit in the brief. A tool-made worktree may be
      cut from a stale `main`. The script brings the modules and a `.nuxt`
