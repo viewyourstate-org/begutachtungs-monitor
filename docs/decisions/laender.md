@@ -675,7 +675,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Land publishes draft and Vorlage on its own pages, here the Landtag
   publishes the Vorlage, and the draft's list carries the Land's credit.
   The Begründungsvergleich's answer is keyed by the Vorlage's text and
-  Erläuterungen too (`land-reasoning-6`), or one cached before the chain
+  Erläuterungen too (in `land-reasoning`), or one cached before the chain
   was in stood for a day. The
   Landesgesetzblatt is the one law RIS dates to the Beschluss's day whose
   title holds 80 % of the Vorlage's words (`lgblOfBeschluss`, Kärnten's
@@ -955,8 +955,48 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   first line of text and not its title** (20.11.2026, `isFirstTextLine` in
   `draftPdfLaw.ts`). Read as the title, it stood on the page as a heading
   the Landesgesetzblatt inserted. No real title closes with such a mark.
-  Limit: first lines of 64 to 84 characters are still read as titles; at
-  that length a line does not tell its kind.
+  At 60 to 84 characters a line does not tell its kind by itself; since
+  26.12.2026 the law does (next entry).
+- **Where a new law's titles stand is told by all its §§ together, per
+  Artikel** (26.12.2026, `titlePlace` in `draftPdfLaw.ts`): above „§ 2", as
+  in Salzburg and Steiermark, below it, or nowhere. By itself a line between
+  two §§ is as well the last of the one as the title of the next. Until then
+  a tariff's last row and the end of a list of Gemeinden stood as the
+  next §'s title in 31 drafts, 17 of them Burgenland's, and were missing
+  from their own §. Above only where at least six in ten §§ have a line
+  there that can be a title. Two things a law's own form settles as well: in
+  one without any title a long first line is text from 60 characters on (ten
+  drafts, most of them Burgenland's on the borders of a Gemeinde), and
+  between a „§" and its „(1)" stands nothing but the title, over up to three
+  lines (22 drafts, `titleLinesToAbsatz`).
+- **An instruction is known by what it says, where the draft's form
+  fails** (26.12.2026, `instructs`, `countsAgain`, `saysNext` in
+  `draftPdfLaw.ts`). A paragraph that names a place and what is done to it
+  opens a unit also where the draft leaves out the amending clause (eight
+  drafts, seven of which read as empty), where it skips a number while a
+  quote stands open (two), and where it counts one number twice: three of
+  Burgenland's do, and in 83 drafts, most of them Kärnten's, the number had
+  gone to an item of a list the draft quotes without marks („2. durch
+  Verzicht."), which kept the real instruction 2 as part of instruction 1.
+  Such items are told by what they lack: none opens with a place. Rejected:
+  asking for a place behind the number inside an open quote in every case —
+  17 drafts moved, most of them to the worse.
+- **A draft's signature is no law text either** (26.12.2026,
+  `beforeSignature` in `draftPdfLaw.ts`; the Landesgesetzblatt has a rule
+  of its own, `lgblSignature.ts`, below). „Für die Landesregierung:" ends
+  the law: 162 of the 1,973 cached Land PDFs, every cut line read. Kept
+  apart from the Landesgesetzblatt's rule because a PDF gives lines, not
+  elements. An Anlage behind the signature is not read either (two drafts
+  have one): the Landesgesetzblatt has it as a document of its own, so read
+  into the last § it showed as struck.
+- **The law ends at the Erläuterungen in every form the word is printed
+  in** (26.12.2026, `AFTER_LAW_RE` in `draftPdfLaw.ts`): „Vorblatt:",
+  „ERLÄUTERNDE BEMERKUNGEN", „E r l ä u t e r u n g e n". Five drafts, three
+  of them Salzburg's, had their Erläuterungen in the last unit.
+- **What the draft reader leaves as it is, because one document alone has
+  it** (26.12.2026): the placeholder „Fertigungsklausel" printed in the
+  signature's place, and a table's header printed again after a page break.
+  Each shows as one false change in its own comparison.
 - **A sub-instruction of any depth or form is part of its instruction, on
   both sides** (19.11.2026, `SUB_INSTRUCTION` in `draftPdfLaw.ts`; in the
   Landesgesetzblatt the shared parser joins it, so its reader has no rule
@@ -1194,6 +1234,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Oberösterreich's archive of Verordnungsentwürfe | 151 entries with 809 files on ten year pages; 148 drafts: 134 with a Frist, 14 without (13 of 2017, 1 of 2018); 4 revised versions, 3 of them joined to their original; 3 files overwritten by a later draft's (1 Entwurf, 2 Erläuterungen) | the pages of 26.12.2026 through `ooeVerordnungen.ts` |
 | Oberösterreich's Verordnungsentwürfe: Landesgesetzblatt by title | 112 of 134 found, no Landesgesetzblatt twice; read by hand, none of the finds wrong. Before the rule of one draft per Landesgesetzblatt 2 were (LGBl. Nr. 31/2020 and 58/2020, each claimed twice). Of the 22 misses 20 have a Landesgesetzblatt in RIS under a title worded differently, 1 was not realised, 1 got a second Begutachtung | the same drafts against RIS's index of 26.12.2026 (`matchLgbl`) |
 | Burgenland Entwurf → Landesgesetzblatt, not shown | 121 of 205 pairs compared; 72 without a § read in the Landesgesetzblatt (58 Verordnungen, 14 laws), 12 on the draft's side; 36 of the 121 without one unchanged unit; the signature („Für die Landesregierung: …") shown as struck in 64 units; breaches and missed mutations 0 | drafts whose PDF is on disk (`landStations.ts --server`) · 26.12.2026 |
+| Land drafts read as law text (`draftPdfLaw.ts`), before and after the rules of 26.12.2026 | 1,486 PDFs with a unit, before 1,464; 305 read differently (Burgenland 157, Kärnten 73, Salzburg 39, Oberösterreich 15, Steiermark 11, Tirol 8, Niederösterreich and Vorarlberg 1 each); of 72 of them read by eye, all of the smaller Länder's and 12 each of the three largest, none lost on balance, and in two one title or list item came to stand in the wrong unit. `landStations.ts`: 15 of 390 comparisons moved; for a law's Vorlage → Landesgesetzblatt new units 50 → 26, gone 57 → 11 (LGBl. Nr. 82/2017 had 15 and 15, now none; LGBl. Nr. 15/2024 28 gone, now none). `landGuard.ts`: §§ shown without a check against the draft 139 → 118, withheld 139 before and after, faults set into the new text caught as often as before or more often. Salzburg Verordnungen whose Kundmachung the text confirms 66 → 69 of 100 | the 1,973 cached Land PDFs (drafts, Vorlagen, texts passed) and the harness's cached pairs · 26.12.2026 |
 | Known Land Kundmachungen passed after their draft's Frist | 83 of 83, the nearest 13 days after | Oberösterreich oracle with RIS's BeschlussDatum, index recorded 22.11.2026 · 04.12.2026 |
 | Oberösterreich draft → promulgation comparable | 83 of 83 | 22.10.2026 (§12.44) |
 | Tirol: Vorlage → Plenarfassung (`landStations.ts`, Landtag records) | 20 pairs, 17 compared, 944 units, 5 changed (2 editorial: a directive's number filled in; 3 real: 2026-131 Z 22, 2026-271 Z 84 and Art. III Z 74), 0 new, 0 removed; 2 scans „Nicht lesbar", 1 Vorlage without a unit (2026-9); invariants, breaches and missed mutations 0. The same 14 records against the Kundmachung: 20 changed (8 editorial), 2 new, 14 removed | 24 cached Landtag records with a decided text, 20 of them with a Vorlage · 12.12.2026 |
@@ -1207,7 +1248,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Land law „Was das Gesetz geändert hat": laws with ≥ 1 § compared / named §§ compared | Burgenland 19 / 86 %, Wien 14 / 77 %, Tirol 17 / 69 %, Niederösterreich 16 / 60 %, Steiermark 18 / 58 %, Oberösterreich 15 / 49 %, Vorarlberg 17 / 43 %, Salzburg 13 / 34 %, Kärnten 10 / 23 % | 20 laws per Land since 2016, 5 per Land checked against the instructions · 12.11.2026 |
 | Steiermark: Begutachtung → Vorlage (`stmkVorlageOf`, rule 3: title and Akt) | 175 of 213 found (by both routes 120, title alone 19, Akt alone 36), 2 ambiguous, 32 none, 4 without a readable Geschäftszahl; per period XIX 32 of 41, XVIII 74 of 82, XVII 69 of 90; no Vorlage given to two drafts. The Akt alone: 156, one wrong | every Begutachtung and law Vorlage of the XIX., XVIII. and XVII. period (213, 289), `pnpm harness:stmk-chain` from its cache · 17.12.2026 |
 | Steiermark: Vorlage → Beschluss → text | Beschluss found under the Vorlage's EZ 2 of 2 (Nr. 39 as 363/3, Nr. 477 as 1409/6); Vorlage → Plenarfassung: 6 of 6 units unchanged (the same file) and 65 of 66 (one editorial, a „§" added) | the fixtures of 16. and 17.12.2026: two Vorlagen, two Beschlüsse, three Word texts · 17.12.2026 |
-| Niederösterreich: a draft's law text found (`ENACTING_RE`: „hat am …… beschlossen:", „…, verordnet:") | 10 of 10 (0 before); the tenth wraps „verordnet:" onto a line of its own after a comma and is read across the break by the same rule (`enactingLineOf`), while the 4 Burgenland and 4 Salzburg Verordnungen that wrap „… wird" / „verordnet:" stay as they were (of 615 cached Land PDFs only that draft moved); every other Land's 476 drafts read block for block the same, the station pairs byte for byte | the 10 cached drafts, GP XXVIII · 13.12.2026 |
+| Niederösterreich: a draft's law text found (`ENACTING_RE`: „hat am …… beschlossen:", „…, verordnet:") | 10 of 10 (0 before); the tenth wraps „verordnet:" onto a line of its own after a comma and is read across the break by the same rule (`enactingLineOf`), as since 26.12.2026 the 8 Burgenland and 4 Salzburg Verordnungen that wrap „… wird" / „verordnet:"; on 13.12.2026 only that draft moved of 615 cached Land PDFs, every other Land's 476 drafts read block for block the same, the station pairs byte for byte | the 10 cached drafts, GP XXVIII · 13.12.2026 |
 
 ## Rejected alternatives
 

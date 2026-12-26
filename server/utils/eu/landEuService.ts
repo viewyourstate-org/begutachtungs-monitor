@@ -205,7 +205,8 @@ export const readLandEuRecht = defineCachedFunction(
   (land: LandCode, number: string, detail: LandDraftRecord): Promise<Gathered<EuRechtResponse>> => assembleLandEu(land, detail),
   {
     // -3 (13.12.2026): acts from the prose's own sentence (`proseActSentences`) and Niederösterreich's law text.
-    name: 'land-eu-recht-3',
+    // -4 (26.12.2026): „verordnet:" on a line of its own opens the law text too (`draftPdfLaw.ts`).
+    name: 'land-eu-recht-4',
     base: DERIVED_CACHE,
     getKey: landDraftCacheKey,
     maxAge: DERIVED_ANALYSIS_TTL_S,

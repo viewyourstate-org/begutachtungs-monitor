@@ -62,7 +62,8 @@ const SBG_DRAFT = 'Gesetz vom ........................, mit dem das Salzburger W
 const SBG_LGBL = '5. Gesetz vom 5. November 2025, mit dem das Salzburger Wohnbauförderungsgesetz 2025 geändert wird'
 
 const GOLDEN: Record<keyof typeof FIXTURES, { draft: string[]; lgbl: string[]; units: string[] }> = {
-  // Kärnten 7700/2026-12 → LGBl. Nr. 57/2026: every outcome once, the instruction Z 2 reworded at another place.
+  // Kärnten 7700/2026-12 → LGBl. Nr. 57/2026: the same three instructions word for word. Until 26.12.2026 the draft's Z 1 lost
+  // its quoted Z 2 and Abs. 3 to the instruction Z 2, and the page showed a change, an insertion and a removal none of which took place.
   ktn: {
     draft: [
       'Artikel I | Z1',
@@ -75,9 +76,8 @@ const GOLDEN: Record<keyof typeof FIXTURES, { draft: string[]; lgbl: string[]; u
       'Artikel I | Z3',
     ],
     units: [
-      'Artikel I | Z1→Z1 changed',
-      'Artikel I | —→Z2 inserted',
-      'Artikel I | Z2→Z2 removed',
+      'Artikel I | Z1→Z1 unchanged',
+      'Artikel I | Z2→Z2 unchanged',
       'Artikel I | Z3→Z3 unchanged',
     ],
   },

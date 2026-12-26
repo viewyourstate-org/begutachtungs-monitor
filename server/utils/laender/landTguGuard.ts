@@ -196,9 +196,12 @@ export function refusedAddress(unit: DraftUnit): string[] {
  * Whether an instruction prints its own Ziffer once more outside its
  * quotes: two instructions under one number. Salzburg 22320 numbers its
  * Artikel V „1. In § 40 … 2. Im § 74 lautet die Z 1: „…“ 2. In § 79 wird
- * folgender Abs 19 angefügt: „…“", and the reader, which expects „3.",
- * keeps the second „2." inside the first: § 79's payload was filed under
- * § 74 alone (14.11.2026).
+ * folgender Abs 19 angefügt: „…“", and the reader, which expected „3.",
+ * kept the second „2." inside the first: § 79's payload was filed under
+ * § 74 alone (14.11.2026). Since 26.12.2026 the reader opens the second as
+ * well (`countsAgain` in `draftPdfLaw.ts`): of 47 units found here in the
+ * 1,973 cached Land PDFs four are left, two whose second number stands
+ * inside a line and two with the sub-instruction „2. 2.".
  */
 export function repeatsItsNumber(unit: { id: string; text: string }): boolean {
   const n = /^Z(\d+[a-z]?)$/.exec(unit.id)?.[1]

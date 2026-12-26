@@ -28,11 +28,12 @@ export async function landExplanations(land: LandCode, detail: LandDraftRecord):
  * Held a day in the derived layer: the documents stay, the reader may change.
  * An answer resting on a failed read of the draft is served, not held
  * (`onlyComplete`, as the Bund's `erlaeuterungen-me`): until 20.11.2026 it
- * was kept for the day.
+ * was kept for the day. -5 since 26.12.2026: the entries are tied to the
+ * draft's units, and the reader finds more of them (`draftPdfLaw.ts`).
  */
 const readCachedLandExplanations = defineCachedFunction(
   (land: LandCode, number: string, detail: LandDraftRecord): Promise<Gathered<LandExplanationsResponse>> => landExplanations(land, detail),
-  { name: 'land-explanations-4', base: DERIVED_CACHE, getKey: landDraftCacheKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false, validate: onlyComplete },
+  { name: 'land-explanations-5', base: DERIVED_CACHE, getKey: landDraftCacheKey, maxAge: DERIVED_ANALYSIS_TTL_S, swr: false, validate: onlyComplete },
 )
 
 export async function cachedLandExplanations(land: LandCode, number: string, detail: LandDraftRecord): Promise<LandExplanationsResponse> {

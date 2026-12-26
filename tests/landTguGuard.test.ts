@@ -249,8 +249,12 @@ describe('two instructions under one number (14.11.2026)', () => {
   ].join('\n')
   const b = lawBlocksFromPdfPages([TWICE])!
 
-  it('knows the unit that holds both', () => {
-    expect(draftUnits(b).filter(repeatsItsNumber).map((u) => u.paras)).toEqual([['§ 74']])
+  // The reader opens both since 26.12.2026 (`draftPdfLaw.ts`); one whose
+  // second number stands inside a line it still keeps in one unit.
+  it('reads the two apart, and knows a unit that still holds both', () => {
+    expect(draftUnits(b).map((u) => u.paras)).toEqual([['§ 40'], ['§ 74'], ['§ 79']])
+    expect(draftUnits(b).filter(repeatsItsNumber)).toEqual([])
+    expect(repeatsItsNumber({ id: 'Z2', text: 'Im § 74 lautet die Z 1: „1. Allgemeines bürgerliches Gesetzbuch (ABGB);“ 2. In § 79 wird folgender Abs 19 angefügt: „(19) Text.“' })).toBe(true)
     expect(repeatsItsNumber({ id: 'Z2', text: 'In § 1 werden folgende Änderungen vorgenommen: 2.1. Abs 2 entfällt. 2.2. In Abs 3 Z 1 entfällt der Ausdruck „x“.' })).toBe(false)
     expect(repeatsItsNumber({ id: 'Z1', text: 'Im Inhaltsverzeichnis entfällt der 1. Abschnitt samt den dazugehörigen Einträgen.' })).toBe(false)
   })
