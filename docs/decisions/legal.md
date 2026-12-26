@@ -270,6 +270,15 @@ an entry holds, and the other areas: `docs/decisions.md`.
     leads to the Land's page and says „Beim Land". In
     Burgenland that page is the year's list, ten drafts at a time, so the
     draft has to be looked up there: the Land has no address per draft.
+    **A named organisation's file can say more than its row**, for a label
+    names the person who wrote for it and the row leaves that person out. In
+    Vorarlberg the row links the file only where every word of its name
+    stands in the printed one (`saysMore` in `vbgVorhaben.ts`): 12 of 163
+    named rows lead to the Land's page instead. Not in Burgenland, whose
+    archive was read for it on 26.12.2026: of 686 named rows 575 have a file
+    name that differs from the printed one, all by abbreviations and file
+    numbers, none by a person. The check there would take 575 links away and
+    protect nobody.
   - **A document's title.** Steiermark and Tirol file Stellungnahmen among
     the draft's documents, told apart by the title alone. The Land mistypes
     the word („Stellungahme", „Stellungname", „Stellungnahme_…"), and until

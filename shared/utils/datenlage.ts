@@ -118,9 +118,7 @@ const R = {
  * Land publishes it and the monitor does not read it (`publishedNone`),
  * never a gap of the Land; only a tie the Land does not publish (which
  * Vorlage belongs to the draft) is the Land's, in the fill (11.12.2026,
- * `datenlageCell.ts`). Vorarlberg keeps closed drafts,
- * their way and their Stellungnahmen on the page of each Gesetzesvorhaben
- * (datenlage-pruefung.md, 14.11.2026).
+ * `datenlageCell.ts`).
  */
 const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
   bgld: {

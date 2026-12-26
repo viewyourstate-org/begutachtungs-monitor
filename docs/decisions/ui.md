@@ -396,6 +396,17 @@ the reasoning in full stands in that component's header comment.
   section of its own on either side, as a motion on the Bund's page stands
   under „Im Parlament": its row „Eingebracht" stays under „Im Landtag", and
   its rail row is plain text.
+- **„Weiteres Gesetz aus diesem Entwurf" is a chapter without a station**
+  (26.12.2026; `LandStationSections`, `landStations`). One Begutachtung in
+  Vorarlberg became two laws, each with its own Vorlage, Beschluss and
+  Landesgesetzblatt. The rail follows the first, whose comparisons the page
+  shows; the second is a line at the station where the first stands, and
+  the row „Weiteres Gesetz aus diesem Entwurf" of that station's frame
+  leads to the chapter. It is the one chapter under the door card that is
+  no station: a second „Im Landesgesetzblatt" on the rail would read as a
+  step after the first, and five stations stay five. The chapter comes
+  last, since it tells a way of its own from the Vorlage to the
+  Landesgesetzblatt.
 - **A Landtag motion's page is the smallest detail page, laid out as the
   Bund's Antrag page** (19.12.2026, aligned 20.12.2026 at the maintainer's
   wish that it look like the other drafts; `LandAntragPage`,

@@ -127,24 +127,42 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     counted (`documentsUnread`), and neither its label nor its address
     goes anywhere, for it could be a person's; the page says that there is
     one, and „no Stellungnahmen" or „nothing yet" is not claimed beside it.
+    A named organisation links its file only where the file's name says no
+    more than the row (`legal.md`, „The file's address"): 151 of 163.
   - **A page that does not read is that entry's gap alone**
-    (`LandSourceState.unreadEntries`): the others stand, and the list, the
-    feed and the search name it, „Nicht lesbar" for a page the gate refuses,
-    „Gerade nicht abrufbar" for one that did not answer.
+    (`LandSourceState.unreadEntries`): the others stand, and whatever counts
+    or lists a Land's drafts names it (`landsNotWhole`: lists, search, feed,
+    calendar, the maps to the EU and the Bund, „Zuletzt Gesetz geworden"),
+    „Nicht lesbar" for a page the gate refuses, „Gerade nicht abrufbar" for
+    one that did not answer. The latter keeps its last good reading for a
+    day (`vbgLastRead`): one 403 in the middle of a renewal ends every
+    request for six hours, and 36 rows became eleven.
   - **How far a draft came** is the Land's own line. Its Landesgesetzblatt
     is held against RIS where RIS has the number (the same Vorlage, or the
-    same matter); one that is neither says nothing. The day of the Beschluss
-    comes from RIS's fields, so before the Kundmachung there is none. The day
-    the Vorlage arrived and the vote stand only in the Landtag's register,
-    which the monitor reads for motions alone: „Nicht im Monitor", since they
-    are published.
+    same matter); one that is neither says nothing. A Vorlage whose page
+    names no Landesgesetzblatt yet is looked up in RIS by its number.
+  - **Where nobody can say how far a draft came, the page says why**
+    (`stageGap`, `LAND_STAGE_GAP_DE`): the Land closes the project and names
+    no Landesgesetzblatt, or has no page for it yet („Nicht
+    veröffentlicht"), or its page contradicts itself („Nicht lesbar"). A
+    Beschluss while RIS is silent is „beschlossen", never „noch nicht
+    kundgemacht".
+  - **A day the Land's page does not show is a link, not a gap.** When the
+    Vorlage arrived, and the day of a Beschluss that RIS does not hold yet,
+    stand in the Landtagsinformationssystem, one click away: the row keeps
+    its label and leads there (`ui.md`, „What exists elsewhere is a row of
+    the facts frame"). The first form was a „Nicht im Monitor" sentence per
+    day, on the page of a draft of which nothing was missing.
   - **One Begutachtung with two laws** (30112569: LGBl. Nr. 44 and 73/2025,
     each with a page of its own under the one draft's folder) is one draft
     page. It follows the first law; row and rail name both numbers, a
     section of its own says what became of the second
     (`LandConsultation.furtherLaws`), and the second law's page leads to
-    the draft (`secondOf`). The comparisons are the first law's, and the
-    section says so.
+    the draft (`secondOf`). The comparisons are the first law's. Above both
+    stands that another law came of the draft, since what they show as
+    removed can stand there: seven provisions of the draft's Artikel VI. A
+    second law whose first has left the list keeps its draft, without the
+    Frist and the Stellungnahmen, which stood on the first one's page.
   - **A project from a Selbstständiger Antrag** (5 of 35) had no
     Begutachtung and brings no row.
   - **Which laws the list covers**: from the oldest Landesgesetzblatt among
@@ -156,9 +174,11 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   - **The pace**: one request at a time, 1.5 s apart (`robots.txt` asks for
     one second), six hours of silence after a 403. 36 requests for the list
     and its pages, each page held six hours, the list half an hour and
-    renewed behind the answer. The first read after a start takes about a
-    minute; until it is in, Vorarlberg is „Gerade nicht abrufbar" but for
-    its running drafts, never a shorter list. What is held carries no
+    renewed behind the answer. Documents and lists go through the same
+    pacer (`readVbg`), so a refusal of one stops all. The first read after a
+    start takes about a minute (52 s); a visitor waits two seconds of it, the
+    prewarm all of it. Until it is in, Vorarlberg is „Gerade nicht abrufbar"
+    but for its running drafts, never a shorter list. What is held carries no
     Stellungnahme; a draft's page reads its project page anew, at most half
     an hour old, and with it the addresses of its documents
     (`foundations.md`, the Land's condition).
@@ -1184,7 +1204,12 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   what is left. One side alone refutes nothing: the single instruction of a
   small Artikel („Der § 5 entfällt.") stands in a large one of another law as
   well, and the first form of this rule tore two rightly numbered pairs apart
-  there. For an Artikel no rule paired, one side stays enough (33388). A pair
+  there. For an Artikel no rule paired, one side stays enough (33388). An
+  instruction's line without the text it quotes counts for the number's own
+  pair alone: „Der § 2 Abs. 1 lautet:" stands in any law, so it can keep a
+  pair and never make one. Where the pairing leaves two laws under one number, the
+  comparison says so at the group (`replacedArticles`: in 30112569
+  Artikel XXI, in Vorarlberg's other four none). A pair
   by title, by §§ and name, or of the only two stands as before. Every stored
   comparison of the other Länder that could be read came out as it was, 486 of
   Burgenland (121), Kärnten (93), Oberösterreich (69), Salzburg (200) and

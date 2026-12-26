@@ -364,9 +364,10 @@ holds, and the other areas: `docs/decisions.md`.
   condition. It fetches only a URL that a public page of the Land links
   at that moment. An outdated version is replaced by hand there and can
   stay reachable for a while after it is no longer linked; the condition
-  keeps such a version from spreading. The reader takes a draft's
-  documents from the list as last read (`sources.ts`), never from a
-  stored URL, and a draft gone from that list is gone in the monitor too.
+  keeps such a version from spreading. For a draft that only the page of
+  running Begutachtungen has, the reader takes the documents from that list
+  as last read (`sources.ts`), never from a stored URL, and a draft gone
+  from there without a project page is gone in the monitor too.
   That list is at most half an hour old, and up to three and a half hours
   for a visitor served while it is renewed (`UPSTREAM_LIST_TTL_S`,
   `LIST_STALE_S`): a URL the Land stopped linking within that window can
@@ -380,8 +381,10 @@ holds, and the other areas: `docs/decisions.md`.
   never served older (`fetchVbgProject`), and nothing fetches a document by
   a URL of the held list. The condition
   binds the scripts as well: `corpus:eu-laender` fetches a Vorarlberg
-  document only when the list it fetched in the same run links it, never
-  from a stored answer of an earlier run (maintainer, 11.12.2026). Whether
+  document only when a draft's own answer, fetched in the same run, links
+  it, never from a stored answer of an earlier run (maintainer, 11.12.2026)
+  and since 26.12.2026 not from the list either, which serves the project
+  pages up to a day old. Whether
   the content may be reused the answer leaves open.
 - **The archive job obeys `robots.txt`** (maintainer, 05.12.2026;
   `deploy/bin/laender-archive.mjs`). It is the one part that is a robot

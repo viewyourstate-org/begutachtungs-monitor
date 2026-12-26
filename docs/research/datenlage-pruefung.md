@@ -574,7 +574,11 @@ Nicht Gegenstand dieser Erhebung, aber beim Fragen gesehen:
   Leser, der schon läuft, ist am selben Tag entschieden
   (`docs/decisions/foundations.md`): Er liest weiter, solange das Land
   gefragt wird; der Archivlauf hält sich an die Datei und ruft dort nichts
-  mehr ab.
+  mehr ab. Nachgetragen am 26.12.2026: Dieselbe Fassung schließt auch die
+  Liste der Gesetzesvorhaben (`/laufende-gesetzesvorhaben`) und die Seiten
+  der einzelnen Vorhaben (`/-/…`) nicht aus; geprüft an der gespeicherten
+  Datei (`tests/fixtures/robots/vorarlberg-2026-12-05.txt`), nicht neu
+  abgerufen.
 
 Der Monitor selbst liest alle drei am 04.12.2026: `/api/laender` meldet
 jedes Land außer der Steiermark mit „ok", `/api/eu-recht/buergerinitiativen`
