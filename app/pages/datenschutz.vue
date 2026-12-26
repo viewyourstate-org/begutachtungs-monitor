@@ -82,7 +82,9 @@
  *   - the daily copy of what some Länder take offline (26.12.2026,
  *     maintainer): which Länder, and which with documents, is `KEPT_LAENDER`
  *     in deploy/bin/laender-archive.mjs; tests/laenderArchive.test.ts holds
- *     the sentence to it;
+ *     the sentence to it. That it stores no Stellungnahme „soweit sie als
+ *     solche bezeichnet sind" is `withheldReason` there; the condition stands
+ *     under „Hosting" and under „Namen", and both change together;
  *   - private individuals without names: server/utils/parliament/privacy.ts
  *     for Parliament and the Länder, `namedOrganisationOf` in
  *     server/utils/eu/portalFeedback.ts for the Commission's portal (its

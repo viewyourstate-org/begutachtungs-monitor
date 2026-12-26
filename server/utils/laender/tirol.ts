@@ -505,10 +505,11 @@ export const TIROL_VO_PAGE = 'https://www.tirol.gv.at/buergerservice/landesgeset
 
 /**
  * The register whole, in one request (26.12.2026: 137 datasets, 640 KB).
- * Never in pages: the search keeps no order of its own (it answers unsorted
- * whatever `sort` asks for), and each page would be cached for itself, so
- * two of them can be hours apart. On 25. and 26.12.2026 one draft stood in
- * the list twice that way and another was missing.
+ * Never in pages: their order does not hold (the search answered unsorted
+ * to the `sort` this reader sent, `modified%2Bdesc`), and each page would be
+ * cached for itself, so two of them can be hours apart. On 25. and
+ * 26.12.2026 one draft stood in the list twice that way and another was
+ * missing.
  */
 export const TIROL_VO_REGISTER = `${TIROL_VO_SEARCH}?${new URLSearchParams({ q: TIROL_VO_TERM, filter: 'dataset', limit: '1000', page: '0' })}`
 
@@ -522,17 +523,17 @@ export interface TirolVoDraft {
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- the register's envelope */
 /**
- * The register's answer → its datasets, as many different ones as it counts.
- * One short of that, it is refused: a draft would be missing without a word.
+ * The register's answer → its datasets, each once. With fewer than it
+ * counts it is refused: a draft would be missing without a word.
  */
 export function parseTirolVoSearch(json: any): any[] {
   const result = json?.result
   if (!result || !Array.isArray(result.results) || typeof result.count !== 'number') {
     throw new LandSourceError('t', 'Informationsregister ohne Trefferliste')
   }
-  const read = new Set(result.results.map((x: any) => x?.id)).size
-  if (read < result.count) throw new LandSourceError('t', `Informationsregister: ${read} von ${result.count} gelesen`)
-  return result.results
+  const byId = new Map<unknown, any>(result.results.map((x: any) => [x?.id, x]))
+  if (byId.size < result.count) throw new LandSourceError('t', `Informationsregister: ${byId.size} von ${result.count} gelesen`)
+  return [...byId.values()]
 }
 
 /** „Stellungnahme Arbeiterkammer Tirol,   Änderung der …" → „Arbeiterkammer Tirol". */

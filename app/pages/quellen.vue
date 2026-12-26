@@ -93,12 +93,12 @@
  * Ausschussberichte, Petitionen, Bürgerinitiativen and „Aktuelle
  * Beteiligungen", each with the wording quoted above; data.gv.at's
  * catalogue for „RIS Daten Version 2.6" (CC BY 4.0) and for Tirol's
- * Verordnungsbegutachtungen, where every file of the 50 newest datasets
- * carries CC BY 4.0. The same catalogue tags Parliament's Petitionen,
- * Bürgerinitiativen, Beschlüsse and Ausschussberichte CC BY 3.0 AT, in
- * entries last changed in June 2024; Parliament's own pages say 4.0, and
- * they are the licensor's word. The Länder's and the EU's notices were not
- * read again that day.
+ * Verordnungsbegutachtungen, whose files carry CC BY 4.0 (each of the 597
+ * in the register, read whole on 26.12.2026). The same catalogue tags
+ * Parliament's Petitionen, Bürgerinitiativen, Beschlüsse and
+ * Ausschussberichte CC BY 3.0 AT, in entries last changed in June 2024;
+ * Parliament's own pages say 4.0, and they are the licensor's word. The
+ * Länder's and the EU's notices were not read again that day.
  *
  * A new source ships only with its entry here (CLAUDE.md, „Legal").
  */

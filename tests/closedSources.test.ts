@@ -51,7 +51,7 @@ const { landPdfBytes } = await import('../server/utils/laender/texts/read')
 const { ALL_LAND_ANTRAG_READERS, LAND_ANTRAG_READERS } = await import('../server/utils/laender/antraege/index')
 const { readLandAntraege } = await import('../server/utils/laender/antraege/antraegeService')
 const { getBytes, getText } = await import('../scripts/lib/http')
-const { TIROL_LIST } = await import('../server/utils/laender/tirol')
+const { TIROL_LIST, TIROL_VO_REGISTER } = await import('../server/utils/laender/tirol')
 const { landJoins, readLaenderInWindow, readLandDraft } = await import('../server/utils/laender/sources')
 const { readLandLaws } = await import('../server/utils/laender/landLawsService')
 const { withLandDraft } = await import('../server/utils/laender/landRoute')
@@ -407,6 +407,9 @@ describe('Tirol, whose Gesetzesentwürfe are not read', () => {
     expect(read.items.map((d) => [d.id, d.kind])).toEqual([[`t-v${VO_ID}`, 'verordnung']])
     expect(read.sources).toEqual([{ land: 't', state: 'ok', listUrl: TIROL_LIST }])
     expect(hosts()).toEqual(['www.data.gv.at'])
+    // One address, and the register whole under it: in pages a draft stood twice and another was missing.
+    expect([...new Set(asked)]).toEqual([TIROL_VO_REGISTER])
+    expect(new URL(TIROL_VO_REGISTER).searchParams.get('limit')).toBe('1000')
   })
 
   it('refuses a Gesetzesentwurf by its address, whatever its number, and still opens a Verordnungsentwurf', async () => {

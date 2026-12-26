@@ -373,9 +373,9 @@ describe('Tirol — Verordnungen from the IFG-Informationsregister (24.10.2026)'
   })
 
   // 25. and 26.12.2026: read in pages, one draft stood in the list twice and another was missing, and the number of rows was right.
-  it('refuses an answer that holds fewer different datasets than it counts, a repeated one included', () => {
+  it('takes each dataset once, and refuses an answer with fewer different ones than it counts', () => {
     const [a, b] = [dataset(), dataset({ id: 'b2f33043b2f33043b2f33043b2f33043' })]
-    expect(parseTirolVoSearch({ result: { count: 2, results: [a, b] } })).toEqual([a, b])
+    expect(parseTirolVoSearch({ result: { count: 2, results: [a, b, a] } })).toEqual([a, b])
     expect(() => parseTirolVoSearch({ result: { count: 2, results: [a, a] } })).toThrow('Informationsregister: 1 von 2 gelesen')
     expect(() => parseTirolVoSearch({ result: { count: 3, results: [a, b] } })).toThrow('Informationsregister: 2 von 3 gelesen')
   })
