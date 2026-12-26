@@ -1337,8 +1337,10 @@ the reasoning in full stands in that component's header comment.
     asked again, `LaenderFailedNote`).
   - Not merged: gaps at two places, and a gap that is the value of a row
     with a title (a detail page's frame): there the title says what is
-    missing. The checks' own leads („Nicht geprüft:", „Nicht gezeigt:")
-    keep their notes.
+    missing. Nor the parts of a Landesgesetzblatt not read, over a
+    comparison (26.12.2026): „an dieser Stelle" is their own place, and
+    joined to the pages not read it pointed at those. The checks' own
+    leads („Nicht geprüft:", „Nicht gezeigt:") keep their notes.
 - **A gap sentence opens with one of four lead words that say whose gap it
   is** (15.11.2026, `shared/utils/gaps.ts`, `GapNote`): „Nicht
   veröffentlicht" (the source does not publish it), „Gerade nicht abrufbar" (no answer just now, no claim

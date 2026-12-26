@@ -458,7 +458,9 @@ const hasUnits = computed(() => units.value.length > 0)
            Begutachtung (2023-16039 and 2024-16064, LGBl. Nr. 95/2024). The
            one sentence that stays above, in the Bund's form for a warning
            that what follows may be misread. -->
-      <ComparisonCaveats v-if="data.sharedWith.length || data.sharedUnknown || droppedNote || unreadNote || annexSides.length || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, unreadNote, renumberNote, annexSides.length ? ANNEX_NOTE_DE : null, reasoningGap]" class="mb-4">
+      <ComparisonCaveats v-if="data.sharedWith.length || data.sharedUnknown || droppedNote || unreadNote || annexSides.length || renumberNote || reasoningGap" :notes="[data.sharedUnknown, droppedNote, renumberNote, annexSides.length ? ANNEX_NOTE_DE : null, reasoningGap]" class="mb-4">
+        <!-- Not among the notes, which share a lead word: „an dieser Stelle" then points at another gap's place (`mergeGaps.ts`). -->
+        <GapNote v-if="unreadNote" :text="unreadNote" />
         <!-- The Anlagen not compared, each text's as links: the gap says it among the notes above. -->
         <div v-if="annexSides.length">
           <p v-for="side in annexSides" :key="side.station">

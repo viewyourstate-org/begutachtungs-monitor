@@ -91,6 +91,14 @@ describe('gaps of one place say each lead word once', () => {
     ])
   })
 
+  it('is not asked of the parts of a Landesgesetzblatt not read: „an dieser Stelle“ would point at the other gap’s place', () => {
+    const section = readFileSync('app/components/land/LandLawDiffSection.vue', 'utf8')
+    const caveats = [...section.matchAll(/<ComparisonCaveats\b[^>]*:notes="([^"]*)"/g)].map((m) => m[1]!)
+    expect(caveats.length).toBeGreaterThan(0)
+    expect(caveats.filter((notes) => notes.includes('unreadNote'))).toEqual([])
+    expect(section).toContain('<GapNote v-if="unreadNote" :text="unreadNote" />')
+  })
+
   it('keeps every link in its sentence, and a gap with a control for itself', () => {
     const link = (href: string) => ({ text: 'beim Land nachsehen', link: { href, external: true } })
     const gaps: (GapInParts<ListGapPart> & { id: string })[] = [
