@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { lgblReading } from '../server/utils/laender/lgblText'
 
 /**
  * The text a law's own page prints (`lgblText.ts`), and the parts it names
- * as not read. The markup is RIS's, the law is made up.
+ * as not read. The markup is RIS's, the law is made up but for the fixture.
  */
 const head = (typ: string, text: string) => `<ueberschrift typ="${typ}">${text}</ueberschrift>`
 const abs = (text: string, typ = 'abs') => `<absatz typ="${typ}">${text}</absatz>`
@@ -11,6 +12,22 @@ const enacting = abs('Der Landtag hat beschlossen:', 'promkleinlsatz')
 const changes = abs('Das Erste Gesetz, LGBl. Nr. 1/2020, wird wie folgt geändert:', 'promkleinlsatz')
 const doc = (...xml: string[]) => `<abschnitt>${xml.join('')}</abschnitt>`
 const print = (...xml: string[]) => lgblReading(doc(...xml)).text
+
+describe('Burgenland LGBl. Nr. 4/2025, as RIS publishes it', () => {
+  const { units, text, unread } = lgblReading(readFileSync('tests/fixtures/laender/lgbl-bgld-4-2025.xml', 'utf8'))
+
+  it('has its two §§, for a comparison and on the page, and nothing unread', () => {
+    expect(units.map((u) => [u.id, u.heading])).toEqual([['§1', 'Rettungsbeitrag'], ['§2', 'Inkrafttreten, Außerkrafttreten']])
+    expect(text).toEqual([{
+      article: null,
+      units: [
+        { id: '§1', heading: 'Rettungsbeitrag', text: 'Für das Kalenderjahr 2025 wird der Rettungsbeitrag je Einwohner mit 55,50 Euro festgesetzt.' },
+        { id: '§2', heading: 'Inkrafttreten, Außerkrafttreten', text: '(1) Diese Verordnung tritt mit dem der Kundmachung folgenden Tag in Kraft. (2) Gleichzeitig tritt die Burgenländische Rettungsbeitragsverordnung 2024, LGBl. Nr. 19/2024, außer Kraft.' },
+      ],
+    }])
+    expect(unread).toEqual([])
+  })
+})
 
 describe('the text of the law', () => {
   it('prints an Artikel without a § or an instruction under its number and title', () => {
