@@ -245,7 +245,9 @@ export function packageChanges(draftAsRead: LawUnit[], kundmachungAsRead: LawUni
   // Not where the other text has an Artikel of the same name: the list groups
   // by name, so that group holds both sides, and „added" or „dropped" would
   // contradict it (Salzburg 32879: „Artikel IV" in both, renumbered § 8 → § 7).
-  const before = new Set(draft.map((u) => u.article))
+  // An Artikel of the draft that moved to another number stands there, and leaves the name to the one put in its place.
+  const moved = new Set(pairs.flatMap((p) => (p.to === null ? [] : [p.from])))
+  const before = new Set(draft.map((u) => u.article).filter((a) => !moved.has(a)))
   const after = new Set(kundmachung.map((u) => u.article))
   const added = [...new Set(kundmachung.map((u) => u.article).filter((a): a is string => a !== null && !paired.has(a) && !before.has(a)))]
   const unpaired = pairs.flatMap((p) => (p.from !== null && p.to === null ? [p.from] : []))

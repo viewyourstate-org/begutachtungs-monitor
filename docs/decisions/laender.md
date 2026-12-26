@@ -1211,7 +1211,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   pair alone: „Der § 2 Abs. 1 lautet:" stands in any law, so it can keep a
   pair and never make one. Where the pairing leaves two laws under one number, the
   comparison says so at the group (`replacedArticles`: in 30112569
-  Artikel XXI, in Vorarlberg's other four none). A pair
+  Artikel XXI, in Vorarlberg's other four none); one put into the package
+  is named as added under the number the next one left. A pair
   by title, by §§ and name, or of the only two stands as before. Every stored
   comparison of the other Länder that could be read came out as it was, 486 of
   Burgenland (121), Kärnten (93), Oberösterreich (69), Salzburg (200) and

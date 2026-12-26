@@ -309,7 +309,7 @@ describe('diffLandDraft — the draft against the Landesgesetzblatt', () => {
 
   /** A Vorarlberg package: Artikel without a title, each amending one law. */
   const untitled = (...articles: string[][]) => landDraftUnits([page('Der Landtag hat beschlossen:', ...articles.flatMap((lines, i) =>
-    [`Artikel ${['I', 'II', 'III'][i]}`, 'Das X-Gesetz, LGBl. Nr. 1/2020, wird wie folgt geändert:', ...lines]))])!
+    [`Artikel ${['I', 'II', 'III', 'IV'][i]}`, 'Das X-Gesetz, LGBl. Nr. 1/2020, wird wie folgt geändert:', ...lines]))])!
 
   it('pairs untitled Artikel by what they say where one fell out and the later ones moved up (Vorarlberg 30112569, 26.12.2026)', () => {
     // The two neighbours address the same §§ by chance, so the numbers alone would hold them against each other.
@@ -323,6 +323,16 @@ describe('diffLandDraft — the draft against the Landesgesetzblatt', () => {
     expect(units.map((u) => u.change)).toEqual(['unchanged', 'unchanged', 'removed', 'removed', 'unchanged', 'unchanged'])
     // Both stand under „Artikel II": the one dropped is no „dropped" Artikel of its own name, and is said all the same.
     expect(packageChanges(untitled(texts.a, texts.b, texts.c), untitled(texts.a, texts.c))).toEqual({ added: [], dropped: [], replaced: ['Artikel II'] })
+  })
+
+  it('names the one put in among untitled Artikel, under the number the next one left', () => {
+    const [a, b, c, put] = ['Bescheid', 'Gemeinde', 'Akteneinsicht', 'Register'].map((word, i) => [`1. Im § ${i + 3} Abs. 1 entfällt das Wort „${word}“.`, `2. Im § ${i + 13} Abs. 2 wird nach dem Wort „${word}“ das Wort „schriftlich“ eingefügt.`])
+    const draft = untitled(a!, b!, c!)
+    const law = untitled(a!, put!, b!, c!)
+    expect(diffLandDraft(draft, law).filter((u) => u.change !== 'unchanged').map((u) => [u.article, u.change])).toEqual([['Artikel II', 'inserted'], ['Artikel II', 'inserted']])
+    expect(packageChanges(draft, law)).toEqual({ added: ['Artikel II'], dropped: [], replaced: [] })
+    // The other way round the next one moves up to its number.
+    expect(packageChanges(law, draft)).toEqual({ added: [], dropped: [], replaced: ['Artikel II'] })
   })
 
   it('leaves the numbers their pairs where a small Artikel\'s one instruction also stands in a large one', () => {
