@@ -271,7 +271,8 @@ export interface LandSourceState {
    * The entries of the Land's list whose own page did not read, while the
    * others stand (Vorarlberg's Gesetzesvorhaben, 26.12.2026): neither when
    * its Begutachtung was nor how far it came is known, so a list names each
-   * whatever its cut. Only where `state` is `ok` and closed drafts were
+   * whatever its cut. An archive of the Land's that did not read stands here
+   * too (`archiveOf`). Only where `state` is `ok` and closed drafts were
    * asked for; absent where there are none, and not handed on either.
    */
   unreadEntries?: LandUnreadEntry[]
@@ -283,6 +284,8 @@ export interface LandUnreadEntry {
   /** The Land's page of it. */
   url: string
   state: 'unavailable' | 'unreadable'
+  /** Set where it is no single entry but the Land's archive of drafts of this kind (Oberösterreich's Verordnungen, 26.12.2026). */
+  archiveOf?: LandDraftKind
 }
 
 /**

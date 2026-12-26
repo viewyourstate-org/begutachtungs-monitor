@@ -2,7 +2,9 @@
  * What a list and its feed say of the entries whose own page did not read
  * while the Land's others stand (`LandSourceState.unreadEntries`,
  * 26.12.2026: Vorarlberg's page per Gesetzesvorhaben). „Fehlen kann", since
- * the page alone says whether the entry has a draft at all.
+ * the page alone says whether the entry has a draft at all. And of an
+ * archive that did not read (`archiveOf`): there „können", since nobody knows
+ * which of its drafts the reader's cut would show.
  */
 import type { LandCode, LandSourceState, LandUnreadEntry } from '../types'
 import { formatNumberDe } from './format'
@@ -36,11 +38,21 @@ function unreadEntriesParts(land: LandCode, entries: readonly LandUnreadEntry[])
   ]
 }
 
-/** A gap per state: a page that did not answer is no page we could not read. */
+const unreadArchiveParts = (land: LandCode, archive: LandUnreadEntry): ListGapPart[] => [
+  { text: 'das ' },
+  { text: archive.title, link: { href: archive.url, external: true } },
+  { text: ` in ${LAND_NAME[land]}, dessen Entwürfe deshalb fehlen können.` },
+]
+
+/** A gap per state: a page that did not answer is no page we could not read. An archive has one of its own. */
 export function landUnreadEntryGaps(land: LandCode, entries: readonly LandUnreadEntry[]): ListGap[] {
   return (['unavailable', 'unreadable'] as const).flatMap((state) => {
     const of = entries.filter((e) => e.state === state)
-    return of.length ? [listGapOf(`land-${land}-${state}-entries`, state, unreadEntriesParts(land, of))] : []
+    const pages = of.filter((e) => !e.archiveOf)
+    return [
+      ...(pages.length ? [listGapOf(`land-${land}-${state}-entries`, state, unreadEntriesParts(land, pages))] : []),
+      ...of.filter((e) => e.archiveOf).map((e) => listGapOf(`land-${land}-${state}-archive-${e.archiveOf}`, state, unreadArchiveParts(land, e))),
+    ]
   })
 }
 

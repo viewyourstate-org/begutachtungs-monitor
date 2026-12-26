@@ -22,13 +22,21 @@ vi.mock('../server/utils/laender/texts/kundmachung', () => ({
 }))
 /** What was asked of the cache of settled pages, by key. */
 const settled = new Set<string>()
-/* Keeps nothing, and shares a read under way, as Nitro does: the list and the search for its Kundmachungen read it side by side. */
-vi.stubGlobal('defineCachedFunction', <A extends unknown[], T>(fn: (...args: A) => Promise<T>, opts: { name?: string; getKey?: (...args: A) => string }) => {
+/** Each cached function's last answer, by name: whether it would still hold after so many ms, and whether it is served again (`standing`). */
+const kept = new Map<string, { value?: unknown; holds: (ms: number) => boolean; standing: boolean }>()
+/* Keeps nothing but what a test lets stand, and shares a read under way, as Nitro does: the list and the search for its Kundmachungen read it side by side. */
+vi.stubGlobal('defineCachedFunction', <A extends unknown[], T>(fn: (...args: A) => Promise<T>, opts: { name?: string; getKey?: (...args: A) => string; validate?: (entry: { value: unknown; mtime: number }) => boolean }) => {
   const pending = new Map<string, Promise<T>>()
+  const last: { value?: unknown; holds: (ms: number) => boolean; standing: boolean } = {
+    standing: false,
+    holds: (ms) => opts.validate?.({ value: last.value, mtime: Date.now() - ms }) ?? true,
+  }
+  kept.set(opts.name ?? '', last)
   return (...args: A): Promise<T> => {
+    if (last.standing) return Promise.resolve(last.value as T)
     const key = opts.getKey?.(...args) ?? ''
     if (opts.name === 'land-ooe-past-year') settled.add(key)
-    const shared = pending.get(key) ?? fn(...args).finally(() => pending.delete(key))
+    const shared = pending.get(key) ?? fn(...args).then((value) => (last.value = value)).finally(() => pending.delete(key))
     pending.set(key, shared)
     return shared
   }
@@ -36,7 +44,7 @@ vi.stubGlobal('defineCachedFunction', <A extends unknown[], T>(fn: (...args: A) 
 
 vi.stubGlobal('createError', (o: { statusCode: number; statusMessage: string; data?: unknown }) => Object.assign(new Error(o.statusMessage), o))
 
-const { readLaenderInWindow, readLandDraft } = await import('../server/utils/laender/sources')
+const { landJoins, readLaenderInWindow, readLandDraft } = await import('../server/utils/laender/sources')
 const { storageKeyOf } = await import('../server/utils/cache/key')
 
 const fixture = (name: string, day = '2026-10-22') => readFileSync(new URL(`./fixtures/laender/${name}-${day}.html`, import.meta.url), 'utf8')
@@ -95,8 +103,10 @@ async function timed<T>(read: Promise<T>): Promise<{ value: T | null; status: nu
 async function readList(status: 'open' | 'all' = 'all') {
   const { value, seconds } = await timed(readLaenderInWindow({ from: '2000-01-01', to: null }, status, ['ooe']))
   const { items, sources, undated } = value!
-  return { gesetze: items.filter((d) => d.kind === 'gesetz'), verordnungen: items.filter((d) => d.kind === 'verordnung'), undated, state: sources[0]!.state, seconds }
+  return { gesetze: items.filter((d) => d.kind === 'gesetz'), verordnungen: items.filter((d) => d.kind === 'verordnung'), undated, state: sources[0]!.state, unread: sources[0]!.unreadEntries, seconds }
 }
+/** The archive as the gap beside the list names it. */
+const archiveUnread = (state: 'unavailable' | 'unreadable') => [{ title: 'Archiv der Verordnungsentwürfe', url: OOE_VERORDNUNGEN_ARCHIV, state, archiveOf: 'verordnung' }]
 const readPage = (number: string) => timed(readLandDraft('ooe', number))
 
 beforeEach(() => {
@@ -108,6 +118,7 @@ beforeEach(() => {
 })
 afterEach(async () => {
   broken.clear()
+  for (const last of kept.values()) last.standing = false
   answer = async () => new Response(RECORD)
   for (const reject of hanging) reject(new Error('over'))
   hanging.clear()
@@ -140,11 +151,53 @@ describe('Oberösterreich\'s list and the Landtag\'s pages behind it', () => {
     expect(asked).toBeLessThanOrEqual(48)
   })
 
-  it('keeps the open Begutachtungen where the Verordnungen\'s archive fails, and calls the whole list unread', async () => {
+  it('stands without the Verordnungen\'s archive where that fails, and names it', async () => {
+    const before = await readList()
+    expect(before).toMatchObject({ state: 'ok', unread: undefined })
+    const listed = before.verordnungen.filter((d) => !d.fromArchive)
+    expect(listed.length).toBeGreaterThan(0)
     broken.set(OOE_VERORDNUNGEN_ARCHIV, maintenance)
-    expect([(await readList('open')).state, (await readList()).state]).toEqual(['ok', 'unavailable'])
+    expect(await readList('open')).toMatchObject({ state: 'ok', unread: undefined })
+    const without = await readList()
+    expect(without).toMatchObject({ state: 'ok', unread: archiveUnread('unavailable'), undated: {} })
+    expect(without.gesetze).toEqual(before.gesetze)
+    expect(without.verordnungen.map((d) => d.id)).toEqual(listed.map((d) => d.id))
+  })
+
+  it('stands without it too where one of its pages alone fails, never with some of its drafts and no word', async () => {
+    broken.set(YEARS.find((y) => y.year === 2021)!.url, maintenance)
+    const list = await readList()
+    expect(list).toMatchObject({ state: 'ok', unread: archiveUnread('unavailable') })
+    expect(list.gesetze).toHaveLength(91)
+    expect(list.verordnungen.filter((d) => d.fromArchive)).toEqual([])
+  })
+
+  it('keeps each law\'s join to its draft without the archive', async () => {
+    const enacted = RECORD.replace(/(id="verfahren"[\s\S]*?)<\/ul>/, '$1<li><span class="datum">01.04.2026</span> Kundmachung im Landesgesetzblatt LGBl. Nr. 45/2026</li></ul>')
+    answer = async () => new Response(enacted)
+    const whole = (await timed(landJoins('ooe'))).value!
+    expect([...whole.joins.keys()]).toEqual(['45/2026'])
+    broken.set(OOE_VERORDNUNGEN_ARCHIV, maintenance)
+    const without = (await timed(landJoins('ooe'))).value!
+    expect([...without.joins]).toEqual([...whole.joins])
+    expect(without.coversFrom).toBe(whole.coversFrom)
+  })
+
+  it('keeps a search without the archive for minutes, and says of every Verordnungsentwurf that it was not searched for', async () => {
+    const search = kept.get('land-lgbl-assignment-2')!
+    await readList()
+    expect(search.holds(60 * 60_000)).toBe(true)
+    broken.set(OOE_VERORDNUNGEN_ARCHIV, maintenance)
+    const said = ({ verordnungen }: Awaited<ReturnType<typeof readList>>) => new Set(verordnungen.filter((d) => !d.active).map((d) => d.lgblSearch))
+    // A Landesgesetzblatt given to a listed draft could belong to one of the archive.
+    expect(said(await readList())).toEqual(new Set(['nicht-abrufbar']))
+    expect([search.holds(4 * 60_000), search.holds(6 * 60_000)]).toEqual([true, false])
+    // The archive reads again while that search still stands.
     broken.clear()
-    expect((await readList()).state).toBe('ok')
+    search.standing = true
+    expect(said(await readList())).toEqual(new Set(['nicht-abrufbar']))
+    search.standing = false
+    expect(said(await readList())).toEqual(new Set(['nicht-gefunden']))
   })
 })
 
@@ -201,7 +254,7 @@ describe('an archive that accepts and never answers', () => {
 
   it('ends for the whole list and a closed draft\'s page after one read\'s time, said as not read', async () => {
     const list = await readList()
-    expect([list.state, list.seconds < 35]).toEqual(['unavailable', true])
+    expect([list.state, list.unread, list.seconds < 35]).toEqual(['ok', archiveUnread('unavailable'), true])
     const page = await readPage('v552070')
     expect(page.value?.draft).toMatchObject({ active: false, lgblSearch: 'nicht-abrufbar' })
     expect(page.seconds).toBeLessThan(35)
@@ -211,7 +264,7 @@ describe('an archive that accepts and never answers', () => {
     broken.clear()
     for (const { url } of YEARS) broken.set(url, never)
     const list = await readList()
-    expect([list.state, list.seconds < 35]).toEqual(['unavailable', true])
+    expect([list.state, list.unread, list.seconds < 35]).toEqual(['ok', archiveUnread('unavailable'), true])
   })
 
   it('stops the whole list after the same time where each page is slow and answers', async () => {
@@ -221,6 +274,6 @@ describe('an archive that accepts and never answers', () => {
       return new Response(LISTS.get(url)!)
     })
     const list = await readList()
-    expect([list.state, list.seconds < 35]).toEqual(['unavailable', true])
+    expect([list.state, list.unread, list.seconds < 35]).toEqual(['ok', archiveUnread('unavailable'), true])
   })
 })

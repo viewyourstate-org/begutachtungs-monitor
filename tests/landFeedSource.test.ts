@@ -78,6 +78,17 @@ describe('a Land’s RSS feed', () => {
       .toBe('Gerade nicht abrufbar: die Seiten von 4 Gesetzesvorhaben in Vorarlberg, deren Entwürfe deshalb fehlen können.')
   })
 
+  it('names an archive that did not read as what it is, beside its other drafts', async () => {
+    const r = read('ok', [draft])
+    const archive = { title: 'Archiv der Verordnungsentwürfe', url: 'https://www.land-oberoesterreich.gv.at/1', archiveOf: 'verordnung' as const }
+    const gapOf = async (state: 'unreadable' | 'unavailable') => {
+      readLaenderInWindow.mockResolvedValueOnce({ ...r, sources: [{ ...r.sources[0]!, land: 'ooe', unreadEntries: [{ ...archive, state }] }] })
+      return landRssItems('ooe', 'XXVIII')
+    }
+    expect(await gapOf('unavailable')).toEqual({ items: [draft], gap: 'Gerade nicht abrufbar: das Archiv der Verordnungsentwürfe in Oberösterreich, dessen Entwürfe deshalb fehlen können.' })
+    expect((await gapOf('unreadable')).gap).toBe('Nicht lesbar: das Archiv der Verordnungsentwürfe in Oberösterreich, dessen Entwürfe deshalb fehlen können.')
+  })
+
   it('is an error, never an empty feed, with nothing running to show', async () => {
     readLaenderInWindow.mockResolvedValueOnce(read('unavailable')).mockResolvedValueOnce(read('ok', []))
     await expect(landRssItems('stmk', 'XXVIII')).rejects.toMatchObject({ statusCode: 503 })

@@ -31,9 +31,14 @@ const rowOnly = (d: LandConsultation): LandConsultation => ({ ...d, documents: [
 /**
  * A Land's state for a list that holds Gesetze alone (`isEnactedLandLaw`):
  * one whose Gesetzesentwürfe are not read answers with its Verordnungen, and
- * of its laws nothing is known (Tirol, 26.12.2026).
+ * of its laws nothing is known (Tirol, 26.12.2026). An archive of
+ * Verordnungsentwürfe that did not read leaves no law out.
  */
-const forLawsAlone = (s: LandSourceState): LandSourceState => (LAND_LAW_DRAFTS_CLOSED.includes(s.land) ? { ...s, state: 'outOfScope' } : s)
+function forLawsAlone({ unreadEntries, ...s }: LandSourceState): LandSourceState {
+  if (LAND_LAW_DRAFTS_CLOSED.includes(s.land)) return { ...s, state: 'outOfScope' }
+  const ofLaws = unreadEntries?.filter((e) => e.archiveOf !== 'verordnung')
+  return { ...s, ...(ofLaws?.length ? { unreadEntries: ofLaws } : {}) }
+}
 
 /**
  * `enactedGp` is the period the Bund's half of „Zuletzt Gesetz geworden"

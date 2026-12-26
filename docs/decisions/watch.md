@@ -53,8 +53,8 @@ the others are the sweep's reading, each with the place to confirm it.
     Rechtsanwaltskammertag); each Land's `state` in `/api/laender`, which
     is `ok` whenever its `current()` read did not throw ✓, and once a day
     in `/api/laender?status=all`, the same for `all()`: its closed drafts,
-    named „<land>-archiv" where only that fails, or single pages of it
-    (`unreadEntries`; 26.12.2026; below); the EU lists,
+    named „<land>-archiv" where only that fails, or single pages of it, or
+    its archive alone (`unreadEntries`; 26.12.2026; below); the EU lists,
     on `initiatives: null` only ✓; the Wortlaut of every Volksbegehren of
     the running period.
   - *Drift* (`annex-drift.yml`, weekly): the Bund's annexes against a

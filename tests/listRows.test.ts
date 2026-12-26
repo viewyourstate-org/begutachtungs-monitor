@@ -246,6 +246,19 @@ describe('listNotesOf — the feed\'s path says the page\'s gap sentences', () =
     expect(notes.gaps.some((g) => g.id.includes('land-vbg-unreadable-entries'))).toBe(true)
   })
 
+  /* 26.12.2026: Oberösterreich's archive of Verordnungsentwürfe. */
+  it('names an archive that did not read whatever is searched for, except where only Gesetze are listed', () => {
+    const patch = (answers: ListRowsData) => {
+      if (answers.laender.state !== 'ok') return
+      Object.assign(answers.laender.value.sources.find((s) => s.land === 'ooe')!, { unreadEntries: [{ title: 'Archiv der Verordnungsentwürfe', url: 'https://www.land-oberoesterreich.gv.at/1', state: 'unavailable', archiveOf: 'verordnung' }] })
+    }
+    const ids = (query: Parameters<typeof feedRows>[2]) => feedRows('laender', 'ok', query, patch).notes.landUnreadEntriesGaps.map((g) => g.id)
+    expect(ids({})).toEqual(['land-ooe-unavailable-archive-verordnung'])
+    expect(ids({ q: 'Naturschutz' })).toEqual(['land-ooe-unavailable-archive-verordnung'])
+    expect(ids({ norm: 'gesetz' })).toEqual([])
+    expect(ids({ norm: 'verordnung' })).toHaveLength(1)
+  })
+
   it('opens every sentence the page sets with a lead word with that word', () => {
     const all = Object.keys(frozen).flatMap((id) => {
       const { list, data, query } = caseOf(id)

@@ -35,6 +35,7 @@ import type {
   LandConsultation,
   LandLaw,
   LandLawsResponse,
+  LandUnreadEntry,
   RisConsultation,
   RisConsultationKind,
   RisConsultationsResponse,
@@ -432,11 +433,13 @@ export function listRowsOf(filters: ListRowsFilters, sources: ListSources, data:
 
   /* The entries whose own page did not read (26.12.2026): nobody knows their
    * day or their station, so only the Land, the kind (a page per
-   * Gesetzesvorhaben) and the search leave one out. */
+   * Gesetzesvorhaben, an archive by its drafts') and the search leave one
+   * out. No search leaves out an archive: what its titles are is not known. */
   const landUnreadEntries = (() => {
-    const applying = ohneApplied || !kindStands('land') || !viewAdmitsDraft(appliedView, 'gesetz') ? [] : applyingLaenderAt(stations)
+    const applying = ohneApplied || !kindStands('land') ? [] : applyingLaenderAt(stations)
+    const admitted = (e: LandUnreadEntry) => viewAdmitsDraft(appliedView, e.archiveOf ?? 'gesetz') && (e.archiveOf !== undefined || matchesQuery(e.title, q))
     return (laenderData?.sources ?? []).flatMap((s) => {
-      const entries = s.state === 'ok' && applying.includes(s.land) ? (s.unreadEntries ?? []).filter((e) => matchesQuery(e.title, q)) : []
+      const entries = s.state === 'ok' && applying.includes(s.land) ? (s.unreadEntries ?? []).filter(admitted) : []
       return entries.length ? [{ land: s.land, entries }] : []
     })
   })()

@@ -206,7 +206,7 @@ describe('where RIS\'s index does not answer', () => {
   it('has no joins rather than some, also while the title search\'s answer is still held', async () => {
     await expect(landJoins('bgld')).rejects.toThrow('RIS antwortet nicht')
     holding.delete(STANDS)
-    holding.add('land-lgbl-assignment')
+    holding.add('land-lgbl-assignment-2')
     fetchLgblIndex.mockResolvedValue(INDEX)
     await landJoins('bgld')
     fetchLgblIndex.mockRejectedValue(new Error('RIS antwortet nicht'))

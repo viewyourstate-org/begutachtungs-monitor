@@ -687,6 +687,16 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   - **Either place may fail alone.** A draft's page needs the one that holds
     it; a draft neither answer holds is „gerade nicht abrufbar" while one of
     them is missing, and gone only where both were read.
+  - **An archive that does not read takes nothing with it.** The archive's
+    drafts are missing then, all of them, and a sentence of their own names
+    it wherever the Land's drafts are listed (`LandUnreadEntry.archiveOf`,
+    the way of Vorarlberg's pages). The Gesetzesentwürfe, their laws and the
+    listed Verordnungsentwürfe stand. Until 26.12.2026 (never deployed) one
+    failed page took the whole Land off the lists and every law its draft.
+    No Verordnungsentwurf is searched for in the Landesgesetzblatt
+    meanwhile, for the missing draft can be the one it belongs to; each says
+    „Gerade nicht abrufbar", and that answer is kept five minutes, not a
+    day. „Zuletzt Gesetz geworden" names no such archive: it holds no law.
   - Our own copy of the Länder's documents leaves the archive's out
     (`fromArchive`, `deploy/bin/laender-archive.mjs`): the Land keeps them.
 - **Steiermark is read through PALLAST's REST interface, with its Frist

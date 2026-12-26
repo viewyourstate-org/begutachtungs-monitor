@@ -254,7 +254,7 @@ interface LandReader {
    * same cached page; a Land without it has none.
    */
   withoutNumber?: () => Promise<LandEntryWithoutNumber[]>
-  /** The entries behind `all` whose own page did not read (`LandSourceState.unreadEntries`); asked beside `all` alone, of the same cached pages. */
+  /** The entries behind `all` whose own page did not read, or its archive that did not (`LandSourceState.unreadEntries`); asked beside `all` alone, of the same reads. */
   unreadEntries?: () => Promise<LandUnreadEntry[]>
   /** The Land's own page says what became of every draft (Vorarlberg): none is searched for in the Landesgesetzblatt (`lgblAssigned`). */
   stagesKnown?: true
@@ -282,6 +282,18 @@ interface LandReader {
    * the readers that go through every draft — the maps, the calendar file.
    */
   chain?: (record: LandDraftRecord, number: string) => Promise<LandDraftRecord>
+}
+
+/**
+ * One read for all who ask in the same moment: the promise under `key` while
+ * it runs, nothing after it. Who waits for fresh values waits for a rebuild,
+ * which a visitor must not, so the two are apart.
+ */
+function sharedWhileRunning<T>(running: Map<string, Promise<T>>, key: string, read: () => Promise<T>): Promise<T> {
+  const of = `${key}:${isWaitingForFresh() ? 'fresh' : 'stale'}`
+  const shared = running.get(of) ?? read().finally(() => running.delete(of))
+  running.set(of, shared)
+  return shared
 }
 
 /* ------------------------------------------------------------------ *
@@ -486,7 +498,14 @@ const ooePastYear = defineCachedFunction(
  * read; the pages still under way go on and fill their caches, so a slow
  * archive is there for the next request.
  */
-async function ooeVerordnungArchiv(): Promise<OoeVerordnungEntry[]> {
+function ooeVerordnungArchiv(): Promise<OoeVerordnungEntry[]> {
+  return sharedWhileRunning(readingOoeArchive, 'alle', readOoeVerordnungArchivInTime)
+}
+
+/** The archive being read, one read for all who ask in the same moment: the list and the gap beside it must not differ about it. */
+const readingOoeArchive = new Map<string, Promise<OoeVerordnungEntry[]>>()
+
+async function readOoeVerordnungArchivInTime(): Promise<OoeVerordnungEntry[]> {
   let failure: unknown
   const entries = await withinBudget(readOoeVerordnungArchiv().catch((err: unknown) => {
     failure = err
@@ -560,9 +579,17 @@ const oberoesterreich: LandReader = {
   // The running lists alone: what still runs stands on them, so neither a slow archive nor a failed one touches this tab.
   open: async () => withOoeRecords(withLandActiveOn(await ooeCurrent()).filter((d) => d.active)),
   all: async () => {
-    // Side by side: the Landtag's pages and the Verordnungen's archive, each under a deadline of its own.
-    const [gesetze, listed, archived] = await Promise.all([ooeGesetze(), ooeVerordnungenListed(), ooeVerordnungArchiv()])
-    return [...gesetze, ...ooeVerordnungDrafts([...listed, ...archived]).map((v) => v.draft)]
+    /* Side by side: the Landtag's pages and the Verordnungen's archive, each
+     * under a deadline of its own. The archive may fail alone: it holds
+     * nothing of the Gesetze, and `unreadEntries` names it. */
+    const [gesetze, listed, archived] = await Promise.all([ooeGesetze(), ooeVerordnungenListed(), ooeOrNull('Archiv der Verordnungen', ooeVerordnungArchiv())])
+    return [...gesetze, ...ooeVerordnungDrafts([...listed, ...(archived ?? [])]).map((v) => v.draft)]
+  },
+  unreadEntries: async () => {
+    const [archive] = await Promise.allSettled([ooeVerordnungArchiv()])
+    if (archive.status === 'fulfilled') return []
+    const state = archive.reason instanceof LandEntryError ? 'unreadable' : 'unavailable'
+    return [{ title: 'Archiv der Verordnungsentwürfe', url: OOE_VERORDNUNGEN_ARCHIV, state, archiveOf: 'verordnung' }]
   },
   detail: async (number) => {
     const verordnung = OOE_VERORDNUNG_ID_RE.exec(number)
@@ -1688,21 +1715,32 @@ function readerOf(land: LandCode): LandReader {
  * The Kundmachung, searched where the Land records none
  * ------------------------------------------------------------------ */
 
+/** What the search found, by draft; not complete where drafts of the Land were not read, and so not searched for. */
+type LgblAssignment = Gathered<Record<string, LgblResult>>
+
+/** How long a search stands that lacks a kind of drafts, its archive not read. */
+const INCOMPLETE_ASSIGNMENT_MS = 5 * 60 * 1000
+
 /**
  * One Land's drafts against its Landesgesetzblatt, all at once and held like
  * the index it reads: the list and the draft page read the same answer,
- * and a page view does not redo two thousand comparisons.
+ * and a page view does not redo two thousand comparisons. Where an archive
+ * did not read, none of its kind is searched for: a missing draft can be the
+ * one a Landesgesetzblatt belongs to (`settleDoubleClaims`).
  */
 const lgblAssignment = defineCachedFunction(
-  async (land: LandCode): Promise<Record<string, LgblResult>> => {
-    const [drafts, index] = await Promise.all([readerOf(land).all(), fetchLgblIndex(land)])
-    return Object.fromEntries(matchLgbl(drafts, index, todayIso()))
+  async (land: LandCode): Promise<LgblAssignment> => {
+    const reader = readerOf(land)
+    const [drafts, unread, index] = await Promise.all([reader.all(), reader.unreadEntries?.() ?? [], fetchLgblIndex(land)])
+    const searched = drafts.filter((d) => !unread.some((e) => e.archiveOf === d.kind))
+    return { value: Object.fromEntries(matchLgbl(searched, index, todayIso())), complete: !unread.length }
   },
-  { name: 'land-lgbl-assignment', base: DERIVED_CACHE, getKey: (land: LandCode) => land, ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S) },
+  // The shape changed on 26.12.2026 (a bare record before), and with it the name.
+  { name: 'land-lgbl-assignment-2', base: DERIVED_CACHE, getKey: (land: LandCode) => land, ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S, keepIncompleteFor(INCOMPLETE_ASSIGNMENT_MS)) },
 )
 
 /** `lgblAssignment`; nothing is searched where the Land's own page says what became of each draft (`stagesKnown`). */
-const lgblAssigned = async (land: LandCode): Promise<Record<string, LgblResult>> => (readerOf(land).stagesKnown ? {} : lgblAssignment(land))
+const lgblAssigned = async (land: LandCode): Promise<LgblAssignment> => (readerOf(land).stagesKnown ? { value: {}, complete: true } : lgblAssignment(land))
 
 /** `lgblAssigned`, null where it failed. */
 const lgblSearched = (land: LandCode) => lgblAssigned(land).catch((err: unknown) => {
@@ -1719,25 +1757,25 @@ const LGBL_SEARCH_BUDGET_MS = readDeadlineOf(LAND_POLICY)
 
 /**
  * The search's answer laid onto each draft: a find becomes its station, a
- * miss says which kind of miss. Where the search failed, every closed draft
- * it would have covered says so rather than „not followed". The drafts'
- * read and the search run side by side: both can rest on RIS's index
- * (Burgenland), and one that does not answer is then waited for once. The
- * search reads every draft of the Land, its archive with them, so it is
- * waited for only where one of these drafts can have an answer
+ * miss says which kind of miss. Where the search failed, or left a draft's
+ * kind out, every closed draft it would have covered says so rather than
+ * „not followed". The drafts' read and the search run side by side: both can
+ * rest on RIS's index (Burgenland), and one that does not answer is then
+ * waited for once. The search reads every draft of the Land, its archive with
+ * them, so it is waited for only where one of these drafts can have an answer
  * (`lgblSearchDay`).
  */
-async function withLgblSearch(read: Promise<LandConsultation[]>, search: Promise<Record<string, LgblResult> | null>): Promise<LandConsultation[]> {
+async function withLgblSearch(read: Promise<LandConsultation[]>, search: Promise<LgblAssignment | null>): Promise<LandConsultation[]> {
   const drafts = await read
   const today = todayIso()
   if (!drafts.some((d) => lgblSearchDay(d, today))) return drafts
   const results = await search
   return drafts.map((d) => {
     if (d.stage !== undefined) return d
-    const r = results?.[d.id]
+    const r = results?.value[d.id]
     if (r?.state === 'gefunden') return { ...d, stage: r.stage }
     if (r) return { ...d, lgblSearch: r.state }
-    return !results && !d.active && lgblSearchDay(d, today) ? { ...d, lgblSearch: 'nicht-abrufbar' as const } : d
+    return !results?.complete && !d.active && lgblSearchDay(d, today) ? { ...d, lgblSearch: 'nicht-abrufbar' as const } : d
   })
 }
 
@@ -1947,11 +1985,9 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
 type LandJoins = { drafts: LandConsultation[]; joins: Map<string, string> } & LandReach
 
 /**
- * The joins being read, one read for all who ask in the same moment
- * (26.12.2026): a read unpacks the Land's whole register, and the lists of
- * laws and of motions both ask. Who waits for fresh values waits for a
- * rebuild, which a visitor must not, so the two are apart. Nothing outlives
- * the read. The answer is shared: read it, never change it.
+ * The joins being read (`sharedWhileRunning`, 26.12.2026): a read unpacks
+ * the Land's whole register, and the lists of laws and of motions both ask.
+ * The answer is shared: read it, never change it.
  */
 const joining = new Map<string, Promise<LandJoins>>()
 
@@ -1973,10 +2009,7 @@ const joining = new Map<string, Promise<LandJoins>>()
  */
 export async function landJoins(land: LandCode): Promise<LandJoins | null> {
   if (LAND_DRAFTS_MISSING.includes(land)) return null
-  const key = `${land}:${isWaitingForFresh() ? 'fresh' : 'stale'}`
-  const running = joining.get(key) ?? readLandJoins(land).finally(() => joining.delete(key))
-  joining.set(key, running)
-  return running
+  return sharedWhileRunning(joining, land, () => readLandJoins(land))
 }
 
 async function readLandJoins(land: LandCode): Promise<LandJoins> {
@@ -1991,7 +2024,7 @@ async function readLandJoins(land: LandCode): Promise<LandJoins> {
       if (lgbl) joins.set(`${lgbl.number}/${lgbl.year}`, d.id)
     }
   }
-  for (const [id, r] of Object.entries(assigned)) {
+  for (const [id, r] of Object.entries(assigned.value)) {
     const key = r.state === 'gefunden' && r.stage.detail ? lgblNrKey(r.stage.detail) : null
     if (key && !joins.has(key)) joins.set(key, id)
   }

@@ -84,6 +84,14 @@ describe('a Land that reads but for one page', () => {
   })
 })
 
+/* 26.12.2026: the archive holds Verordnungsentwürfe alone, and that list Gesetze alone. */
+it('an archive of Verordnungsentwürfe that did not read leaves a map incomplete, and no gap in „Zuletzt Gesetz geworden"', async () => {
+  answers(source('ooe', { unreadEntries: [{ title: 'Archiv der Verordnungsentwürfe', url: 'https://example.org/1', state: 'unavailable', archiveOf: 'verordnung' }] }))
+  expect((await getEuMap('XXVIII'))!.incomplete).toEqual(['ooe'])
+  expect((await getRecentLandStations('XXVIII')).sources).toEqual([source('ooe')])
+  expect(kept('dashboard-laender', HOUR)).toBe(true)
+})
+
 describe('a map assembled without a Land', () => {
   afterEach(() => vi.useRealTimers())
 
