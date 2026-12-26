@@ -1,6 +1,6 @@
 /**
- * The Länder's newest Kundmachungen, for the homepage's „Zuletzt Gesetz
- * geworden" (30.10.2026). Which drafts qualify, and the order:
+ * The Länder's newest Kundmachungen, for „Zuletzt Gesetz geworden" on
+ * `/laender` (30.10.2026, until 10.12.2026 on the homepage). Which drafts qualify, and the order:
  * `shared/utils/landRecent.ts`. Until 16.11.2026 also the Landtag decisions
  * not yet promulgated, read over the running period, for „Beschlossen, noch
  * nicht kundgemacht"; that list left the homepage and its half went with it.
@@ -21,6 +21,7 @@ import { keepIncompleteFor, type Gathered } from '../cache/gathered'
 import { LIST_STALE_S, UPSTREAM_LIST_TTL_S } from '../cache/ttl'
 import { staleWithin } from '../cache/stale'
 import { readLaenderInWindow } from './sources'
+import { onCurrentVerdicts, type VerdictsRead } from './verdicts'
 
 /** A Land that could not be read is retried after this, not after the list's TTL. */
 const INCOMPLETE_TTL_MS = 5 * 60 * 1000
@@ -46,9 +47,9 @@ function forLawsAlone({ unreadEntries, ...s }: LandSourceState): LandSourceState
  * has promulgated nothing.
  */
 const recentLandStations = defineCachedFunction(
-  async (enactedGp: string): Promise<Gathered<DashboardLaender>> => {
+  async (enactedGp: string): Promise<Gathered<DashboardLaender> & { verdicts?: VerdictsRead }> => {
     const window = gpWindow(enactedGp)
-    const read = window ? await readLaenderInWindow(window, 'closed') : { items: [], sources: [] }
+    const read = window ? await readLaenderInWindow(window, 'closed') : { items: [], sources: [], verdicts: {} }
     const sources = read.sources.map(forLawsAlone)
     return {
       value: {
@@ -58,6 +59,7 @@ const recentLandStations = defineCachedFunction(
       },
       // A Land that is not read is no gap a retry could close; a page of one that did not read is.
       complete: !landsNotWhole(sources.filter((s) => s.state !== 'outOfScope')).length,
+      verdicts: read.verdicts,
     }
   },
   {
@@ -67,8 +69,9 @@ const recentLandStations = defineCachedFunction(
     base: DERIVED_CACHE,
     getKey: (enactedGp: string) => enactedGp,
     // Complete: served up to three hours old while it rebuilds. With a Land
-    // unreadable: its own short window, never stale past it.
-    ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S, keepIncompleteFor(INCOMPLETE_TTL_MS)),
+    // unreadable: its own short window, never stale past it. Refused once a
+    // Land's Kundmachungen are decided otherwise than the rows say.
+    ...staleWithin(UPSTREAM_LIST_TTL_S, LIST_STALE_S, onCurrentVerdicts(keepIncompleteFor(INCOMPLETE_TTL_MS))),
   },
 )
 

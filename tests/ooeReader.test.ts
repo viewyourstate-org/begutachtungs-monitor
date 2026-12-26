@@ -103,8 +103,8 @@ async function timed<T>(read: Promise<T>): Promise<{ value: T | null; status: nu
 /** The list as the page asks for it, and the seconds it took. */
 async function readList(status: 'open' | 'all' = 'all') {
   const { value, seconds } = await timed(readLaenderInWindow({ from: '2000-01-01', to: null }, status, ['ooe']))
-  const { items, sources, undated } = value!
-  return { gesetze: items.filter((d) => d.kind === 'gesetz'), verordnungen: items.filter((d) => d.kind === 'verordnung'), undated, state: sources[0]!.state, unread: sources[0]!.unreadEntries, seconds }
+  const { items, sources, undated, verdicts } = value!
+  return { gesetze: items.filter((d) => d.kind === 'gesetz'), verordnungen: items.filter((d) => d.kind === 'verordnung'), undated, verdicts, state: sources[0]!.state, unread: sources[0]!.unreadEntries, seconds }
 }
 /** The archive as the gap beside the list names it. */
 const archiveUnread = (state: 'unavailable' | 'unreadable') => [{ title: 'Archiv der Verordnungsentwürfe', url: OOE_VERORDNUNGEN_ARCHIV, state, archiveOf: 'verordnung' }]
@@ -208,7 +208,10 @@ it('keeps the page\'s decisions about the finds for minutes where the archive wa
   const closed = verordnungen.find((d) => !d.active && !d.fromArchive)!
   vi.mocked(fetchLgblIndex).mockResolvedValueOnce([{ nr: 'LGBl. Nr. 91/2026', typ: 'Verordnung', titel: closed.title, datum: '2026-10-15', url: null }] as never)
   const decided = () => kept.get('land-verdicts')!
-  expect((await readList()).verordnungen.find((d) => d.id === closed.id)?.stage).toMatchObject({ detail: 'LGBl. Nr. 91/2026' })
+  const found = await readList()
+  expect(found.verordnungen.find((d) => d.id === closed.id)?.stage).toMatchObject({ detail: 'LGBl. Nr. 91/2026' })
+  // Whoever keeps the drafts is told which decisions they rest on (`onCurrentVerdicts`).
+  expect(found.verdicts).toEqual({ 'ooe-2000-01-01_laufend': { version: expect.any(String), builds: 0 } })
   expect(decided().holds(60 * 60_000)).toBe(true)
   kept.get('land-lgbl-assignment-2')!.standing = true
   broken.set(OOE_VERORDNUNGEN_ARCHIV, maintenance)

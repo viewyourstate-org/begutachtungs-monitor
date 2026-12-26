@@ -128,7 +128,7 @@ import { pdfPages } from './texts/read'
 import { fetchLgblIndex } from './lgblIndex'
 import { hasTgu } from './landTguService'
 import { resolveKundmachung } from './texts/kundmachung'
-import { listVerdictOf, withListVerdicts, withVerdict } from './verdicts'
+import { listVerdictOf, withListVerdicts, withVerdict, type VerdictsRead } from './verdicts'
 import { comparisonsOf, type LandDraftRecord } from './texts/stations'
 import { lawDecidedAt, lgblSearchDay, matchLgbl, type LgblResult } from './lgblSearch'
 import { lgblNrKey, registerCoversFrom } from './landLaws'
@@ -1809,6 +1809,8 @@ export interface LaenderRead {
   items: LandConsultation[]
   sources: LandSourceState[]
   undated?: LaenderResponse['undated']
+  /** The decisions laid on the drafts: whoever keeps them keeps this with them (`onCurrentVerdicts`). */
+  verdicts?: VerdictsRead
 }
 
 interface LandRowsRead {
@@ -1897,7 +1899,7 @@ export async function readLaenderInWindow(
     if (result.status === 'fulfilled') items.push(...result.value.rows)
     return landSourceOf(land, result, keep, whole(READERS[land]))
   })
-  const inWindow = await withListVerdicts(
+  const { items: inWindow, verdicts } = await withListVerdicts(
     withLandActiveOn(items).filter((d) => landDraftInWindow(d, window, keepRunning)),
     `${window.from}_${window.to ?? 'laufend'}${keepRunning ? '_mit-offenen' : ''}`,
     landsNotWhole(sources),
@@ -1908,6 +1910,7 @@ export async function readLaenderInWindow(
     items: inWindow.filter(inTab),
     sources,
     undated,
+    verdicts,
   }
 }
 

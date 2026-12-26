@@ -60,7 +60,7 @@ describe('the list says what the page decided', () => {
       // Not certain either way: the title search stands, as the page shows it.
       draft('sbg-30002', found('LGBl. Nr. 13/2025')),
     ]
-    const [refuted, moved, confirmed, open] = await withListVerdicts(items, '2024-11-01_laufend', [])
+    const { items: [refuted, moved, confirmed, open] } = await withListVerdicts(items, '2024-11-01_laufend', [])
 
     expect(refuted!.stage).toBeUndefined()
     expect(refuted).toMatchObject({ lgblSearch: 'widerlegt', lgblRefuted: 'LGBl. Nr. 30/2026' })
@@ -87,7 +87,7 @@ describe('the list says what the page decided', () => {
       draft('sbg-6', 'unknown'),
     ]
     expect(items.map((d) => decidedByText(d.land, d))).toEqual([false, false, false, false, false, false])
-    expect(await withListVerdicts(items, 'w', [])).toEqual(items)
+    expect(await withListVerdicts(items, 'w', [])).toEqual({ items, verdicts: {} })
     expect(resolveKundmachung).not.toHaveBeenCalled()
   })
 })
@@ -103,11 +103,11 @@ describe('the list never waits for the map, and a failure refutes nothing', () =
       const items = [draft('sbg-32570', found('LGBl. Nr. 30/2026'))]
       const first = withListVerdicts(items, 'slow', [])
       await vi.advanceTimersByTimeAsync(2_000)
-      expect(await first).toEqual(items)
+      expect((await first).items).toEqual(items)
       // The build goes on behind the answer; the next list finds it.
       release()
       await vi.advanceTimersByTimeAsync(0)
-      expect((await withListVerdicts(items, 'slow', []))[0]).toMatchObject({ lgblSearch: 'widerlegt' })
+      expect((await withListVerdicts(items, 'slow', [])).items[0]).toMatchObject({ lgblSearch: 'widerlegt' })
     } finally {
       vi.useRealTimers()
     }
@@ -119,7 +119,7 @@ describe('the list never waits for the map, and a failure refutes nothing', () =
       'sbg-2': { value: 'widerlegt', complete: true },
     })
     const items = [draft('sbg-1', found('LGBl. Nr. 1/2025')), draft('sbg-2', found('LGBl. Nr. 2/2025'))]
-    const [failed, refuted] = await withListVerdicts(items, 'gap', [])
+    const { items: [failed, refuted] } = await withListVerdicts(items, 'gap', [])
     expect(failed).toEqual(items[0])
     expect(refuted).toMatchObject({ lgblSearch: 'widerlegt' })
     // Stored, but as incomplete: `keepIncompleteFor` serves it ten minutes, not six hours.
@@ -128,7 +128,7 @@ describe('the list never waits for the map, and a failure refutes nothing', () =
     try {
       vi.setSystemTime(Date.now() + 11 * 60 * 1000)
       decide({ 'sbg-1': { value: 'widerlegt', complete: true }, 'sbg-2': { value: 'widerlegt', complete: true } })
-      expect((await withListVerdicts(items, 'gap', []))[0]).toMatchObject({ lgblSearch: 'widerlegt' })
+      expect((await withListVerdicts(items, 'gap', [])).items[0]).toMatchObject({ lgblSearch: 'widerlegt' })
     } finally {
       vi.useRealTimers()
     }
@@ -141,7 +141,7 @@ describe('the list never waits for the map, and a failure refutes nothing', () =
     try {
       await withListVerdicts(items.slice(0, 1), 'partial', ['sbg'])
       vi.setSystemTime(Date.now() + 11 * 60 * 1000)
-      const said = await withListVerdicts(items, 'partial', [])
+      const { items: said } = await withListVerdicts(items, 'partial', [])
       expect(said.map((d) => d.lgblSearch)).toEqual(['widerlegt', 'widerlegt'])
     } finally {
       vi.useRealTimers()
@@ -165,6 +165,6 @@ describe('the builds take turns', () => {
     // Two Länder in one period and Salzburg in another: three builds at once.
     const lists = await Promise.all([withListVerdicts([...sbg, ...ooe], 'period-a', []), withListVerdicts(sbg, 'period-b', [])])
     expect(most).toBe(1)
-    expect(lists.flat().map((d) => d.lgblSearch)).toEqual(['widerlegt', 'widerlegt', 'widerlegt', 'widerlegt', 'widerlegt'])
+    expect(lists.flatMap((l) => l.items).map((d) => d.lgblSearch)).toEqual(['widerlegt', 'widerlegt', 'widerlegt', 'widerlegt', 'widerlegt'])
   })
 })

@@ -44,6 +44,7 @@ import { attachFristStart } from '../ris/fristStart'
 import { getRisOnlyForGp } from '../ris/risOnly'
 import { withRisActiveOn, type RisBegutFlat } from '../ris/risRecord'
 import { readLaenderInWindow, readLandDraft } from '../laender/sources'
+import { onCurrentVerdicts, type VerdictsRead } from '../laender/verdicts'
 import { readEuRecht, readRisEuRecht } from './euService'
 import { readLandEuRecht } from './landEuService'
 import { isVorblattDocument } from './vorblatt'
@@ -310,7 +311,7 @@ async function runBuild(gp: string): Promise<EuMapBuildReport> {
  * each assembly waits out that Land's timeouts again, for as long as it is
  * down.
  */
-async function assembleFromStore(gp: string): Promise<Gathered<EuMap | null>> {
+async function assembleFromStore(gp: string): Promise<Gathered<EuMap | null> & { verdicts?: VerdictsRead }> {
   const patient = forBuild.delete(gp)
   const store = await loadEuStore(gp)
   const window = gpWindow(gp)
@@ -378,7 +379,7 @@ async function assembleFromStore(gp: string): Promise<Gathered<EuMap | null>> {
   const complete = standsRead && !laender.sources.some((s) => s.reading)
   // Only still building, nothing failed: kept seconds, not the failure's minute.
   const pending = !standsRead && chainsRead.state !== 'failed' && outcomesRead.state !== 'failed' && risMapRead.state !== 'failed'
-  return { value: map, complete, ...(pending ? { pending: true } : {}) }
+  return { value: map, complete, ...(pending ? { pending: true } : {}), verdicts: laender.verdicts }
 }
 
 const keepIncomplete = keepIncompleteFor(INCOMPLETE_MAP_TTL_MS, PENDING_MAP_TTL_MS)
@@ -390,10 +391,10 @@ const cachedEuMap = defineCachedFunction(assembleFromStore, {
   // Complete: served up to a day old while it reassembles. Without the
   // stands or a Land still being read: a minute, or seconds while the stands build, never stale past that.
   // Assembled before the last build replaced the store: refused, so the
-  // build's read and the next list's assemble against the new store.
+  // build's read and the next list's assemble against the new store. And
+  // once a Land's Kundmachungen are decided otherwise than its rows say.
   // As long as the station map — the stand a row shows comes from it.
-  ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S, (entry: Parameters<typeof keepIncomplete>[0]) =>
-    storeReplaced.accepts(entry) && keepIncomplete(entry)),
+  ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S, onCurrentVerdicts((entry) => storeReplaced.accepts(entry) && keepIncomplete(entry))),
 })
 
 /** The period's EU map, or null where no build has finished yet. */

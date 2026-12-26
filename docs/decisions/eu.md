@@ -72,6 +72,9 @@ The code names the EU rules D1 to D7; this is where they are defined
   counted, never Länder; „0 Länder" is never shown, and unread Länder are
   not „without" (§12.67). No overview page for Grundsatzgesetze: about
   five a year.
+- **A map that keeps the Länder's drafts goes once their Kundmachungen are
+  decided otherwise** (26.12.2026, `onCurrentVerdicts`): `laender.md`,
+  „What keeps the Länder's drafts for hours …".
 - **A reader change that alters a stored finding bumps its reader version in
   the same commit,** or the disk store keeps stale facts (§12.66, §12.67).
 - **The EU readers are pure modules: text and a CELEX number in, never a

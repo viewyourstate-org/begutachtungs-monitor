@@ -45,7 +45,7 @@ const source = (land: LandSourceState['land'], over: Partial<LandSourceState> = 
 const PAGE_UNREAD = source('vbg', { unreadEntries: [{ title: 'Gesetz', url: 'https://example.org/1', state: 'unreadable' }] })
 const DOWN = source('vbg', { state: 'unavailable' })
 const READING = source('vbg', { state: 'unavailable', reading: true })
-const answers = (...sources: LandSourceState[]) => readLaenderInWindow.mockResolvedValue({ items: [], sources, undated: {} })
+const answers = (...sources: LandSourceState[]) => readLaenderInWindow.mockResolvedValue({ items: [], sources, undated: {}, verdicts: {} })
 const kept = (name: string, ms: number) => cached.get(name)!.keptFor(ms)
 const HOUR = 60 * 60 * 1000
 

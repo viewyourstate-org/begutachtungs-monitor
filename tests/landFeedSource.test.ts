@@ -22,7 +22,7 @@ const draft: LandConsultation = {
   url: 'https://pallast2.stmk.gv.at/x', documents: [], active: true,
 }
 const read = (state: 'ok' | 'unavailable', items: LandConsultation[] = []) =>
-  ({ items, undated: {}, sources: [{ land: 'stmk' as const, state, listUrl: 'https://pallast2.stmk.gv.at/' }] })
+  ({ items, undated: {}, verdicts: {}, sources: [{ land: 'stmk' as const, state, listUrl: 'https://pallast2.stmk.gv.at/' }] })
 
 beforeEach(() => readLaenderInWindow.mockReset())
 

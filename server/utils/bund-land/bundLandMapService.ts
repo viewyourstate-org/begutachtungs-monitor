@@ -34,6 +34,7 @@ import { DAY_SCALE_TTL_S, DAY_STALE_S, PUBLISHED_DOCUMENT_TTL_S } from '../cache
 import { withinBudget } from '../http/budget'
 import { getDraftArticles } from '../lawtext/draftArticlesService'
 import { readLaenderInWindow, readLandDraft, withLandActiveOn } from '../laender/sources'
+import { onCurrentVerdicts, type VerdictsRead } from '../laender/verdicts'
 import { getStationMapForGp } from '../parliament/stationMap'
 import { RIS_API_BASE, risJson, type UpstreamPolicy } from '../upstream/fetch'
 import { landKey } from '../eu/euMapStore'
@@ -162,7 +163,7 @@ async function federalGrundsatzgesetze(from: string): Promise<FederalAct[] | nul
 // The map
 // ---------------------------------------------------------------------------
 
-async function assembleFromStore(gp: string): Promise<Gathered<BundLandMap | null>> {
+async function assembleFromStore(gp: string): Promise<Gathered<BundLandMap | null> & { verdicts?: VerdictsRead }> {
   const store = await bundLandStore.load(gp)
   const window = gpWindow(gp)
   if (!store?.builtAt || !window) return { value: null, complete: true }
@@ -179,7 +180,7 @@ async function assembleFromStore(gp: string): Promise<Gathered<BundLandMap | nul
   // Without the federal search the acts no Land has reached are missing: served, not kept.
   // While a Land's cold read is under way: kept a minute. A Land that is down is named in the map and kept with it (`eu/euMapService.ts`).
   const reading = laender.sources.some((s) => s.reading)
-  return { value: map, complete: federal !== null && !reading, ...(federal !== null && reading ? { pending: true } : {}) }
+  return { value: map, complete: federal !== null && !reading, ...(federal !== null && reading ? { pending: true } : {}), verdicts: laender.verdicts }
 }
 
 const keepIncomplete = keepIncompleteFor(0, 60 * 1000)
@@ -190,10 +191,10 @@ const cachedMap = defineCachedFunction(assembleFromStore, {
   getKey: (gp: string) => gp,
   // Complete: served up to a day old while it reassembles; without the
   // federal search: served, never kept; while a Land is still being read, a minute. Assembled before the last build
-  // replaced the store: refused, so the build reads its own map back.
+  // replaced the store: refused, so the build reads its own map back. And
+  // once a Land's Kundmachungen are decided otherwise than its rows say.
   // As long as the EU map, the same constant.
-  ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S, (entry: Parameters<typeof keepIncomplete>[0]) =>
-    storeReplaced.accepts(entry) && keepIncomplete(entry)),
+  ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S, onCurrentVerdicts((entry) => storeReplaced.accepts(entry) && keepIncomplete(entry))),
 })
 
 /** The period's map, or null where no build has finished yet. Read, never built. */

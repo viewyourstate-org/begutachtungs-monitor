@@ -557,6 +557,30 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   title and was passed too early ends the search: the looser one without
   the title's brackets would find another law. Such a law is no candidate,
   so a find can become the single one (`unique`).
+- **What keeps the Länder's drafts for hours drops them once their
+  Kundmachungen are decided otherwise** (26.12.2026, `onCurrentVerdicts` in
+  `verdicts.ts`, `tests/landVerdictsKept.test.ts`). A list waits two seconds
+  for the decisions by text about the title search's finds and says the bare
+  search until they are in; it asks again with the next request. The EU map,
+  the Bund-zu-Land map and the newest laws on `/laender` took such a list
+  for a whole one. Seen on the live site an hour after a restart, on 14 EU
+  acts read of the 21 with a Salzburg draft: all nine drafts with a
+  Landesgesetzblatt stood undecided while the Länder's list had decided
+  them, sbg-35707 as „Kundgemacht" by LGBl. Nr. 143/2026, which is
+  sbg-35491's. Each now keeps with the drafts which decisions they rest on.
+  That covers a decision that failed and a draft newer than the last
+  decisions, too: a later build that decides them sends the kept answer away.
+  - Rejected: keeping an undecided answer a minute. The decisions take
+    minutes after a restart (Salzburg's 157 s for 144 drafts, measured with
+    replayed answers), every assembly meanwhile waits its two seconds, and
+    a draft's page waits one for the map: most would have lost their related
+    drafts and their link to the Grundsatzgesetz, without a word.
+  - The price is one assembly: the next reader after such a build waits for
+    it, twice after a restart (Salzburg, Oberösterreich).
+  - A kept answer is as good as the lists, not better: a build whose reads
+    failed loses a decision for a while, and the kept answer follows it.
+  - Decisions by text alone. A title search that failed leaves „nicht
+    abrufbar" in the kept answer until it expires.
 - **Burgenland's own line says what became of a draft, held against the
   titles** (26.12.2026, `bgldKundmachung.ts`). The archive prints
   „Beschluss des Landtags, vom …, LGBl. Nr. …" under a closed draft, for a

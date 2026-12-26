@@ -22,7 +22,22 @@
  * A map in which a decision failed, or rests on a failed read, is kept ten
  * minutes (`Gathered.complete`); such a decision refutes nothing
  * (`texts/kundmachung.ts`).
+ *
+ * WHOEVER KEEPS THE DRAFTS keeps with them which decisions they rest on
+ * (`VerdictsRead`), and drops them once those are others (`onCurrentVerdicts`,
+ * 26.12.2026). A list asks again with every request; the EU map, the
+ * Bund-zu-Land map and the newest laws on `/laender` hold their answer for
+ * hours. Assembled after a restart, before Salzburg's decisions were in, the
+ * EU map kept the bare title search, and an act's page called sbg-35707
+ * „Kundgemacht" by another draft's Landesgesetzblatt.
+ *
+ * By what was decided, not for a time: a map given up every minute until the
+ * decisions are in is assembled anew by whoever comes next, and each
+ * assembly waits the budget below, longer than a draft's page waits for the
+ * map (1 s). It would have been without its related drafts for as long as
+ * the decisions take, minutes after a restart.
  */
+import { createHash } from 'node:crypto'
 import type { LandCode, LandConsultation, LandStage } from '#shared/types'
 import { DERIVED_CACHE } from '../cache/base'
 import { keepIncompleteFor, type Gathered } from '../cache/gathered'
@@ -97,6 +112,22 @@ const INCOMPLETE_MAP_TTL_MS = 10 * 60 * 1000
 /** How long a list waits for the map before it answers with the title search. */
 const VERDICT_BUDGET_MS = 2_000
 
+/** One Land's decisions in one window. */
+interface LandVerdicts extends Gathered<Record<string, ListVerdict>> {
+  /** The decisions as one string: the same where a rebuild decided the same. */
+  version: string
+}
+
+const mapKeyOf = (land: LandCode, windowKey: string) => `${land}-${windowKey}`
+
+/**
+ * What the last build of each map decided, and how many have ended. In the
+ * process, like the caches it speaks about (`DERIVED_CACHE`); two Länder
+ * and the periods' windows, so a few dozen entries at most.
+ */
+const built = new Map<string, { version: string; builds: number }>()
+const buildsOf = (key: string) => built.get(key)?.builds ?? 0
+
 /**
  * The decisions for one Land's drafts in one window. Keyed by Land and
  * window, not by the drafts handed in: a draft new since the build waits
@@ -105,7 +136,7 @@ const VERDICT_BUDGET_MS = 2_000
  * incomplete: they would wait as long.
  */
 const landVerdictMap = defineCachedFunction(
-  async (land: LandCode, windowKey: string, drafts: readonly LandConsultation[], whole: boolean): Promise<Gathered<Record<string, ListVerdict>>> => {
+  async (land: LandCode, windowKey: string, drafts: readonly LandConsultation[], whole: boolean): Promise<LandVerdicts> => {
     const reads = await mapWithConcurrency(drafts, CONCURRENCY, async (d) => {
       const stage = d.stage as LandStage
       const release = await DECIDING.acquire()
@@ -117,12 +148,15 @@ const landVerdictMap = defineCachedFunction(
     })
     const value: Record<string, ListVerdict> = {}
     for (const r of reads) if (r.verdict) value[r.id] = r.verdict
-    return { value, complete: whole && reads.every((r) => r.complete) }
+    const version = createHash('sha256').update(JSON.stringify(value)).digest('hex')
+    const key = mapKeyOf(land, windowKey)
+    built.set(key, { version, builds: buildsOf(key) + 1 })
+    return { value, version, complete: whole && reads.every((r) => r.complete) }
   },
   {
     name: 'land-verdicts',
     base: DERIVED_CACHE,
-    getKey: (land: LandCode, windowKey: string) => `${land}-${windowKey}`,
+    getKey: mapKeyOf,
     // Bounded since 12.11.2026: a complete map up to a day old, one with a
     // gap only for its ten minutes — Nitro's plain SWR served both at any age.
     ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S, keepIncompleteFor(INCOMPLETE_MAP_TTL_MS)),
@@ -130,19 +164,56 @@ const landVerdictMap = defineCachedFunction(
 )
 
 /**
+ * The decisions a list laid on its drafts, by map: its version, or null
+ * where the map was not there in time, and how many builds of it had ended
+ * when the list asked.
+ */
+export type VerdictsRead = Record<string, { version: string | null; builds: number }>
+
+/**
+ * Whether drafts read with these decisions still say what a list would say
+ * now: laid on, until a build ends with others (one lost to a failed read
+ * among them); missed, until a build ends.
+ */
+function verdictsStand(read: VerdictsRead): boolean {
+  return Object.entries(read).every(([key, { version, builds }]) =>
+    (version === null ? builds === buildsOf(key) : version === built.get(key)?.version))
+}
+
+/** The entry `keepIncompleteFor` reads, with the decisions beside its value. */
+type KeptEntry = Parameters<ReturnType<typeof keepIncompleteFor>>[0] & { value?: { verdicts?: VerdictsRead } }
+
+/**
+ * `validate` for a cached answer built from the lists' drafts: refused once
+ * the decisions it rests on are others, else as `inner` says. A refusal and
+ * not an expiry, which Nitro would serve once more (`rebuildMark`).
+ */
+export function onCurrentVerdicts(inner: (entry: KeptEntry) => boolean): (entry: KeptEntry) => boolean {
+  return (entry) => verdictsStand(entry.value?.verdicts ?? {}) && inner(entry)
+}
+
+/**
  * The lists' drafts with the page's decisions laid on, where the map is
- * there in time. Never waits longer than the budget, never fails the list.
+ * there in time, and which decisions those were. Never waits longer than
+ * the budget, never fails the list.
  * `notWhole` are the Länder whose drafts are not all in `items`
  * (`landsNotWhole`).
  */
-export async function withListVerdicts(items: readonly LandConsultation[], windowKey: string, notWhole: readonly LandCode[]): Promise<LandConsultation[]> {
+export async function withListVerdicts(items: readonly LandConsultation[], windowKey: string, notWhole: readonly LandCode[]): Promise<{ items: LandConsultation[]; verdicts: VerdictsRead }> {
   const byLand = new Map<LandCode, LandConsultation[]>()
   for (const d of items) {
     if (!decidedByText(d.land, d)) continue
     byLand.set(d.land, [...(byLand.get(d.land) ?? []), d])
   }
-  if (!byLand.size) return [...items]
-  const maps = new Map(await Promise.all([...byLand].map(async ([land, drafts]) =>
-    [land, await withinBudget(landVerdictMap(land, windowKey, drafts, !notWhole.includes(land)), VERDICT_BUDGET_MS)] as const)))
-  return items.map((d) => withVerdict(d, maps.get(d.land)?.value[d.id]))
+  const maps = new Map<LandCode, LandVerdicts | null>()
+  const verdicts: VerdictsRead = {}
+  await Promise.all([...byLand].map(async ([land, drafts]) => {
+    const key = mapKeyOf(land, windowKey)
+    // Counted before the wait: a build that ends while this answer is still being put together is one it does not have.
+    const builds = buildsOf(key)
+    const map = await withinBudget(landVerdictMap(land, windowKey, drafts, !notWhole.includes(land)), VERDICT_BUDGET_MS)
+    maps.set(land, map)
+    verdicts[key] = { version: map?.version ?? null, builds }
+  }))
+  return { items: items.map((d) => withVerdict(d, maps.get(d.land)?.value[d.id])), verdicts }
 }
