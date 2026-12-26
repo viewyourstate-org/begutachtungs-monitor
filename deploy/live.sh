@@ -35,7 +35,7 @@ Usage: SERVER=root@<SERVER_IP> deploy/live.sh [subcommand]
                  the journal of begutachtungs-monitor[-<unit>] or caddy;
                  --since default -1h, --lines default 200; --grep filters here
   disk           df -h / and the size of each entry of the state folder
-  ls <area>      file names, sizes, dates in list81, reports, laender/lists or zaehlung
+  ls <area>      file names, sizes, dates in reports, laender/lists or zaehlung
   feedback       how many feedback entries wait, and the expired-unread counter
   -h             this list
 EOF
@@ -94,14 +94,13 @@ case "$sub" in
     remote "df -h /; du -sh $STATE/*"
     ;;
   ls)
-    [ $# -eq 1 ] || die "ls takes one area: list81, reports, laender/lists or zaehlung"
+    [ $# -eq 1 ] || die "ls takes one area: reports, laender/lists or zaehlung"
     # The remote command gets the literal from this list, never the input.
     case "$1" in
-      list81)        area=list81 ;;
       reports)       area=reports ;;
       laender/lists) area=laender/lists ;;
       zaehlung)      area=zaehlung ;;
-      *) die "ls: not an area this script lists: $1 (list81, reports, laender/lists, zaehlung)" ;;
+      *) die "ls: not an area this script lists: $1 (reports, laender/lists, zaehlung)" ;;
     esac
     remote "ls -la --time-style=long-iso $STATE/$area/"
     ;;

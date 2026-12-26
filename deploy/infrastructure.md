@@ -98,7 +98,7 @@ bootstrap on the live box"):
 - **Journal capped at 500 MB** (`/etc/systemd/journald.conf.d/00-size.conf`)
   — the default is 10 % of the disk.
 
-Four systemd timers come with [deploy.sh](deploy.sh) rather than with
+Three systemd timers come with [deploy.sh](deploy.sh) rather than with
 bootstrap.sh, because their unit files live in git
 ([deploy/systemd/](systemd/)) and are reinstalled on every deploy:
 
@@ -106,13 +106,6 @@ bootstrap.sh, because their unit files live in git
   RIS↔ME map, the BGBl volumes, the Verordnungen and the station map; the
   Nitro cache is in memory, so a restart empties it. Its first line deletes
   the published documents on disk (below) that are older than 32 days.
-- **`begutachtungs-monitor-list81-snapshot.timer`** — daily 05:10 UTC, keeps
-  one copy of Parliament's list 81 in
-  `/var/lib/begutachtungs-monitor/list81/`. A measurement, not a feature: it
-  answers whether `Frist` moves when a Begutachtung is extended
-  and how many rows change per day at all.
-  Started 24.09.2026 and planned for about two weeks;
-  `deploy/bin/list81-snapshot.sh` says how to stop it.
 - **`begutachtungs-monitor-watchdog.timer`** — every five minutes, probes
   `/api/drafts` locally. Two timeouts 30 s apart count as a hang: it logs
   memory and which routes answer, has Node write a diagnostic report (the
@@ -123,13 +116,13 @@ bootstrap.sh, because their unit files live in git
   after three restarts in 24 hours — then its unit fails.
   `deploy/bin/watchdog.sh` has the reasoning.
 - **`begutachtungs-monitor-laender-archive.timer`** — daily 05:40 UTC, keeps
-  the app's `/api/laender?status=all` as one gzipped file a day and every
-  document it names, except those the Land keeps in an archive of its own
-  (Oberösterreich's closed Verordnungsentwürfe), fetched once and stored by
-  hash, in `/var/lib/begutachtungs-monitor/laender/`. Several Länder take their drafts
-  offline after the Frist or the Beschluss; this is the copy that outlives
-  them. Started 02.11.2026, no planned end; `deploy/bin/laender-archive.mjs`
-  has the layout and the reasoning.
+  the copy that outlives the drafts some Länder take offline after the Frist
+  or the Beschluss: their rows of the app's `/api/laender?status=all` as one
+  gzipped file a day, and where nothing stands against it the drafts'
+  documents, fetched once and stored by hash, in
+  `/var/lib/begutachtungs-monitor/laender/`. Which Länder: `KEPT_LAENDER` in
+  `deploy/bin/laender-archive.mjs`, which has the layout and the reasoning.
+  Started 02.11.2026, no planned end.
 
 One cache is on disk: `documents/`, the published
 documents that never change — law texts and Erläuterungen as Parliament and
@@ -148,12 +141,11 @@ Bund-zu-Land map's beside them (`bund-land/<GP>.json`,
 `server/utils/bund-land/bundLandStore.ts`, read in the same build), the
 Landtag Steiermark's periods (`stmk-perioden/`, `stmk-landtag/`,
 `server/utils/laender/stmkPastStore.ts`: losing them costs some 170 requests
-to the Land), the pause after a site's refusal (`pauses/<name>.json`,
-`server/utils/laender/pauseFile.ts`: losing it asks a site too early) and
-the snapshot series above (losing it costs the measurement, and it is not
-republished anywhere — the licence question is open). The Länder archive is
-the one thing there that cannot be recovered at all once a Land has deleted
-its draft — it has no backup yet.
+to the Land) and the pause after a site's refusal (`pauses/<name>.json`,
+`server/utils/laender/pauseFile.ts`: losing it asks a site too early). The
+Länder archive is the one thing there that cannot be recovered at all once a
+Land has deleted its draft — it has no backup yet, and it is not republished
+anywhere: the licence question is open.
 
 It also holds `zaehlung/`, the page-view count
 (`server/plugins/zaehlung.ts`): one JSON
@@ -162,8 +154,8 @@ minutes and at shutdown — sums per page class, per Land and per referring
 host name, and nothing else. **No personal data**: no IP address, no user
 agent, no cookie value, no time finer than the day, so nothing in it needs
 a deletion period; the files stay. The same numbers are public on
-`/zugriffe`. Losing the directory costs the series, not the site. Read
-it like list 81 (commands below). Otherwise the box is
+`/zugriffe`. Losing the directory costs the series, not the site. The
+command that reads it is below. Otherwise the box is
 disposable: a full rebuild is bootstrap + deploy, ~15 minutes, on any Ubuntu
 VPS (the scripts are provider-agnostic).
 
@@ -184,19 +176,15 @@ VPS (the scripts are provider-agnostic).
 | Länder archive: is it arriving | `ssh root@gesetzgebungsmonitor.at 'ls /var/lib/begutachtungs-monitor/laender/lists/ \| tail -3; du -sh /var/lib/begutachtungs-monitor/laender/docs; journalctl -u begutachtungs-monitor-laender-archive -n 5 --no-pager'` — the last line counts stored, gone and failed documents |
 | Länder archive: pull a copy | `rsync -az root@gesetzgebungsmonitor.at:/var/lib/begutachtungs-monitor/laender/ .cache/laender/` |
 | Document disk: size and the disk | `ssh root@gesetzgebungsmonitor.at 'du -sh /var/lib/begutachtungs-monitor/documents/nitro/functions/*; df -h /'` — grows with the drafts read in 30 days, emptied of older files nightly |
-| list-81 snapshots: start the series | after installing the timer on a fresh box, once: `ssh root@gesetzgebungsmonitor.at 'systemctl start begutachtungs-monitor-list81-snapshot.service'` — the timer itself only waits for its next slot |
 | Watchdog: did it act | `ssh root@gesetzgebungsmonitor.at 'journalctl -u begutachtungs-monitor-watchdog --since -7d --no-pager \| grep -E "HANG\|RESTART\|GIVING UP\|route\|report"'` — silence means every probe answered |
 | Watchdog: read a report | `ssh root@gesetzgebungsmonitor.at 'ls -la /var/lib/begutachtungs-monitor/reports/'`, then `scp` one and look at `libuv` (open handles) and `javascriptHeap`; kept 30 days |
 | Watchdog: after it gave up | fix the cause, then `ssh root@gesetzgebungsmonitor.at 'rm /var/lib/begutachtungs-monitor-watchdog/restarts && systemctl reset-failed begutachtungs-monitor-watchdog'` |
 | Diagnostic report by hand | `ssh root@gesetzgebungsmonitor.at 'kill -USR2 $(systemctl show -p MainPID --value begutachtungs-monitor)'` — does not stop the app; the file lands in `/var/lib/begutachtungs-monitor/reports/` |
-| list-81 snapshots: are they arriving | `ssh root@gesetzgebungsmonitor.at 'ls -la /var/lib/begutachtungs-monitor/list81/'` — one file per day; a gap means the run failed, and `journalctl -u begutachtungs-monitor-list81-snapshot` says why |
-| list-81 snapshots: read the series | `rsync -az root@gesetzgebungsmonitor.at:/var/lib/begutachtungs-monitor/list81/ .cache/list81/ && pnpm corpus:list81-drift` |
 | Page views: read the day files | `rsync -az root@gesetzgebungsmonitor.at:/var/lib/begutachtungs-monitor/zaehlung/ .cache/zaehlung/` — one JSON per UTC day; the summary is `/zugriffe` |
 | Feedback zum Monitor: switch it on | the page `/feedback` and `POST /api/site-feedback` exist only while the service runs with `NUXT_PUBLIC_SITE_FEEDBACK=true`; off, the page answers 404. The setting is the drop-in [site-feedback.conf](systemd/begutachtungs-monitor.service.d/site-feedback.conf), on since 02.12.2026, which [deploy.sh](deploy.sh) installs with every deploy (a fresh box's unit is written by [bootstrap.sh](bootstrap.sh)). To switch the form off, set the value to `false` there and deploy: deploy.sh removes no drop-in from the server. On the day the form first goes on, `collectingSince` in `shared/data/site-feedback-groups.json` is set to that day, once, and the date under „Stand“ on `/datenschutz` follows. Check with `curl -s -o /dev/null -w '%{http_code}\n' https://gesetzgebungsmonitor.at/feedback` — 200 on, 404 off |
 | Feedback zum Monitor: how many wait | `ssh root@gesetzgebungsmonitor.at 'ls /var/lib/begutachtungs-monitor/site-feedback/inbox/ \| wc -l'` — one JSON file per entry |
 | Feedback zum Monitor: read them | `pnpm feedback:month -- --host root@gesetzgebungsmonitor.at` — in a plain terminal, never inside an AI coding session: the reading app shows the readers' original texts. Without typing: opening `scripts/feedback/Feedback lesen.command` (a double-click in Finder, or one click once dragged into the Dock) runs the same command in Terminal, with the ssh target from `BM_FEEDBACK_HOST` in the shell profile. One command for the reader's whole part: it opens the month's branch, starts the local model server if none runs, opens the reading app (a Chrome window of its own, `scripts/feedback/app/`) and commits the entries file locally from there; it never pushes. Needs Google Chrome (another binary: `BM_FEEDBACK_CHROME`). After a Chrome update: `pnpm feedback:browser-check`. The app itself deletes entries older than 45 days |
 | Feedback zum Monitor: entries deleted unread | `ssh root@gesetzgebungsmonitor.at 'cat /var/lib/begutachtungs-monitor/site-feedback/expired.json'` — a counter only, no text |
-| list-81 snapshots: stop collecting | `ssh root@gesetzgebungsmonitor.at 'systemctl disable --now begutachtungs-monitor-list81-snapshot.timer'` — and take the `enable` line out of [deploy.sh](deploy.sh), or the next deploy turns it back on |
 | Service status | `ssh root@gesetzgebungsmonitor.at 'systemctl status begutachtungs-monitor caddy'` |
 | Memory: is it thrashing | `ssh root@gesetzgebungsmonitor.at 'CG=/sys/fs/cgroup/system.slice/begutachtungs-monitor.service; cat $CG/memory.pressure; grep -E "^(anon\|file\|workingset_refault_file) " $CG/memory.stat; grep read_bytes /proc/$(systemctl show -p MainPID --value begutachtungs-monitor)/io'` — the alarm is `workingset_refault_file` climbing by millions a day (with `read_bytes` far above what the app reads) or a growing `full` total in `memory.pressure`; `anon` near the ceiling is the other one. `memory.events` `max` alone counts page-cache reclaim and is no alarm |
 | Re-run setup | `scp deploy/bootstrap.sh root@gesetzgebungsmonitor.at: && ssh root@gesetzgebungsmonitor.at 'DOMAIN=gesetzgebungsmonitor.at FORMER_DOMAINS=begutachtungs-monitor.at bash bootstrap.sh'` |

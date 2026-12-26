@@ -77,7 +77,7 @@ its own lists (`content.statements.filter.data.definition`,
   rows. `data/81?export=true` is the JSON as a download.
 - No ETag, `Last-Modified` or `Cache-Control` on any of them; a conditional
   request gets a full 200. A moved Frist or a grown count shows only in a
-  comparison of two snapshots (`deploy/bin/list81-snapshot.sh`).
+  comparison of two copies.
 
 **Limits.** None are documented. Sessions of about 40 requests ran without
 throttling; a 502 occurs now and then.

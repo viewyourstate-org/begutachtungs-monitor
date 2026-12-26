@@ -67,5 +67,5 @@ What each watches: `docs/decisions/watch.md`, `deploy/infrastructure.md`.
 | `annex-drift.yml`, `route-calibration.yml` | Mondays 05:23 and 05:47 UTC |
 | `ci.yml` | on push and pull request |
 | Server: prewarm (then prewarm-pages) | daily 04:30, server time |
-| Server: list 81 snapshot, Länder archive | daily 05:10 and 05:40 UTC |
+| Server: Länder archive | daily 05:40 UTC |
 | Server: watchdog | every 5 minutes |

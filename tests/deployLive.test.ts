@@ -78,7 +78,7 @@ describe('deploy/live.sh', () => {
     [['log', '--follow']],
     [['ls', '../../etc']],
     [['ls', 'site-feedback/inbox']],
-    [['ls', 'list81; id']],
+    [['ls', 'reports; id']],
     [['revision', 'extra']],
     [['reboot']],
   ])('refuses %j before ssh is called', (args) => {

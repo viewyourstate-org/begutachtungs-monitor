@@ -71,5 +71,7 @@ traps: `docs/api-exploration.md`.
 
 ## Open questions
 
-- **Does list 81 update `Frist` when a Begutachtung is extended?** No
-  extension has been observed yet (`deploy/bin/list81-snapshot.sh` watches).
+- **Does list 81 update `Frist` when a Begutachtung is extended?** Not known.
+  In 93 daily copies (25.09. to 26.12.2026) no Frist moved, with 51 drafts
+  open at some point. Whether any of them was extended the copies do not
+  show, so that is no No. None are made any more.
