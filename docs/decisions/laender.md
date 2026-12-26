@@ -509,12 +509,17 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     later of line and title that is not after the Kundmachung (they differ
     in three of 408).
   - **Entwurf → Landesgesetzblatt is not offered yet**
-    (`LAND_LGBL_NOT_COMPARED`), and the page says so: the reader does not
-    know the form RIS files Burgenland's text in well enough („Measured
-    figures"). The harness still compares it
-    (`pnpm harness:bgld-archive -- --details <dir>`, then
-    `landStations.ts --server <dir> --land bgld`), so the entry goes when
-    the figures allow it.
+    (`LAND_LGBL_NOT_COMPARED`), and the page says so. Since 26.12.2026 both
+    sides are read for all 205 pairs measured, but in two fresh random
+    samples of 20, read by eye against both documents, two pairs each still
+    show as new or as gone what both documents print („Measured figures").
+    The bar for switching it on is at most one in 20. What is left is not
+    the reading alone: two texts of one § that `diffAtSamePlace` does not
+    pair, a table's header, a word broken in a cell of the
+    Landesgesetzblatt, and a passage the draft prints without a §. The
+    harness still compares it (`pnpm harness:bgld-archive -- --details
+    <dir>`, then `landStations.ts --server <dir> --land bgld`), so the entry
+    goes when the figures allow it.
 - **Oberösterreich's Verordnungsentwürfe come from its list and its archive,
   and one Landesgesetzblatt carries out one of them** (26.12.2026,
   `ooeVerordnungen.ts`; the figures below). The Land keeps the closed ones
@@ -1247,7 +1252,7 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | Burgenland's line on Beschluss and Landesgesetzblatt | carried by 1,099 of 1,166 closed drafts, none in a form not read; 714 of the named ones in RIS, 385 before 2015. Against the title search: 14 drafts with another number; the texts (`containedIn`) side with the Land in 6, with the search in 7, and leave one open. With the same-day rival 8 lines are replaced, each replacement holding 0.69–0.90 of the draft, the named one at most 0.22 | the whole archive 2007–2026 (`pnpm harness:bgld-archive -- --texts`) · 26.12.2026 |
 | Oberösterreich's archive of Verordnungsentwürfe | 151 entries with 809 files on ten year pages; 148 drafts: 134 with a Frist, 14 without (13 of 2017, 1 of 2018); 4 revised versions, 3 of them joined to their original; 3 files overwritten by a later draft's (1 Entwurf, 2 Erläuterungen) | the pages of 26.12.2026 through `ooeVerordnungen.ts` |
 | Oberösterreich's Verordnungsentwürfe: Landesgesetzblatt by title | 112 of 134 found, no Landesgesetzblatt twice; read by hand, none of the finds wrong. Before the rule of one draft per Landesgesetzblatt 2 were (LGBl. Nr. 31/2020 and 58/2020, each claimed twice). Of the 22 misses 20 have a Landesgesetzblatt in RIS under a title worded differently, 1 was not realised, 1 got a second Begutachtung | the same drafts against RIS's index of 26.12.2026 (`matchLgbl`) |
-| Burgenland Entwurf → Landesgesetzblatt, not shown | 121 of 205 pairs compared; 72 without a § read in the Landesgesetzblatt (58 Verordnungen, 14 laws), 12 on the draft's side; 36 of the 121 without one unchanged unit; the signature („Für die Landesregierung: …") shown as struck in 64 units; breaches and missed mutations 0 | drafts whose PDF is on disk (`landStations.ts --server`) · 26.12.2026 |
+| Burgenland Entwurf → Landesgesetzblatt, not shown | 205 of 205 pairs compared (121 before the readers of 26.12.2026, 193 with the Landesgesetzblatt's alone); units 2,844: 1,084 unchanged, 1,296 changed, 289 new, 175 gone; 39 pairs without one unchanged unit; the signature shown as struck in no unit (before in 64, over 121 pairs); missed mutations 0; `#dup` in 4 pairs, drafts that count a number twice. Read by eye against both documents, two random samples of 20 pairs, none of them read before: in the first 4 pairs with a false mark, 2 of them cured since; in the second 2. Counted more strictly, with an instruction shown as gone and new at once although it says the same, 2 pairs more in each | drafts whose PDF is on disk (`landStations.ts --server`) · 26.12.2026 |
 | Land drafts read as law text (`draftPdfLaw.ts`), before and after the rules of 26.12.2026 | 1,486 PDFs with a unit, before 1,464; 316 read differently (Burgenland 158, Kärnten 73, Salzburg 43, Steiermark 17, Oberösterreich 15, Tirol 8, Niederösterreich and Vorarlberg 1 each); of 72 of them read by eye, 12 each of the three largest and 36 of the other Länder's 42, none lost on balance, and in two one title or list item came to stand in the wrong unit. `landStations.ts`: 17 of 529 comparisons moved; for a law's Vorlage → Landesgesetzblatt new units 49 → 25, gone 53 → 7 (LGBl. Nr. 82/2017 had 15 and 15, now none; LGBl. Nr. 15/2024 28 gone, now none). `landGuard.ts`: §§ shown without a check against the draft 139 → 118, withheld 139 → 135, faults set into the new text caught as often as before or more often. Salzburg Verordnungen whose Kundmachung the text confirms 66 → 69 of 100 | the 1,973 cached Land PDFs (drafts, Vorlagen, texts passed) and the harness's cached pairs · 26.12.2026 |
 | Known Land Kundmachungen passed after their draft's Frist | 83 of 83, the nearest 13 days after | Oberösterreich oracle with RIS's BeschlussDatum, index recorded 22.11.2026 · 04.12.2026 |
 | Oberösterreich draft → promulgation comparable | 83 of 83 | 22.10.2026 (§12.44) |

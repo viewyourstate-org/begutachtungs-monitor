@@ -568,11 +568,11 @@ export const LAND_NAMES_LGBL: readonly LandCode[] = ['bgld', 'ooe']
 
 /**
  * The Länder whose Landesgesetzblatt is known for a draft and not held
- * against it yet: the reader does not know the form RIS files its text in
- * well enough. Burgenland, measured 26.12.2026 over 205 drafts
- * (`docs/decisions/laender.md`, „Measured"): 72 Landesgesetzblätter without
- * a § read, and the signature of the draft shown as struck law. The page
- * says so; the harness still compares them (`bgldArchive.ts --details`).
+ * against it yet: too many pairs still show as changed what both documents
+ * print. Burgenland, measured 26.12.2026 over 205 drafts
+ * (`docs/decisions/laender.md`, „Measured"): all are read on both sides, and
+ * 2 of 20 pairs read by eye carry a false mark, where one is the limit. The
+ * page says so; the harness still compares them (`bgldArchive.ts --details`).
  */
 export const LAND_LGBL_NOT_COMPARED: readonly LandCode[] = ['bgld']
 
