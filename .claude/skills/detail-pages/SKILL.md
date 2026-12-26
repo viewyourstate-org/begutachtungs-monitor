@@ -1,6 +1,6 @@
 ---
 name: detail-pages
-description: Change, add or align a detail page of the Gesetzgebungsmonitor — the page of one draft (Ministerialentwurf, RIS record, a Land's draft), a Regierungsvorlage or motion, a law (Land law, Bundesrecht), an Anliegen, or an EU act, proposal, initiative or Citizens' Initiative. Use for any change to what such a page shows or how (a section, a fact, a door, a credit line, a gap sentence, the header or state card), for a new page kind or a new country, and whenever the maintainer says "all draft pages the same", "why does the Land page not have …", "align the pages", "also on the EU pages" or "do it everywhere". Covers the skeleton (DetailPage, DetailSection, DoorCard, PageDoor), carrying a change to every page family, the checks that hold the pages together, and the screenshots of each family.
+description: Change, add or align a detail page of the Gesetzgebungsmonitor — the page of one draft (Ministerialentwurf, RIS record, a Land's draft), a Regierungsvorlage or motion, a Land's Landtag motion, a law (Land law, Bundesrecht), an Anliegen, or an EU act, proposal, initiative or Citizens' Initiative. Use for any change to what such a page shows or how (a section, a fact, a door, a credit line, a gap sentence, the header or state card), for a new page kind or a new country, and whenever the maintainer says "all draft pages the same", "why does the Land page not have …", "align the pages", "also on the EU pages" or "do it everywhere". Covers the skeleton (DetailPage, DetailSection, DoorCard, PageDoor), carrying a change to every page family, the checks that hold the pages together, and the screenshots of each family.
 ---
 
 # Detail pages
@@ -43,6 +43,7 @@ this list and say for each: changed, not applicable (why), or left (why).
 | Regierungsvorlage, Antrag, motion, Staatsvertrag | `app/pages/bund/[kind]/[gp]/[inr].vue` | `ItemOwnBlocks`, the two station sections above |
 | A Land's draft (one thin route, `app/pages/laender/[land]/entwuerfe/`) | `app/components/land/LandDraftPage.vue` | `LandStationSections`, `LandStatements` |
 | A Land's law (one thin route, `…/gesetze/`) | `app/components/land/LandLawPage.vue` | `LandStationSections` (shared with the Land's draft; `law` carries what only RIS adds) |
+| A Land's Landtag motion (one thin route, `…/antraege/`) | `app/components/land/LandAntragPage.vue` | one section „Im Landtag" of its own; no `LandStationSections` |
 | Anliegen | `app/components/anliegen/AnliegenPage.vue` (four thin routes under `app/pages/bund/`) | `app/utils/anliegenView.ts` builds its door |
 | EU act, proposal, initiative, Citizens' Initiative | `app/pages/eu/…` (four routes) | `EuStationSection`; the views in `app/utils/eu*.ts` build their doors |
 | Grundsatzgesetz (Bundesrecht) | `app/pages/bund/gesetze/[year]/[number].vue` | — (no state card) |
@@ -51,7 +52,8 @@ The shared station components serve several families: a change to
 `ParliamentStationSection` lands on the Ministerialentwurf and on the
 Vorlage at once, a change to the Land's equivalent (`LandStationSections`)
 on a Land's draft and a Land's law at once; neither reaches the other side.
-Name both sides.
+Name both sides. A Land's Landtag motion uses neither: it is changed on its
+own.
 
 ## 3. Common changes
 
