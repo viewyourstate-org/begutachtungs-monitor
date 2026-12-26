@@ -2,9 +2,9 @@
 
 Rules, measurements and rejected alternatives: one file per area in
 `docs/decisions/` (index `docs/decisions.md`); `.claude/rules/` loads an
-area's file when its code is read. Research memos: `docs/research/`.
-Procedures: skills in `.claude/skills/`. What has to be run again from
-time to time, and when: `docs/routines.md`.
+area's file when its code is read. Research memos: `docs/research/`
+(index: its `README.md`). Procedures: skills in `.claude/skills/`. What has
+to be run again from time to time, and when: `docs/routines.md`.
 
 ## What this is
 
@@ -117,7 +117,7 @@ not, as far as the data carries it. It does so by counting against a
 yardstick an official body set and by naming the body the source holds
 responsible, never by a verdict or a demand of its own. A mark states a
 fact in the yardstick's own words. One place alone states a goal, `/vision`
-with its two parts, marked as the monitor's own; no other page holds
+with its three parts, marked as the monitor's own; no other page holds
 anything against it.
 
 No rankings by outcome, no sum of points, no accusation badges, and no
@@ -153,6 +153,10 @@ Rules in full: `docs/decisions/framing.md`.
 - **Commit messages are English** and tell the story of the change. German
   terms of the subject stay German (Regierungsvorlage,
   Textgegenüberstellung).
+- **Write few decisions down.** An entry in `docs/decisions/` is the rule, one
+  reason and a pointer, and only where a future session without it would do
+  something wrong (`docs/decisions.md`). It replaces the entry it overrules.
+  The history of a change belongs in its commit message.
 - **Boring, low-ops tech.** No database, no accounts, no state layer. The
   predecessor project died in operation, not in construction. Anyone must be
   able to run a copy for under €100 a year.

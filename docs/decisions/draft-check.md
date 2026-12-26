@@ -9,172 +9,109 @@ paths:
 
 # The draft check: the annex held against the draft
 
-The annex's columns held word for word against the draft's own law text, and
-the Vermerk the page sets from it, for the Bund and the Länder, with its
-measured figures, known limits and rejected alternatives. What an entry
-holds, and the other areas: `docs/decisions.md`.
+The Textgegenüberstellung's columns held word for word against the draft's
+own law text, for the Bund and the Länder, and the Vermerk the page sets from
+it.
 
-## The draft check
+## The check
 
-- **The right column of a Bund annex is held word for word against the
-  draft's own law text** (21.11.2026, `annexStrictChecks` in
-  `annex/annexStrict.ts` over `strictCheck` in `laender/landTguStrict.ts`,
-  the Länder's check). The gate's word bags with floors caught a single
-  misread figure or word, or a last new sentence lost, only where the
-  Lesefassung's oracle saw it. Every word the column shows as new must
-  stand, in order, in wording the draft's instructions for the § quote or
-  print, and wording of the draft the column lacks is named too
-  (`notShown`) — unless the column says it leaves text out there: an
-  elision mark, which at the column's edge stands only for what follows
-  the last word the column prints (22.11.2026). What cannot be held is
-  said, not passed: a § no instruction names, a law the draft does not
-  name, an instruction whose quotations have no readable role, a § too
-  long for the alignment.
-- **Only typography is normalised, in both directions** (21.11.2026): no
-  letter, no digit, no order, no threshold; a single word is a finding.
-  Details: the header of `laender/landTguStrict.ts`, `respace`.
-- **A § that moves is held under each number only for what the draft says
-  of it there** (03.12.2026, `namedAsOf`, `renumberedWording`): under the
-  new number without the lines that call it „bisherig", under the old one
-  without those that call it „nunmehrig" or „(neu)" and without a § the
-  draft inserts under that number. A line that says neither counts for
-  both, as before. Vorarlberg's Vergabenachprüfungsgesetz § 2 (until then
-  § 3) was asked for the wording of the nunmehrige § 3.
-- **A corpus that moves correctly says nothing about a rule that loosens
-  the check** (23.11.2026): of nine rules that let the draft check account
-  for more, whose 17 real §§ all read sound, two readers told to break them
-  got a column the draft does not order past eight. The reviewer attack is
-  in the skill `harness-round`.
-
-## Struck text
-
-- **The draft check reads what the right column strikes, on the Bund**
-  (22.11.2026, `struckAccount` in `laender/landTguStrict.ts`, asked by
-  `annexStrictChecks` alone). A sentence the draft keeps that the column
-  loses shows on the page as a deletion the draft does not make; the
-  oracle alone sees most of these, but a held draft check stands against
-  it. Every struck word has to be the draft's (quoted as struck, in a unit
-  repealed or written anew, in a stretch struck by a counted position, or
-  notation); what is left makes the § differ (`struckNotInDraft`). The
-  grammar of each case is in `struckAccount` and the helpers it names.
-- **Each instruction accounts only where and for what it strikes**
-  (22.11.2026): an address is a path, a line is read clause by clause, and
-  a wording, a repeal, a position or a payload pays only inside the units
-  its own line names. Details: `struckAccount`, `unitsOf`, `quoteRoles`.
+- **Every word the right column shows as new has to stand, in order, in what
+  the draft's Anweisungen for that § quote or print; wording of the draft the
+  column lacks is named too** (`annexStrictChecks` over `strictCheck`). The
+  gate's word bags let a single wrong figure or a lost last sentence pass.
+- **Only typography is normalised:** no letter, no digit, no order, and no
+  threshold. A single word is a finding.
+- **What cannot be held is said, never passed:** a § no Anweisung names, a law
+  the draft does not name, a quotation without a readable role, a § too long
+  to align.
+- **A corpus that moves correctly says nothing about a rule that loosens the
+  check.** Nine such rules cleared 17 real §§, all of them sound; two readers
+  told to break them got false columns past eight. Every loosening rule goes
+  through that attack first (skill `harness-round`).
+- **Each instruction accounts only where and for what it strikes.** An address
+  is a path, a line is read clause by clause, and a wording, a repeal or a
+  position pays only inside the units its own line names (`struckAccount`,
+  `unitsOf`, `quoteRoles`).
+- **A § that gets a new number is held under each number only for what the
+  draft says of it there** (`namedAsOf`): under the new one without the lines
+  on the „bisherige", under the old one without those on the „nunmehrige".
+- **On the Bund the check also reads what the column strikes**
+  (`struckAccount`). A sentence the draft keeps and the column loses would
+  show as a deletion nobody ordered. For a Land it never withholds a §, it
+  only sets the mark (maintainer; `struckNotHeld`): „Nicht geprüft" where no
+  instruction covers struck words, or where a § without a new word strikes
+  what the draft does not name.
 
 ## The Vermerk
 
-- **A Bund annex § is shown without reservation only where its new text is
-  confirmed** (21.11.2026, `markOf` in `annex/annexMark.ts`; the
-  maintainer's decisions of 21.11.2026). The table stands on top of the
-  gate and never withholds: a § the gate withholds stays withheld, and a §
-  the gate marks „nicht geprüft" keeps that mark and its reason, also where
-  the Lesefassung confirms it. For the rest: the draft check holds the §
-  with at least one new word — no mark; the draft check objects — „nicht
-  bestätigt", a second pill and a state of its own (`check:
-  'unconfirmed'`, never derived from a reason string), the § shown all the
-  same as the annex prints it; the draft check could not run — no mark
-  where the Lesefassung confirms the §, else „nicht geprüft" with the
-  reason in the Länder's words (`shared/utils/draftCheckReasons.ts`, one
-  wording for Bund and Länder). Whose error an objection is, the page
-  never says: the definition of „nicht bestätigt" names both, the two
-  documents differing and the monitor's check erring.
-- **Where the Lesefassung confirms a § the draft check objects to, the § is
-  unmarked only where the objection names no wording of the draft the
-  column lacks** (the maintainer's decision of 21.11.2026,
-  `OBJECTION_OVER_CONFIRMATION = 'missing'`). The oracle holds the column
-  by containment and cannot see wording it lacks; the §§ that name missing
-  wording held all real differences of the cell read. The cell's two other
-  values stay measurable in the records.
-- **An objection about struck text alone stands whatever the Lesefassung
-  says** (the maintainer's decision of 22.11.2026, `overrules` in
-  `annexMark.ts`): in every injected lost sentence read, the draft check
-  named it and the oracle confirmed wrongly. The price, taken: §§ whose
-  objection is a false alarm of the draft check carry „nicht bestätigt"
-  until the check reads those shapes. Where the objection names new words
-  too, the confirmation still stands (one replacement at one place).
+The whole table stands in the header of `annex/annexMark.ts`. The maintainer
+decided it; a session does not move a line of it without asking.
+
+- **A § stands without a mark only where its new text is confirmed word for
+  word,** by this check, or by the Lesefassung where this check could not run.
+  The table never withholds: it adds marks to what the gate lets through, and
+  a § the gate marks keeps that mark even where the Lesefassung confirms it.
+- **A § the check objects to is shown all the same, with „nicht bestätigt".**
+  The page never says whose error it is: two documents may differ, or our
+  check may be wrong.
+- **The oracle's confirmation lifts an objection only where it names no
+  wording of the draft the column lacks**
+  (`OBJECTION_OVER_CONFIRMATION = 'missing'`). The oracle holds the column by
+  containment and cannot see what is missing from it.
+- **An objection about struck text alone stands whatever the oracle says.** In
+  every injected lost sentence read by hand the check was right and the
+  oracle's confirmation wrong. The price is a mark too many on some sound §§.
 - **A § that shows only deletions is unmarked where the draft names what it
-  strikes** (22.11.2026, `markOf`): every struck word accounted for by a
-  quotation, a repeal or a unit written anew, and one at least. Struck by a
-  position the draft only counts, or nothing the check could read: unmarked
-  where the Lesefassung confirms the §, else „nicht geprüft"
-  (`MARK_DELETIONS`). Otherwise an objection at a § without new text is
-  judged as at any other §.
-- **The oracle's check 2 does not stand against a held draft check**
-  (22.11.2026): of 60 §§ read where it contradicts one, most were limits of
-  the engine or the oracle.
-- **A failed read of the Lesefassung costs its confirmation, not the annex**
-  (23.11.2026, `readAndCheck`). The rows go out with marks built without
-  the oracle, which can only mark more and never clear a §; the page says
-  so („Gerade nicht abrufbar"), and the answer is not stored.
-
-## Measured figures
-
-| What | Value | Sample, date |
-|---|---|---|
-| A sentence the draft keeps, lost from the right column, judged through the whole chain | 982 of 1,002 (98.0 %, PDF) and 668 of 680 (98.2 %, table), held to 95 % on both paths | GP XXVIII (258 drafts), `faultInjection.ts --json` · 22.11.2026 |
-| Classes not held to 95 % through the chain (PDF / table) | a designation 89.4 / 92.3 %, a sentence of the left column lost 79.4 / 78.8 %; another §'s sentence as proposed text not held on the table path | same |
+  strikes;** where the draft only counts a position, the oracle has to confirm
+  it (`MARK_DELETIONS`).
+- **An unchanged row of the annex is held against RIS, and a hit costs a
+  mark, never the §** (maintainer; `unchangedRowsNotStanding`): a false alarm
+  then costs a pill, not a sound §. It covers only §§ that show a change. A
+  foreign sentence inside a changed row can stay under the left check's 95 %;
+  the page says so.
+- **An oracle that contradicts (its check 2) does not mark a § the draft check
+  holds:** of 60 such §§ read, most were limits of our engine or oracle.
+- **If the Lesefassung cannot be read, the annex still appears, with marks
+  built without it** (`readAndCheck`). That can only add marks. The page says
+  „Gerade nicht abrufbar", and the answer is not stored.
 
 ## Known limits
 
-Measured and not built: each either has no real case, or a rule for it would
-mark sound §§ or risk a wrong clearance. A rule per § is not worth the risk
-of a wrong clearance; counting a lifted § heading as shown was tried and
-cleared KommAustria-G § 2 wrongly.
+Measured and left as they are: either no real case exists, or a rule would
+mark sound §§ or risk clearing a wrong one. No rule is written for a single §.
 
-- **The other direction is not checked:** an old wording the draft replaces
-  that still stands in the right column (StVG § 182). A rule would mark
-  well over ten sound §§; it needs a narrower idea.
-- **A payload whose address is not read, or whose unit the column does not
-  print where the check looks, accounts between its own words wherever
-  they align:** the largest hole class left (MVW § 4).
-- **Each would mark sound §§:** a quoted wording counted once without
-  „jeweils", the place of a piece of a §'s own quote, the end of a last
-  list item on the PDF path at the first sentence end, the zone ahead of
-  the § designation read as struck text.
-- **Passes a column the draft does not order, no real case found:** a
-  sentence ending on an article and a figure („… beginnt im 3.") read on
-  into the next; the id list read a level up; a heading zone ended by a
-  citation of the § in its own first sentence; a renumbering line running
-  on into „und § 2 wird …"; an inserted wording asked only where the line
-  names one §; two same-numbered units below an unknown part (GebG § 14);
-  a single kept word joining two struck stretches.
-- **Other holes:** an added „nicht" passes where the payloads leave one free
-  (59 of 1,755 PDF, 28 of 968 table, 23.11.2026); a lone designation may
-  come from the payload (about 10 of 1,207); a payload stretch printed
-  twice; „1-5" against „15"; a renumbering in an unread phrasing is
-  compared by number (a net on text likeness would cost two sound §§).
-  Read since 03.12.2026 (`unitRenumberingsOf`, `TEXT_DESIGNATED_RE`): new
-  designations given as an address („die bisherigen Abs. 5 bis 11 werden
-  als Abs. 4 bis 10 bezeichnet", „der bisherige Text als Abs. 1"), held as
-  designations only, never as the same figure in the text.
-- **„(entfällt)" over an elided row** passes 330 of 399 injected faults on
-  the table path; no such row of the corpus stands opposite an elided left
-  column.
-- **An invented group number at a §'s foot** passes 41.7 % (PDF) and 9.6 %
-  (table), the first words of the next § 3.8 % and 7.8 %. `/genauigkeit`
-  says so in words, because no round records these rates.
-- **An elision inside a joined PDF row hides the payload it stands for**
-  (97 d.B. XXVIII § 45): the table path marks the §, the PDF path holds it;
-  the rule would sit in the shared draft check.
-- **Sentences an instruction moves to another §** read as struck text the
-  draft does not strike (GrEStG § 4).
-- **A new § the annex sets opposite the next one's first rows:** that §'s
-  heading reads as struck. The mark is right: the page shows a deletion the
-  draft does not make.
-- **A Vermerk too many, one-offs** on sound §§: parts paid per stretch
-  („entfällt der Schlussteil"), a § named by its new number without
-  „(neu)", word-diff cuts, rows split or joined by layout, sentences that
-  cannot be counted, unquoted new designations, elisions the reader does
-  not parse.
-- **Lines the reader leaves unread, so the § stays „nicht geprüft":**
-  „lautet der erste Satz „X“" without a colon (no line in the corpus),
-  „Punkt 5. der Anlage 1 lautet:".
+- **Not checked: an old wording the draft replaces that still stands in the
+  right column** (StVG § 182). A rule would mark well over ten sound §§.
+- **The largest hole:** a payload whose address is not read, or whose unit the
+  column prints elsewhere, accounts between its own words wherever they align
+  (MVW § 4).
+- **Passes wrongly:** an added „nicht" where a payload leaves one free (59 of
+  1,755 on the PDF path, 28 of 968 on the table path, 23.11.2026); „1-5" for
+  „15"; an invented group number at the foot of a § (41.7 % PDF, 9.6 %
+  table), the first words of the next § there (3.8 % and 7.8 %).
+  `/genauigkeit` says the last two in words, since no round records them.
+- **Passes, with no real case found:** a sentence that ends on an article and
+  a figure („… beginnt im 3.") and runs on; two units of one number below an
+  unknown part (GebG § 14); a kept word that joins two struck stretches;
+  „(entfällt)" over an elided row.
+- **Marked although the annex is sound:** sentences moved to another § (GrEStG
+  § 4), parts struck without a quotation („entfällt der Schlussteil"), rows
+  the layout splits or joins.
+- **An elision inside a joined PDF row hides the payload it stands for** (97
+  d.B. XXVIII § 45): the table path marks the §, the PDF path holds it.
+- **A renumbering in a phrasing the check does not read is compared by
+  number.**
 
-## Rejected alternatives
+Current rates of the checks together: `shared/data/genauigkeit.json`.
 
-- **Marking a § whose deletions the Lesefassung does not confirm** („struck
-  text needs the oracle", 21.11.2026). The oracle sees a kept sentence
-  struck only where a Lesefassung exists and confirms: the rule would have
-  marked up to 907 more §§, 39 % of the shown ones instead of 23 %. The
-  draft check reads struck text instead.
+## Tried and rejected
+
+- **Marking a § whose deletions the Lesefassung does not confirm.** Up to 907
+  more §§ would have carried a mark, 39 % of the shown ones instead of 23 %.
+  Reading the struck text replaced it.
+- **Counting a lifted § heading as shown:** it cleared KommAustria-G § 2
+  wrongly.
+- **Counting a quoted wording only once without „jeweils", holding a piece of
+  a §'s own quote at its place, or reading the words ahead of the §
+  designation as struck text:** each would mark sound §§.
+- **A net on text likeness for renumberings:** it would cost two sound §§.

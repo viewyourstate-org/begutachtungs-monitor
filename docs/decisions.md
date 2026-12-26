@@ -2,53 +2,58 @@
 
 What binds future work and cannot be read off the code: standing rules, the
 measurements that carry the product's claims, and alternatives that were
-tried and rejected. They stand in one file per area under `docs/decisions/`.
-Each area file holds its area's rules, measured figures, rejected
-alternatives and open questions together. Its frontmatter names the code it
-governs, and `.claude/rules/` links to it, so Claude Code loads the file when
-it reads or edits that code.
+tried and rejected. One file per area under `docs/decisions/`; its
+frontmatter names the code it governs, and `.claude/rules/` links to it, so
+Claude Code loads the whole file as soon as a session reads that code. **Every
+sentence in these files is paid for in every such session.** That is why they
+stay short.
 
-The numbers in parentheses (§12.31) are sections of `docs/architecture.md`,
-the change-by-change log this record replaced. It is kept under a tag, as are
-`docs/ris-join.md` (the reasoning behind each weight of the RIS↔Parliament
-join is in `server/utils/ris/risJoin.ts`) and an earlier, longer version of
-`docs/api-exploration.md`:
+## What earns an entry
 
-```sh
-git show architecture-archive-2026-11:docs/architecture.md
-git show ris-join-archive-2026-11:docs/ris-join.md
-git show api-exploration-archive-2026-11:docs/api-exploration.md
-```
+Most changes earn none. An entry is written when a future session **without
+it would plausibly do something wrong**:
 
-The story of a change belongs in its commit message. A rule that outlives the
-change belongs in the area file it governs.
+- break a legal, privacy, licence, framing or accessibility rule;
+- undo a choice of the maintainer that looks arbitrary or like a mistake;
+- build again what was tried and failed for a reason that is not obvious;
+- lose a figure that a claim on the site or a rule stands on;
+- fall into a trap of someone else's system.
 
-**What an entry holds:** the rule, one reason, and a pointer to the code or
-the measurement. What a change moved (counts before and after), the
-calibration of a threshold and the history of a bug stay in the commit
-message or at the constant. A figure enters an area's „Measured figures"
-where the product or a rule stands on it, never as the delta of one fix. A
-rejected alternative gets an entry of its own only where it carries a reason
-the rule does not.
+What the code, a type or a test shows by itself, how a page is laid out, the
+wording of UI copy, what a change moved and how it came about are not entries.
+They belong in the code's comment or in the commit message.
 
-In the figures, dates are the day of measurement. GP = Gesetzgebungsperiode,
-ME = Ministerialentwurf, RV = Regierungsvorlage.
+## How an entry reads
+
+- The rule as one bold sentence, one reason in a sentence or two, a pointer to
+  the code or the measurement. 25 to 70 words, 110 at most.
+- Today's state in the present tense: no „until then", no „first built as". A
+  date only where the fact ages (a measurement, a source's state, a legal
+  reading). „(maintainer)" marks a decision nobody changes without asking.
+- **A new entry replaces what it overrules.** The old one goes in the same
+  change; git keeps it. Two entries on one subject become one.
+- Each rule has one home. Another file points to it or stays silent, and what
+  CLAUDE.md says is not said again.
+- A figure stands under „Measured figures" with its day and its script, and
+  only where the product or a rule stands on it.
+
+GP = Gesetzgebungsperiode, ME = Ministerialentwurf, RV = Regierungsvorlage.
 
 ## The areas
 
 | File | What it holds |
 |---|---|
-| `docs/decisions/foundations.md` | What the product runs on, upstream sources, addresses, language models, feeds and calendars, operations |
-| `docs/decisions/legal.md` | Privacy, the prose pages' jobs, the monitor's own licence, open licence questions |
+| `docs/decisions/foundations.md` | What the product runs on, how sources may be asked, addresses and redirects, caches and memory, language models, feeds and calendars, alarms |
+| `docs/decisions/legal.md` | Who is named, what is read and what is only linked, licences and open licence questions, the prose pages' jobs, what is stored and counted, feedback to the monitor |
 | `docs/decisions/framing.md` | Framing and what the page may claim; the procedure's figures |
 | `docs/decisions/ui.md` | The detail pages, design and accessibility, the gap lead words |
-| `docs/decisions/lists.md` | The lists and the homepage, the full set of the Bund's list, „Ohne Entwurf", „Art", „Entwurf" and the route, the span select, search |
+| `docs/decisions/lists.md` | The lists and the homepage: what a row is, what filters and counts mean, topics, the span select, search |
 | `docs/decisions/parliament.md` | „Ohne Begutachtung" in the Bund, the joins, Parliament's items and how they are read |
 | `docs/decisions/comparison.md` | The § comparison, the Begründungen, Erläuterungen read from a PDF, a new law's text |
-| `docs/decisions/lesefassung.md` | The consolidated reading: engine, oracle and bench figures |
+| `docs/decisions/lesefassung.md` | The consolidated reading: engine and oracle |
 | `docs/decisions/annex.md` | The ministry's Textgegenüberstellung: principles, readers, gate |
 | `docs/decisions/draft-check.md` | The annex held word for word against the draft, the Vermerk, the check's known limits |
-| `docs/decisions/vision.md` | `/vision` with its two parts and its inventory; what the monitor reads of each source, kept internal |
+| `docs/decisions/vision.md` | `/vision` with its three parts; what the monitor reads of each source, kept internal |
 | `docs/decisions/measuring.md` | The harnesses and the bench, what a round must pass, `/genauigkeit` |
 | `docs/decisions/laender.md` | The Länder |
 | `docs/decisions/eu.md` | EU law and federal law carried out by the Länder |
@@ -60,46 +65,14 @@ ME = Ministerialentwurf, RV = Regierungsvorlage.
 Procedures (committing, a measuring round, handing over a UI change,
 researching a source) are skills in `.claude/skills/`, not entries here.
 
-## Where the former sections went
+## Older texts
 
-Until 25.11.2026 this file held every entry, in four parts. A reference of
-the form `docs/decisions.md, „X"` finds its section here; one that names an
-entry by its bold title finds it with `grep -rn "X" docs/decisions/`.
+On 26.12.2026 the area files were cut to what passes the test above. The long
+versions, with the history and the figures of each change, are in git:
 
-| Former section | Now in |
-|---|---|
-| Foundations | `foundations.md`; the prose pages and the monitor's own texts in `legal.md` |
-| Privacy | `legal.md` |
-| Framing and what the page may claim | `framing.md`; the station tabs and the homepage in `lists.md` |
-| Ohne Begutachtung | `parliament.md`; Salzburg, the other Länder and what a Land law changed in `laender.md`; „Art", „Entwurf" and the route in `lists.md`; Erläuterungen read from a PDF in `comparison.md` |
-| Joins | `parliament.md` |
-| Comparisons | `comparison.md` |
-| The consolidated reading (Lesefassung) and the annex | `lesefassung.md`, `annex.md`, `draft-check.md`; the reviewer attack in the `harness-round` skill |
-| Measuring | `measuring.md`; „Before a parser change" in the `harness-round` skill |
-| Länder | `laender.md`; the span select in `lists.md`; upstream blocks and `robots.txt` in `foundations.md` |
-| EU law and federal law carried out by the Länder | `eu.md`; the feedback list in `eu-feedback.md` |
-| Routes to a norm, and what the monitor follows | `routes.md`; Parliament's items and their readers in `parliament.md`; a new law's text in `comparison.md` |
-| Anliegen an den Nationalrat | `anliegen.md`; „The EU cycle starts with a licence check" in `eu.md` |
-| Language models | `foundations.md` |
-| Search | `lists.md` |
-| The detail pages | `ui.md` |
-| Design and accessibility | `ui.md` |
-| Feeds and calendars | `foundations.md` |
-| Operations | `foundations.md` |
-| Measured figures: The procedure | `framing.md` |
-| Measured figures: The corpus | `parliament.md`; the list-142 flag in `legal.md` |
-| Measured figures: The monitor's own accuracy and coverage | `parliament.md`; rows in `laender.md`, `comparison.md`, `lists.md` |
-| Measured figures: What becomes of a draft | `parliament.md`; the reasoning's change in `comparison.md` |
-| Measured figures: The consolidated reading and the annex | `lesefassung.md`, `annex.md`, `draft-check.md`; the § comparison's rows in `comparison.md` |
-| Measured figures: Länder, EU law, federal law carried out by the Länder | `eu.md` and `laender.md` |
-| Measured figures: Laws without a Begutachtung | `parliament.md`, `laender.md`, `comparison.md`, `annex.md` |
-| Measured figures: Anliegen an den Nationalrat | `anliegen.md`; the ordinance join in `parliament.md` |
-| Rejected: The engine and the annex | `lesefassung.md`, `annex.md`, `draft-check.md`; the health endpoint in `foundations.md` |
-| Rejected: The draft check's known limits | `draft-check.md`, „Known limits" |
-| Rejected: Länder and EU | `laender.md` and `eu.md` |
-| Rejected: Operations and data | `foundations.md`; search in `lists.md` |
-| Rejected: Privacy | `legal.md` |
-| Rejected: Framing | `framing.md` |
-| Rejected: Joins and comparisons | `parliament.md`, `comparison.md`; LGBl matching in `laender.md`; open deadlines at a period change in `framing.md` |
-| Rejected: Interface | `ui.md`; the span and list items in `lists.md`; „Ganzer Paragraph danach" in `lesefassung.md`; `/verfahren` as the path word of every page in `foundations.md` |
-| Open questions | the open questions of `legal.md`, `framing.md`, `parliament.md`, `annex.md` |
+```sh
+git show 585a4a8c:docs/decisions/ui.md
+git show architecture-archive-2026-11:docs/architecture.md   # the change log before that
+git show ris-join-archive-2026-11:docs/ris-join.md
+git show api-exploration-archive-2026-11:docs/api-exploration.md
+```
