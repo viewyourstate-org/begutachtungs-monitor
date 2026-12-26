@@ -412,6 +412,15 @@ const wien: LandReader = {
 const OOE_GESETZE_HEADING = /Begutachtungsentw(?:ü|&uuml;)rfe von Landesgesetzen/
 const OOE_ARCHIV_HEADING = /Archiv der Begutachtungsentw/
 
+/**
+ * How many Landtag pages one reader of the whole list takes from the cache at
+ * once — as many as the host's slots let through (`DEFAULT_HOST_CONCURRENCY`),
+ * so a cold list is no slower. All 91 at once, eight readers decoding them
+ * together put 89 MB of HTML on the heap in one breath (26.12.2026, 721 pages
+ * of 120 KB in the snapshot); live heap at that moment 272 MB, now 199.
+ */
+const OOE_RECORDS_AT_ONCE = 24
+
 async function ooeCurrent(): Promise<LandConsultation[]> {
   const [gesetze, verordnungen] = await Promise.all([
     fetchLandPage(OOE_GESETZE).then((html) => parseOoeGesetze(html, OOE_GESETZE_HEADING)),
@@ -450,7 +459,7 @@ const oberoesterreich: LandReader = {
      * running Gesetz had it, under the garnish budget, and the EU map drew
      * every Upper Austrian lane from its end alone — six of six, while
      * each draft's own page named both days. */
-    return Promise.all(all.map(async (d) => {
+    return mapWithConcurrency(all, OOE_RECORDS_AT_ONCE, async (d) => {
       if (d.kind !== 'gesetz') return d
       const read = await fetchLandRecord(d.url)
         .then((html) => {
@@ -459,7 +468,7 @@ const oberoesterreich: LandReader = {
         })
         .catch(() => null)
       return { ...d, stage: read ? read.stage : ('unknown' as const), startedAt: read?.startedAt ?? d.startedAt }
-    }))
+    })
   },
   detail: async (number) => {
     const verordnung = OOE_VERORDNUNG_ID_RE.exec(number)
