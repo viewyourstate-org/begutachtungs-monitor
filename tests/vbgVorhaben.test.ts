@@ -4,8 +4,8 @@
  *
  * The pages are cut to their article. A Stellungnahme whose submitter is not
  * certainly an organisation stands there as „Ada Muster", in its label and
- * in its address, and so does the file whose name said more than its label:
- * what a test finds of that name in an answer is a leak.
+ * in its address, and so does the file whose name said more than the name
+ * the row prints: what a test finds of that name in an answer is a leak.
  */
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -93,6 +93,26 @@ describe('a page of a Gesetzesvorhaben', () => {
     // A file whose name says more than its label, and one without a name: the Land's page, numbered in its order.
     expect(statements.slice(1).map((s) => [s.url, s.onPage])).toEqual([2, 3].map((n) => [`${urlOf('33080071')}#stellungnahme-${n}`, true]))
     for (const name of FILES) expect(JSON.stringify(read(name).project), name).not.toMatch(NAME_RE)
+  })
+
+  /* The person who wrote for an organisation stands behind its name, in the
+   * label and in the file's. `namedSubmitter` cuts the label; the address
+   * would say the name all the same. */
+  it.each([
+    ['Wirtschaftskammer Vorarlberg – Ada Muster', 'Wirtschaftskammer+Vorarlberg+Ada+Muster.pdf'],
+    ['Gemeinde Vandans; Ada Muster', 'Gemeinde+Vandans%3B+Ada+Muster.pdf'],
+    ['Gemeinde Vandans, Bgm. Ada Muster', 'Gemeinde+Vandans%2C+Bgm.+Ada+Muster.pdf'],
+    ['Gemeinde Vandans (Ada Muster)', 'Gemeinde+Vandans+%28Ada+Muster%29.pdf'],
+    // The label says the organisation alone, the file the person: a surname of two letters is one, too.
+    ['Gemeinde Vandans', 'Gemeinde+Vandans+Au.pdf'],
+    ['Gemeinde Vandans', 'Gemeinde+Vandans+Ada+Muster.pdf'],
+    ['Gemeinde Vandans', '%E0%A4%A.pdf'],
+  ])('keeps no file whose name says more than the printed name: %s', (label, file) => {
+    const html = PAGE['33080071'].replace(/<h3>Externe Stellungnahmen<\/h3>[\s\S]*/, `<h3>Externe Stellungnahmen</h3><p><a href="/documents/302033/33080071/${file}/00000000-0000-0000-0000-000000000009?t=0">${label}</a></p>`)
+    const { statements } = parseVbgProject(html, urlOf('33080071'))
+    expect(statements).toHaveLength(1)
+    expect(statements[0]).toMatchObject({ url: `${urlOf('33080071')}#stellungnahme-1`, onPage: true })
+    expect(JSON.stringify(statements)).not.toMatch(/Ada|Muster|\bAu\b|%E0/)
   })
 
   it('counts a document under an unknown label, and says neither its label nor its address', () => {

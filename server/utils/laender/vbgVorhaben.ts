@@ -18,9 +18,9 @@
  * NO NAME LEAVES THIS MODULE BUT AN ORGANISATION'S (`statements.ts`). A
  * Stellungnahme's label and its file are named after its submitter: without
  * a name, the row leads to the Land's page. An organisation keeps its file
- * only where the file's name says nothing the label does not (`saysMore`:
- * nine of 163 do, some a person's name). No error here quotes a label or
- * an address.
+ * only where the file's name says nothing the printed name does not
+ * (`saysMore`: twelve of 163 do, some a person's name). No error here quotes
+ * a label or an address.
  *
  * TWO LAWS OF ONE BEGUTACHTUNG (`furtherLaws`): the Land gives each law a
  * page of its own and files both under the folder of the one draft; the
@@ -103,20 +103,26 @@ const BEILAGE_RE = /^Beilage \d+\/\d{4}$/
 const ANTRAG_RE = /^Selbstständiger Antrag (\d+\/\d{4})$/
 const LGBL_RE = /^Landesgesetzblatt Nr\. (\d+\/\d{4}) vom (\d{1,2}\. \p{L}+ \d{4})$/u
 
-/** Words of a file's name that say nothing beside its label. */
+/** Words of a file's name that say nothing beside the submitter's. */
 const FILE_WORDS = new Set(['stellungnahme', 'stn', 'pdf', 'doc', 'docx', 'zum', 'zur', 'und', 'der', 'die', 'des', 'für', 'innen'])
-const wordsOf = (s: string) => s.normalize('NFC').toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 2)
+const wordsOf = (s: string) => s.normalize('NFC').toLowerCase().split(/[^\p{L}]+/u).filter(Boolean)
 
-/** Whether a file's name carries a word its label does not: it could name the person who wrote for the organisation. */
-function saysMore(file: string, label: string): boolean {
-  let name: string
+/**
+ * Whether a file's name carries a word the printed name does not: it could
+ * name the person who wrote for the organisation. Held against what the row
+ * prints, never against the label: `namedSubmitter` cuts a person off a
+ * label („Gemeinde X, Bgm. …"), and the file says the name all the same.
+ * Every word counts, a surname can have two letters.
+ */
+function saysMore(file: string, name: string): boolean {
+  let words: string[]
   try {
-    name = decodeURIComponent(file.replace(/\+/g, ' '))
+    words = wordsOf(decodeURIComponent(file.replace(/\+/g, ' ')))
   } catch {
     return true
   }
-  const known = new Set(wordsOf(label))
-  return wordsOf(name).some((w) => !known.has(w) && !FILE_WORDS.has(w))
+  const known = new Set(wordsOf(name))
+  return words.some((w) => !known.has(w) && !FILE_WORDS.has(w))
 }
 
 /** The Stellungnahmen in the Land's order, one per file (a label can be set in two links to one file). */
@@ -127,7 +133,7 @@ function statementsOf(links: readonly { path: string; label: string }[], pageUrl
     const name = namedSubmitter(label)
     const file = DOCUMENT_RE.exec(path)?.[2]
     // Never the file of an unnamed one: its address ends in an id, behind the file's name.
-    const url = name && file && !saysMore(file, label) ? safeExternalUrl(new URL(path, VBG_ORIGIN).href) : null
+    const url = name && file && !saysMore(file, name) ? safeExternalUrl(new URL(path, VBG_ORIGIN).href) : null
     return landStatement(name, url, pageUrl, i + 1)
   })
 }
