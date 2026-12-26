@@ -24,6 +24,7 @@
  * same way under every answer.
  */
 import {
+  SITE_CHANGE_TITLE_MAX,
   SITE_FEEDBACK_SET_STATUSES,
   SITE_FEEDBACK_STATUSES,
   type SiteChange,
@@ -487,6 +488,9 @@ export function siteFeedbackProblems(
     changeIds.add(c.id)
     if (!isDay(c.day)) say(`${at}: day "${c.day}" is not a real date YYYY-MM-DD`)
     else if (c.day > today) say(`${at}: day ${c.day} is later than today (${today})`)
+    if (!isText(c.title)) say(`${at}: title is empty`)
+    else if (c.title.length > SITE_CHANGE_TITLE_MAX) say(`${at}: title is longer than ${SITE_CHANGE_TITLE_MAX} characters`)
+    else if (/\.$/.test(c.title)) say(`${at}: title ends in a full stop`)
     if (!isText(c.text)) say(`${at}: text is empty`)
     if (!isPath(c.where)) say(`${at}: where is not a plain path on this site (one leading /, no backslash, whitespace or control character)`)
     if (c.concerns !== undefined && !Array.isArray(c.concerns)) say(`${at}: concerns is not a list`)

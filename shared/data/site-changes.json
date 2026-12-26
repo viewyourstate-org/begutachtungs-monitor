@@ -3,30 +3,35 @@
     {
       "id": "abstimmung-im-ausschuss",
       "day": "2026-12-26",
+      "title": "Abstimmung im Ausschuss",
       "text": "Bei Entwürfen, Regierungsvorlagen, Staatsverträgen und Initiativanträgen kam dazu, wie die Klubs im Ausschuss des Nationalrates abgestimmt haben. Bei Staatsverträgen und abgelehnten Anträgen steht auch die Abstimmung im Nationalrat dabei, die bis dahin fehlte.",
       "where": "/bund/entwuerfe"
     },
     {
       "id": "burgenland-beschluss-und-landesgesetzblatt",
       "day": "2026-12-26",
+      "title": "Burgenland: Beschluss und Landesgesetzblatt",
       "text": "Bei abgeschlossenen Entwürfen aus dem Burgenland kam dazu, wer sie wann beschlossen hat und welches Landesgesetzblatt daraus wurde, bis ins Jahr 2007 zurück. Welches Landesgesetzblatt zu einem Entwurf gehört, nennt meist das Land selbst; sonst sucht es der Monitor im RIS.",
       "where": "/laender/burgenland"
     },
     {
       "id": "gesetzgebungsmonitor",
       "day": "2026-12-25",
+      "title": "Umbenennung in Gesetzgebungsmonitor",
       "text": "Aus dem Begutachtungs-Monitor wurde der Gesetzgebungsmonitor, erreichbar unter gesetzgebungsmonitor.at. Auch die Seiten der einzelnen Entwürfe, Gesetze und Anliegen bekamen neue Adressen, die mit Bund, Land oder EU beginnen; frühere Links führen weiter ans Ziel. „Gelesen“-Markierungen im Browser gingen dabei nicht mit.",
       "where": "/"
     },
     {
       "id": "steiermark-textgegenueberstellungen",
       "day": "2026-12-23",
+      "title": "Steiermark: Vergleich mit dem geltenden Recht",
       "text": "Gesetzesentwürfe der Steiermark bekamen einen Vergleich mit dem geltenden Recht, Paragraph für Paragraph, sofern das Land eine Textgegenüberstellung beigelegt hat. Paragraphen, die sich nicht prüfen ließen, sind mit dem Grund genannt.",
       "where": "/laender/steiermark"
     },
     {
       "id": "gefilterte-liste-als-feed",
       "day": "2026-12-22",
+      "title": "RSS-Feed für gefilterte Listen",
       "text": "Gefilterte Listen der Entwürfe des Bundes und der Länder bekamen einen eigenen RSS-Feed, sofern ihr Zeitraum bis heute reicht. Er bringt die zuletzt hinzugekommenen Einträge der Liste. Der Link dazu erscheint über der Liste, sobald ein Filter gesetzt ist.",
       "where": "/bund/entwuerfe"
     }

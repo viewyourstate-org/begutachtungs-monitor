@@ -47,6 +47,8 @@ import type { SiteFeedbackMonthId, SiteFeedbackStatus } from '#shared/utils/site
 import type { SiteFeedbackRoundFigures, SiteFeedbackState } from '#shared/utils/siteFeedbackRounds'
 import { monthOfDay } from '#shared/utils/siteFeedbackRounds'
 import { formatNumberDe } from '#shared/utils/format'
+import { LAND_CODES } from '#shared/utils/laender'
+import { landListNameDe, landListPath } from '#shared/utils/levelPaths'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 
 /** The tabs, in the order the page shows the statuses. */
@@ -57,8 +59,9 @@ export const SITE_FEEDBACK_STATUS_DE: Readonly<Record<SiteFeedbackStatus, string
 }
 
 /**
- * After the sentence of an `umgesetzt` answer, in the same paragraph, and
- * before the page's name, which is the link (01.12.2026).
+ * Under the sentence of an `umgesetzt` answer, on a line of its own
+ * (26.12.2026, as at a change; until then in the same paragraph), before
+ * the page's name, which is the link (01.12.2026).
  */
 export const SITE_FEEDBACK_DONE_ON_DE = 'Umgesetzt auf der Seite'
 
@@ -173,13 +176,15 @@ export function siteFeedbackShowsExpired(rounds: readonly SiteFeedbackRoundFigur
 /**
  * „Begutachtung im Bund in Zahlen" for `/zahlen`, for „Umgesetzt auf der Seite …"
  * at a concern; the address itself where the page has no name
- * (`PAGE_NAME_DE`: a page of one draft, law or Anliegen has none). The data
+ * (`PAGE_NAME_DE` and, since 26.12.2026, the Länder's own lists,
+ * `landListNameDe`: a page of one draft, law or Anliegen has none). The data
  * holds present addresses only (`tests/formerPaths.test.ts`).
  */
 export function pageNameDe(path: string): string {
   const bare = path.split(/[?#]/)[0]!.replace(/(.)\/$/, '$1')
   const name = Object.hasOwn(PAGE_NAME_DE, bare) ? PAGE_NAME_DE[bare as keyof typeof PAGE_NAME_DE] : undefined
-  return name ? `„${name}“` : path
+  const land = LAND_CODES.find((code) => landListPath(code) === bare)
+  return name || land ? `„${name ?? landListNameDe(land!)}“` : path
 }
 
 /**

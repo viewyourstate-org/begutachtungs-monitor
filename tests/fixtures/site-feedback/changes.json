@@ -3,6 +3,7 @@
     {
       "id": "abkuerzung-me-erklaert",
       "day": "2026-10-31",
+      "title": "Abkürzung ME erklärt",
       "text": "Die Abkürzung „ME“ öffnet ihre Erklärung an Ort und Stelle.",
       "where": "/entwuerfe",
       "concerns": [
@@ -12,12 +13,14 @@
     {
       "id": "filter-klubs",
       "day": "2026-11-12",
+      "title": "Filter nach Klubs",
       "text": "Die Liste der Anliegen lässt sich nach Klub eingrenzen.",
       "where": "/bund/anliegen"
     },
     {
       "id": "vergleich-tabellen",
       "day": "2026-10-31",
+      "title": "Tabellen im Textvergleich",
       "text": "Der Vergleich von Entwurf und Gesetz liest auch Tabellen.",
       "where": "/genauigkeit"
     }

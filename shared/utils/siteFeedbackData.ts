@@ -134,6 +134,9 @@ export interface SiteFeedbackGroup {
   entries: string[]
 }
 
+/** The longest title a change may have: one line of a row at desktop width, two on a phone. */
+export const SITE_CHANGE_TITLE_MAX = 60
+
 /**
  * One change to the monitor (22.12.2026, the maintainer), in
  * `shared/data/site-changes.json`, shown under „Was sich geändert hat" on
@@ -155,6 +158,8 @@ export interface SiteChange {
   id: string
   /** The day its branch was merged, `YYYY-MM-DD`; the page shows its month. */
   day: string
+  /** What changed, named in a few words, `SITE_CHANGE_TITLE_MAX` characters at most (26.12.2026, the maintainer): a noun phrase without a full stop. */
+  title: string
   /** What changed, in one or two sentences, past tense. */
   text: string
   /** A path on this site where the change shows. */

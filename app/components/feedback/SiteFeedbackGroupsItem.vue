@@ -38,9 +38,10 @@
  * the same words „Was sich geändert hat" shows above.
  *
  * An `umgesetzt` answer is a record written once, so it says in the past
- * where it was done, in the same paragraph as its sentence: „Umgesetzt auf
- * der Seite „Entwürfe“." Until then a present-tense „Zu sehen auf …" stood
- * there, which nothing re-checks.
+ * where it was done, on a line of its own under its sentence as a change
+ * does (26.12.2026, the maintainer): „Umgesetzt auf der Seite „Entwürfe“".
+ * Until 01.12.2026 a present-tense „Zu sehen auf …" stood there, which
+ * nothing re-checks.
  */
 import type { SiteFeedbackGroupView } from '#shared/utils/siteFeedbackRounds'
 import { dayMonthLabelDe, receivedTimesDe, pageNameDe, SITE_FEEDBACK_ANSWER_HEADING_DE, SITE_FEEDBACK_DONE_ON_DE } from '~/utils/siteFeedbackPage'
@@ -61,9 +62,11 @@ defineProps<{ concern: SiteFeedbackGroupView }>()
     <dl v-if="SITE_FEEDBACK_ANSWER_HEADING_DE[concern.status]" class="mt-3 text-sm leading-relaxed">
       <dt class="font-semibold text-ink">{{ SITE_FEEDBACK_ANSWER_HEADING_DE[concern.status] }}</dt>
       <dd v-if="concern.change" class="mt-0.5 text-ink">
-        {{ concern.change.text }}
-        {{ SITE_FEEDBACK_DONE_ON_DE }}
-        <NuxtLink :to="concern.change.where" class="link-inline [overflow-wrap:anywhere]">{{ pageNameDe(concern.change.where) }}</NuxtLink>.
+        <p>{{ concern.change.text }}</p>
+        <p class="mt-2">
+          {{ SITE_FEEDBACK_DONE_ON_DE }}
+          <NuxtLink :to="concern.change.where" class="link-inline [overflow-wrap:anywhere]">{{ pageNameDe(concern.change.where) }}</NuxtLink>
+        </p>
       </dd>
       <dd v-else class="mt-0.5 text-ink">{{ concern.group.reason }}</dd>
     </dl>

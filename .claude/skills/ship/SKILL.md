@@ -190,12 +190,16 @@ after it.
   now its answer. Part of the way names none.
 - **At most one entry per branch.** `id` a short slug, `day` from
   `date +%F` on the day of the merge, `where` the page a reader sees it
-  on (a path, checked by `tests/siteFeedbackRounds.test.ts`), `text` one
+  on (a path, checked by `tests/siteFeedbackRounds.test.ts`), `title` a
+  few words that name the change (a noun phrase without a full stop, 60
+  characters at most; a Land's change opens with the Land: „Steiermark:
+  Vergleich mit dem geltenden Recht"), `text` one
   or two plain German sentences in the past tense, from a reader's side:
   what they can do or see now, not what the code does. No „jetzt",
-  „neu" or „besser", no praise, no promise, no internal name. The page
-  follows it with „Geändert auf der Seite „…“.", so the text does not
-  name the page again.
+  „neu" or „besser", no praise, no promise, no internal name; the same holds
+  for the title. The page
+  puts „Geändert auf der Seite „…“" on a line of its own under it, so the
+  text does not name the page again.
 - Commit it on the branch as a commit of its own (`Change entry: …`),
   before the review, and run
   `pnpm vitest run tests/siteFeedbackRounds.test.ts`.

@@ -1594,8 +1594,9 @@ the reasoning in full stands in that component's header comment.
   that serves the need (the feed for someone who asks to be notified); it
   says what exists, never an open question and never a promise.
   „Umgesetzt" is a record, written once and
-  never re-checked, so its sentence is followed, in the same paragraph, by
-  „Umgesetzt auf der Seite „Entwürfe des Bundes“.", the page's name the link.
+  never re-checked, so its sentence is followed, on a line of its own (since
+  26.12.2026, as at a change; until then in the same paragraph), by
+  „Umgesetzt auf der Seite „Entwürfe des Bundes“", the page's name the link.
   Since 22.12.2026 (maintainer) „Umgesetzt" is never written on a concern:
   a concern is „Umgesetzt" exactly when a change of „Was sich geändert
   hat" names it, and the card's sentence, page and month are that
@@ -1641,10 +1642,14 @@ the reasoning in full stands in that component's header comment.
   that ships the branch writes it from the branch's diff and commits, and
   is written before the branch's review, so the review reads it; it goes
   public only with the deploy, and `ship` lists every entry that would go
-  live before it deploys, so the maintainer has read each one. It is one or two
-  sentences in the past tense, „Geändert auf der Seite „…“." with the
-  page, the month only, and „Aus dem Feedback" with the titles of the
-  concerns it answered. It names a concern only when it did what the
+  live before it deploys, so the maintainer has read each one. It has a short title, one or two
+  sentences in the past tense, the month only, „Aus dem Feedback" with the
+  titles of the concerns it answered, and as its last line, always its own,
+  „Geändert auf der Seite „…“" with the page (title and line: maintainer,
+  26.12.2026; until then a row was one paragraph, and a reader had to read
+  each to find a change). The title is a noun phrase that names the thing
+  („Abstimmung im Ausschuss"), not the act: that something came is said by
+  the list. A Land's change opens with the Land („Steiermark: …"). It names a concern only when it did what the
   concern asked; a step part of the way names none. „Änderung", never
   „Verbesserung": a removal or a source that went away is a change too,
   and the better word would be the monitor's verdict on its own work. Two

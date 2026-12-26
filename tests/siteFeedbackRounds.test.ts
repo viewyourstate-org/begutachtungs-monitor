@@ -6,7 +6,7 @@ import { todayIso } from '../shared/utils/format'
 import { isSectionClaim } from '../shared/utils/sectionClaims'
 import { SITE_FEEDBACK_KEEP_DAYS } from '../shared/utils/siteFeedback'
 import { isSitePage } from '../shared/utils/sitePages'
-import { SITE_FEEDBACK_STATUSES, type SiteChangesFile, type SiteFeedbackEntriesFile, type SiteFeedbackGroupsFile } from '../shared/utils/siteFeedbackData'
+import { SITE_CHANGE_TITLE_MAX, SITE_FEEDBACK_STATUSES, type SiteChangesFile, type SiteFeedbackEntriesFile, type SiteFeedbackGroupsFile } from '../shared/utils/siteFeedbackData'
 import {
   isDay,
   lastDayOfMonth,
@@ -153,6 +153,9 @@ describe('pageNameDe', () => {
   it('knows the lists by their addresses of today; `formerPaths.test.ts` keeps an old one out of the data', () => {
     expect(pageNameDe('/bund/entwuerfe')).toBe('„Entwürfe des Bundes“')
     expect(pageNameDe('/eu-recht')).toBe('„EU-Recht in Österreich“')
+    // A Land's list by its H1 (26.12.2026): until then the bare address stood there.
+    expect(pageNameDe('/laender/burgenland')).toBe('„Entwürfe des Landes Burgenland“')
+    expect(pageNameDe('/laender/atlantis')).toBe('/laender/atlantis')
   })
 })
 
@@ -391,6 +394,11 @@ describe('siteFeedbackProblems', () => {
     finds((_, __, c) => { c.changes[1]!.id = 'abkuerzung-me-erklaert' }, /change abkuerzung-me-erklaert: id occurs more than once/)
     finds((_, __, c) => { c.changes[1]!.day = '2026-11-31' }, /change filter-klubs: day "2026-11-31" is not a real date/)
     finds((_, __, c) => { c.changes[1]!.text = ' ' }, /change filter-klubs: text is empty/)
+    // Its title names it in a few words (26.12.2026).
+    finds((_, __, c) => { c.changes[1]!.title = ' ' }, /change filter-klubs: title is empty/)
+    finds((_, __, c) => { delete (c.changes[1] as { title?: string }).title }, /change filter-klubs: title is empty/)
+    finds((_, __, c) => { c.changes[1]!.title = 'x'.repeat(SITE_CHANGE_TITLE_MAX + 1) }, /change filter-klubs: title is longer than 60 characters/)
+    finds((_, __, c) => { c.changes[1]!.title = 'Der Filter nach Klubs kam dazu.' }, /change filter-klubs: title ends in a full stop/)
     finds((_, __, c) => { c.changes[1]!.concerns = ['gibt-es-nicht'] }, /names concern gibt-es-nicht, which no concern carries/)
     finds((_, __, c) => { c.changes[0]!.concerns = ['abkuerzung-me', 'abkuerzung-me'] }, /names concern abkuerzung-me twice/)
   })
