@@ -20,14 +20,13 @@
  * Cellar knows, 503 while no build has finished — the page must not say
  * „no draft" where nobody has looked.
  */
-import type { EuActDraft, EuActResponse, LandCode } from '#shared/types'
+import type { EuActDraft, EuActResponse, EuPublisher } from '#shared/types'
 import { EU_MEMBER_STATE } from '#shared/utils/eu'
-import { LAND_CODES } from '#shared/utils/laender'
 import { reconcileActive } from '../../../utils/parliament/drafts'
 import { withRisActiveOn } from '../../../utils/ris/risRecord'
 import { withLandActiveOn } from '../../../utils/laender/sources'
 import { gpFromParam, readGpQuery, requirePlausibleGp } from '../../../utils/http/params'
-import { actPageOf } from '../../../utils/eu/euMap'
+import { actPageOf, landsWithoutDraft } from '../../../utils/eu/euMap'
 import { actMeasuresOf, ojReferenceOf, railOf, transpositionOf } from '../../../utils/eu/cellarService'
 import { directiveHeadOf } from '../../../utils/eu/umsetzung'
 import { consultationOf } from '../../../utils/eu/portalService'
@@ -86,12 +85,12 @@ export default defineEventHandler(async (event): Promise<EuActResponse> => {
  * no draft, and every Land the last build read as one without a draft.
  * Null where the CELEX is no directive's or the Cellar does not know it.
  */
-async function unnamedDirectivePage(celex: string, incomplete: readonly string[]): Promise<Pick<EuActResponse, 'act' | 'implementing' | 'restating' | 'landsWithout'> | null> {
+async function unnamedDirectivePage(celex: string, incomplete: readonly EuPublisher[]): Promise<Pick<EuActResponse, 'act' | 'implementing' | 'restating' | 'landsWithout'> | null> {
   if (celex[5] !== 'L') return null
   const dates = await transpositionOf(celex)
   const act = dates ? directiveHeadOf(celex, dates) : null
   if (!act) return null
-  return { act, implementing: [], restating: [], landsWithout: LAND_CODES.filter((l: LandCode) => !incomplete.includes(l)) }
+  return { act, implementing: [], restating: [], landsWithout: landsWithoutDraft(incomplete) }
 }
 
 /**

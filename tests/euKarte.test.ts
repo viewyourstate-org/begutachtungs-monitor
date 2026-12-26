@@ -23,6 +23,7 @@ import {
   assembleEuMap,
   KUNDMACHUNG_DAY_LOOKUP,
   isImplementing,
+  landsWithoutDraft,
   kundmachungDayPlan,
   lookupKundmachungDays,
   lookupVorlagenKundmachung,
@@ -383,6 +384,8 @@ describe('assembling the map', () => {
     // Kärnten names the act, if only restating it: it is not „without"; the
     // Steiermark and Tirol are unread (`incomplete`), which is not „without" either.
     expect(page.landsWithout).toEqual(['bgld', 'noe', 'vbg', 'w'])
+    // Nor is one whose Gesetzesentwürfe are not read (Tirol, Kärnten), also where the build had an answer from it.
+    expect(landsWithoutDraft([], new Set(['sbg']))).toEqual(['bgld', 'noe', 'ooe', 'stmk', 'vbg', 'w'])
     expect(actPageOf(map, '32099L0001')).toBeNull()
   })
 

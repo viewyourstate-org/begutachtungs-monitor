@@ -20,7 +20,8 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { LaenderResponse, LandDraftDetail } from '../../shared/types'
-import { LAND_CODES, LAND_DRAFTS_CLOSED } from '../../shared/utils/laender'
+import { LAND_CODES } from '../../shared/utils/laender'
+import { isLandDraftClosed } from '../../shared/utils/pageNumbers'
 import { readLandExplanations } from '../../server/utils/laender/landExplanationsRead'
 import { NOT_A_DRAFT, pagesOfBytes } from '../../server/utils/laender/texts/read'
 import { safeExternalUrl } from '../../shared/utils/safeExternalUrl'
@@ -46,10 +47,10 @@ const pdfBytes = async (url: string): Promise<Uint8Array> => {
 }
 
 const list = await serverJson<LaenderResponse>(`/api/laender?gp=${GP}&status=all`)
-// Not a Land whose drafts are not read (`closedSources.ts`), also not from a list cached before.
-let items = list.items.filter((i) => !LAND_DRAFTS_CLOSED.includes(i.land)).sort((a, b) => a.id.localeCompare(b.id))
-if (show) items = items.filter((i) => i.id === show)
 const numberOf = (id: string) => id.slice(id.indexOf('-') + 1)
+// Not a draft that is not read (`closedSources.ts`), also not from a list cached before.
+let items = list.items.filter((i) => !isLandDraftClosed(i.land, numberOf(i.id))).sort((a, b) => a.id.localeCompare(b.id))
+if (show) items = items.filter((i) => i.id === show)
 
 interface Row {
   id: string

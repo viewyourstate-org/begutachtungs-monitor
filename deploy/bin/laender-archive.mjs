@@ -2,7 +2,8 @@
 // The Länder archive (started 02.11.2026): what the monitor reads from the
 // nine Länder, kept on the server, because several of them take their
 // drafts offline — Wien after the Beschluss, Niederösterreich with the Frist,
-// Tirol's list after weeks. Vorarlberg's page of running Begutachtungen drops
+// as Tirol's list did after weeks (in the lists until 26.12.2026, below).
+// Vorarlberg's page of running Begutachtungen drops
 // a draft with the Frist; the Land keeps a page per Gesetzesvorhaben with its
 // documents, under „kürzlich abgeschlossen", and does not say for how long
 // (docs/research/datenlage-pruefung.md). Where a Land deletes, "was wurde
@@ -12,7 +13,10 @@
 // none of their documents: both hosts' robots.txt exclude them (below).
 // Since the app stopped reading Kärnten's drafts (24.12.2026,
 // `shared/utils/closedSources.ts`) the lists hold none of its rows, and
-// `sources` says `outOfScope`.
+// `sources` says `outOfScope`. Since it stopped reading Tirol's list of
+// Gesetzesentwürfe (26.12.2026) the lists hold Tirol's Verordnungsentwürfe
+// alone while `sources` says `ok`: a Gesetzesentwurf of Tirol missing from
+// such a list was not read, never „there was none".
 //
 // Two layers, in one directory `laender/` under the StateDirectory:
 //
@@ -53,8 +57,8 @@
 //   - Kärnten's undated archive drafts (`undated` in the answer) are counted
 //     there but have no rows, so their documents are not archived.
 //   - Rows the list carries without documents: Niederösterreich's
-//     (`parseNoeList`), Tirol's Gesetze (`parseTirolList`) and Oberösterreich's
-//     Gesetze (`parseOoeGesetze`) name theirs only on the draft's own page,
+//     (`parseNoeList`) and Oberösterreich's Gesetze (`parseOoeGesetze`), until
+//     26.12.2026 also Tirol's, name theirs only on the draft's own page,
 //     which this job does not read. Their lists are kept, their documents not.
 //   - Documents a host's robots.txt excludes (next section): today every one
 //     on `www.ktn.gv.at` and Vorarlberg's under `/documents/`.

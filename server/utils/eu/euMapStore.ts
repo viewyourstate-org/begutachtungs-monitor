@@ -8,7 +8,8 @@
  * PURE MODULE — only relative imports, so vitest can execute it directly.
  */
 import type { EuPublisher, EuRechtResponse } from '../../../shared/types/eu'
-import { isLandDraftClosed, LAND_DRAFTS_MISSING } from '../../../shared/utils/laender'
+import { LAND_DRAFTS_MISSING } from '../../../shared/utils/laender'
+import { isLandDraftClosed } from '../../../shared/utils/pageNumbers'
 import { createFactStore, type StoreEntry, type StoreFile } from '../cache/factStore'
 import { EU_READER_VERSION } from './readerVersion'
 

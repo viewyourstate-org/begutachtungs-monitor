@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LandConsultation } from '../shared/types'
 import { BGLD_CURRENT, bgldArchiveUrl, bgldNextPage, parseBgldPage } from '../server/utils/laender/burgenland'
+import { waitingForFresh } from '../server/utils/cache/stale'
 import type { LgblLawMeta } from '../server/utils/laender/landLaws'
 import type { LgblEntry } from '../server/utils/laender/lgblSearch'
 
@@ -214,6 +215,19 @@ describe('where RIS\'s index does not answer', () => {
 })
 
 describe('landJoins for Burgenland', () => {
+  it('reads once for those who ask in the same moment, a reader waiting for fresh values apart, and keeps nothing', async () => {
+    await landJoins('bgld')
+    fetchLgblIndex.mockClear()
+    await landJoins('bgld')
+    const alone = fetchLgblIndex.mock.calls.length
+    fetchLgblIndex.mockClear()
+    const [a, b] = await Promise.all([landJoins('bgld'), landJoins('bgld')])
+    expect([fetchLgblIndex.mock.calls.length, a === b]).toEqual([alone, true])
+    fetchLgblIndex.mockClear()
+    const [visitor, prewarm] = await Promise.all([landJoins('bgld'), waitingForFresh(() => landJoins('bgld'))])
+    expect([fetchLgblIndex.mock.calls.length, visitor === prewarm]).toEqual([2 * alone, false])
+  })
+
   it('joins a Landesgesetzblatt to the draft the Land names it under, also one RIS does not hold', async () => {
     const { joins } = (await landJoins('bgld'))!
     expect(joins.get('5/2015')).toBe(`bgld-${RULES}`)

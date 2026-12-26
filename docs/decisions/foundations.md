@@ -250,7 +250,7 @@ holds, and the other areas: `docs/decisions.md`.
   Niederösterreich, whose Impressum demands a written permission, and of
   Wien, whose Impressum demands consent and exempts the city's official,
   free information, both until the consent is there; Salzburg's, whose terms
-  demand none, until the maintainer decides in January 2027; Kärnten's
+  demand none, until the maintainer has decided; Kärnten's
   drafts and Tirol's Landtagsevidenz (both next entry); and Tirol's list of
   Gesetzesentwürfe on `www.tirol.gv.at`, for whose reuse the Land's terms
   demand an application beforehand, until the Land agrees (maintainer,
@@ -309,8 +309,10 @@ holds, and the other areas: `docs/decisions.md`.
   licence term. Where it carries legal weight is the reservation against
   text and data mining (§ 42h Abs. 6 UrhG), and what is read there is
   Landtag material, taken to be free official works (§ 7 UrhG); statement
-  texts, where a reservation would bite, are linked and never fetched. Not
-  settled: the database right (§ 76c ff. UrhG). A fetch for a page view is
+  texts, where a reservation would bite, are linked and never fetched. The
+  database right (§ 76c ff. UrhG) is no bar to reuse where the Land's act on
+  it applies; whether it covers a Landtag is open (`legal.md`, „Open
+  questions"). A fetch for a page view is
   arguably no robot, the prewarm and the scheduled list reads are. A
   publisher that says no, or a block, ends the reading, and the page then
   says „nicht abrufbar" with the reason. A new source whose `robots.txt`

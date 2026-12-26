@@ -67,18 +67,10 @@ export const LAND_DRAFTS_CLOSED: readonly LandCode[] = LAND_CODES.filter((land) 
  * what is missing beside its rows, and is not read where only a running
  * draft counts: the Verordnungen carry no Frist (`fristUnknown`).
  */
-export const LAND_LAW_DRAFTS_CLOSED: readonly LandCode[] = LAND_CODES.filter((land) => isClosedSource(`gesetzentwuerfe-${land}`))
+export const LAND_LAW_DRAFTS_CLOSED: readonly LandCode[] = isClosedSource('gesetzentwuerfe-t') ? ['t'] : []
 
 /** The Länder of either kind: what a page may not say of a Land whose Gesetzesentwürfe it does not have. */
 export const LAND_DRAFTS_MISSING: readonly LandCode[] = LAND_CODES.filter((land) => LAND_DRAFTS_CLOSED.includes(land) || LAND_LAW_DRAFTS_CLOSED.includes(land))
-
-/** A Tirol Verordnung's number, the register's dataset id: the one draft of it that is read (`TIROL_VO_NUMBER_RE`). */
-const VERORDNUNG_NUMBER_RE = /^v[0-9a-f]{32}$/
-
-/** Whether the draft of this number is not read: every draft of the Land, or its Gesetzesentwürfe. */
-export function isLandDraftClosed(land: LandCode, number: string): boolean {
-  return LAND_DRAFTS_CLOSED.includes(land) || (LAND_LAW_DRAFTS_CLOSED.includes(land) && !VERORDNUNG_NUMBER_RE.test(number))
-}
 
 /**
  * What is missing of a Land whose drafts are not read, and why: the words
@@ -92,6 +84,12 @@ export function landDraftsClosedDe(land: LandCode): string {
   }
   return `Entwürfe aus ${LAND_NAME[land]}. Die Website des Landes ${LAND_NAME[land]} ist für Programme gesperrt`
 }
+
+/** The same as a finished sentence, for a page or a feed that adds no way to the Land's list. */
+export const landDraftsClosedGapDe = (land: LandCode): string => gapDe('outOfScope', `${landDraftsClosedDe(land)}.`)
+
+/** That sentence for every Land of either kind, in display order. */
+export const LAND_DRAFTS_MISSING_GAPS_DE: readonly string[] = LAND_DRAFTS_MISSING.map(landDraftsClosedGapDe)
 
 /** The state of a Land no answer speaks of: not read where its drafts are not, else not to be had just now, never as none open. */
 export function unansweredLandState(land: LandCode): 'unavailable' | 'outOfScope' {

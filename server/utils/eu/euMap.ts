@@ -35,7 +35,7 @@ import { euActPath } from '../../../shared/utils/eu'
 import { gpOfDay } from '../../../shared/utils/gp'
 import { draftFristStart } from '../../../shared/utils/fristStart'
 import { withinBudget } from '../http/budget'
-import { LAND_CODES, landDraftPath } from '../../../shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_MISSING, landDraftPath } from '../../../shared/utils/laender'
 import { draftPath, risDraftPath } from '../../../shared/utils/procedureRoot'
 import { landKey, meKey, risKey, type EuStoreFile } from './euMapStore'
 
@@ -290,10 +290,18 @@ export function actPageOf(map: EuMap, celex: string): Pick<EuActResponse, 'act' 
     act,
     implementing: implementing.sort(byPublisherThenStart),
     restating: restating.sort(byPublisherThenStart),
-    // A Land the map could not read is not „without" — it is unread, and the
-    // page says so from `incomplete`; naming it in both sentences contradicts.
-    landsWithout: LAND_CODES.filter((l) => !naming.has(l) && !map.incomplete.includes(l)),
+    landsWithout: landsWithoutDraft(map.incomplete, naming),
   }
+}
+
+/**
+ * The Länder without a draft that names an act: those the map read whole. A
+ * Land it could not read is unread, which the page says from `incomplete`,
+ * and of one whose Gesetzesentwürfe are not read nothing is known either
+ * (`LAND_DRAFTS_MISSING`).
+ */
+export function landsWithoutDraft(incomplete: readonly EuPublisher[], naming: ReadonlySet<EuPublisher> = new Set()): LandCode[] {
+  return LAND_CODES.filter((l) => !naming.has(l) && !incomplete.includes(l) && !LAND_DRAFTS_MISSING.includes(l))
 }
 
 /**

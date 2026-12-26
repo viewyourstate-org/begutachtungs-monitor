@@ -81,8 +81,9 @@ einer Behörde im engeren Sinn; im Bund behandelt der Monitor Parliaments
 Dokumente, Anträge eingeschlossen, als freie Werke (`CLAUDE.md`, „Legal").
 Ob das für einen Antrag im Landtag ebenso trägt, ist ein Schluss, keine
 Fundstelle. Titel, Nummern, Daten und Klubs sind keine Werke; für sie stellt
-sich nur die Frage des Datenbankrechts (§ 76c ff. UrhG), die
-`foundations.md` als „Not settled" führt.
+sich nur die Frage des Datenbankrechts (§ 76c ff. UrhG). Seit 26.12.2026
+ist davon offen, ob ein Landtag „das Land" im Sinn der Landesgesetze zur
+Weiterverwendung ist (`legal.md`, „Open questions").
 
 ## 4. Quellen
 

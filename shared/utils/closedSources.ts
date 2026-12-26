@@ -40,10 +40,10 @@
  */
 import type { LandCode } from '../types'
 
-export type ClosedSourceKey = 'landtagsevidenz-t' | `antraege-${LandCode}` | `entwuerfe-${LandCode}` | `gesetzentwuerfe-${LandCode}`
+export type ClosedSourceKey = 'landtagsevidenz-t' | `antraege-${LandCode}` | `entwuerfe-${LandCode}` | 'gesetzentwuerfe-t'
 
 export interface ClosedSource {
-  /** `antraege-<land>`: the Land's register of the Landtag's motions. `entwuerfe-<land>`: what the Land's drafts are read from. `gesetzentwuerfe-<land>`: the list of its Gesetzesentwürfe alone, where its Verordnungsentwürfe come from another source that is read. */
+  /** `antraege-<land>`: the Land's register of the Landtag's motions. `entwuerfe-<land>`: what the Land's drafts are read from. `gesetzentwuerfe-t`: Tirol's list of Gesetzesentwürfe alone; its Verordnungsentwürfe come from another source, which is read. */
   readonly key: ClosedSourceKey
   /** The exact host. */
   readonly host: string
@@ -77,7 +77,7 @@ export const CLOSED_SOURCES: readonly ClosedSource[] = [
   // The Landtage's registers of motions; Burgenland's, Oberösterreich's, Steiermark's and Vorarlberg's are read.
   // The Landtag's Impressum demands a written permission.
   { key: 'antraege-noe', host: 'noe-landtag.gv.at', why: 'unsettled', since: '2026-12-24' },
-  // The LPI; the drafts under `/pub/` on the same host are read. Its terms demand no consent; the maintainer decides in January 2027.
+  // The LPI; the drafts under `/pub/` on the same host are read. Its terms demand no consent; it stays off until the maintainer has decided.
   { key: 'antraege-sbg', host: 'service.salzburg.gv.at', paths: ['/lpi'], why: 'unsettled', since: '2026-12-24' },
   // Infodat and its documents; the drafts under `/recht` on the same host are read. The city's Impressum demands
   // consent and exempts its „offiziellen, kostenlosen Informationen"; whether the Infodat is among them is open.

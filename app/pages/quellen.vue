@@ -102,11 +102,10 @@
  */
 import { DATEN_BACK_DE, DATEN_TITLE_DE } from '#shared/utils/daten'
 import type { LandCode } from '#shared/types'
-import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_NAME, landDraftsClosedDe } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_DRAFTS_MISSING_GAPS_DE, LAND_NAME } from '#shared/utils/laender'
 import { isClosedUrl } from '#shared/utils/closedSources'
 import { EU_ADDRESSES, LAND_ADDRESSES, landtagRegisterAddress, type LandAddresses, type SourceAddress } from '#shared/utils/quellenAdressen'
 import { LAND_ANTRAEGE_CLOSED, LAND_ANTRAEGE_READ, landRegistersClosedDe, landtageDe } from '#shared/utils/landAntraege'
-import { gapDe } from '#shared/utils/gaps'
 import { PAGE_NAME_DE } from '#shared/utils/pageNames'
 import { VISION_GAPS_PATH, VISION_OVERVIEW_PATH } from '#shared/utils/visionAddress'
 
@@ -472,7 +471,7 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
               (<ExternalLink :href="land.href" class="link-inline">{{ land.label }}</ExternalLink><template v-if="land.also">
                 und
                 <ExternalLink :href="land.also.href" class="link-inline">{{ land.also.label }}</ExternalLink></template>)</template>.
-            <GapNotes :notes="LAND_DRAFTS_MISSING.map((land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}.`))" />
+            <GapNotes :notes="LAND_DRAFTS_MISSING_GAPS_DE" />
           </dd>
         </div>
       </dl>

@@ -24,7 +24,8 @@
  */
 import type { H3Event } from 'h3'
 import type { LandCode, LandDraftDetail, LandLawDetail, SourceClosedData } from '#shared/types'
-import { isLandDraftClosed, LAND_CODES } from '#shared/utils/laender'
+import { LAND_CODES } from '#shared/utils/laender'
+import { isLandDraftClosed } from '#shared/utils/pageNumbers'
 import { LAND_ADDRESSES } from '#shared/utils/quellenAdressen'
 import { lawParams } from './landLawParams'
 import { readLandLawPage } from './landLawsService'
@@ -45,10 +46,10 @@ export function landDraftParams(event: H3Event): { land: LandCode; number: strin
 }
 
 /**
- * The 404 of a draft that is not read, with its Land's others or with its
- * Gesetzesentwürfe (`isLandDraftClosed`, 24.12.2026), with the reason and the Land's own list for its page
- * (`error.vue`). Before anything is read, wherever a draft is asked for by
- * its number.
+ * The 404 of a draft that is not read: every draft of a Land that is not
+ * (24.12.2026), or a Gesetzesentwurf where those alone are not (26.12.2026,
+ * `isLandDraftClosed`). It carries the reason and the Land's own list for
+ * its page (`error.vue`), and comes before anything is read.
  */
 export function refuseUnreadDraft(land: LandCode, number: string): void {
   if (!isLandDraftClosed(land, number)) return

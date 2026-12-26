@@ -97,8 +97,14 @@ dieselbe Trennlinie.
    (§ 76d UrhG) nach der Rechtsprechung nicht. Das betrifft nicht das
    einzelne Dokument, wohl aber das systematische Auslesen eines Registers.
    Der Bund darf dieses Recht nicht gegen die Weiterverwendung wenden (IWG
-   2022 § 2 Abs. 4); ob jedes Landesgesetz dasselbe sagt, ist nicht
-   geprüft.
+   2022 § 2 Abs. 4); ob jedes Landesgesetz dasselbe sagt, war am 15.11.2026
+   nicht geprüft.
+   *Nachtrag 26.12.2026:* Alle neun sagen es: Bgld. ISG § 8 Abs. 4, K-ISG
+   § 15a Abs. 5, NÖ Informationsgesetz 2025 § 28 Abs. 3, Oö. IDG § 10
+   Abs. 5, Salzburger DDSG-Gesetz § 11 Abs. 4, StDWG § 4 Abs. 3, TIWG 2021
+   § 2 Abs. 4, Vorarlberger DokWG § 4 Abs. 4, WIWG 2022 § 2 Abs. 4. Offen
+   bleibt, ob ein Landtag „das Land" im Sinn dieser Gesetze ist; keines
+   sagt es.
 4. **Der Stand der Quellen.** Keine Entscheidung im Volltext gelesen, kein
    Kommentar nach 2016, kein Landesgesetz zur Weiterverwendung in der
    geltenden Fassung; der Text des IWG 2022 stammt von einer privaten

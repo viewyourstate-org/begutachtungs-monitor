@@ -508,9 +508,6 @@ export function tirolVoSearchUrl(page: number): string {
   return `${TIROL_VO_SEARCH}?${params}`
 }
 
-/** A Tirol Verordnung's number: the register's dataset id, `v` + 32 hex digits. */
-export const TIROL_VO_NUMBER_RE = /^v[0-9a-f]{32}$/
-
 export interface TirolVoDraft {
   draft: LandConsultation
   statements: LandStatement[]

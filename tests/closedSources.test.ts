@@ -57,6 +57,7 @@ const { readLandLaws } = await import('../server/utils/laender/landLawsService')
 const { withLandDraft } = await import('../server/utils/laender/landRoute')
 const { isClosedLandKey, landKey } = await import('../server/utils/eu/euMapStore')
 const { landFeedItems, landRssItems } = await import('../server/utils/laender/feedSource')
+const { getRecentLandStations } = await import('../server/utils/laender/recent')
 const { buildIcsCalendar, buildRssFeed } = await import('../server/utils/feeds')
 const ROUTE = join(import.meta.dirname, '..', 'server', 'api', 'laender', '[land]', 'antrag', '[id].get.ts')
 const antragRoute = ((await import(/* @vite-ignore */ ROUTE)) as { default: (event: FakeEvent) => Promise<unknown> }).default
@@ -426,6 +427,13 @@ describe('Tirol, whose Gesetzesentwürfe are not read', () => {
     expect({ ids: rss.items.map((d) => d.id), gap: rss.gap }).toEqual({ ids: [`t-v${VO_ID}`], gap: SENTENCE })
     expect(buildRssFeed('https://example.org', [], undefined, [], { code: 't', ...rss })).toContain(`Neue Begutachtungen des Landes Tirol zu Verordnungsentwürfen: Fristen und was daraus wurde. ${SENTENCE}`)
     expect((await landFeedItems('t', 'XXVIII')).gap).toBe(SENTENCE)
+  })
+
+  it('is not read where the homepage lists laws alone, though its Verordnungsentwürfe answer', async () => {
+    const { sources, enacted } = await getRecentLandStations('XXVIII')
+    expect(sources.find((s) => s.land === 't')).toEqual(NOT_READ)
+    expect(sources.find((s) => s.land === 'ktn')).toMatchObject({ state: 'outOfScope' })
+    expect(enacted.filter((d) => d.land === 't')).toEqual([])
   })
 
   it('says of none of its laws that it had no draft', async () => {

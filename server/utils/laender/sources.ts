@@ -22,15 +22,16 @@ import type {
   LaenderResponse,
   LandStatement,
 } from '#shared/types'
-import { isLandDraftClosed, LAND_CODES, LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED } from '#shared/utils/laender'
+import { LAND_CODES, LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED } from '#shared/utils/laender'
 import { landDraftDate, landDraftInWindow } from '#shared/utils/draftOrder'
 import { todayIso } from '#shared/utils/format'
+import { isLandDraftClosed, TIROL_VO_NUMBER_RE } from '#shared/utils/pageNumbers'
 import { readDeadlineOf, type UpstreamPolicy, UpstreamHttpError, upstreamText } from '../upstream/fetch'
 import { mapWithConcurrency } from '../pool'
 import { DERIVED_CACHE } from '../cache/base'
 import { DAY_SCALE_TTL_S, DAY_STALE_S, DERIVED_ANALYSIS_TTL_S, LIST_STALE_S, SETTLED_STALE_S, SETTLED_TTL_S, UPSTREAM_LIST_TTL_S } from '../cache/ttl'
 import { storageKeyOf } from '../cache/key'
-import { staleWithin } from '../cache/stale'
+import { isWaitingForFresh, staleWithin } from '../cache/stale'
 import { withinBudget } from '../http/budget'
 import {
   SALZBURG_FILING_EMAIL,
@@ -82,7 +83,7 @@ import {
   parseKtnVorlagen,
   type KtnEntry,
 } from './kaernten'
-import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolLandtagPage, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
+import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolLandtagPage, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
 import { bgldStands, type BgldStand } from './bgldKundmachung'
 import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, noeDraftUrl, noeStatementsPlace, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
@@ -1652,6 +1653,17 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
   return { ...detail, comparisons: comparisonsOf(land, detail, hasTgu(land, detail.draft.documents)) }
 }
 
+interface LandJoins { drafts: LandConsultation[]; joins: Map<string, string> }
+
+/**
+ * The joins being read, one read for all who ask in the same moment
+ * (26.12.2026): a read unpacks the Land's whole register, and the lists of
+ * laws and of motions both ask. Who waits for fresh values waits for a
+ * rebuild, which a visitor must not, so the two are apart. Nothing outlives
+ * the read. The answer is shared: read it, never change it.
+ */
+const joining = new Map<string, Promise<LandJoins>>()
+
 /**
  * Which Landesgesetzblätter a draft of the Land's register is joined to: those the Land's own record names (Oberösterreich,
  * Burgenland, Kärnten's chain) and those the title search found (`lgblAssignment`) —
@@ -1668,8 +1680,15 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
  * the Land's Gesetzesentwürfe are not read (`LAND_DRAFTS_MISSING`): nothing is known
  * either, and that is no failure.
  */
-export async function landJoins(land: LandCode): Promise<{ drafts: LandConsultation[]; joins: Map<string, string> } | null> {
+export async function landJoins(land: LandCode): Promise<LandJoins | null> {
   if (LAND_DRAFTS_MISSING.includes(land)) return null
+  const key = `${land}:${isWaitingForFresh() ? 'fresh' : 'stale'}`
+  const running = joining.get(key) ?? readLandJoins(land).finally(() => joining.delete(key))
+  joining.set(key, running)
+  return running
+}
+
+async function readLandJoins(land: LandCode): Promise<LandJoins> {
   // First, and for itself: a reader whose stages rest on the index goes on without it (Burgenland, `bgldStandsOf`), and its joins would be missing in silence.
   await fetchLgblIndex(land)
   const [drafts, assigned] = await Promise.all([readerOf(land).all(), lgblAssignment(land)])

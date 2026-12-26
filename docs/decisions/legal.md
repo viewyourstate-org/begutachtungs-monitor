@@ -758,11 +758,14 @@ an entry holds, and the other areas: `docs/decisions.md`.
 - **The basis for reading the Länder's documents** (15.11.2026,
   `docs/research/amtliche-werke-landesdokumente.md`): drafts, Erläuterungen
   and Vorlagen of a Land are most likely free works (§ 7 Abs. 1 UrhG);
-  statements of third parties are not. Two points rest on our own
-  reasoning and wait for a lawyer: whether a Begutachtungsentwurf counts
-  as an official work, also one that never became law, and whether the
-  database right (§ 76d UrhG) stands against reading a Land's register
-  systematically. Two more since 04.12.2026: whether a Landesregierung
+  statements of third parties are not. One point rests on our own
+  reasoning and waits for a lawyer: whether a Begutachtungsentwurf counts
+  as an official work, also one that never became law. A second, whether
+  the database right (§ 76d UrhG) stands against reading a Land's register
+  systematically, is down to the Landtage since 26.12.2026: each of the
+  nine Länder's acts on reuse bars a public body from using that right
+  against reuse (the memo lists them), and none says whether a Landtag is
+  „the Land". Two more since 04.12.2026: whether a Landesregierung
   member's statement to a Landtag committee on a petition is an official
   work (the rule „A Landesregierung's statement to a Landtag may be read"
   rests on it), and whether Kärnten's `robots.txt`, which excludes
@@ -775,6 +778,7 @@ an entry holds, and the other areas: `docs/decisions.md`.
   the motions' readers rest on it (entry „A Landtag's register of
   motions …"). Two more since 26.12.2026, under the rule that a publisher
   is asked where its terms demand consent (`foundations.md`): whether a
-  Landtag is „the Land" in the Länder's acts on reuse, which none of the
-  nine says, and whether a clause in an Impressum that demands consent
-  binds a reader who never agreed to it.
+  clause in an Impressum that demands consent binds a reader who never
+  agreed to it, and whether the Impressum of the Land Burgenland, which
+  covers all „Online-Medien des Landes Burgenland", reaches the
+  Landtag's register of motions, whose own Impressum says nothing of reuse.

@@ -12,7 +12,11 @@
  * Pure module.
  */
 import type { LandCode } from '../types'
+import { LAND_DRAFTS_CLOSED, LAND_LAW_DRAFTS_CLOSED } from './laender'
 import { LAND_ANTRAEGE_FOLLOWED } from './landAntraege'
+
+/** A Tirol Verordnung's number: `v` and its dataset's id in the IFG-Informationsregister (`tirolVoOf`). */
+export const TIROL_VO_NUMBER_RE = /^v[0-9a-f]{32}$/
 
 /** A Land draft's number, as its reader builds it. */
 const LAND_DRAFT_NUMBER: Readonly<Record<LandCode, RegExp>> = {
@@ -28,8 +32,8 @@ const LAND_DRAFT_NUMBER: Readonly<Record<LandCode, RegExp>> = {
   sbg: /^\d{1,9}$/,
   // The UUID of its page in the Landtag's PALLAST, a closed period's with its key before it, `18-…` (`steiermark.ts`).
   stmk: /^(?:1[78]-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
-  // The Landtag's year and number, `2026-722`; a Verordnung by its id in the IFG-Informationsregister.
-  t: /^(?:20\d{2}-\d{1,5}|v[0-9a-f]{32})$/,
+  // The Landtag's year and number, `2026-722`, or a Verordnung's own.
+  t: new RegExp(`^20\\d{2}-\\d{1,5}$|${TIROL_VO_NUMBER_RE.source}`),
   // The id of its documents' folder, `34682067` (`vorarlberg.ts`).
   vbg: /^\d{4,10}$/,
   // Wien's own, year and sequence: `2026009`.
@@ -39,6 +43,15 @@ const LAND_DRAFT_NUMBER: Readonly<Record<LandCode, RegExp>> = {
 /** Whether `number` is written as the drafts of this Land are. Whether the draft exists only its reader knows. */
 export function isLandDraftNumber(land: LandCode, number: string): boolean {
   return LAND_DRAFT_NUMBER[land].test(number)
+}
+
+/**
+ * Whether the draft of this number is not read: every draft of the Land, or
+ * its Gesetzesentwürfe, which leaves Tirol's Verordnungen
+ * (`LAND_LAW_DRAFTS_CLOSED`).
+ */
+export function isLandDraftClosed(land: LandCode, number: string): boolean {
+  return LAND_DRAFTS_CLOSED.includes(land) || (LAND_LAW_DRAFTS_CLOSED.includes(land) && !TIROL_VO_NUMBER_RE.test(number))
 }
 
 /**

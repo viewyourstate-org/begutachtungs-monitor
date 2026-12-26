@@ -68,7 +68,8 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { LaenderResponse, LandCode, LandConsultation, LandDocument, LandDraftDetail, LandExplanationsResponse } from '../../shared/types'
-import { LAND_CODES, LAND_DRAFTS_CLOSED } from '../../shared/utils/laender'
+import { LAND_CODES } from '../../shared/utils/laender'
+import { isLandDraftClosed } from '../../shared/utils/pageNumbers'
 import { withPdf } from '../../server/utils/text/pdfDocument'
 import { fromMacRoman } from '../../server/utils/annex/annexPdfPages'
 import { draftCandidates, landPdfBytes } from '../../server/utils/laender/texts/read'
@@ -271,8 +272,9 @@ for (let attempt = 1; attempt <= 3 && unreadable().length; attempt++) {
 
 if (requestsThisRun.get('server-list')) linkedNow = new Set(list.items.flatMap((i) => i.documents.map((d) => d.url)))
 
-// Not a Land whose drafts are not read (`closedSources.ts`), also not from a list cached before.
-let items = list.items.filter((i) => !LAND_DRAFTS_CLOSED.includes(i.land) && (!onlyLand || i.land === onlyLand))
+const numberOf = (id: string) => id.slice(id.indexOf('-') + 1)
+// Not a draft that is not read (`closedSources.ts`), also not from a list cached before.
+let items = list.items.filter((i) => !isLandDraftClosed(i.land, numberOf(i.id)) && (!onlyLand || i.land === onlyLand))
 if (show) items = items.filter((i) => i.id === show)
 items = [...items].sort((a, b) => a.id.localeCompare(b.id))
 
@@ -490,7 +492,6 @@ function readVorblattPages(pagesByDoc: string[][]): VorblattRead {
 // Phase A: the dev server — detail and Erläuterungen of every draft
 // ---------------------------------------------------------------------------
 
-const numberOf = (id: string) => id.slice(id.indexOf('-') + 1)
 const started = Date.now()
 
 const serverReads = await pool(

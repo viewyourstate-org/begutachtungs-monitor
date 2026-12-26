@@ -17,7 +17,8 @@ set_to() { curl -s "http://127.0.0.1:$((PORT + 1000))/?$1"; }
 until curl -s -o /dev/null "http://127.0.0.1:$PORT/ueber"; do alive || { echo "the server did not start"; exit 1; }; sleep 0.5; done
 
 PAGES="/ /laender/alle /laender/alle?gp=XXVII /laender/alle?gp=XXVI /laender/salzburg /laender/oberoesterreich
-/laender/tirol /laender/wien /laender/burgenland /eu-recht /bund/entwuerfe /bund/anliegen"
+/laender/tirol /laender/wien /laender/burgenland /eu-recht /bund/entwuerfe /bund/anliegen
+/api/laender/gesetze /api/laender/antraege"
 # A forwarded address makes a request a reader's: it is served stale values, the refresh runs behind it.
 ask() { for _ in $(seq "$1"); do printf '%s\n' $PAGES; done | xargs -P "$READERS" -I{} curl -s -m 60 -o /dev/null -w '%{http_code}\n' -H 'x-forwarded-for: 192.0.2.1' "http://127.0.0.1:$PORT{}" | sort | uniq -c | tr -s ' \n' ' '; }
 # No request to a source open, twice in a row: a refresh asks in steps, with moments between them.

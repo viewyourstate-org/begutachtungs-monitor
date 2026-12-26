@@ -36,8 +36,9 @@ import { answerOf, type DataState } from './helpers/draftListFixtures'
  * drafts are read; what the list says of one whose drafts are not is held in
  * `tests/closedSources.test.ts` (24.12.2026). */
 vi.mock('../shared/utils/closedSources', async (actual) => {
-  const real = await actual<typeof ClosedSources>()
-  return { ...real, isClosedSource: (key: ClosedSources.ClosedSourceKey) => !key.startsWith('entwuerfe-') && !key.startsWith('gesetzentwuerfe-') && real.isClosedSource(key) }
+  // Loaded here: this file's own imports ask for the mocked module before they are done.
+  const { withoutClosed } = await import('./helpers/closedSources')
+  return withoutClosed(await actual<typeof ClosedSources>(), 'entwuerfe-ktn', 'gesetzentwuerfe-t')
 })
 
 /** „Today" of the oracle: the span's open end reads it as the address is read. */
