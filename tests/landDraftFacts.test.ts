@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LandLawOfDraft } from '../shared/types'
 import { LAND_NAMES_LGBL } from '../shared/utils/laender'
-import { landDocumentGapRows, landFristElsewhere, landFristElsewhereRows, landFristGapRows, landFurtherLaws, landLgblFoundDe, landNoteRows, landSecondLawDe, landStageGapOf, landTguDocument, landVorlageGap } from '../app/utils/landDraftFacts'
+import { landDocumentGapRows, landFristElsewhere, landFristElsewhereRows, landFristGapRows, landFurtherLaws, landLgblFoundDe, landNoteRows, landReplacedArticleDe, landSecondLawDe, landStageGapOf, landTguDocument, landVorlageGap } from '../app/utils/landDraftFacts'
 
 describe('landFristElsewhere — Steiermark’s Frist on the Landtag’s page', () => {
   const draft = (over: Record<string, unknown>) => ({ deadline: null, startedAt: '2026-11-20', ...over }) as Parameters<typeof landFristElsewhere>[0]
@@ -172,8 +172,16 @@ describe('one draft, several laws (Vorarlberg, 26.12.2026)', () => {
   })
 
   it('names the other laws on the second one’s page, by number where they have one', () => {
-    expect(landSecondLawDe({ laws: 2, others: ['LGBl. Nr. 44/2025'] })).toEqual({ before: 'Aus dem Entwurf ', after: ' gingen zwei Gesetze hervor, dieses und LGBl. Nr. 44/2025.' })
+    expect(landSecondLawDe({ laws: 2, others: ['LGBl. Nr. 44/2025'] })).toEqual({ before: 'Aus dem Entwurf', after: ' gingen zwei Gesetze hervor, dieses und LGBl. Nr. 44/2025.' })
     expect(landSecondLawDe({ laws: 2, others: [] }).after).toBe(' gingen zwei Gesetze hervor, dieses ist eines davon.')
+    // On a phone the page leaves the draft's title out, and the two parts are the sentence.
+    const { before, after } = landSecondLawDe({ laws: 2, others: ['LGBl. Nr. 44/2025'] })
+    expect(before + after).toBe('Aus dem Entwurf gingen zwei Gesetze hervor, dieses und LGBl. Nr. 44/2025.')
+  })
+
+  it('says whose provisions are whose where two laws stand under one Artikel number', () => {
+    expect(landReplacedArticleDe('entwurf', 'rv')).toBe('Unter dieser Nummer stehen zwei Gesetze. Das eine steht nur im Entwurf, seine Bestimmungen erscheinen hier als entfallen. Das andere ist in der Regierungsvorlage an seine Stelle nachgerückt.')
+    expect(landReplacedArticleDe('entwurf', 'lgbl')).toMatch(/Das andere ist in der Kundmachung an seine Stelle nachgerückt\.$/)
   })
 
   it('does not blame the Land for the Frist of the first law’s page, which it no longer shows', () => {

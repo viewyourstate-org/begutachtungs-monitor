@@ -7,12 +7,13 @@
  *
  * Pure: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { LandCode, LandConsultation, LandDocument, LandDraftDetail, LandDraftKind, LandEnacted, LandLawOfDraft, LandStage } from '#shared/types'
+import type { LandCode, LandConsultation, LandDocument, LandDraftDetail, LandDraftKind, LandEnacted, LandLawOfDraft, LandStage, LandTextStation } from '#shared/types'
 import { formatDateDe } from '#shared/utils/format'
 import type { GapKind } from '#shared/utils/gaps'
 import { listDe } from '#shared/utils/draftList/listDe'
 import { LAND_STAGE_GAP_DE, landLawPath, landStageGapKind, stageLgbl } from '#shared/utils/laender'
 import { DOCUMENT_REPLACED_DE, landReplaced } from '#shared/utils/landReplaced'
+import { LAND_TEXT_IN } from '#shared/utils/landTextStations'
 
 /** A facts frame's row; the page fills the value of a row without `text` (`FactList`). */
 export interface LandFactRow {
@@ -292,9 +293,14 @@ export function landFurtherLaws(land: LandCode, laws: readonly LandLawOfDraft[] 
   })
 }
 
-/** The sentence on a second law's page, around the link to the draft both came of (`LandLawDetail.secondOf`). */
+/** An Artikel number of a comparison under which two laws stand (`LandLawDiffResponse.replacedArticles`): which of its provisions are whose. */
+export function landReplacedArticleDe(from: LandTextStation, to: LandTextStation): string {
+  return `Unter dieser Nummer stehen zwei Gesetze. Das eine steht nur ${LAND_TEXT_IN[from]}, seine Bestimmungen erscheinen hier als entfallen. Das andere ist ${LAND_TEXT_IN[to]} an seine Stelle nachgerückt.`
+}
+
+/** The sentence on a second law's page, around the link to the draft both came of (`LandLawDetail.secondOf`); whole without it too, for the short form on a phone. */
 export function landSecondLawDe(o: { laws: number; others: readonly string[] }): { before: string; after: string } {
   const count = o.laws === 2 ? 'zwei' : o.laws === 3 ? 'drei' : String(o.laws)
   const with_ = o.others.length === o.laws - 1 ? listDe(['dieses', ...o.others]) : 'dieses ist eines davon'
-  return { before: 'Aus dem Entwurf ', after: ` gingen ${count} Gesetze hervor, ${with_}.` }
+  return { before: 'Aus dem Entwurf', after: ` gingen ${count} Gesetze hervor, ${with_}.` }
 }

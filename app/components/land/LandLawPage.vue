@@ -163,8 +163,9 @@ useSeoMeta({
         <template v-if="lawTerm || secondOf" #footer>
           <div class="mt-3 flex flex-wrap items-center text-sm text-ink-secondary">
             <TermNote v-if="lawTerm" :term="lawTerm" />
-            <!-- A draft's second law (`secondOf`): the draft's page follows the first, so this page stays and leads there. -->
-            <p v-if="secondOf && secondSentence">{{ secondSentence.before }}<NuxtLink :to="secondOf.path" class="link-inline">„{{ secondOf.title }}“</NuxtLink>{{ secondSentence.after }}</p>
+            <!-- A draft's second law (`secondOf`): the draft's page follows the first, so this page stays and leads there.
+                 On a phone without the title, which the rail above names and links (maintainer, 26.12.2026). -->
+            <p v-if="secondOf && secondSentence">{{ secondSentence.before }}<span class="max-sm:hidden">{{ ' ' }}<NuxtLink :to="secondOf.path" class="link-inline">„{{ secondOf.title }}“</NuxtLink></span>{{ secondSentence.after }}</p>
           </div>
         </template>
       </ProcedureCard>

@@ -419,6 +419,7 @@ describe('a draft of Vorarlberg on its page', () => {
     await expect(sources.readLandDraft('vbg', '30112569')).rejects.toMatchObject({ statusCode: 503 })
     served.set(VBG_PROJECTS, LIST.replace(new RegExp(`<div class="avlr-standard-ap-mit-bild">(?:(?!<div class="avlr)[\\s\\S])*?href="${urlOf('30112569')}"(?:(?!<div class="avlr)[\\s\\S])*`), ''))
     expect(await sources.readLandDraft('vbg', '30112569')).toMatchObject({ draft: { title: SECOND.titel, deadline: null, placedAt: '2025-12-04' }, statements: null, statementsGap: VBG_STATEMENTS_GONE })
+    expect(VBG_STATEMENTS_GONE).toBe('Nicht veröffentlicht: Stellungnahmen zu diesem Entwurf. Das Land veröffentlicht sie auf der Seite des ersten Gesetzes aus diesem Entwurf, und die führt es nicht mehr.')
   })
 
   it('counts a document it does not know, and claims no Stellungnahmen where that could be one', async () => {

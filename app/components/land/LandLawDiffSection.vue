@@ -18,7 +18,7 @@ import { landLawPartsUncomparedNote } from '~/utils/landLaw'
 import { landReasoningGapNote, reasoningGapNote } from '~/utils/reasoningNotes'
 import { comparisonLaws, landReasonsAt, unplacedLandReasons } from '~/utils/landReasons'
 import { unitList } from '~/utils/lesefassung'
-import type { LandFurtherLaw } from '~/utils/landDraftFacts'
+import { landReplacedArticleDe, type LandFurtherLaw } from '~/utils/landDraftFacts'
 import { citeLineDe, dividedText, landTextCiteDe, lawUnitCiteDe } from '#shared/utils/citations'
 import { NO_WORD_DIFF_DE, readsSideBySide, splitSegments } from '~/utils/diffSides'
 import { unitLayoutNotes } from '~/utils/layoutNotes'
@@ -533,7 +533,7 @@ const hasUnits = computed(() => units.value.length > 0)
             {{ FROM_LABEL === 'Entwurf' ? 'Der Entwurf' : `Die ${FROM_LABEL}` }} änderte dieses Gesetz; die {{ TO_LABEL }} ändert es nicht mehr.
           </p>
           <p v-else-if="replacedArticles.has(g.article)" class="border-b border-hairline px-4 py-2.5 text-sm text-ink-secondary">
-            Unter dieser Nummer stehen zwei Gesetze: Eines steht {{ LAND_TEXT_IN[from] }} und {{ LAND_TEXT_IN[to] }} nicht mehr; seine Bestimmungen erscheinen als entfallen. Das andere ist an seine Stelle nachgerückt.
+            {{ landReplacedArticleDe(from, to) }}
           </p>
           <template v-for="b in g.blocks" :key="b.kind === 'unit' ? `u|${diffUnitKey(b.unit)}` : `c|${diffUnitKey(b.units[0]!.unit)}`">
             <details v-if="b.kind === 'context'" class="group border-b border-hairline last:border-b-0">
