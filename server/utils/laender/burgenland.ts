@@ -169,9 +169,52 @@ export function bgldSubmitter(label: string): string | null {
   return c.kind === 'organisation' ? c.name : null
 }
 
+/** Who decided, as the archive's line on the outcome names it. */
+export type BgldOrgan = 'landtag' | 'landesregierung' | 'landeshauptmann'
+
+/**
+ * What the archive says became of a closed draft (26.12.2026): „Beschluss
+ * des Landtags, vom 24.04.2025, LGBl. Nr. 19/2025", linked to the signed
+ * Landesgesetzblatt on the Land's own server.
+ */
+export interface BgldOutcome {
+  organ: BgldOrgan
+  /** ISO date of the Beschluss — not of the Kundmachung, which the line does not give. */
+  decidedAt: string
+  /** „LGBl. Nr. 19/2025" */
+  nr: string
+  /** The Land's PDF of the Landesgesetzblatt. */
+  url: string | null
+}
+
 export interface BgldEntry {
   draft: LandConsultation
   statements: LandStatement[]
+  /** Null: the archive has no such line. `unread`: it has one, in a form not read. */
+  outcome: BgldOutcome | 'unread' | null
+}
+
+/**
+ * The line's wordings, counted over every closed draft of 2007–2026
+ * (1,166 on 26.12.2026, `pnpm harness:bgld-archive`): 1,099 carry it, all in
+ * these forms. „Verordnung des Landeshauptmannes" names the Verordnung where
+ * the others name the Beschluss.
+ */
+const OUTCOME_RE = /^(Beschluss des Landtage?s|Beschluss der Landesregierung|Verordnung des Landeshauptmannes), vom (\d{2}\.\d{2}\.\d{4}), LGBl\. Nr\. (\d{1,4}\/\d{4})$/
+
+function organOf(wording: string): BgldOrgan {
+  if (/Landtag/.test(wording)) return 'landtag'
+  return /Landesregierung/.test(wording) ? 'landesregierung' : 'landeshauptmann'
+}
+
+/** The panel's line on the outcome: the one paragraph the archive's panels hold, behind the Stellungnahmen. */
+function outcomeOf(panel: string): BgldEntry['outcome'] {
+  const paragraph = [...panel.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1]!).find((p) => /LGBl|Beschluss|Landesgesetzblatt/.test(p))
+  if (!paragraph) return null
+  const m = OUTCOME_RE.exec(text(paragraph))
+  const decidedAt = m ? landDate(m[2]!) : null
+  if (!m || !decidedAt) return 'unread'
+  return { organ: organOf(m[1]!), decidedAt, nr: `LGBl. Nr. ${m[3]!}`, url: links(paragraph)[0]?.url ?? null }
 }
 
 /** The links of one `<ul>`: title and absolute URL, on the Land's host only. */
@@ -221,6 +264,7 @@ export function parseBgldPage(html: string, pageUrl: string, kind?: LandDraftKin
         active: false,
       },
       statements,
+      outcome: outcomeOf(panel),
     })
   }
   /* The running list is empty only where the page shows no entry at all

@@ -162,6 +162,12 @@ export interface LandStage {
   /** The title search's find, where the text decided on another. */
   searched?: string
   /**
+   * With `via: 'suche'`: the Landesgesetzblatt the Land's own line under the
+   * draft names, „LGBl. Nr. 110/2024", where its title does not fit the
+   * draft and another's does (Burgenland, `bgldKundmachung.ts`, 26.12.2026).
+   */
+  named?: string
+  /**
    * The station is the monitor's own join of the Land's lists, not a record
    * of this draft (Kärnten: Vorlage and Beschluss joined by the
    * Geschäftszahl, `ktnChainOf`, 25.10.2026; Steiermark the same way through
@@ -390,6 +396,28 @@ export interface LandChainGap {
   text: string
 }
 
+/**
+ * How a draft was enacted, where its Land names the Landesgesetzblatt under
+ * the draft and nothing of the way there (Burgenland, 26.12.2026): who
+ * decided and when, and, for a law, how it came to the Landtag, from RIS's
+ * fields about that Landesgesetzblatt.
+ */
+export interface LandEnacted {
+  /**
+   * Where the facts come from: `ris`, RIS's fields about the
+   * Landesgesetzblatt; `land`, the Land's line alone, for one RIS does not
+   * hold (Burgenland's before 2015) — then its text is not read either, and
+   * nothing is compared against it.
+   */
+  from: 'ris' | 'land'
+  /** Who decided. Only a law passes the Landtag. */
+  by: 'landtag' | 'landesregierung' | 'landeshauptmann'
+  /** ISO date of the Beschluss, or of a Verordnung's enactment. */
+  decidedAt: string
+  /** A law's route to the Landtag, where RIS states it. */
+  route: LandLawRoute | null
+}
+
 export interface LandDraftDetail {
   draft: LandConsultation
   /** Null when the Land's page of Stellungnahmen could not be read. */
@@ -447,6 +475,8 @@ export interface LandDraftDetail {
    * in Begutachtung).
    */
   chainGap?: LandChainGap
+  /** How the draft was enacted (`LandEnacted`); absent where the Land does not name its Landesgesetzblatt under it. */
+  enacted?: LandEnacted
   /** How long the Land keeps the draft online, where it says (Wien: a year). */
   retentionNote: string | null
   /** The Land's list the draft stands on, for the credit line. */

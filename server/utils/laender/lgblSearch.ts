@@ -70,7 +70,8 @@ const TYPES: Record<LandConsultation['kind'], ReadonlySet<string>> = {
   verordnung: new Set(['Verordnung', 'Kundmachung']),
 }
 
-const MONTHS = 'jänner|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember'
+/** The months as Austrian law writes them, for a day in a title. */
+export const MONTHS = 'jänner|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember'
 const STOP = new Set(`gesetz gesetzes landesgesetz verordnung kundmachung landesverfassungsgesetz mit dem der die das des den wird werden
 geändert geaendert änderung aenderung erlassen erlassung und sowie über ueber zur zum von vom für fuer ein eine einer eines im in an auf
 salzburger salzburg oö oberösterreichische oberösterreich wiener wien tiroler tirol kärntner kärnten

@@ -171,7 +171,7 @@ const fristGaps = computed(() => (fristGapRows.value ?? []).flatMap((r) => (r.ga
 const fristGapSourced = computed(() => (fristGapRows.value ?? []).some((r) => !r.gap))
 
 const stationList = computed(() =>
-  draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons, data.value?.statementBundles ?? 0, data.value?.chainGap ?? null) : [])
+  draft.value ? landStations(draft.value, data.value?.statements?.length ?? null, data.value?.procedure, data.value?.comparisons, data.value?.statementBundles ?? 0, data.value?.chainGap ?? null, data.value?.enacted ?? null) : [])
 /* Where the bar's comparison links land: the Landtag's is the committee's
    (Oberösterreich) or the way to the Kundmachung (Salzburg). */
 const comparisonAnchors = computed(() => ({
@@ -182,7 +182,7 @@ const comparisonAnchors = computed(() => ({
    once: the rail links into exactly those (`landStationAnchors`), as on
    the Ministerialentwurf's page; a station without a section stays plain
    text. */
-const stationView = computed(() => landStationView({ procedure: data.value?.procedure ?? null, stage: draft.value?.stage }))
+const stationView = computed(() => landStationView({ procedure: data.value?.procedure ?? null, stage: draft.value?.stage, enacted: data.value?.enacted }))
 const stationAnchors = computed<Partial<Record<StationId, string>>>(() => ({
   entwurf: `#${SECTION_ID.entwurf}`,
   begutachtung: `#${SECTION_ID.begutachtung}`,
@@ -508,6 +508,8 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         :kind="detail.draft.kind"
         :cite-as="citeAs"
         :frist="{ startedAt: detail.draft.startedAt, deadline: detail.draft.deadline }"
+        :enacted="detail.enacted"
+        :law="detail.enacted?.by === 'landtag' ? { route: detail.enacted.route, materials: null, materialsText: null } : undefined"
       />
     </template>
   </DetailPage>

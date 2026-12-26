@@ -514,6 +514,24 @@ export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report
   return g.other(LAND_LANDTAG_DE[land])
 }
 
+/**
+ * The Länder that name the Landesgesetzblatt under a closed draft
+ * themselves (Burgenland since 26.12.2026, `bgldKundmachung.ts`). What the
+ * title search finds for a draft without the line is said as that, never as
+ * a Land that assigns none.
+ */
+export const LAND_NAMES_LGBL: readonly LandCode[] = ['bgld']
+
+/**
+ * The Länder whose Landesgesetzblatt is known for a draft and not held
+ * against it yet: the reader does not know the form RIS files its text in
+ * well enough. Burgenland, measured 26.12.2026 over 205 drafts
+ * (`docs/decisions/laender.md`, „Measured"): 72 Landesgesetzblätter without
+ * a § read, and the signature of the draft shown as struck law. The page
+ * says so; the harness still compares them (`bgldArchive.ts --details`).
+ */
+export const LAND_LGBL_NOT_COMPARED: readonly LandCode[] = ['bgld']
+
 /** Why a Land has no rows at any of these stations; null where it can have some. */
 export function landStationsReason(land: LandCode, stations: readonly DraftStation[]): string | null {
   const followed = LAND_FOLLOWED_STATIONS[land]

@@ -201,17 +201,16 @@ describe('a cell\'s mark and words', () => {
 
   it('says of Burgenland what its archive names, and leaves open only what nobody could read (04.12.2026)', () => {
     const of = (key: string) => DATENLAGE_SOURCES.find((s) => s.key === key)!.cells
-    // The archive prints „Beschluss des Landtags, vom …, LGBl. Nr. …" under a closed
-    // Gesetzesentwurf (29 of 30 read), and Beschluss and LGBl under a Verordnungsentwurf
-    // (30 of 30, 14.12.2026); the reader drops the line. Three cells follow.
-    expect(of('bgld').way).toEqual({ source: 'partial', monitor: 'none', text: 'das Archiv nennt zu abgeschlossenen Entwürfen den Beschluss und das Gesetzblatt, die Vorlage nicht' })
+    // The archive prints „Beschluss des Landtags, vom …, LGBl. Nr. …" under 1,099 of 1,166
+    // closed drafts, and the monitor reads the line since 26.12.2026. Three cells follow.
+    expect(of('bgld').way).toEqual({ source: 'partial', monitor: 'all', text: 'das Archiv nennt zu abgeschlossenen Entwürfen den Beschluss und das Gesetzblatt, die Vorlage nicht; deren Nummer liest der Monitor ab 2015 im RIS' })
     expect(of('bgld').texts).toEqual({ source: 'partial', monitor: 'none', text: 'das Archiv verlinkt das Gesetzblatt; Vorlage und beschlossenen Text führt der Landtag, ohne Verweis auf den Entwurf' })
-    expect(of('bgld').kundmachung).toEqual({ source: 'partial', monitor: 'none', derived: true, text: 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; der Monitor liest die Zeile nicht und sucht über den Titel' })
+    expect(of('bgld').kundmachung).toEqual({ source: 'partial', monitor: 'all', derived: true, text: 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; wo die Angabe fehlt oder ihr Titel nicht passt, sucht der Monitor im RIS' })
+    expect(datenlageCellMark(of('bgld').kundmachung)).toBe('partial')
     // The mark and the label say what the monitor reads; that it works the answer out itself
-    // stands in the words, and only ever beside „liest es nicht".
-    expect(datenlageCellMark(of('bgld').kundmachung)).toBe('partialNone')
+    // stands in the words, and never beside a step published and read whole.
     for (const source of DATENLAGE_SOURCES) for (const [step, c] of Object.entries(source.cells)) {
-      if (c.source !== 'none' && datenlageCellDerived(c)) expect((c as { monitor?: string }).monitor, `${source.key} · ${step}`).toBe('none')
+      if (c.source !== 'none' && datenlageCellDerived(c)) expect(datenlageCellMark(c), `${source.key} · ${step}`).not.toBe('published')
     }
     // The three cells „nicht erhoben“ were measured on 04.12.2026 (datenlage-pruefung.md, „Erhebung
     // 04.12.2026“): each source publishes a part, the monitor reads none of it, and what stays open

@@ -425,6 +425,47 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   title and was passed too early ends the search: the looser one without
   the title's brackets would find another law. Such a law is no candidate,
   so a find can become the single one (`unique`).
+- **Burgenland's own line says what became of a draft, held against the
+  titles** (26.12.2026, `bgldKundmachung.ts`). The archive prints
+  „Beschluss des Landtags, vom …, LGBl. Nr. …" under a closed draft, for a
+  Verordnung „Beschluss der Landesregierung" or „Verordnung des
+  Landeshauptmannes"; the reader dropped the line until then, and every
+  Kundmachung was the title search's. Now:
+  - **The line stands, but not blindly.** Eight of the 714 lines whose
+    Landesgesetzblatt RIS holds name another draft's: five the number
+    beside the right one, three an earlier or later one of the same matter.
+    A line gives way only where a rival's title fits the draft better, and
+    a tie is the Land's. The rivals are the title search's find and, only
+    where the named one is about another matter, the Landesgesetzblätter
+    decided on the day the Land names: that day without the other matter
+    replaced two right lines. What replaces a line is the monitor's
+    finding (`via: 'suche'`), and the page names the number the Land gives
+    (`LandStage.named`).
+  - **A draft without the line keeps the title search** (67 of 1,166, 32
+    of them of 2026: the Land adds the line months after the
+    Kundmachung). A line in a form not read, or RIS not answering, is
+    `unknown`, never „no Kundmachung".
+  - **Only what a source names is a station** (`LandDraftDetail.enacted`).
+    A law's way comes from RIS's fields about the Landesgesetzblatt
+    (Regierungsvorlage or Initiativantrag, report, Beschluss), as on a
+    law's own page, and the shared rail rule that marks a Vorlage reached
+    behind every Kundmachung does not hold here: six drafts came to the
+    Landtag as an Initiativantrag. A Verordnung passes no Landtag; who
+    enacted it and when is a row before its Kundmachung.
+  - **Before 2015 RIS holds no Burgenland Landesgesetzblatt:** 385 drafts
+    show the Land's number and file, and the page names what is missing
+    (the day of the Kundmachung, a law's way into the Landtag).
+  - **The day of the Beschluss is RIS's for a law** (seven of 306 lines
+    misstate it); for a Verordnung, which has it in its title alone, the
+    later of line and title that is not after the Kundmachung (they differ
+    in three of 408).
+  - **Entwurf → Landesgesetzblatt is not offered yet**
+    (`LAND_LGBL_NOT_COMPARED`), and the page says so: the reader does not
+    know the form RIS files Burgenland's text in well enough („Measured
+    figures"). The harness still compares it
+    (`pnpm harness:bgld-archive -- --details <dir>`, then
+    `landStations.ts --server <dir> --land bgld`), so the entry goes when
+    the figures allow it.
 - **Steiermark is read through PALLAST's REST interface, with its Frist
   since 14.12.2026 at the latest** (07.12.2026, `steiermark.ts`). The web
   pages answer the monitor with 403 since 25.11.2026; the operator named
@@ -966,6 +1007,8 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 | The same check under fault injection, caught | another § of the same draft appended 57.0 % (312/547), another draft's sentence 76.4 % (422/552); with the word-for-word rule (`landTguStrict.ts`), where the draft quotes the wording: a number changed 611 of 652, one word swapped 876 of 934, a sentence dropped 315 of 348. The Bund's annex gate has no such rule | same · 20.11.2026 |
 | Land station pairs, with the Bund's checks | hits 0, breaches 0, symmetry 0, 3 accepted (`landStationsAccepted.json`), in 362 compared pairs with 8,461 units; Kärnten 93 of 99 pairs compared, Oberösterreich 69 of 69, Salzburg 200 of 201, Tirol 0 of 3 (PDFs not in the cache) | 372 cached pairs, GP XXVIII · 20.11.2026 |
 | Länder LGBl title match (Oberösterreich oracle) | 77 of 83 right, at most 2 wrong | (§12.43) |
+| Burgenland's line on Beschluss and Landesgesetzblatt | carried by 1,099 of 1,166 closed drafts, none in a form not read; 714 of the named ones in RIS, 385 before 2015. Against the title search: 14 drafts with another number; the texts (`containedIn`) side with the Land in 6, with the search in 7, and leave one open. With the same-day rival 8 lines are replaced, each replacement holding 0.69–0.90 of the draft, the named one at most 0.22 | the whole archive 2007–2026 (`pnpm harness:bgld-archive -- --texts`) · 26.12.2026 |
+| Burgenland Entwurf → Landesgesetzblatt, not shown | 121 of 205 pairs compared; 72 without a § read in the Landesgesetzblatt (58 Verordnungen, 14 laws), 12 on the draft's side; 36 of the 121 without one unchanged unit; the signature („Für die Landesregierung: …") shown as struck in 64 units; breaches and missed mutations 0 | drafts whose PDF is on disk (`landStations.ts --server`) · 26.12.2026 |
 | Known Land Kundmachungen passed after their draft's Frist | 83 of 83, the nearest 13 days after | Oberösterreich oracle with RIS's BeschlussDatum, index recorded 22.11.2026 · 04.12.2026 |
 | Oberösterreich draft → promulgation comparable | 83 of 83 | 22.10.2026 (§12.44) |
 | Tirol: Vorlage → Plenarfassung (`landStations.ts`, Landtag records) | 20 pairs, 17 compared, 944 units, 5 changed (2 editorial: a directive's number filled in; 3 real: 2026-131 Z 22, 2026-271 Z 84 and Art. III Z 74), 0 new, 0 removed; 2 scans „Nicht lesbar", 1 Vorlage without a unit (2026-9); invariants, breaches and missed mutations 0. The same 14 records against the Kundmachung: 20 changed (8 editorial), 2 new, 14 removed | 24 cached Landtag records with a decided text, 20 of them with a Vorlage · 12.12.2026 |

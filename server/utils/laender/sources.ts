@@ -84,6 +84,7 @@ import {
 } from './kaernten'
 import { TIROL_LIST, TIROL_NUMBER_RE, TIROL_VO_NUMBER_RE, TIROL_VO_PAGE, parseTirolList, parseTirolVoSearch, tirolFilingEmail, tirolLandtagPage, tirolVoOf, tirolVoSearchUrl, type TirolVoDraft } from './tirol'
 import { BGLD_CURRENT, BGLD_FILING_EMAIL, BGLD_FIRST_YEAR, BGLD_NUMBER_RE, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, bgldUnidYear, parseBgldPage, type BgldEntry } from './burgenland'
+import { bgldStands, type BgldStand } from './bgldKundmachung'
 import { NOE_FILING_EMAIL, NOE_LIST, NOE_NUMBER_RE, NOE_RETENTION, noeDraftUrl, noeStatementsPlace, parseNoeDraftPage, parseNoeList } from './niederoesterreich'
 import { STMK_LIST, STMK_NUMBER_RE, STMK_PERIODS, holdStmkAnswer, parseStmkDraft, readStmkSearch, stmkDetailUrl, stmkJson, stmkNumber, stmkPartsOf, stmkRowsOf, stmkSearchBody, stmkSearchUrl, type StmkDraft, type StmkLandtagType, type StmkPeriod } from './steiermark'
 import { stmkLandtagFact, stmkPastDrafts } from './stmkPastStore'
@@ -848,7 +849,8 @@ const bgldPastYear = defineCachedFunction(
     const url = bgldArchiveUrl(year, kind)
     return (await readBgldPages(url)).flatMap((html) => parseBgldPage(html, url, kind))
   },
-  { name: 'land-bgld-past-year', base: DERIVED_CACHE, getKey: (year: number, kind: LandDraftKind) => `${year}-${kind}`, ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S) },
+  // -2 since 26.12.2026: an entry carries the Land's line on what became of it (`BgldEntry.outcome`).
+  { name: 'land-bgld-past-year-2', base: DERIVED_CACHE, getKey: (year: number, kind: LandDraftKind) => `${year}-${kind}`, ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S) },
 )
 
 async function bgldYear(year: number, kind: LandDraftKind): Promise<BgldEntry[]> {
@@ -882,12 +884,44 @@ function bgldMerged(...lists: BgldEntry[][]): BgldEntry[] {
   return lists.flat().filter((e) => !seen.has(e.draft.id) && !!seen.add(e.draft.id))
 }
 
+/**
+ * What became of each closed draft that carries the Land's line, held
+ * against RIS (`bgldStands`, 26.12.2026): one answer for the lists, the
+ * draft's page and the joins, and held like the title search's
+ * (`lgblAssignment`), which it runs. Throws where the archive or the index
+ * could not be read.
+ */
+const bgldArchiveStands = defineCachedFunction(
+  async (): Promise<Record<string, BgldStand>> => {
+    const [archive, index] = await Promise.all([bgldArchive(bgldYears()), fetchLgblIndex('bgld')])
+    return bgldStands(archive, index, todayIso())
+  },
+  { name: 'land-bgld-stands', base: DERIVED_CACHE, getKey: () => 'all', ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S) },
+)
+
+/** `bgldArchiveStands`, null where it could not be read: the drafts then say so (`bgldDraft`). */
+const bgldStandsRead = () => bgldArchiveStands().catch((err: unknown) => {
+  console.warn('[laender] Kundmachungen bgld nicht abrufbar:', err instanceof Error ? err.message : err)
+  return null
+})
+
+/**
+ * An entry's draft with its stage. No line: left to the title search
+ * (`withLgblSearch`), for the Land adds the line months after the
+ * Kundmachung. A line that is not in the stands — in a form not read, or
+ * RIS did not answer — is a record that could not be read (`unknown`).
+ */
+function bgldDraft(entry: BgldEntry, stands: Record<string, BgldStand> | null): LandConsultation {
+  if (!entry.outcome) return entry.draft
+  return { ...entry.draft, stage: stands?.[entry.draft.id]?.stage ?? 'unknown' }
+}
+
 const burgenland: LandReader = {
   listUrl: BGLD_CURRENT,
   current: async () => (await bgldCurrent()).map((e) => e.draft),
   all: async () => {
-    const [current, archive] = await Promise.all([bgldCurrent(), bgldArchive(bgldYears())])
-    return bgldMerged(current, archive).map((e) => e.draft)
+    const [current, archive, stands] = await Promise.all([bgldCurrent(), bgldArchive(bgldYears()), bgldStandsRead()])
+    return bgldMerged(current, archive).map((e) => bgldDraft(e, stands))
   },
   detail: async (number) => {
     if (!BGLD_NUMBER_RE.test(number)) return null
@@ -903,7 +937,9 @@ const burgenland: LandReader = {
     if (!entry && hinted) entry = find(await bgldArchive([hinted + 1, hinted, hinted - 1].filter((y) => years.includes(y))))
     if (!entry) entry = find(await bgldArchive(years))
     if (!entry) return null
-    const draft = withLandActiveOn([entry.draft])[0]!
+    const stands = entry.outcome ? await bgldStandsRead() : null
+    const stand = stands?.[id]
+    const draft = withLandActiveOn([bgldDraft(entry, stands)])[0]!
     return {
       draft,
       // The running list publishes none; the archive lists them under the draft.
@@ -912,8 +948,9 @@ const burgenland: LandReader = {
       statementsGap: null,
       filing: { kind: 'email', address: BGLD_FILING_EMAIL, recipient: 'Stabsabteilung Verfassung und Recht' },
       summary: null,
-      procedure: null,
-      landtag: null,
+      procedure: stand?.procedure ?? null,
+      landtag: stand?.landtag ?? null,
+      ...(stand?.enacted ? { enacted: stand.enacted } : {}),
       retentionNote: null,
       listUrl: BGLD_CURRENT,
     }
@@ -1588,7 +1625,12 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
  */
 export async function landJoins(land: LandCode): Promise<{ drafts: LandConsultation[]; joins: Map<string, string> } | null> {
   if (LAND_DRAFTS_CLOSED.includes(land)) return null
-  const [drafts, assigned] = await Promise.all([readerOf(land).all(), lgblAssignment(land)])
+  const [drafts, assigned] = await Promise.all([
+    readerOf(land).all(),
+    lgblAssignment(land),
+    // The lists go on without Burgenland's stands (`bgldStandsRead`), its drafts then `unknown`; here that is a register not read.
+    land === 'bgld' ? bgldArchiveStands() : null,
+  ])
   const joins = new Map<string, string>()
   for (const d of drafts) {
     const s = d.stage

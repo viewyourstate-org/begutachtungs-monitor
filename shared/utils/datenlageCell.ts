@@ -9,7 +9,7 @@
  * A cell answers two questions (maintainer, 04.12.2026): what the SOURCE
  * publishes for the step, and what the MONITOR reads of that. The union
  * keeps the impossible cells out: no answer of the monitor where the source publishes nothing, and
- * „vom Monitor selbst zugeordnet" (`derived`) only there.
+ * „vom Monitor selbst zugeordnet" (`derived`) as the label only there.
  *
  *  - `published`, `partial`: the source publishes all of it or a part (all:
  *    no known gap among the drafts the step concerns; a part: one proven
@@ -96,10 +96,11 @@ export function datenlageCellMark(cell: DatenlageCell): DatenlageMark {
 /**
  * Whether the monitor works a cell's answer out itself. Where the source
  * publishes nothing, that is the mark „vom Monitor selbst zugeordnet".
- * Beside a source that does publish it (04.12.2026: Burgenland's
- * Kundmachung, which its archive names and the reader drops) the mark and
- * the label say what the monitor reads, „liest es nicht", and the cell's
- * words say that it searches; only with `monitor: 'none'`
+ * Beside a source that does publish it (04.12.2026) the mark and the
+ * label say what the monitor reads, and the cell's words say that it
+ * searches: for what it does not read (Salzburg's Vorlage), or for what the
+ * source leaves out (Burgenland's Kundmachung, read since 26.12.2026 where
+ * its archive names it); never beside a step published and read whole
  * (`tests/datenlage.test.ts`). Whoever asks what the monitor HAS of a step
  * asks this, not the mark (`landsIncompleteFor`).
  */

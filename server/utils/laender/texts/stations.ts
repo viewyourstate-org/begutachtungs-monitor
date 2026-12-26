@@ -27,7 +27,7 @@
  * decided by text (`kundmachung.ts`, `LandStage.certainBy`).
  */
 import type { LandCode, LandDraftDetail, LandProcedureStep, LandTextStation } from '#shared/types'
-import { LAND_COMMITTEE_TEXT, LAND_NAME, LAND_PLENUM_TEXT } from '#shared/utils/laender'
+import { LAND_COMMITTEE_TEXT, LAND_LGBL_NOT_COMPARED, LAND_NAME, LAND_PLENUM_TEXT } from '#shared/utils/laender'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { lgblXmlUrl } from '../lgblIndex'
 import { draftSource, pdfSource, plenumSource, readLgbl, type PagesReader, type TextSource } from './read'
@@ -94,7 +94,8 @@ export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: P
   const plenaryUrl = plenary?.url ? safeExternalUrl(plenary.url) : null
   if (plenary && plenaryUrl) out.plenum = withAnnexes(plenumSource(plenaryUrl, LANDTAG[land], pagesOf, plenary.label), plenary)
 
-  const stage = detail.draft.stage
+  // Named by the Land, but not in RIS (Burgenland's before 2015, `LandEnacted.from`): its text is not read.
+  const stage = detail.enacted?.from === 'land' ? null : detail.draft.stage
   if (stage && stage !== 'unknown' && stage.station === 'bgbl' && stage.detail && (stage.via !== 'suche' || stage.certainBy)) {
     const nr = stage.detail
     out.lgbl = { document: { label: nr, url: stage.url ?? null, publisher: 'RIS' }, read: async () => readLgbl(await lgblXmlUrl(land, nr)) }
@@ -105,6 +106,7 @@ export function textSources(land: LandCode, detail: LandDraftRecord, pagesOf?: P
 /** The comparisons a draft's page shows, in the page's order. `tgu`: whether the Land's Textgegenüberstellung is there to read. */
 export function comparisonsOf(land: LandCode, detail: LandDraftRecord, tgu: boolean): [LandTextStation, LandTextStation][] {
   const t = textSources(land, detail)
+  if (LAND_LGBL_NOT_COMPARED.includes(land)) delete t.lgbl
   const pairs: [LandTextStation, LandTextStation][] = []
   if (tgu) pairs.push(['geltend', 'entwurf'])
   if (t.entwurf && t.rv) pairs.push(['entwurf', 'rv'])

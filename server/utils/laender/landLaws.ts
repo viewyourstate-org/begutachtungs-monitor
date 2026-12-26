@@ -27,7 +27,7 @@
  * Under-claiming is the point: a wrong „ohne Begutachtung" is the worst
  * outcome this layer can produce, a missing one costs a sentence.
  */
-import type { LandCode, LandConsultation, LandLaw, LandLawBegutachtung, LandLawLinkedDoc, LandLawRoute } from '#shared/types'
+import type { LandCode, LandConsultation, LandLandtag, LandLaw, LandLawBegutachtung, LandLawLinkedDoc, LandLawRoute, LandProcedureStep } from '#shared/types'
 import { isSafeLinkHref, safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { lawDecidedAt, lgblWords, type LgblEntry } from './lgblSearch'
 
@@ -142,6 +142,38 @@ export function materialsOf(land: LandCode, meta: LgblLawMeta): LandLawLinkedDoc
   if (!lands) return null
   const label = meta.materialien && meta.materialien !== 'Materialien' ? meta.materialien : null
   return { label: label ?? 'Gegenstand im Landtag', url }
+}
+
+/**
+ * A law's way through the Landtag from RIS's fields alone, where no Landtag
+ * document is read: the route, the committee's report, the Beschluss, the
+ * Kundmachung — each only where RIS has it. An Initiativantrag is a step of
+ * the Landtag, not the station „Regierungsvorlage". For a law's page and,
+ * since 26.12.2026, for a draft whose Land names its Landesgesetzblatt and
+ * nothing of the way there (Burgenland, `bgldKundmachung.ts`); `date` null
+ * is a Landesgesetzblatt RIS does not hold, `meta` null likewise.
+ */
+export function risLawRecord(
+  law: Pick<LandLaw, 'route' | 'decidedAt' | 'nr' | 'url'> & { date: string | null },
+  meta: LgblLawMeta | null,
+): { procedure: LandProcedureStep[]; landtag: LandLandtag | null } {
+  const nr = meta?.ausschuss ?? null
+  const report: LandProcedureStep | null = nr || meta?.ausschussUrl
+    ? { date: null, label: nr ? `Ausschussbericht, Nr. ${nr}` : 'Ausschussbericht', url: meta?.ausschussUrl ?? null, linkText: nr ? `Nr. ${nr}` : 'Ausschussbericht' }
+    : null
+  const procedure: LandProcedureStep[] = []
+  const r = law.route
+  if (r?.kind === 'vorlage') procedure.push({ date: null, label: r.number ? `Regierungsvorlage, Nr. ${r.number}` : 'Regierungsvorlage', url: r.url, station: 'rv' })
+  if (r?.kind === 'antrag') procedure.push({ date: null, label: r.number ? `Initiativantrag, Nr. ${r.number}` : 'Initiativantrag', url: r.url, kind: 'antrag' })
+  if (report) procedure.push(report)
+  if (law.decidedAt) procedure.push({ date: law.decidedAt, label: 'Beschluss des Landtags', url: null, station: 'parlament' })
+  procedure.push({ date: law.date, label: `Kundmachung, ${law.nr}`, url: law.url, station: 'bgbl' })
+  return {
+    procedure,
+    landtag: law.decidedAt || report
+      ? { committee: null, subcommittee: false, report, motions: [], decision: law.decidedAt ? { date: law.decidedAt, vote: null } : null }
+      : null,
+  }
 }
 
 /**

@@ -1,4 +1,4 @@
-import type { LandProcedureStep, LandStage } from '#shared/types'
+import type { LandEnacted, LandProcedureStep, LandStage } from '#shared/types'
 import type { StationId } from './spine'
 import { SECTION_ID } from './detailPage'
 
@@ -32,9 +32,24 @@ export interface LandStationInput {
    * from the stage alone. Default `draft`.
    */
   page?: 'draft' | 'law'
-  /** Where the record comes from: `ris` for a law's record built from RIS's fields, which is no Landtag's record and is not folded under the chapter. Default `landtag`. */
-  recordFrom?: 'landtag' | 'ris'
+  /**
+   * How a draft was enacted, where its Land names the Landesgesetzblatt under
+   * it and nothing of the way there (`LandDraftDetail.enacted`, 26.12.2026):
+   * a law's chapters are then a law page's, with no reached station
+   * inferred; a Verordnung passed no Landtag.
+   */
+  enacted?: Pick<LandEnacted, 'by' | 'from'> | null
+  /**
+   * Where the record comes from: `ris` for a law's record built from RIS's
+   * fields, `land` for the Land's line under the draft; neither is a
+   * Landtag's record, and neither is folded under the chapter. Default: as
+   * `enacted` says, else `landtag`.
+   */
+  recordFrom?: LandRecordFrom
 }
+
+/** Whose facts the chapters after the Begutachtung show (`LandStationInput.recordFrom`). */
+export type LandRecordFrom = 'landtag' | 'ris' | 'land'
 
 /** A Kundmachung the page can name: one with its number. */
 export type NamedKundmachung = LandStage & { detail: string }
@@ -56,7 +71,7 @@ export interface LandStationView {
    * why the vote is missing — also where the record lists no step of it.
    */
   landtagDecided: boolean
-  /** The steps folded under „Alle Schritte im Landtag": the Landtag's whole record, empty where it is RIS's fields. */
+  /** The steps folded under „Alle Schritte im Landtag": the Landtag's whole record, empty where it is RIS's fields or the Land's line. */
   record: LandProcedureStep[]
   /**
    * „Im Landesgesetzblatt": the Kundmachung with its number, or, where the
@@ -67,29 +82,31 @@ export interface LandStationView {
   lgbl: { kundmachung: NamedKundmachung | null; date: string | null } | null
   /** The input's page and record source, which the sections read from here, never from a second prop. */
   page: 'draft' | 'law'
-  recordFrom: 'landtag' | 'ris'
+  recordFrom: LandRecordFrom
 }
 
 export function landStationView(input: LandStationInput): LandStationView {
   const steps = input.procedure ?? []
   const s = input.stage && input.stage !== 'unknown' ? input.stage : null
   const page = input.page ?? 'draft'
-  const recordFrom = input.recordFrom ?? 'landtag'
+  const recordFrom = input.recordFrom ?? input.enacted?.from ?? 'landtag'
+  const isLaw = page === 'law' || input.enacted?.by === 'landtag'
+  const noLandtag = !!input.enacted && !isLaw
   const rvStep = steps.find((st) => st.station === 'rv') ?? null
   /* Whether the rail (`landStations`) shows the stations after the
      Begutachtung: wherever the Land's record or join gives one; a find of
      the title search alone shows only the Landesgesetzblatt, unless RIS
      links it to the Vorlage the record lists. Each station the rail then
      marks reached has its section here. */
-  const railShowsStations = s !== null && (s.via !== 'suche' || (s.certainBy !== undefined && rvStep !== null))
-  const reachedWithoutStep = page === 'draft' && !rvStep && railShowsStations
-  const landtagDecided = page === 'law' || (railShowsStations && (s.station === 'parlament' || s.station === 'bgbl'))
+  const railShowsStations = s !== null && !noLandtag && (s.via !== 'suche' || (s.certainBy !== undefined && rvStep !== null))
+  const reachedWithoutStep = !isLaw && !rvStep && railShowsStations
+  const landtagDecided = isLaw || (railShowsStations && (s.station === 'parlament' || s.station === 'bgbl'))
   return {
     rv: rvStep ? { step: rvStep } : reachedWithoutStep ? { step: null } : null,
     // What the Landtag did past the Vorlage's arrival and the Kundmachung, or that it decided.
     landtag: landtagDecided || steps.some((st) => st.station !== 'rv' && st.station !== 'bgbl'),
     landtagDecided,
-    record: recordFrom === 'ris' ? [] : [...steps],
+    record: recordFrom === 'landtag' ? [...steps] : [],
     lgbl: s?.station === 'bgbl'
       ? s.detail
         ? { kundmachung: { ...s, detail: s.detail }, date: s.date }

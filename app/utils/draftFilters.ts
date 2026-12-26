@@ -254,7 +254,7 @@ export function landsIncompleteFor(lands: readonly LandCode[], list: HomeListSco
   return lands.filter((land) => !LAND_DRAFTS_CLOSED.includes(land)).filter((land) => {
     const cells = DATENLAGE_SOURCES.find((s) => s.key === land)!.cells
     // What the monitor finds itself counts where `derived` does, also beside a source that
-    // names it (Burgenland's Kundmachung): the list holds what the monitor has.
+    // names most of it (Burgenland's Kundmachung): the list holds what the monitor has.
     return steps.some((step) => !(whole.includes(datenlageCellMark(cells[step])) || (whole.includes('derived') && datenlageCellDerived(cells[step]))))
   })
 }

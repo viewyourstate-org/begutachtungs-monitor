@@ -211,7 +211,7 @@ const fetched: string[] = []
 const missing: string[] = []
 async function bytesOf(url: string): Promise<Uint8Array> {
   const key = sha1(url)
-  for (const file of [`${EU}/docs/${key}.pdf`, `.harness-cache/land-guard-docs/${key}.pdf`, `${OWN_DOCS}/${key}.pdf`, `.cache/laender-ohne-begutachtung/docs/${key}.pdf`]) {
+  for (const file of [`${EU}/docs/${key}.pdf`, `.harness-cache/land-guard-docs/${key}.pdf`, `.harness-cache/bgld-archive/docs/${key}.pdf`, `${OWN_DOCS}/${key}.pdf`, `.cache/laender-ohne-begutachtung/docs/${key}.pdf`]) {
     if (existsSync(file)) return new Uint8Array(readFileSync(file))
   }
   if (cachedOnly) {
@@ -256,7 +256,9 @@ function violations(u: LawDiffUnit): Invariant[] {
 }
 
 // --- The population ------------------------------------------------------
-const LIST = `${EU}/server/${sha1('/api/laender?gp=XXVIII&status=all')}.json`
+/** The answers the drafts are read from; `--server` for another population in the same shape (Burgenland's archive, `bgldArchive.ts --details`). */
+const SERVER = argPair('server') ?? `${EU}/server`
+const LIST = `${SERVER}/${sha1('/api/laender?gp=XXVIII&status=all')}.json`
 const list = JSON.parse(readFileSync(LIST, 'utf8')) as LaenderResponse
 // Tirol is out since 15.12.2026: its Landtag does not let programs read the Landtagsevidenz, where its documents stand.
 // So is a Land whose drafts are not read (`closedSources.ts`), Kärnten since 24.12.2026.
@@ -356,7 +358,7 @@ const lawItems = [...lawDetails.values()].map((d) => ({ id: d.draft.id, land: d.
 let done = 0
 for (const item of [...items, ...lawItems]) {
   const number = item.id.slice(item.id.indexOf('-') + 1)
-  const file = `${EU}/server/${sha1(`/api/laender/${item.land}/${encodeURIComponent(number)}`)}.json`
+  const file = `${SERVER}/${sha1(`/api/laender/${item.land}/${encodeURIComponent(number)}`)}.json`
   const lawDetail = lawDetails.get(item.id)
   done++
   if (!lawDetail && !existsSync(file)) {

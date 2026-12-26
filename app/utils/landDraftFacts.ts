@@ -7,7 +7,7 @@
  *
  * Pure: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { LandConsultation, LandDocument } from '#shared/types'
+import type { LandConsultation, LandDocument, LandEnacted } from '#shared/types'
 import { formatDateDe } from '#shared/utils/format'
 import type { GapKind } from '#shared/utils/gaps'
 
@@ -70,6 +70,15 @@ export const LAND_GAP_ROWS_DE = {
   vorlageTextNotFound: 'ihren Text fand der Monitor nicht; mit dem Entwurf vergleicht er sie deshalb nicht.',
   vorlageNotFound: 'der Monitor fand sie in den Unterlagen des Landes nicht; mit dem Entwurf vergleicht er sie deshalb nicht.',
   lgblNumberNotFound: 'die Nummer des Landesgesetzblatts fand der Monitor im Verzeichnis des Landtags nicht.',
+  enacted: 'Erlassen',
+  enactedBy: {
+    landesregierung: (d: string) => `von der Landesregierung am ${d}`,
+    landeshauptmann: (d: string) => `vom Landeshauptmann am ${d}`,
+  },
+  /** A Landesgesetzblatt the Land names and RIS does not hold (Burgenland's before 2015): what the page then lacks. */
+  routeNotInRis: 'ob das Gesetz als Regierungsvorlage oder als Initiativantrag in den Landtag kam. Der Monitor liest es im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
+  lgblNotCompared: (landName: string) => `der Vergleich mit dem Entwurf. Den Aufbau der Landesgesetzblätter aus dem Land ${landName} liest der Monitor noch nicht verlässlich genug.`,
+  lgblNotInRis: 'der Tag der Kundmachung und der Vergleich mit dem Entwurf. Beides liest der Monitor im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
   tguNotFound: 'der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht.',
   statementsNotPublished: 'die Stellungnahmen zu diesem Entwurf.',
   /**
@@ -81,6 +90,16 @@ export const LAND_GAP_ROWS_DE = {
   bundlesAloneWhy: 'Wie viele Stellungnahmen darin stehen und wer sie eingebracht hat, liest der Monitor nicht aus.',
 } as const
 const DE = LAND_GAP_ROWS_DE
+
+/**
+ * Who enacted a Verordnung and when, where the Land names it under the
+ * draft (`LandEnacted`, Burgenland): the row before its Kundmachung, for a
+ * Verordnung has no chapter of the Landtag. Null for a law.
+ */
+export function landEnactedRow(enacted: LandEnacted | null | undefined): LandFactRow | null {
+  if (!enacted || enacted.by === 'landtag') return null
+  return { key: 'erlassen', title: DE.enacted, text: DE.enactedBy[enacted.by](formatDateDe(enacted.decidedAt)) }
+}
 
 /**
  * The Begutachtung's frame where the Land names no Frist and no other row

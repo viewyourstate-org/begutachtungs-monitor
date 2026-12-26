@@ -51,6 +51,7 @@ import {
   materialsOf,
   routeOf,
   registerCoversFrom,
+  risLawRecord,
   STATEMENT_LANDS,
   type DocSignal,
   type LawEntry,
@@ -242,29 +243,6 @@ const salzburgLawLandtag = defineCachedFunction(
 )
 
 /**
- * The procedure from RIS's fields alone, where no Landtag document is read:
- * the route, the Beschluss, the Kundmachung — each only where RIS has it.
- * An Initiativantrag is a step of the Landtag, not the station
- * „Regierungsvorlage".
- */
-function risReport(e: LawEntry): LandProcedureStep | null {
-  const nr = e.meta.ausschuss
-  if (!nr && !e.meta.ausschussUrl) return null
-  return { date: null, label: nr ? `Ausschussbericht, Nr. ${nr}` : 'Ausschussbericht', url: e.meta.ausschussUrl, linkText: nr ? `Nr. ${nr}` : 'Ausschussbericht' }
-}
-
-function risProcedure(law: LandLaw, report: LandProcedureStep | null): LandProcedureStep[] {
-  const steps: LandProcedureStep[] = []
-  const r = law.route
-  if (r?.kind === 'vorlage') steps.push({ date: null, label: r.number ? `Regierungsvorlage, Nr. ${r.number}` : 'Regierungsvorlage', url: r.url, station: 'rv' })
-  if (r?.kind === 'antrag') steps.push({ date: null, label: r.number ? `Initiativantrag, Nr. ${r.number}` : 'Initiativantrag', url: r.url, kind: 'antrag' })
-  if (report) steps.push(report)
-  if (law.decidedAt) steps.push({ date: law.decidedAt, label: 'Beschluss des Landtags', url: null, station: 'parlament' })
-  steps.push({ date: law.date, label: `Kundmachung, ${law.nr}`, url: law.url, station: 'bgbl' })
-  return steps
-}
-
-/**
  * One law's page, by its number: null where RIS holds no Landesgesetz of
  * that number in the Land (a Verordnung, or none at all) — the route's 404.
  * Throws where the index could not be read (503).
@@ -293,9 +271,9 @@ export async function readLandLawPage(land: LandCode, year: number, number: numb
   const record = await lgblRecord(land, e.nr).catch(() => null)
   const sbg = land === 'sbg' && record?.vorlageUrl ? (await salzburgLawLandtag(e.nr, record).catch(() => null))?.value ?? null : null
   const text = record?.xmlUrl ? await landLawText(record.xmlUrl).catch(() => null) : null
-  const report = risReport(e)
-  const procedure = sbg?.procedure ?? risProcedure(law, report)
-  const landtag: LandLandtag | null = sbg?.landtag ?? (law.decidedAt || report ? { committee: null, subcommittee: false, report, motions: [], decision: law.decidedAt ? { date: law.decidedAt, vote: null } : null } : null)
+  const ris = risLawRecord(law, e.meta)
+  const procedure = sbg?.procedure ?? ris.procedure
+  const landtag = sbg?.landtag ?? ris.landtag
   const firstText = await firstTextOf(land, law, e.meta.periode).catch(() => null)
   // What the law changed (RIS, § by §), where its own text can be read for the instructions; then the first text against it.
   const comparisons: [LandTextStation, LandTextStation][] = [

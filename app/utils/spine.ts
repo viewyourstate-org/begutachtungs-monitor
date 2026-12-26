@@ -42,7 +42,7 @@
  * the values are handed in rather than guessed or fetched here.
  */
 import { GAP_LEAD_DE, gapLabelDe } from '#shared/utils/gaps'
-import type { BgblOutcome, BundesratDecisionKind, BundesratObjection, DraftDetail, EnactmentInfo, LandChainGap, LandCode, LandConsultation, LandLaw, LandProcedureStep, LandTextStation, LawStationId, MotionPath, MotionRecord, PlenaryAmendments, RecordedVote, RisConsultation, VorlageDetail } from '#shared/types'
+import type { BgblOutcome, BundesratDecisionKind, BundesratObjection, DraftDetail, EnactmentInfo, LandChainGap, LandCode, LandConsultation, LandEnacted, LandLaw, LandProcedureStep, LandTextStation, LawStationId, MotionPath, MotionRecord, PlenaryAmendments, RecordedVote, RisConsultation, VorlageDetail } from '#shared/types'
 import { carriesDraft, motionComparedOnDraftRoot, routeWordDe } from '#shared/utils/motionPath'
 import { isMiterledigt, mergedDe, mergedWithCitation } from '#shared/utils/miterledigung'
 import { bgblShort, formatDateDe, formatNumberDe, fristEndedDe, spanInDays, todayIso } from '#shared/utils/format'
@@ -1971,6 +1971,12 @@ function searchedRow(
  * the monitor's own join stopped (`LandDraftDetail.chainGap`, Steiermark):
  * the Landtag's row says whether its search did not answer, found several
  * or found none.
+ *
+ * `enacted` where the Land names the Landesgesetzblatt under the draft and
+ * nothing of the way there (Burgenland, 26.12.2026): a law then has the rows
+ * of a law's page (`wayToLgbl`), so no Vorlage is marked reached that RIS
+ * does not name; a Verordnung passes no Landtag and has the
+ * Landesgesetzblatt alone.
  */
 export function landStations(
   d: Pick<LandConsultation, 'land' | 'active' | 'startedAt' | 'deadline' | 'stage' | 'lgblSearch' | 'lgblRefuted' | 'fristUnknown'>,
@@ -1979,6 +1985,7 @@ export function landStations(
   comparisons: readonly (readonly [LandTextStation, LandTextStation])[] = [],
   bundleCount = 0,
   chainGap: LandChainGap | null = null,
+  enacted: LandEnacted | null = null,
 ): Station[] {
   const bundles = bundleCount === 1 ? '1 Sammeldatei' : `${formatNumberDe(bundleCount)} Sammeldateien`
   const count = statementCount === null
@@ -2013,6 +2020,10 @@ export function landStations(
   ]
 
   const s = d.stage
+  if (enacted && s && s !== 'unknown' && s.detail) {
+    const lgbl = { route: enacted.route, decidedAt: enacted.decidedAt, nr: s.detail, date: s.date }
+    return [...head, ...(enacted.by === 'landtag' ? wayToLgbl(lgbl, steps ?? [], comparisons) : [lgblRow(lgbl)])]
+  }
   const linkedByRis = !!s && s !== 'unknown' && s.via === 'suche' && s.certainBy !== undefined && (steps?.some((st) => st.station === 'rv') ?? false)
   if (s === undefined || s === 'unknown' || (s?.via === 'suche' && !linkedByRis)) {
     return [...head, { id: 'bgbl', name: 'Landesgesetzblatt', comparison: null, ...searchedRow(d) }]
@@ -2181,22 +2192,26 @@ export function landFirstTextToLgbl(comparisons: readonly (readonly [LandTextSta
   return comparisons.find((p): p is readonly ['rv' | 'antrag', 'lgbl'] => (p[0] === 'rv' || p[0] === 'antrag') && p[1] === 'lgbl')?.[0] ?? null
 }
 
+/** What a law's rows after the Begutachtung are drawn from: RIS's fields, or the Land's line. */
+type EnactedLaw = Pick<LandLaw, 'route' | 'decidedAt' | 'nr'> & { date: string | null }
+
+/** The Landesgesetzblatt, reached. Its day is missing where RIS does not hold it. */
+const lgblRow = (law: Pick<EnactedLaw, 'nr' | 'date'>): Station =>
+  ({ id: 'bgbl', name: 'Landesgesetzblatt', state: 'done', facts: kept(law.nr, law.date ? formatDateDe(law.date) : null), comparison: null })
+
 /**
- * The bar of a Landesgesetz without a draft in the register: the
- * stations RIS dates, in the Land draft's words — the route where RIS
- * states it (a Regierungsvorlage, or an Initiativantrag under its own
- * name, as on the Bund's page of a law without a Begutachtung), the
- * Landtag's Beschluss, the Landesgesetzblatt — after a first station
- * „Begutachtung" that says what is known about one, pale where nothing or
- * nothing certain is (`landLawBegutachtungFacts`). No Entwurf row.
+ * The rows between the Begutachtung and the Landesgesetzblatt of a law that
+ * stands in it: how it came to the Landtag, where RIS states it (no row
+ * where it does not; „Im Landtag" says so), the Beschluss, the
+ * Kundmachung. For the page of a law without a draft and for a draft whose
+ * Land names its Landesgesetzblatt (`LandEnacted`).
  */
-export function landLawStations(
-  law: Pick<LandLaw, 'land' | 'route' | 'decidedAt' | 'nr' | 'date' | 'begutachtung' | 'registerCovers'>,
-  steps: readonly LandProcedureStep[] = [],
-  comparisons: readonly (readonly [LandTextStation, LandTextStation])[] = [],
+function wayToLgbl(
+  law: EnactedLaw,
+  steps: readonly LandProcedureStep[],
+  comparisons: readonly (readonly [LandTextStation, LandTextStation])[],
 ): Station[] {
-  const b = landLawBegutachtungFacts(law)
-  const out: Station[] = [begutachtungStation(b.facts, !b.pale ? 'walked' : law.begutachtung.kind === 'none' ? 'not-walked' : 'unknown')]
+  const out: Station[] = []
   const r = law.route
   if (r) {
     const step = steps.find((s) => s.station === 'rv')
@@ -2217,6 +2232,27 @@ export function landLawStations(
     facts: kept(law.decidedAt ? `beschlossen am ${formatDateDe(law.decidedAt)}` : null),
     comparison: toLgbl ? { id: 'parlament', question: lawStationPairQuestion(toLgbl === 'antrag' ? 'antrag' : 'rv', 'bgbl') } : null,
   })
-  out.push({ id: 'bgbl', name: 'Landesgesetzblatt', state: 'done', facts: kept(law.nr, formatDateDe(law.date)), comparison: null })
+  out.push(lgblRow(law))
   return out
+}
+
+/**
+ * The bar of a Landesgesetz without a draft in the register: the
+ * stations RIS dates, in the Land draft's words — the route where RIS
+ * states it (a Regierungsvorlage, or an Initiativantrag under its own
+ * name, as on the Bund's page of a law without a Begutachtung), the
+ * Landtag's Beschluss, the Landesgesetzblatt — after a first station
+ * „Begutachtung" that says what is known about one, pale where nothing or
+ * nothing certain is (`landLawBegutachtungFacts`). No Entwurf row.
+ */
+export function landLawStations(
+  law: Pick<LandLaw, 'land' | 'route' | 'decidedAt' | 'nr' | 'date' | 'begutachtung' | 'registerCovers'>,
+  steps: readonly LandProcedureStep[] = [],
+  comparisons: readonly (readonly [LandTextStation, LandTextStation])[] = [],
+): Station[] {
+  const b = landLawBegutachtungFacts(law)
+  return [
+    begutachtungStation(b.facts, !b.pale ? 'walked' : law.begutachtung.kind === 'none' ? 'not-walked' : 'unknown'),
+    ...wayToLgbl(law, steps, comparisons),
+  ]
 }

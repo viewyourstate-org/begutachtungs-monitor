@@ -86,7 +86,7 @@ export interface DatenlageSource {
 /* The Länder                                                          */
 /* ------------------------------------------------------------------ */
 
-/** A cell as a mark and a text; `'derived'` third where the monitor works out what it does not read of a source that publishes it. */
+/** A cell as a mark and a text; `'derived'` third where the monitor works out itself what it does not read of a source that publishes it, or what that source leaves out. */
 type StateAndText = readonly [DatenlageMark, string?, 'derived'?]
 
 /* Texts several cells share, worded once. */
@@ -135,21 +135,19 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // 14.12.2026).
     frist: ['partial', R.noStart],
     // The same line of the archive; the Regierungsvorlage the Land names nowhere
-    // (datenlage-pruefung.md, 04.12.2026).
-    way: ['partialNone', 'das Archiv nennt zu abgeschlossenen Entwürfen den Beschluss und das Gesetzblatt, die Vorlage nicht'],
-    // The Land names it: under 29 of 30 closed Gesetzesentwürfe read, the archive prints
-    // „Beschluss des Landtags, vom …, LGBl. Nr. …" with a link (datenlage-pruefung.md,
-    // 04.12.2026); under 30 of 30 Verordnungsentwürfe read (2007, 2020, 2024) „Beschluss der
-    // Landesregierung" or „Verordnung des Landeshauptmannes, vom …, LGBl. Nr. …" (14.12.2026).
-    // The reader drops that line and the monitor searches by title, as the count beside the
-    // cell says. „Teilweise" for the one Gesetzesentwurf of 30 without it.
-    // `derived` beside it: the monitor still finds it itself, so a list that counts our
-    // finding (`landsIncompleteFor`) holds Burgenland as before.
-    kundmachung: ['partialNone', 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; der Monitor liest die Zeile nicht und sucht über den Titel', 'derived'],
+    // (datenlage-pruefung.md, 04.12.2026). RIS gives its number for the Landesgesetzblatt
+    // the line names, and the monitor reads both since 26.12.2026 (`bgldKundmachung.ts`).
+    way: ['partial', 'das Archiv nennt zu abgeschlossenen Entwürfen den Beschluss und das Gesetzblatt, die Vorlage nicht; deren Nummer liest der Monitor ab 2015 im RIS'],
+    // The Land names it, and the monitor reads it since 26.12.2026: 1,099 of the archive's
+    // 1,166 closed drafts carry the line (`pnpm harness:bgld-archive`), so „teilweise". Where
+    // it is missing or names another draft's (8 of 714 in RIS), the title search answers:
+    // `derived` beside it, so a list that needs the Kundmachung holds Burgenland (`landsIncompleteFor`).
+    kundmachung: ['partial', 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; wo die Angabe fehlt oder ihr Titel nicht passt, sucht der Monitor im RIS', 'derived'],
     // datenlage-pruefung.md, measured 14.11.2026: 6 of 130 Gesetzesentwürfe in the period of
     // GP XXVII (2019–2024) carry one, none of the 111 in the periods of GP XXVI and XXVIII.
     tgu: ['partialNone', 'selten beigelegt'],
     // The Landtag's documents rest on one item read (datenlage-pruefung.md, 04.12.2026).
+    // The Landesgesetzblatt's text is linked and not compared yet (`LAND_LGBL_NOT_COMPARED`).
     texts: ['partialNone', 'das Archiv verlinkt das Gesetzblatt; Vorlage und beschlossenen Text führt der Landtag, ohne Verweis auf den Entwurf'],
     // Sample of 14.12.2026: the archive of 2024, its first page, links 37 Stellungnahmen under
     // Gesetzesentwürfe and 20 under Verordnungsentwürfe; the two running drafts none yet.
