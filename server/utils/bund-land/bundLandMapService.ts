@@ -21,6 +21,7 @@ import type { BundLandActHead, LandCode, LandConsultation, MeBundesrechtLine } f
 import { bgblLong, todayIso } from '#shared/utils/format'
 import { gpWindow } from '#shared/utils/gp'
 import { LAND_CODES } from '#shared/utils/laender'
+import { landsNotWhole } from '#shared/utils/landUnreadEntries'
 import { bundPagePath } from '#shared/utils/pagePaths'
 import { draftPath } from '#shared/utils/procedureRoot'
 import { DERIVED_CACHE } from '../cache/base'
@@ -171,7 +172,7 @@ async function assembleFromStore(gp: string): Promise<Gathered<BundLandMap | nul
     window,
     store,
     laender: laender.items,
-    unavailableLands: laender.sources.filter((s) => s.state !== 'ok').map((s) => s.land),
+    unavailableLands: landsNotWhole(laender.sources),
     federal: federal ?? [],
     today: todayIso(),
   })

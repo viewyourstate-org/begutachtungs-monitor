@@ -37,7 +37,8 @@ export function feedSourceOf(event: H3Event): FeedSource {
  * keeps the Frist while the number is missing. `gap`: a Land whose drafts
  * are not read has no event, and the calendar says why (`notReadGap`);
  * one whose Gesetzesentwürfe alone are not (Tirol) says that beside its
- * Verordnungen (`lawDraftsGap`).
+ * Verordnungen (`lawDraftsGap`). A draft whose own page did not read has
+ * no event either, and is named.
  */
 export async function landFeedItems(land: LandCode, gp: string): Promise<{ items: LandConsultation[]; withoutNumber: FeedEntry[]; gap: string | null }> {
   const window = gpWindow(gp)
@@ -49,7 +50,11 @@ export async function landFeedItems(land: LandCode, gp: string): Promise<{ items
   if (source?.state === 'outOfScope') return { items: [], withoutNumber: [], gap: landDraftsClosedGapDe(land) }
   // A Land that cannot be read is an error, never an empty feed: a reader would take „nothing new" for an answer.
   if (source?.state !== 'ok') throw createError({ statusCode: 503, statusMessage: 'Gerade nicht abrufbar' })
-  return { items, withoutNumber: (source.withoutNumber ?? []).map((e) => landWithoutNumberEntry(land, e, source.listUrl)), gap: lawDraftsGap(land) }
+  return {
+    items,
+    withoutNumber: (source.withoutNumber ?? []).map((e) => landWithoutNumberEntry(land, e, source.listUrl)),
+    gap: lawDraftsGap(land) ?? (source.unreadEntries?.length ? unreadEntriesFeedDe(land, source.unreadEntries) : null),
+  }
 }
 
 /** What is missing of a Land whose Gesetzesentwürfe alone are not read, beside its Verordnungen; null for every other. */

@@ -15,6 +15,7 @@ vi.mock('../server/utils/laender/sources', () => ({ readLaenderInWindow: vi.fn()
 
 const { readLaenderInWindow } = vi.mocked(await import('../server/utils/laender/sources'))
 const { LAND_FEED_RUNNING_ONLY_GAP, landFeedItems, landRssItems } = await import('../server/utils/laender/feedSource')
+const { landsNotWhole } = await import('../shared/utils/landUnreadEntries')
 
 const draft: LandConsultation = {
   id: 'stmk-1', land: 'stmk', kind: 'gesetz', title: 'Entwurf', startedAt: '2026-10-30', deadline: '2026-12-11',
@@ -89,6 +90,12 @@ describe('a Land’s RSS feed', () => {
 })
 
 describe('a Land’s calendar', () => {
+  it('names a page that did not read, whose draft could have a Frist the calendar lacks', async () => {
+    const r = read('ok', [draft])
+    readLaenderInWindow.mockResolvedValueOnce({ ...r, sources: [{ ...r.sources[0]!, land: 'vbg', unreadEntries: [{ title: 'Jagdgesetz', url: 'https://vorarlberg.at/-/x', state: 'unavailable' }] }] })
+    expect(await landFeedItems('vbg', 'XXVIII')).toEqual({ items: [draft], withoutNumber: [], gap: 'Gerade nicht abrufbar: die Seite des Gesetzesvorhabens „Jagdgesetz“ in Vorarlberg, dessen Entwurf deshalb fehlen kann.' })
+  })
+
   it('stays an error rather than deleting events from a subscriber’s app', async () => {
     readLaenderInWindow.mockResolvedValueOnce(read('unavailable'))
     await expect(landFeedItems('stmk', 'XXVIII')).rejects.toMatchObject({ statusCode: 503 })
@@ -105,4 +112,9 @@ describe('a Land’s calendar', () => {
     readLaenderInWindow.mockResolvedValueOnce(read('ok', [draft]))
     expect((await landFeedItems('stmk', 'XXVIII')).withoutNumber).toEqual([])
   })
+})
+
+it('counts a Land with a page unread among those not whole, for every reader that says „none"', () => {
+  const entry = { title: 'Jagdgesetz', url: 'https://vorarlberg.at/-/x', state: 'unreadable' as const }
+  expect(landsNotWhole([{ land: 'sbg', state: 'ok' }, { land: 'vbg', state: 'ok', unreadEntries: [entry] }, { land: 'stmk', state: 'unavailable' }])).toEqual(['vbg', 'stmk'])
 })

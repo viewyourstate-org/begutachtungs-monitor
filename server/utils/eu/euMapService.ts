@@ -29,6 +29,7 @@ import { chainCoverageOf, mayClaimOutcome } from '#shared/utils/draftStations'
 import { todayIso } from '#shared/utils/format'
 import { gpHasEnded, gpWindow } from '#shared/utils/gp'
 import { LAND_CODES } from '#shared/utils/laender'
+import { landsNotWhole } from '#shared/utils/landUnreadEntries'
 import { DERIVED_CACHE } from '../cache/base'
 import { keepIncompleteFor, type Gathered } from '../cache/gathered'
 import { rebuildMark, staleWithin } from '../cache/stale'
@@ -175,7 +176,7 @@ function landJobs(items: readonly LandConsultation[]): Job[] {
   })
 }
 
-/** The Länder a population names incomplete: an unreadable list, or a draft not stored. */
+/** The Länder a population names incomplete: a list not read or not whole (`landsNotWhole`), or a draft not stored. */
 function landsMissing(items: readonly LandConsultation[], store: EuStoreFile, unavailable: readonly LandCode[]): Set<LandCode> {
   const out = new Set<LandCode>(unavailable)
   for (const d of items) if (!store.entries[landKey(d.land, landNumberOf(d.id))]) out.add(d.land)
@@ -250,7 +251,7 @@ async function runBuild(gp: string): Promise<EuMapBuildReport> {
     let bundLand: { run: () => Promise<BundLandBuildReport> } | null = null
     try {
       const { items, sources } = await readLaenderInWindow(window, 'all')
-      const unavailable = sources.filter((s) => s.state !== 'ok').map((s) => s.land)
+      const unavailable = landsNotWhole(sources)
       const bl = await bundLandPopulation(gp, items)
       const [eu, blReport] = await runAligned([{ store, jobs: landJobs(items), label: 'eu-karte' }, bl], LAND_CONCURRENCY)
       laender = eu!
@@ -361,7 +362,7 @@ async function assembleFromStore(gp: string): Promise<Gathered<EuMap | null>> {
     ris: risOnly.items,
     outcomes,
     laender: laender.items,
-    unavailableLands: laender.sources.filter((s) => s.state !== 'ok').map((s) => s.land),
+    unavailableLands: landsNotWhole(laender.sources),
     today: todayIso(),
   })
   // A day — or a Vorlage's Kundmachung — nobody answered is not a failure

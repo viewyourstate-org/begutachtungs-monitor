@@ -23,7 +23,8 @@
  * (`laenderOpenCountOf`).
  */
 import type { DashboardEnacted, DashboardLaender, DashboardPayload, LaenderResponse } from '#shared/types'
-import { unreadLaenderGaps } from '#shared/utils/draftList/notes'
+import { mergeListGaps, unreadLaenderGaps } from '#shared/utils/draftList/notes'
+import { landUnreadEntryGaps } from '#shared/utils/landUnreadEntries'
 import { compareRowsByFrist, draftRows } from '#shared/utils/draftOrder'
 import { SITE_LEVEL_LABEL_DE } from '#shared/utils/levelPaths'
 import { useLateFetch } from '~/composables/useLateFetch'
@@ -117,10 +118,13 @@ const retrying = computed(() => status.value === 'pending')
 const recentState = computed(() => halfState(true, recent.data.value, recent.error.value))
 const recentShown = computed(() => (recent.data.value?.rows ?? []).map(viewOfLand))
 const recentUnreadable = computed(() => (recentState.value === 'ready' ? unreadLandSources(LAENDER_TO_BGBL, recent.data.value?.sources) : []))
-/* What the rows do not hold, for the box's head: the Länder not read, then
- * those not followed that far, each lead word once. */
+/* Read, but not whole: a Gesetzesvorhaben whose own page did not read can hold a newer law. */
+const recentPartial = computed(() => (recentState.value === 'ready' ? (recent.data.value?.sources ?? []).filter((s) => LAENDER_TO_BGBL.includes(s.land) && s.unreadEntries?.length) : []))
+/* What the rows do not hold, for the box's head: the Länder not read, the
+ * pages of one that did not read, then those not followed that far, each
+ * lead word once. */
 const recentGaps = computed(() => [
-  ...unreadLaenderGaps(recentUnreadable.value),
+  ...mergeListGaps([...unreadLaenderGaps(recentUnreadable.value), ...recentPartial.value.flatMap((s) => landUnreadEntryGaps(s.land, s.unreadEntries!))]),
   ...(LAENDER_TO_BGBL.length ? LAENDER_NOT_TO_BGBL_DE : []),
 ])
 const recentRetrying = computed(() => recent.status.value === 'pending')
@@ -132,7 +136,7 @@ const recentBox = computed<ListBoxStatus>(() => {
   }
   return null
 })
-const recentEmpty = computed(() => laenderEnactedEmptyDe(recentUnreadable.value.map((s) => s.land)))
+const recentEmpty = computed(() => laenderEnactedEmptyDe([...recentUnreadable.value, ...recentPartial.value].map((s) => s.land)))
 /* The sentence names the window the rows were read over: the answer's
  * period, else the Bund's, else the running one. */
 const enactedGp = computed(() => bundEnacted.data.value?.gp ?? null)

@@ -15,6 +15,7 @@ import type { DashboardLaender, LandConsultation, LandSourceState } from '#share
 import { gpWindow } from '#shared/utils/gp'
 import { LAND_LAW_DRAFTS_CLOSED } from '#shared/utils/laender'
 import { isEnactedLandLaw, newestPerLand } from '#shared/utils/landRecent'
+import { landsNotWhole } from '#shared/utils/landUnreadEntries'
 import { DERIVED_CACHE } from '../cache/base'
 import { keepIncompleteFor, type Gathered } from '../cache/gathered'
 import { LIST_STALE_S, UPSTREAM_LIST_TTL_S } from '../cache/ttl'
@@ -50,8 +51,8 @@ const recentLandStations = defineCachedFunction(
         enacted: newestPerLand(read.items.filter(isEnactedLandLaw)).map(rowOnly),
         sources,
       },
-      // A Land that is not read is no gap a retry could close.
-      complete: sources.every((s) => s.state === 'ok' || s.state === 'outOfScope'),
+      // A Land that is not read is no gap a retry could close; a page of one that did not read is.
+      complete: !landsNotWhole(sources.filter((s) => s.state !== 'outOfScope')).length,
     }
   },
   {
