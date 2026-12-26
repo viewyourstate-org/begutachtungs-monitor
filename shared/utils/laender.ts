@@ -477,8 +477,9 @@ export function lgblByBeschlussDe(land: LandCode): string | null {
  *  - `stmk` — the vote is read from the head of the Beschluss the monitor
  *    found in PALLAST (`stmkVoteOf`, 17.12.2026); a Beschluss stands on the
  *    draft's page only once read, so a missing vote is one in a form not read.
- *  - `ris` — a Landesgesetz without a draft (`LandLawPage`): RIS gives the
- *    day of the Beschluss and no vote.
+ *  - `ris` — a record of RIS's fields (a Landesgesetz without a draft,
+ *    `LandLawPage`; a draft of Burgenland, `LandEnacted`): RIS gives the day
+ *    of the Beschluss and no vote.
  */
 const LAND_VOTE_GAP_DE = {
   ooe: gapDe('outOfScope', 'Eine Abstimmung nennt das Verzeichnis des Oö. Landtags bei diesem Beschluss nicht, und seine Wortprotokolle liest der Monitor nicht.'),
@@ -495,11 +496,11 @@ const LAND_VOTE_GAP_DE = {
 } as const
 
 /**
- * The sentence for a Beschluss without its vote (`LAND_VOTE_GAP_DE`), on a
- * draft's page (the Land's own record) or a law's (RIS, and Salzburg's
- * report where RIS links one).
+ * The sentence for a Beschluss without its vote (`LAND_VOTE_GAP_DE`), from
+ * the Land's own record or from RIS's fields (`fromRis`), and for Salzburg
+ * from the report where RIS links one.
  */
-export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report' | 'reportRead' | 'committeeVote' | 'decision'>, page: 'draft' | 'law'): string {
+export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report' | 'reportRead' | 'committeeVote' | 'decision'>, fromRis: boolean): string {
   const g = LAND_VOTE_GAP_DE
   if (land === 'sbg') {
     // Read without a vote, not loaded, or never tried (a law page from RIS alone).
@@ -508,7 +509,7 @@ export function landVoteGapDe(land: LandCode, landtag: Pick<LandLandtag, 'report
     return landtag.report?.url ? g.ris(LAND_LANDTAG_DE[land]) : g.sbgNoReport
   }
   // RIS's day, where it gives one; without it the sentence names no source that gives the day.
-  if (page === 'law') return landtag.decision?.date ? g.ris(LAND_LANDTAG_DE[land]) : g.other(LAND_LANDTAG_DE[land])
+  if (fromRis) return landtag.decision?.date ? g.ris(LAND_LANDTAG_DE[land]) : g.other(LAND_LANDTAG_DE[land])
   if (land === 't') return landtag.committeeVote ? g.t : g.tNoCommittee
   if (land === 'ooe' || land === 'ktn' || land === 'stmk') return g[land]
   return g.other(LAND_LANDTAG_DE[land])

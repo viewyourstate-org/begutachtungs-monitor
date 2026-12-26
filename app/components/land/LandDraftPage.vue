@@ -183,6 +183,8 @@ const comparisonAnchors = computed(() => ({
    the Ministerialentwurf's page; a station without a section stays plain
    text. */
 const stationView = computed(() => landStationView({ procedure: data.value?.procedure ?? null, stage: draft.value?.stage, enacted: data.value?.enacted }))
+/* What RIS says of a law whose Land names its Landesgesetzblatt under the draft: how it came to the Landtag. */
+const enactedLaw = computed(() => (data.value?.enacted?.by === 'landtag' ? { route: data.value.enacted.route } : undefined))
 const stationAnchors = computed<Partial<Record<StationId, string>>>(() => ({
   entwurf: `#${SECTION_ID.entwurf}`,
   begutachtung: `#${SECTION_ID.begutachtung}`,
@@ -509,7 +511,7 @@ useSeoMeta({ ogTitle: () => draft.value?.title ?? 'Entwurf', ogType: 'article' }
         :cite-as="citeAs"
         :frist="{ startedAt: detail.draft.startedAt, deadline: detail.draft.deadline }"
         :enacted="detail.enacted"
-        :law="detail.enacted?.by === 'landtag' ? { route: detail.enacted.route, materials: null, materialsText: null } : undefined"
+        :law="enactedLaw"
       />
     </template>
   </DetailPage>

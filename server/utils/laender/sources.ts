@@ -837,6 +837,13 @@ async function readBgldPages(url: string): Promise<string[]> {
  */
 const fetchBgldPages = defineCachedFunction(readBgldPages, { name: 'land-bgld-pages', getKey: storageKeyOf, maxAge: UPSTREAM_LIST_TTL_S, swr: false })
 
+async function readBgldYear(year: number, kind: LandDraftKind): Promise<BgldEntry[]> {
+  const url = bgldArchiveUrl(year, kind)
+  return (await readBgldPages(url)).flatMap((html) => parseBgldPage(html, url, kind))
+}
+
+const bgldYearKey = (year: number, kind: LandDraftKind) => `${year}-${kind}`
+
 /**
  * A past year of the archive, parsed — held a week, in the derived layer:
  * a closed year does not change, and its pages are 5 MB of HTML over
@@ -845,16 +852,26 @@ const fetchBgldPages = defineCachedFunction(readBgldPages, { name: 'land-bgld-pa
  * read fresh, as pages (`fetchBgldPages`).
  */
 const bgldPastYear = defineCachedFunction(
-  async (year: number, kind: LandDraftKind): Promise<BgldEntry[]> => {
-    const url = bgldArchiveUrl(year, kind)
-    return (await readBgldPages(url)).flatMap((html) => parseBgldPage(html, url, kind))
-  },
+  readBgldYear,
   // -2 since 26.12.2026: an entry carries the Land's line on what became of it (`BgldEntry.outcome`).
-  { name: 'land-bgld-past-year-2', base: DERIVED_CACHE, getKey: (year: number, kind: LandDraftKind) => `${year}-${kind}`, ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S) },
+  { name: 'land-bgld-past-year-2', base: DERIVED_CACHE, getKey: bgldYearKey, ...staleWithin(SETTLED_TTL_S, SETTLED_STALE_S) },
+)
+
+/**
+ * The year just past, held six hours: the Land adds the line on what became
+ * of a draft months after the Kundmachung, so this year is not closed yet
+ * (26.12.2026: 32 of 56 drafts of 2026 still without it, none of 2025; six
+ * pages to read).
+ */
+const bgldLastYear = defineCachedFunction(
+  readBgldYear,
+  { name: 'land-bgld-last-year', base: DERIVED_CACHE, getKey: bgldYearKey, ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S) },
 )
 
 async function bgldYear(year: number, kind: LandDraftKind): Promise<BgldEntry[]> {
-  if (year < Number(todayIso().slice(0, 4))) return bgldPastYear(year, kind)
+  const now = Number(todayIso().slice(0, 4))
+  if (year < now - 1) return bgldPastYear(year, kind)
+  if (year < now) return bgldLastYear(year, kind)
   const url = bgldArchiveUrl(year, kind)
   return (await fetchBgldPages(url)).flatMap((html) => parseBgldPage(html, url, kind))
 }
@@ -884,23 +901,24 @@ function bgldMerged(...lists: BgldEntry[][]): BgldEntry[] {
   return lists.flat().filter((e) => !seen.has(e.draft.id) && !!seen.add(e.draft.id))
 }
 
+/** The Land's lines under these entries, as a key: a line the Land adds or corrects is another answer at once. */
+function bgldLinesKey(entries: readonly BgldEntry[]): string {
+  return storageKeyOf(entries.flatMap(({ draft, outcome: o }) => (o ? [`${draft.id} ${o === 'unread' ? o : `${o.organ} ${o.decidedAt} ${o.nr}`}`] : [])).join('\n'))
+}
+
 /**
- * What became of each closed draft that carries the Land's line, held
- * against RIS (`bgldStands`, 26.12.2026): one answer for the lists, the
- * draft's page and the joins, and held like the title search's
- * (`lgblAssignment`), which it runs. Throws where the archive or the index
- * could not be read.
+ * What became of the entries that carry the Land's line, held against RIS
+ * (`bgldStands`, 26.12.2026): the whole archive for the lists, one entry for
+ * its page, with the same answer. 0.1 s over the archive, from the index
+ * alone, so half an hour and never stale. Null where RIS's index could not
+ * be read: the drafts then say so (`bgldDraft`).
  */
-const bgldArchiveStands = defineCachedFunction(
-  async (): Promise<Record<string, BgldStand>> => {
-    const [archive, index] = await Promise.all([bgldArchive(bgldYears()), fetchLgblIndex('bgld')])
-    return bgldStands(archive, index, todayIso())
-  },
-  { name: 'land-bgld-stands', base: DERIVED_CACHE, getKey: () => 'all', ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S) },
+const bgldStandsHeld = defineCachedFunction(
+  async (entries: BgldEntry[]): Promise<Record<string, BgldStand>> => bgldStands(entries, await fetchLgblIndex('bgld'), todayIso()),
+  { name: 'land-bgld-stands', base: DERIVED_CACHE, getKey: bgldLinesKey, maxAge: UPSTREAM_LIST_TTL_S, swr: false },
 )
 
-/** `bgldArchiveStands`, null where it could not be read: the drafts then say so (`bgldDraft`). */
-const bgldStandsRead = () => bgldArchiveStands().catch((err: unknown) => {
+const bgldStandsOf = (entries: BgldEntry[]) => bgldStandsHeld(entries).catch((err: unknown) => {
   console.warn('[laender] Kundmachungen bgld nicht abrufbar:', err instanceof Error ? err.message : err)
   return null
 })
@@ -908,8 +926,8 @@ const bgldStandsRead = () => bgldArchiveStands().catch((err: unknown) => {
 /**
  * An entry's draft with its stage. No line: left to the title search
  * (`withLgblSearch`), for the Land adds the line months after the
- * Kundmachung. A line that is not in the stands — in a form not read, or
- * RIS did not answer — is a record that could not be read (`unknown`).
+ * Kundmachung. A line without RIS's answer is a record that could not be
+ * read (`unknown`), never „no Kundmachung".
  */
 function bgldDraft(entry: BgldEntry, stands: Record<string, BgldStand> | null): LandConsultation {
   if (!entry.outcome) return entry.draft
@@ -920,8 +938,9 @@ const burgenland: LandReader = {
   listUrl: BGLD_CURRENT,
   current: async () => (await bgldCurrent()).map((e) => e.draft),
   all: async () => {
-    const [current, archive, stands] = await Promise.all([bgldCurrent(), bgldArchive(bgldYears()), bgldStandsRead()])
-    return bgldMerged(current, archive).map((e) => bgldDraft(e, stands))
+    const entries = bgldMerged(...await Promise.all([bgldCurrent(), bgldArchive(bgldYears())]))
+    const stands = await bgldStandsOf(entries)
+    return entries.map((e) => bgldDraft(e, stands))
   },
   detail: async (number) => {
     if (!BGLD_NUMBER_RE.test(number)) return null
@@ -937,7 +956,7 @@ const burgenland: LandReader = {
     if (!entry && hinted) entry = find(await bgldArchive([hinted + 1, hinted, hinted - 1].filter((y) => years.includes(y))))
     if (!entry) entry = find(await bgldArchive(years))
     if (!entry) return null
-    const stands = entry.outcome ? await bgldStandsRead() : null
+    const stands = entry.outcome ? await bgldStandsOf([entry]) : null
     const stand = stands?.[id]
     const draft = withLandActiveOn([bgldDraft(entry, stands)])[0]!
     return {
@@ -1397,16 +1416,21 @@ const lgblAssignment = defineCachedFunction(
   { name: 'land-lgbl-assignment', base: DERIVED_CACHE, getKey: (land: LandCode) => land, ...staleWithin(DAY_SCALE_TTL_S, DAY_STALE_S) },
 )
 
+/** `lgblAssignment`, null where it failed. */
+const lgblSearched = (land: LandCode) => lgblAssignment(land).catch((err: unknown) => {
+  console.warn(`[laender] LGBl ${land} nicht abrufbar:`, err instanceof Error ? err.message : err)
+  return null
+})
+
 /**
  * The search's answer laid onto each draft: a find becomes its station, a
  * miss says which kind of miss. Where the search failed, every closed draft
- * it would have covered says so rather than „not followed".
+ * it would have covered says so rather than „not followed". The drafts'
+ * read and the search run side by side: both can rest on RIS's index
+ * (Burgenland), and one that does not answer is then waited for once.
  */
-async function withLgblSearch(land: LandCode, drafts: LandConsultation[]): Promise<LandConsultation[]> {
-  const results = await lgblAssignment(land).catch((err: unknown) => {
-    console.warn(`[laender] LGBl ${land} nicht abrufbar:`, err instanceof Error ? err.message : err)
-    return null
-  })
+async function withLgblSearch(land: LandCode, read: Promise<LandConsultation[]>): Promise<LandConsultation[]> {
+  const [drafts, results] = await Promise.all([read, lgblSearched(land)])
   return drafts.map((d) => {
     if (d.stage !== undefined) return d
     const r = results?.[d.id]
@@ -1510,7 +1534,7 @@ export async function readLaenderInWindow(
   keepRunning = false,
 ): Promise<Required<LaenderRead>> {
   const results = await Promise.allSettled(lands.map((land) => readLandRows(land, async (reader) => {
-    const rows = await withLgblSearch(land, withLandActiveOn(await (status === 'open' && reader.open ? reader.open() : reader.all())))
+    const rows = await withLgblSearch(land, (status === 'open' && reader.open ? reader.open() : reader.all()).then((drafts) => withLandActiveOn(drafts)))
     return reader.listStages ? reader.listStages(rows) : rows
   })))
   /* The tab: a draft without a Frist is neither open nor closed and stands
@@ -1587,8 +1611,9 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
   const reader = readerOf(land)
   const record = await reader.detail(number)
   if (!record) return null
-  const [searched] = await withLgblSearch(land, [record.draft])
-  let detail: LandDraftRecord = { ...record, draft: searched! }
+  // Where the Land's record has the stage, the search has nothing to add.
+  const draft = record.draft.stage !== undefined ? record.draft : (await withLgblSearch(land, Promise.resolve([record.draft])))[0]!
+  let detail: LandDraftRecord = { ...record, draft }
   if (opts.chain && reader.chain) detail = await reader.chain(detail, number)
   const resolved = await resolveKundmachung(land, detail.draft).then((r) => r.value, (err: unknown) => {
     console.warn(`[laender] Kundmachung ${land}/${number}:`, err instanceof Error ? err.message : err)
@@ -1609,7 +1634,7 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
 
 /**
  * Which Landesgesetzblätter a draft of the Land's register is joined to: those the Land's own record names (Oberösterreich,
- * Kärnten's chain) and those the title search found (`lgblAssignment`) —
+ * Burgenland, Kärnten's chain) and those the title search found (`lgblAssignment`) —
  * keyed by the LGBl number („57/2026", `lgblNrKey`), valued by the draft. A law here keeps its
  * draft's page; a law not here gets one of its own.
  *
@@ -1625,12 +1650,9 @@ export async function readLandDraft(land: LandCode, number: string, opts: { chai
  */
 export async function landJoins(land: LandCode): Promise<{ drafts: LandConsultation[]; joins: Map<string, string> } | null> {
   if (LAND_DRAFTS_CLOSED.includes(land)) return null
-  const [drafts, assigned] = await Promise.all([
-    readerOf(land).all(),
-    lgblAssignment(land),
-    // The lists go on without Burgenland's stands (`bgldStandsRead`), its drafts then `unknown`; here that is a register not read.
-    land === 'bgld' ? bgldArchiveStands() : null,
-  ])
+  // First, and for itself: a reader whose stages rest on the index goes on without it (Burgenland, `bgldStandsOf`), and its joins would be missing in silence.
+  await fetchLgblIndex(land)
+  const [drafts, assigned] = await Promise.all([readerOf(land).all(), lgblAssignment(land)])
   const joins = new Map<string, string>()
   for (const d of drafts) {
     const s = d.stage

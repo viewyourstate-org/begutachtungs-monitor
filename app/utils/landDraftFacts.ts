@@ -7,7 +7,7 @@
  *
  * Pure: no Nuxt auto-imports, so vitest reads it as it is.
  */
-import type { LandConsultation, LandDocument, LandEnacted } from '#shared/types'
+import type { LandConsultation, LandDocument, LandEnacted, LandStage } from '#shared/types'
 import { formatDateDe } from '#shared/utils/format'
 import type { GapKind } from '#shared/utils/gaps'
 
@@ -75,10 +75,11 @@ export const LAND_GAP_ROWS_DE = {
     landesregierung: (d: string) => `von der Landesregierung am ${d}`,
     landeshauptmann: (d: string) => `vom Landeshauptmann am ${d}`,
   },
-  /** A Landesgesetzblatt the Land names and RIS does not hold (Burgenland's before 2015): what the page then lacks. */
+  /** A Landesgesetzblatt the Land names and RIS does not hold (Burgenland's before 2015): what the page then lacks, each in its place. */
   routeNotInRis: 'ob das Gesetz als Regierungsvorlage oder als Initiativantrag in den Landtag kam. Der Monitor liest es im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
   lgblNotCompared: (landName: string) => `der Vergleich mit dem Entwurf. Den Aufbau der Landesgesetzblätter aus dem Land ${landName} liest der Monitor noch nicht verlässlich genug.`,
-  lgblNotInRis: 'der Tag der Kundmachung und der Vergleich mit dem Entwurf. Beides liest der Monitor im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
+  lgblDayNotInRis: 'der Tag der Kundmachung. Der Monitor liest ihn im Rechtsinformationssystem, und dort steht dieses Landesgesetzblatt nicht.',
+  lgblTextNotInRis: 'der Vergleich mit dem Entwurf. Den Text eines Landesgesetzblatts liest der Monitor im Rechtsinformationssystem, und dort steht dieses nicht.',
   tguNotFound: 'der Monitor fand sie unter den Dokumenten zu diesem Entwurf nicht.',
   statementsNotPublished: 'die Stellungnahmen zu diesem Entwurf.',
   /**
@@ -90,6 +91,20 @@ export const LAND_GAP_ROWS_DE = {
   bundlesAloneWhy: 'Wie viele Stellungnahmen darin stehen und wer sie eingebracht hat, liest der Monitor nicht aus.',
 } as const
 const DE = LAND_GAP_ROWS_DE
+
+const FOUND_ONCE_CHANGED_DE = 'Wurde dasselbe Gesetz kurz hintereinander zweimal geändert, kann die Zuordnung die frühere Änderung treffen.'
+/**
+ * Whose finding a Landesgesetzblatt is that the title search found and no
+ * text confirmed, and why the Land does not say it itself: it names
+ * another, whose title fits the draft less (`LandStage.named`); it names
+ * one under its drafts, and none under this one (`LAND_NAMES_LGBL`); or it
+ * records nothing after the Begutachtung.
+ */
+export function landLgblFoundDe(kundmachung: Pick<LandStage, 'named'>, landNamesIt: boolean): string {
+  if (kundmachung.named) return `Vom Monitor im Rechtsinformationssystem gefunden. Das Land nennt beim Entwurf ${kundmachung.named}, dessen Titel aber weniger gut zu diesem Entwurf passt.`
+  if (landNamesIt) return `Vom Monitor über den Titel im Rechtsinformationssystem gefunden – das Land nennt beim Entwurf keine Kundmachung. ${FOUND_ONCE_CHANGED_DE}`
+  return `Vom Monitor über den Titel im Rechtsinformationssystem gefunden – das Land selbst ordnet seine Entwürfe keiner Kundmachung zu. ${FOUND_ONCE_CHANGED_DE}`
+}
 
 /**
  * Who enacted a Verordnung and when, where the Land names it under the

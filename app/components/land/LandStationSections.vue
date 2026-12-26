@@ -8,7 +8,7 @@ import { formatDateDe } from '#shared/utils/format'
 import { LAND_LGBL_NOT_COMPARED, LAND_NAMES_LGBL, landtagPairOf, landVoteGapDe, lgblByBeschlussDe } from '#shared/utils/laender'
 import { risSource } from '#shared/utils/provenance'
 import { afterFristDe, landFirstTextToLgbl, landRouteNumberDe } from '~/utils/spine'
-import { LAND_GAP_ROWS_DE, landEnactedRow, landVorlageGap } from '~/utils/landDraftFacts'
+import { LAND_GAP_ROWS_DE, landEnactedRow, landLgblFoundDe, landVorlageGap } from '~/utils/landDraftFacts'
 
 /**
  * The stations after a Land's Begutachtung, one section each, as the
@@ -24,9 +24,9 @@ import { LAND_GAP_ROWS_DE, landEnactedRow, landVorlageGap } from '~/utils/landDr
  * law page drew its own „Im Landtag" and „Im Landesgesetzblatt", with other
  * row names for the same facts („Beschluss" for „Stand" and „Abstimmung"),
  * its Vorlage as a row „Eingebracht" under „Im Landtag" and no chapter of
- * its own, and the Landtag's record as a bare list. What a law's page adds
- * comes in `law`: how RIS says the law came in where it was no Vorlage, and
- * the Landtag's materials.
+ * its own, and the Landtag's record as a bare list. What RIS adds to a law
+ * comes in `law`: how it came in where it was no Vorlage, and on a law's
+ * page the Landtag's materials.
  *
  * Until 22.10.2026 the three stood in one section, the Landtag's record
  * as it lists itself. Two reasons took them apart: the Vorlage carries a
@@ -69,8 +69,8 @@ const props = defineProps<{
   /** What RIS says of the law: on a law's page, and on a draft's whose Land names its Landesgesetzblatt (`enacted`). */
   law?: {
     route: LandLawRoute | null
-    materials: LandLawLinkedDoc | null
-    materialsText: string | null
+    materials?: LandLawLinkedDoc | null
+    materialsText?: string | null
   }
 }>()
 
@@ -78,12 +78,15 @@ const props = defineProps<{
 const offers = (from: LandTextStation, to: LandTextStation) => props.comparisons.some(([a, b]) => a === from && b === to)
 const isLaw = computed(() => props.view.page === 'law')
 const fromRis = computed(() => props.view.recordFrom === 'ris')
-/* Where the record's facts come from, under „Im Landtag" and, on a law's
-   page, under the Vorlage's facts, which come from the same record. */
+const landCreditDe = computed(() => `Quelle: Land ${props.landName}, beim Entwurf`)
+/* The Land names a Landesgesetzblatt RIS does not hold (`LandEnacted.from`): its number and file are the Land's, and nothing is read from it. */
+const lgblNotInRis = computed(() => props.view.recordFrom === 'land')
+/* Where the record's facts come from, under „Im Landtag" and under the
+   Vorlage's facts, which come from the same record. */
 const recordCreditDe = computed(() => {
-  // A law's page where no Landtag document is read: RIS's fields about the Landesgesetzblatt.
+  // Where no Landtag document is read: RIS's fields about the Landesgesetzblatt, or the Land's line under the draft.
   if (fromRis.value) return 'Quelle: RIS, Angaben zum Landesgesetzblatt'
-  if (props.view.recordFrom === 'land') return `Quelle: Land ${props.landName}, beim Entwurf`
+  if (lgblNotInRis.value) return landCreditDe.value
   // Oberösterreich's Landtag keeps a record of every step; Salzburg's facts
   // are read off the Landesgesetzblatt's links in RIS and the committee's
   // report (`texts/salzburgLandtag.ts`).
@@ -136,21 +139,22 @@ const STAND_ROW: Fact[] = [{ key: 'stand', title: 'Stand' }]
    A pure miss (`notFound`) is the search's state, no gap: set plain, never through GapNote. */
 const rvGap = computed(() => (!props.view.rv && props.chainGap?.station === 'rv' ? props.chainGap : null))
 const landtagGap = computed(() => (!props.view.landtag && props.chainGap?.station === 'parlament' ? props.chainGap : null))
-const lgblFacts = computed<Fact[]>(() => {
-  const enacted = landEnactedRow(props.enacted)
-  return [...(enacted ? [enacted] : []), { key: 'kundmachung', title: 'Kundgemacht' }]
+const enactedRow = computed(() => landEnactedRow(props.enacted))
+const lgblFacts = computed<Fact[]>(() => [...(enactedRow.value ? [enactedRow.value] : []), { key: 'kundmachung', title: 'Kundgemacht' }])
+/* What the section takes from the Land's line beside RIS's Landesgesetzblatt: which one it is, and for a Verordnung who enacted it. */
+const lgblLandCreditDe = computed(() => {
+  if (lgblNotInRis.value) return landCreditDe.value
+  return props.enacted ? `${enactedRow.value ? 'Erlassung und Zuordnung' : 'Zuordnung'}: Land ${props.landName}` : null
 })
-/* The Land names a Landesgesetzblatt RIS does not hold (`LandEnacted.from`): its number and file are the Land's, and nothing is read from it. */
-const lgblNotInRis = computed(() => props.enacted?.from === 'land')
 /* Why nothing on a draft's page is held against its Kundmachung, where that is not a matter of how certain it is. */
 const lgblNotCompared = computed(() => {
-  if (lgblNotInRis.value) return LAND_GAP_ROWS_DE.lgblNotInRis
+  if (lgblNotInRis.value) return LAND_GAP_ROWS_DE.lgblTextNotInRis
   return !isLaw.value && LAND_LGBL_NOT_COMPARED.includes(props.land) ? LAND_GAP_ROWS_DE.lgblNotCompared(props.landName) : null
 })
 const UNNAMED_LGBL_ROW: Fact[] = [{ key: 'kundgemacht', title: 'Kundgemacht' }]
 
 /* The frame of „Im Landtag", in „Im Parlament"'s order: where it stands,
-   how it came in (a law's page, where that is no Vorlage), the committee,
+   how it came in (from RIS's fields, where that is no Vorlage), the committee,
    the motions, the vote, the Landtag's materials. A row is missing where
    the record names nothing — never „keine", which a step the record files
    under another wording would turn into a false negative. The vote is the
@@ -179,7 +183,7 @@ const landtagFacts = computed<Fact[]>(() => {
 })
 /* Why the Beschluss stands without its vote, in the Land's terms. */
 const voteGap = computed(() => (decided.value && !props.landtag?.decision?.vote
-  ? landVoteGapDe(props.land, props.landtag ?? { report: null, decision: null }, fromRis.value ? 'law' : props.view.page)
+  ? landVoteGapDe(props.land, props.landtag ?? { report: null, decision: null }, fromRis.value)
   : null))
 /* What the report is cited by, after „Bericht": „Beilage 1420/2026", or Tirol's
    „und Antrag, GZ 396/2026" (`linkText`, the end of its label). */
@@ -397,19 +401,16 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
               subject="Das Landesgesetzblatt"
             />
           </p>
+          <GapNote v-if="lgblNotInRis" kind="outOfScope" :text="LAND_GAP_ROWS_DE.lgblDayNotInRis" class="text-ink-secondary" />
         </template>
       </FactList>
       <!-- The Landesgesetzblatt is RIS's (CC BY 4.0), its number and link on
            either page kind (06.12.2026; on a draft's page without a credit
            until then). -->
       <SectionCredits :sources="lgblNotInRis ? [] : [risSource('Landesgesetzblatt')]" :marked="false">
-        <!-- Who ties it to this draft, where the Land does (Burgenland). -->
-        <span v-if="lgblNotInRis">Quelle: Land {{ landName }}, beim Entwurf</span>
-        <span v-else-if="enacted">Zuordnung: Land {{ landName }}</span>
+        <span v-if="lgblLandCreditDe">{{ lgblLandCreditDe }}</span>
       </SectionCredits>
-      <!-- Whose finding it is: the Land records nothing after the
-           Begutachtung, so the assignment is ours, by title — and
-           can be wrong where the same law changed twice within two years. -->
+      <!-- Whose finding it is, where the Land does not name it: ours. -->
       <template v-if="kundmachung.via === 'suche'">
         <p v-if="kundmachung.searched" class="mt-3 text-sm text-ink-secondary">
           Die Suche über den Titel fand {{ kundmachung.searched }}. Kundgemacht wurde
@@ -444,26 +445,14 @@ function withheldLinkDe(to: 'zur Regierungsvorlage' | 'zum Initiativantrag'): st
           Vom Monitor über den Titel im Rechtsinformationssystem gefunden: der
           einzige Treffer der Suche, und nichts in den Texten spricht dagegen.
         </p>
-        <!-- Whose finding it is: the Land records nothing after the
-             Begutachtung, so the assignment is ours, by title — and
-             can be wrong where the same law changed twice within two years.
+        <!-- By title alone, no text confirms it: why the Land does not say
+             it (`landLgblFoundDe`), and that it can be wrong where the same
+             law changed twice within two years.
              And why nothing is compared against it (23.10.2026): the
              comparisons below it on other drafts would otherwise make its
              absence here read as a gap. -->
         <p v-else class="mt-3 text-sm text-ink-secondary">
-          <!-- The Land's own line names another, whose title fits the draft
-               less (`LandStage.named`, `bgldKundmachung.ts`). -->
-          <template v-if="kundmachung.named">
-            Vom Monitor im Rechtsinformationssystem gefunden. Das Land nennt beim
-            Entwurf {{ kundmachung.named }}, dessen Titel aber weniger gut zu
-            diesem Entwurf passt.
-          </template>
-          <template v-else>
-            Vom Monitor über den Titel im Rechtsinformationssystem gefunden – das Land
-            {{ LAND_NAMES_LGBL.includes(land) ? 'nennt beim Entwurf keine Kundmachung' : 'selbst ordnet seine Entwürfe keiner Kundmachung zu' }}.
-            Wurde dasselbe Gesetz kurz hintereinander zweimal geändert, kann die
-            Zuordnung die frühere Änderung treffen.
-          </template>
+          {{ landLgblFoundDe(kundmachung, LAND_NAMES_LGBL.includes(land)) }}
           <!-- The missing comparison is the monitor's rule, for every
                Kundmachung of its kind: its gap, by the lead word. -->
           <GapNote v-if="!lgblNotCompared" as="span" kind="outOfScope">

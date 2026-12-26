@@ -142,8 +142,10 @@ const registersRead = listDe(LAND_ANTRAEGE_READ.map((land) => LAND_NAME[land]))
         liest der Monitor aus dem RIS. Für Kärnten, Niederösterreich und Tirol
         nennt das RIS es nicht, für Wien nur bei Anträgen, für Oberösterreich
         seit 2024 nicht; solche Gesetze stehen unter keiner der beiden
-        Auswahlen. Ob der Text eines Entwurfs des Landes als Antrag in den
-        Landtag kam, erfasst der Monitor nicht. Unter „Klubs“ stehen außerdem
+        Auswahlen. Kam der Text eines Entwurfs des Landes als Antrag in den
+        Landtag, steht der Entwurf trotzdem unter „Landesregierung“; dass es
+        so war, zeigt der Monitor nur auf den Seiten der Entwürfe aus dem
+        Burgenland. Unter „Klubs“ stehen außerdem
         die Initiativanträge {{ landtageRead }}, die einen Gesetzesentwurf
         tragen, in jedem Stand; ein Antrag, der Gesetz wurde, steht als sein
         Gesetz.

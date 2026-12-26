@@ -4,7 +4,7 @@
  * Ausschuss, Vorlage or Entwurf → Landesgesetzblatt — over the cached
  * population, with invariants that fail the run (19.11.2026).
  *
- *   npx vite-node -c vitest.config.ts scripts/harness/landStations.ts -- --out <dir> [--land sbg] [--show sbg-34234] [--cached-only] [--against <dir>]
+ *   npx vite-node -c vitest.config.ts scripts/harness/landStations.ts -- --out <dir> [--land sbg] [--show sbg-34234] [--cached-only] [--against <dir>] [--server <dir>]
  *
  * Until this file no instrument reached these comparisons: the Länder
  * corpus script read Oberösterreich only, through the dev server, with an
@@ -26,6 +26,8 @@
  * The population is the cached Länder list of GP XXVIII and its drafts
  * (`.cache/eu-laender/server`, written by `corpus:eu-laender`), every pair
  * a draft offers (`LandDraftDetail.comparisons`) but the Textgegenüberstellung.
+ * `--server <dir>` reads another population in the same shape instead
+ * (Burgenland's archive, `bgldArchive.ts --details`).
  * And the Land laws' pages (21.11.2026): every Landesgesetz of Salzburg's
  * and Oberösterreich's Landesgesetzblatt index, read as the route reads its
  * page (`readLandLawPage`, `lawAsDraftDetail`), its first text — Vorlage or
@@ -256,7 +258,7 @@ function violations(u: LawDiffUnit): Invariant[] {
 }
 
 // --- The population ------------------------------------------------------
-/** The answers the drafts are read from; `--server` for another population in the same shape (Burgenland's archive, `bgldArchive.ts --details`). */
+/** The answers the drafts are read from. */
 const SERVER = argPair('server') ?? `${EU}/server`
 const LIST = `${SERVER}/${sha1('/api/laender?gp=XXVIII&status=all')}.json`
 const list = JSON.parse(readFileSync(LIST, 'utf8')) as LaenderResponse

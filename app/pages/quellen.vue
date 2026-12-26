@@ -329,8 +329,10 @@ const TIROL_VERORDNUNGEN = LAND_ADDRESSES.t.verordnungen
     <ProseSection id="laender" heading="Länder">
       <p>
         Von den Seiten der Länder und Landtage zeigt der Monitor Titel und
-        Frist der Entwürfe, die Schritte im Landtag samt den Abstimmungen,
-        wo die Quelle sie nennt, von den Initiativanträgen
+        Frist der Entwürfe, wer sie wann beschlossen hat und das
+        Landesgesetzblatt dazu, wo das Land das beim Entwurf nennt, die
+        Schritte im Landtag samt den Abstimmungen, wo die Quelle sie nennt,
+        von den Initiativanträgen
         {{ landtageDe(LAND_ANTRAEGE_READ) }}
         Titel, Nummer, Daten, Stand, Ausschuss und die Klubs, die sie
         eingebracht haben, und die Namen der Organisationen, die Stellung genommen haben, in Oberösterreich auch

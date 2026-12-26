@@ -12,15 +12,17 @@
  * Burgenland's Landesgesetzblätter. Each lands in the cache directory
  * (default `$HARNESS_CACHE/bgld-archive`) and is not asked again: to read a
  * view anew, delete its file. Without `--fill` the run asks nothing and says
- * which views are missing.
+ * which files are missing.
  *
  * THE MEASUREMENT, by the production's parser and title search:
  *  - per kind: drafts, lines read, lines in a form not read, none;
  *  - each named Landesgesetzblatt against RIS: is the number there, of the
- *    draft's kind, with the Beschluss's day, and does its title share the
- *    draft's words (`lgblWords`);
+ *    draft's kind, with the Beschluss's day, and is its title about the
+ *    draft's matter (`sameMatter`);
  *  - the title search (`matchLgbl`) against the Land's line: the same, another,
- *    or none.
+ *    or none;
+ *  - what the page makes of the lines (`bgldStands`): taken over, replaced, or
+ *    unknown.
  * The TSV (`--out`, default `<cache>/archive.tsv`) holds every draft where one
  * of these disagrees, to be read by hand.
  *
@@ -28,8 +30,10 @@
  * RIS holds, and a fixed random sample of the others (`--sample`, default 40):
  * how much of the draft's own five-word runs each Landesgesetzblatt holds
  * (`containedIn`), the Land's and the title search's. The text is the judge
- * where the two disagree. Draft PDFs come from the caches the other harnesses
- * fill, and with `--fill` from the Land, one a second.
+ * where the two disagree; one that is not in the cache, or that RIS holds
+ * without a readable text, is said in the row and has no share. Draft PDFs
+ * come from the caches the other harnesses fill, and with `--fill` from the
+ * Land, one a second.
  *
  * THE COMPARISON (`--details <dir>`). Writes every draft whose
  * Landesgesetzblatt RIS holds and whose PDF is on disk (with `--fill`: every
@@ -41,15 +45,16 @@
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { LandConsultation, LandDraftKind } from '../../shared/types'
+import type { LandConsultation, LandDraftKind, LandStage } from '../../shared/types'
 import { todayIso } from '../../shared/utils/format'
 import { BGLD_FIRST_YEAR, BGLD_ORIGIN, bgldArchiveUrl, bgldNextPage, parseBgldPage, type BgldEntry } from '../../server/utils/laender/burgenland'
+import { LAW_TYPES } from '../../server/utils/laender/landLaws'
 import { lawDecidedAt, lgblWords, matchLgbl, type LgblEntry } from '../../server/utils/laender/lgblSearch'
 import { LandSession } from '../../server/utils/laender/session'
 import type { LgblRecord } from '../../server/utils/laender/lgblIndex'
 import { draftSource, pagesOfBytes, readLgbl } from '../../server/utils/laender/texts/read'
 import { containedIn, MIN_SHINGLES, shingles } from '../../server/utils/laender/vorlageMatch'
-import { bgldDecidedAt, bgldStands } from '../../server/utils/laender/bgldKundmachung'
+import { bgldDecidedAt, bgldStands, sameMatter } from '../../server/utils/laender/bgldKundmachung'
 import { argFlag, argPair } from '../lib/args'
 import { pool } from '../lib/async'
 import { getBytes } from '../lib/http'
@@ -79,7 +84,8 @@ async function readView(url: string): Promise<string[]> {
   return pages
 }
 
-async function saved<T>(name: string, read: () => Promise<T>): Promise<T | null> {
+/** A file of the cache, read and kept where it is missing (`--fill`); null where it is missing and nothing may be asked. */
+async function saved<T>(name: string, read: () => Promise<T>, worthKeeping: (value: T) => boolean = () => true): Promise<T | null> {
   const file = join(cache, name)
   if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8')) as T
   if (!fill) {
@@ -87,8 +93,13 @@ async function saved<T>(name: string, read: () => Promise<T>): Promise<T | null>
     return null
   }
   const value = await read()
-  writeFileSync(file, JSON.stringify(value))
+  if (worthKeeping(value)) writeFileSync(file, JSON.stringify(value))
   return value
+}
+
+/** Names the files missed since it was last called, each once. */
+function sayMissing(): void {
+  if (missing.length) console.log(`Nicht im Cache (mit --fill laden): ${missing.splice(0).join(', ')}\n`)
 }
 
 const entries: (BgldEntry & { year: number })[] = []
@@ -111,13 +122,17 @@ for (const kind of KINDS) {
 Object.assign(globalThis, { defineCachedFunction: <A extends unknown[], T>(fn: (...a: A) => Promise<T>) => fn })
 const lgblIndex = await import('../../server/utils/laender/lgblIndex')
 const index = await saved<LgblEntry[]>('ris-lgbl-index.json', () => lgblIndex.fetchLgblIndex('bgld'))
-if (missing.length) console.log(`Nicht im Cache (mit --fill laden): ${missing.join(', ')}\n`)
+sayMissing()
 
 const byNr = new Map((index ?? []).map((e) => [e.nr, e]))
 const risFrom = (index ?? []).reduce((min, e) => (e.datum < min ? e.datum : min), '9999')
 const found = matchLgbl(entries.map((e) => e.draft), index ?? [], todayIso())
-const LAWS = new Set(['Landesgesetz', 'Landesverfassungsgesetz'])
 const stands = bgldStands(entries, index ?? [], todayIso())
+/** The stage and the number the Land names, where the draft's line was replaced; null otherwise. */
+function replacedStage(e: BgldEntry): LandStage | null {
+  const stage = stands[e.draft.id]?.stage
+  return stage && stage !== 'unknown' && stage.named ? stage : null
+}
 
 interface Doubt { entry: BgldEntry; land: string; search: string | null; finding: string }
 const doubts: Doubt[] = []
@@ -150,16 +165,15 @@ for (const kind of KINDS) {
       } else {
         add('LGBl im RIS')
         const decided = lawDecidedAt(ris)
-        if (LAWS.has(ris.typ) !== (kind === 'gesetz')) problems.push(`andere Art: ${ris.typ}`)
+        if (LAW_TYPES.has(ris.typ) !== (kind === 'gesetz')) problems.push(`andere Art: ${ris.typ}`)
         if (decided && decided !== o.decidedAt) problems.push(`anderer Beschlusstag: ${decided}`)
         const words = lgblWords(e.draft.title)
         const titled = lgblWords(ris.titel)
-        const shared = [...words].filter((w) => titled.has(w)).length
-        if (words.size && shared / words.size < 0.5) problems.push(`Titel ${shared}/${words.size}`)
+        if (words.size && !sameMatter(e.draft.title, ris.titel)) problems.push(`Titel ${[...words].filter((w) => titled.has(w)).length}/${words.size}`)
         if (ris.datum < e.draft.deadline!) problems.push('kundgemacht vor Fristende')
         add(hit === o.nr ? 'Suche: gleich' : hit ? 'Suche: anderes' : 'Suche: keines')
         if (hit !== o.nr) problems.push(hit ? 'Suche anders' : 'Suche ohne Fund')
-        ;(problems.length ? doubts : agreed).push({ entry: e, land: o.nr, search: stands[e.draft.id]?.stage.named ? stands[e.draft.id]!.stage.detail : hit === o.nr ? null : hit, finding: problems.join('; ') })
+        ;(problems.length ? doubts : agreed).push({ entry: e, land: o.nr, search: replacedStage(e)?.detail ?? (hit === o.nr ? null : hit), finding: problems.join('; ') })
       }
     }
     if (problems.length) {
@@ -170,11 +184,15 @@ for (const kind of KINDS) {
   console.log(`${kind}: ${own.length} abgeschlossene Entwürfe`)
   for (const [key, count] of Object.entries(n)) console.log(`  ${key}: ${count}`)
 }
-// The decision the page shows, over every line: which were replaced, and by what.
-const replaced = entries.flatMap((e) => (stands[e.draft.id]?.stage.named ? [{ e, stage: stands[e.draft.id]!.stage }] : []))
-console.log(`Zeilen übernommen: ${Object.keys(stands).length - replaced.length}, ersetzt: ${replaced.length}`)
+// The decision the page shows, over every line: which were replaced, and by what, and which it cannot say.
+const replaced = entries.flatMap((e) => {
+  const stage = replacedStage(e)
+  return stage ? [{ e, stage }] : []
+})
+const unknown = Object.values(stands).filter((s) => s.stage === 'unknown').length
+console.log(`Zeilen übernommen: ${Object.keys(stands).length - replaced.length - unknown}, ersetzt: ${replaced.length}, nicht lesbar oder im RIS nicht gefunden: ${unknown}`)
 for (const { e, stage } of replaced) console.log(`  ${stage.named} → ${stage.detail} | ${e.draft.title.slice(0, 110)}`)
-const days = entries.flatMap((e) => (e.outcome && e.outcome !== 'unread' && byNr.has(e.outcome.nr) && !stands[e.draft.id]?.stage.named ? [{ e, o: e.outcome, ris: bgldDecidedAt(byNr.get(e.outcome.nr)!) }] : []))
+const days = entries.flatMap((e) => (e.outcome && e.outcome !== 'unread' && byNr.has(e.outcome.nr) && !replacedStage(e) ? [{ e, o: e.outcome, ris: bgldDecidedAt(byNr.get(e.outcome.nr)!) }] : []))
 console.log(`Tag des Beschlusses gegen das RIS: ${days.filter((d) => d.ris === d.o.decidedAt).length} gleich, ${days.filter((d) => d.ris && d.ris !== d.o.decidedAt).length} anders, ${days.filter((d) => !d.ris).length} ohne Tag im RIS`)
 for (const d of days) if (d.ris !== d.o.decidedAt) console.log(`  ${d.o.nr}: Land ${d.o.decidedAt}, RIS ${d.ris}, kundgemacht ${byNr.get(d.o.nr)!.datum} | ${byNr.get(d.o.nr)!.titel.slice(0, 90)}`)
 writeFileSync(out, `${rows.join('\n')}\n`)
@@ -231,9 +249,17 @@ if (argFlag('texts')) {
   mkdirSync(DOCS, { recursive: true })
   const records = new Map((await saved<LgblRecord[]>('ris-lgbl-records.json', () => lgblIndex.lgblIndexRecords('bgld')) ?? []).map((r) => [r.nr, r]))
   const lgblRuns = new Map<string, Promise<Set<string>>>()
+  /** Throws where there is no text to hold the draft against: a share of 0.00 would say that it holds nothing of the draft. */
+  async function readRuns(nr: string): Promise<Set<string>> {
+    const text = await saved(`lgbl-${nr.replace(/\D+/g, '-')}.json`, async () => (await readLgbl(records.get(nr)?.xmlUrl ?? null)).text, (read) => !!read.trim())
+    if (text === null) throw new Error(`${nr}: Text nicht im Cache`)
+    const runs = shingles(text)
+    if (runs.size < MIN_SHINGLES) throw new Error(`${nr}: ohne lesbaren Text`)
+    return runs
+  }
   const runsOf = (nr: string) => {
     let runs = lgblRuns.get(nr)
-    if (!runs) lgblRuns.set(nr, runs = saved(`lgbl-${nr.replace(/\D+/g, '-')}.json`, async () => (await readLgbl(records.get(nr)?.xmlUrl ?? null)).text).then((text) => shingles(text ?? '')))
+    if (!runs) lgblRuns.set(nr, runs = readRuns(nr))
     return runs
   }
   const sample = agreed.sort((a, b) => sha1(a.entry.draft.id).localeCompare(sha1(b.entry.draft.id))).slice(0, Number(argPair('sample') ?? '40'))
@@ -254,4 +280,5 @@ if (argFlag('texts')) {
   const file = join(cache, 'texts.tsv')
   writeFileSync(file, `${judged.join('\n')}\n`)
   console.log(`${judged.length - 1} Entwürfe gegen die Texte gehalten: ${file}`)
+  sayMissing()
 }

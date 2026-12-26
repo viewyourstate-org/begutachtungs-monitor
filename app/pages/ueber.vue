@@ -231,8 +231,8 @@ const contact = useContact()
         Regierungsvorlage oder welcher Antrag und welche Kundmachung zu
         einem Entwurf gehören und zu welchem Landesgesetz ein Antrag im
         Landtag führte,
-        wo die Quelle es nicht nennt, die Textvergleiche, die Zählungen
-        auf der Seite
+        wo die Quelle es nicht nennt oder ihre Angabe nicht zum Entwurf
+        passt, die Textvergleiche, die Zählungen auf der Seite
         <NuxtLink to="/zahlen" class="link-inline">Begutachtung im Bund in Zahlen</NuxtLink>
         und wie sich der Gesetzestext eines Antrags seit seiner
         Einbringung geändert hat, in der Liste

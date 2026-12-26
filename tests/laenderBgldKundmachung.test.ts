@@ -11,8 +11,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import type { LandEnacted, LandStage } from '../shared/types'
+import { isEnactedLandLaw } from '../shared/utils/landRecent'
 import { parseBgldPage, type BgldEntry, type BgldOutcome } from '../server/utils/laender/burgenland'
-import { bgldDecidedAt, bgldStands } from '../server/utils/laender/bgldKundmachung'
+import { bgldDecidedAt, bgldStands, type BgldStand } from '../server/utils/laender/bgldKundmachung'
 import { risLawRecord, type LgblLawMeta } from '../server/utils/laender/landLaws'
 import type { LandDraftRecord } from '../server/utils/laender/texts/stations'
 import type { LgblEntry } from '../server/utils/laender/lgblSearch'
@@ -34,6 +35,11 @@ const verordnungen = parseBgldPage(fx('burgenland-abgeschlossen-verordnung-2010-
 function outcome(e: BgldEntry): BgldOutcome {
   if (!e.outcome || e.outcome === 'unread') throw new Error(`no line read: ${e.draft.id}`)
   return e.outcome
+}
+
+function stageOf(s: BgldStand | undefined): LandStage {
+  if (!s || s.stage === 'unknown') throw new Error('no stage')
+  return s.stage
 }
 
 describe('the archive\'s line on what became of a draft', () => {
@@ -74,7 +80,7 @@ describe('bgldStands — the Land\'s line held against RIS', () => {
   const byLine = new Map(recordedEntries.map((e) => [outcome(e).nr.slice('LGBl. Nr. '.length), stands[e.draft.id]!]))
 
   it('replaces the eight lines that name another draft\'s Landesgesetzblatt, and keeps the number the Land names', () => {
-    const replaced = [...byLine].filter(([, s]) => s.stage.named).map(([line, s]) => [line, s.stage.detail])
+    const replaced = [...byLine].filter(([, s]) => stageOf(s).named).map(([line, s]) => [line, stageOf(s).detail])
     expect(Object.fromEntries(replaced)).toEqual({
       '53/2015': 'LGBl. Nr. 51/2015',
       '79/2024': 'LGBl. Nr. 36/2024',
@@ -86,7 +92,7 @@ describe('bgldStands — the Land\'s line held against RIS', () => {
       '18/2026': 'LGBl. Nr. 17/2026',
     })
     for (const [line, s] of byLine) {
-      if (!s.stage.named) continue
+      if (!stageOf(s).named) continue
       // The monitor's finding, not the Land's record: nothing but the find is claimed.
       expect(s, line).toMatchObject({ stage: { via: 'suche', named: `LGBl. Nr. ${line}` }, procedure: null, landtag: null })
       expect(s.enacted, line).toBeUndefined()
@@ -94,11 +100,11 @@ describe('bgldStands — the Land\'s line held against RIS', () => {
   })
 
   it('lets the seven others stand, where the title search found a neighbour', () => {
-    const kept = [...byLine].filter(([, s]) => !s.stage.named)
+    const kept = [...byLine].filter(([, s]) => !stageOf(s).named)
     expect(kept.map(([line]) => line).sort()).toEqual(['108/2024', '26/2018', '48/2015', '67/2015', '7/2017', '82/2022', '92/2020'])
     for (const [line, s] of kept) {
       expect(s.stage, line).toMatchObject({ station: 'bgbl', detail: `LGBl. Nr. ${line}` })
-      expect(s.stage.via, line).toBeUndefined()
+      expect(stageOf(s).via, line).toBeUndefined()
       expect(s.enacted?.from, line).toBe('ris')
     }
   })
@@ -124,25 +130,77 @@ describe('bgldStands — the Land\'s line held against RIS', () => {
     expect(s.enacted).toEqual({ from: 'land', by: 'landtag', decidedAt: '2014-12-11', route: null })
   })
 
-  it('leaves a draft without a line, and one whose line it cannot read, to the reader', () => {
+  const noFields: LgblLawMeta = { kurztitel: null, beschluss: null, periode: null, vorlage: null, vorlageUrl: null, antrag: null, antragUrl: null, ausschuss: null, ausschussUrl: null, materialien: null, materialienUrl: null }
+  const law = (nr: string, titel: string, datum: string): LgblEntry => ({ nr, typ: 'Landesgesetz', titel, datum, url: null, meta: noFields })
+  const vo = (nr: string, titel: string, datum: string): LgblEntry => ({ nr, typ: 'Verordnung', titel, datum, url: null })
+
+  it('leaves a draft without a line to the title search', () => {
     expect(stand(entry({ title: 'Entwurf eines Gesetzes', line: null }))).toBeUndefined()
-    expect(stand(entry({ title: 'Entwurf eines Gesetzes', line: 'unread' }))).toBeUndefined()
   })
 
-  const vo = (nr: string, titel: string, datum: string): LgblEntry => ({ nr, typ: 'Verordnung', titel, datum, url: null })
+  it('knows nothing of a draft whose line it cannot read', () => {
+    expect(stand(entry({ title: 'Entwurf eines Gesetzes', line: 'unread' }))).toEqual({ stage: 'unknown', procedure: null, landtag: null })
+  })
+
+  it('knows nothing of a number RIS should hold and does not, from 2015 on', () => {
+    const title = 'Entwurf eines Gesetzes, mit dem das Burgenländische Landwirtschaftskammergesetz geändert wird'
+    const numbered = (nr: string) => stand(entry({ title, line: { nr, decidedAt: '2014-12-11' } }), [law('LGBl. Nr. 4/2015', 'Gesetz vom 11. Dezember 2014, mit dem das Burgenländische EVTZ-Gesetz geändert wird', '2015-01-30')])!
+    expect(numbered('LGBl. Nr. 5/2015')).toEqual({ stage: 'unknown', procedure: null, landtag: null })
+    expect(numbered('LGBl. Nr. 68/2014').enacted?.from).toBe('land')
+  })
+
+  it('takes „Änderung des …" for an amendment, as „geändert wird" is one', () => {
+    // A law's name the genitive leaves as it is: both titles are about the draft's matter, and only their kind tells them apart.
+    const s = stand(entry({ title: 'Entwurf eines Gesetzes über die Änderung der Gemeindewahlordnung', line: {} }), [
+      law('LGBl. Nr. 18/2025', 'Gesetz vom 24. April 2025, mit dem eine Gemeindewahlordnung erlassen wird', '2025-04-30'),
+      law('LGBl. Nr. 19/2025', 'Gesetz vom 24. April 2025, mit dem die Gemeindewahlordnung geändert wird', '2025-05-02'),
+    ])
+    expect(stageOf(s)).toMatchObject({ detail: 'LGBl. Nr. 19/2025', date: '2025-05-02' })
+    expect(stageOf(s).named).toBeUndefined()
+  })
+
+  it('counts a replaced line\'s draft as a law where the find was the search\'s only candidate', () => {
+    const e = entry({ title: 'Entwurf eines Gesetzes, mit dem das Burgenländische Wohnbauförderungsgesetz 2018 geändert wird', line: {} })
+    const named = law('LGBl. Nr. 19/2025', 'Gesetz vom 24. April 2025, mit dem das Burgenländische Landesbetreuungsgesetz geändert wird', '2025-05-02')
+    const housing = (nr: string, day: string, datum: string) => law(nr, `Gesetz vom ${day}, mit dem das Burgenländische Wohnbauförderungsgesetz 2018 geändert wird`, datum)
+    const only = stageOf(stand(e, [named, housing('LGBl. Nr. 18/2025', '24. April 2025', '2025-04-30')]))
+    expect(only).toMatchObject({ detail: 'LGBl. Nr. 18/2025', via: 'suche', unique: true, named: 'LGBl. Nr. 19/2025' })
+    expect(isEnactedLandLaw({ ...e.draft, stage: only })).toBe(true)
+
+    const oneOfTwo = stageOf(stand(e, [named, housing('LGBl. Nr. 18/2025', '24. April 2025', '2025-04-30'), housing('LGBl. Nr. 60/2025', '18. September 2025', '2025-09-30')]))
+    expect(oneOfTwo).toMatchObject({ detail: 'LGBl. Nr. 18/2025', unique: false })
+    expect(isEnactedLandLaw({ ...e.draft, stage: oneOfTwo })).toBe(false)
+  })
+
+  it('has the Landtag enact what RIS files as a law, also where the line names the Landesregierung', () => {
+    const s = stand(entry({ title: 'Entwurf eines Gesetzes, mit dem das Burgenländische Notifikationsgesetz geändert wird', line: { organ: 'landesregierung', decidedAt: '2024-11-14', nr: 'LGBl. Nr. 84/2024' } }), [{
+      nr: 'LGBl. Nr. 84/2024',
+      typ: 'Landesgesetz',
+      titel: 'Gesetz vom 14. November 2024, mit dem das Burgenländische Notifikationsgesetz geändert wird',
+      datum: '2024-11-25',
+      url: 'https://www.ris.bka.gv.at/eli/lgbl/BU/2024/84/20241125',
+      meta: { ...noFields, kurztitel: 'Burgenländisches Notifikationsgesetz, Änderung', beschluss: '2024-11-14', periode: 'XXII.', vorlage: '2688', ausschuss: '2713' },
+    }])!
+    expect(s.enacted).toMatchObject({ from: 'ris', by: 'landtag', decidedAt: '2024-11-14', route: { kind: 'vorlage', number: '2688' } })
+    expect(s.procedure!.map((p) => p.station ?? null)).toEqual(['rv', null, 'parlament', 'bgbl'])
+    expect(s.landtag?.decision?.date).toBe('2024-11-14')
+  })
+
   const hunting = 'mit der die Burgenländische Jagdverordnung geändert wird'
   const decided = (line: string, title: string, datum: string) =>
     stand(entry({ kind: 'verordnung', title: `Entwurf einer Verordnung, ${hunting}`, line: { organ: 'landesregierung', decidedAt: line } }), [vo('LGBl. Nr. 19/2025', `Verordnung der Burgenländischen Landesregierung vom ${title}, ${hunting}`, datum)])!.enacted!.decidedAt
 
-  it('dates a Verordnung by the later of line and title, never after its Kundmachung', () => {
+  it('dates a Verordnung by the later of line and title that is not after its Kundmachung, and by the line where both are', () => {
     expect(decided('2025-05-06', '6. Mai 2025', '2025-05-09')).toBe('2025-05-06')
     expect(decided('2025-05-06', '6. Mai 2024', '2025-05-09')).toBe('2025-05-06')
     expect(decided('2024-05-06', '6. Mai 2025', '2025-05-09')).toBe('2025-05-06')
     expect(decided('2025-06-06', '6. Mai 2025', '2025-05-09')).toBe('2025-05-06')
+    expect(decided('2025-05-06', '6. Mai 2026', '2025-05-09')).toBe('2025-05-06')
+    expect(decided('2025-06-06', '6. Mai 2026', '2025-05-09')).toBe('2025-06-06')
   })
 
   it('has no Landtag and no steps for a Verordnung', () => {
-    const s = stand(entry({ kind: 'verordnung', title: `Entwurf einer Verordnung, ${hunting}`, line: { organ: 'landeshauptmann' } }))!
+    const s = stand(entry({ kind: 'verordnung', title: `Entwurf einer Verordnung, ${hunting}`, line: { organ: 'landeshauptmann' } }), [vo('LGBl. Nr. 19/2025', `Verordnung des Landeshauptmannes vom 24. April 2025, ${hunting}`, '2025-05-02')])!
     expect(s).toMatchObject({ enacted: { by: 'landeshauptmann', route: null }, procedure: null, landtag: null })
   })
 

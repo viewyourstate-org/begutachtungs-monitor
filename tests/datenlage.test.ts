@@ -205,7 +205,7 @@ describe('a cell\'s mark and words', () => {
     // closed drafts, and the monitor reads the line since 26.12.2026. Three cells follow.
     expect(of('bgld').way).toEqual({ source: 'partial', monitor: 'all', text: 'das Archiv nennt zu abgeschlossenen Entwürfen den Beschluss und das Gesetzblatt, die Vorlage nicht; deren Nummer liest der Monitor ab 2015 im RIS' })
     expect(of('bgld').texts).toEqual({ source: 'partial', monitor: 'none', text: 'das Archiv verlinkt das Gesetzblatt; Vorlage und beschlossenen Text führt der Landtag, ohne Verweis auf den Entwurf' })
-    expect(of('bgld').kundmachung).toEqual({ source: 'partial', monitor: 'all', derived: true, text: 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; wo die Angabe fehlt oder ihr Titel nicht passt, sucht der Monitor im RIS' })
+    expect(of('bgld').kundmachung).toEqual({ source: 'partial', monitor: 'all', derived: true, text: 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; wo die Angabe fehlt oder das genannte Gesetzblatt zu einem anderen Entwurf gehört, sucht der Monitor im RIS' })
     expect(datenlageCellMark(of('bgld').kundmachung)).toBe('partial')
     // The mark and the label say what the monitor reads; that it works the answer out itself
     // stands in the words, and never beside a step published and read whole.

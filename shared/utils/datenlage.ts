@@ -142,7 +142,7 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // 1,166 closed drafts carry the line (`pnpm harness:bgld-archive`), so „teilweise". Where
     // it is missing or names another draft's (8 of 714 in RIS), the title search answers:
     // `derived` beside it, so a list that needs the Kundmachung holds Burgenland (`landsIncompleteFor`).
-    kundmachung: ['partial', 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; wo die Angabe fehlt oder ihr Titel nicht passt, sucht der Monitor im RIS', 'derived'],
+    kundmachung: ['partial', 'das Archiv nennt zu abgeschlossenen Gesetzes- und Verordnungsentwürfen fast immer Beschluss und Gesetzblatt; wo die Angabe fehlt oder das genannte Gesetzblatt zu einem anderen Entwurf gehört, sucht der Monitor im RIS', 'derived'],
     // datenlage-pruefung.md, measured 14.11.2026: 6 of 130 Gesetzesentwürfe in the period of
     // GP XXVII (2019–2024) carry one, none of the 111 in the periods of GP XXVI and XXVIII.
     tgu: ['partialNone', 'selten beigelegt'],

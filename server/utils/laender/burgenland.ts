@@ -27,7 +27,7 @@
  * THE GATE: each page must carry its heading, and each panel a title and a
  * Frist; a page that fails makes Burgenland „nicht abrufbar".
  */
-import type { LandConsultation, LandDocument, LandDraftKind, LandStatement } from '#shared/types'
+import type { LandConsultation, LandDocument, LandDraftKind, LandEnacted, LandStatement } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
@@ -169,16 +169,14 @@ export function bgldSubmitter(label: string): string | null {
   return c.kind === 'organisation' ? c.name : null
 }
 
-/** Who decided, as the archive's line on the outcome names it. */
-export type BgldOrgan = 'landtag' | 'landesregierung' | 'landeshauptmann'
-
 /**
  * What the archive says became of a closed draft (26.12.2026): „Beschluss
  * des Landtags, vom 24.04.2025, LGBl. Nr. 19/2025", linked to the signed
  * Landesgesetzblatt on the Land's own server.
  */
 export interface BgldOutcome {
-  organ: BgldOrgan
+  /** Who decided, as the line names it. */
+  organ: LandEnacted['by']
   /** ISO date of the Beschluss — not of the Kundmachung, which the line does not give. */
   decidedAt: string
   /** „LGBl. Nr. 19/2025" */
@@ -202,7 +200,7 @@ export interface BgldEntry {
  */
 const OUTCOME_RE = /^(Beschluss des Landtage?s|Beschluss der Landesregierung|Verordnung des Landeshauptmannes), vom (\d{2}\.\d{2}\.\d{4}), LGBl\. Nr\. (\d{1,4}\/\d{4})$/
 
-function organOf(wording: string): BgldOrgan {
+function organOf(wording: string): LandEnacted['by'] {
   if (/Landtag/.test(wording)) return 'landtag'
   return /Landesregierung/.test(wording) ? 'landesregierung' : 'landeshauptmann'
 }

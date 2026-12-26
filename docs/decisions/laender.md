@@ -443,15 +443,23 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     (`LandStage.named`).
   - **A draft without the line keeps the title search** (67 of 1,166, 32
     of them of 2026: the Land adds the line months after the
-    Kundmachung). A line in a form not read, or RIS not answering, is
-    `unknown`, never „no Kundmachung".
+    Kundmachung, so the archive of the year just past is read again after
+    six hours, not after a week). RIS not answering, a number from 2015 on
+    that RIS's index does not hold (a misprint, or newer than the index),
+    and a line in a form not read are `unknown`, never „no Kundmachung"
+    and never „not in RIS". The last says „gerade nicht abrufbar" like the
+    others, though it is our reading that failed: no line is in such a
+    form, and a second state for all lists would serve none.
   - **Only what a source names is a station** (`LandDraftDetail.enacted`).
     A law's way comes from RIS's fields about the Landesgesetzblatt
     (Regierungsvorlage or Initiativantrag, report, Beschluss), as on a
     law's own page, and the shared rail rule that marks a Vorlage reached
     behind every Kundmachung does not hold here: six drafts came to the
     Landtag as an Initiativantrag. A Verordnung passes no Landtag; who
-    enacted it and when is a row before its Kundmachung.
+    enacted it and when is a row before its Kundmachung, credited to the
+    Land, whose line names the body. What RIS files as a law was passed by
+    the Landtag, whatever the line says: one of 1,099 names the
+    Landesregierung for a law (LGBl. Nr. 84/2024).
   - **Before 2015 RIS holds no Burgenland Landesgesetzblatt:** 385 drafts
     show the Land's number and file, and the page names what is missing
     (the day of the Kundmachung, a law's way into the Landtag).
