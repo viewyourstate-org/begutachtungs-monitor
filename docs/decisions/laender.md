@@ -103,7 +103,12 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     empty. The addresses go on answering.
   - **A sentence about all the Länder's drafts leaves Tirol out by name**
     (`EXCEPT_CLOSED_DE`), and none of its laws is called one without a
-    draft (`landJoins`).
+    draft (`landJoins`). The list of all Länder, which holds its
+    Verordnungsentwürfe, says so instead (`laenderListedDe`).
+  - **Under „Verordnungen" none of it is missing**, so the sentence on the
+    Gesetzesentwürfe goes. With „Frist läuft" beside it the gap is the
+    Land's: „Nicht veröffentlicht: die Begutachtungsfrist der
+    Verordnungsentwürfe aus Tirol. …" (`verordnungenWithoutFristDe`).
   Rejected: closing Tirol as a whole, which would have taken away 15
   Verordnungsentwürfe that stand under CC BY 4.0; and `outOfScope` beside
   rows in the period's lists, a state every caller reads as „no rows".

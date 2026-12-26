@@ -891,7 +891,7 @@ export const VISION_LISTE_DE = {
   braucht: 'Es braucht',
   wie: 'So sieht es dann aus',
   /** The last day something in the list was read, as the credit line prints it. */
-  asOf: '25.12.2026',
+  asOf: '26.12.2026',
   /** Beside the choice: the address of the chosen list, for who passes it on. */
   link: { was: 'Link', kopieren: 'Link kopieren' },
   /** In the credit line: the row of the memo behind each box, and the rule by which one is ticked. */

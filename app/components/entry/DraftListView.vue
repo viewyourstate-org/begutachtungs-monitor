@@ -445,6 +445,7 @@ const {
   topicMenu,
   nothingReadable,
   nothingRead,
+  nothingReadDe,
   landLawsRead,
   laenderRetrying,
   retryLaender,
@@ -727,7 +728,7 @@ const fullTextQuotes = computed(() => [...hitByKey.value.values()].some((h) => h
  * `nothingRead`): never „Keine Entwürfe gefunden" of drafts nobody read.
  * What the filters did look through are the laws, where the view holds them. */
 const emptyNotice = computed(() => ({
-  title: !nothingRead.value ? 'Keine Entwürfe gefunden' : landLawsRead.value ? 'Keine Gesetze gefunden' : gapLabelDe('Entwürfe', 'outOfScope'),
+  title: !nothingRead.value ? 'Keine Entwürfe gefunden' : landLawsRead.value ? 'Keine Gesetze gefunden' : nothingReadDe.value,
   description: nothingRead.value && !landLawsRead.value
     ? undefined
     : qDebounced.value

@@ -22,7 +22,7 @@ import type { LocationQueryRaw } from 'vue-router'
 import type { LandCode } from '#shared/types'
 import { LAND_CODES } from '#shared/utils/laender'
 import type { HalfState } from '~/utils/draftFilters'
-import { LAND_CHOICE_DE, landChoiceLinks, landChoiceNotes, landOpenRows, type LandChoiceAnswer } from '~/utils/landChoice'
+import { LAND_CHOICE_DE, landChoiceLinks, landChoiceNotes, landOpenRows, landsNamedBelow, type LandChoiceAnswer } from '~/utils/landChoice'
 
 const props = defineProps<{
   /** The page's Land, null on `/laender/alle`. */
@@ -42,8 +42,8 @@ defineEmits<{ retry: [] }>()
 const rows = computed(() => landOpenRows(props.state, props.answer))
 const links = computed(() => landChoiceLinks(rows.value, props.current, props.carried, props.overview))
 /* The Länder's own page has previews below, not a list with its notes. */
-const listed = computed(() => (props.overview ? [] : props.current ? [props.current] : LAND_CODES))
-const notes = computed(() => landChoiceNotes(rows.value, props.answer, listed.value))
+const named = computed(() => (props.overview ? [] : landsNamedBelow(props.current, props.carried)))
+const notes = computed(() => landChoiceNotes(rows.value, props.answer, named.value))
 </script>
 
 <template>

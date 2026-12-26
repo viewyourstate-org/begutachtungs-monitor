@@ -356,7 +356,7 @@ const RUNDSCHREIBEN = {
   href: 'https://www.bundeskanzleramt.gv.at/dam/jcr:19904ea2-ee81-44ef-a3dd-1c779bf9cc58/rs_2026-0-118-013_richtlinien-umsetzungsdefizit_nb.pdf',
 }
 /** What the Bund and the Länder publish: the reading all three parts rest on. */
-const QUELLE_BESTAND: VisionLinkText = ['Was Bund und Länder veröffentlichen, hat der Gesetzgebungsmonitor am 23., 24. und 25.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
+const QUELLE_BESTAND: VisionLinkText = ['Was Bund und Länder veröffentlichen, hat der Gesetzgebungsmonitor vom 23. bis 26.12.2026 an ihren Seiten und Registern und an früheren Lesungen geprüft.']
 
 /** The sources of a part, folded at its end. */
 export const VISION_QUELLEN: Readonly<Record<VisionTeil, readonly VisionLinkText[]>> = {

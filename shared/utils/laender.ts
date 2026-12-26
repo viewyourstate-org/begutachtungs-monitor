@@ -105,6 +105,18 @@ export function laenderReadDe(grammaticalCase: 'gen' | 'dat'): string {
   return EXCEPT_CLOSED_DE ? `${some}${EXCEPT_CLOSED_DE}` : nine
 }
 
+/**
+ * The Länder as a list of their drafts speaks of them: „der Länder außer
+ * Kärnten, aus Tirol nur die Verordnungsentwürfe". Elsewhere a Land whose
+ * Gesetzesentwürfe are not read is left out by name (`laenderReadDe`); here
+ * its Verordnungsentwürfe stand among the rows.
+ */
+export function laenderListedDe(): string {
+  if (!LAND_LAW_DRAFTS_CLOSED.length) return laenderReadDe('gen')
+  const namesOf = (lands: readonly LandCode[]) => listDe(lands.map((land) => LAND_NAME[land]))
+  return `${LAND_DRAFTS_CLOSED.length ? `der Länder außer ${namesOf(LAND_DRAFTS_CLOSED)}` : 'der neun Länder'}, aus ${namesOf(LAND_LAW_DRAFTS_CLOSED)} nur die Verordnungsentwürfe`
+}
+
 /** The host a Land's documents come from, as the document list names it. */
 export const LAND_HOST: Record<LandCode, string> = {
   bgld: 'bgld.gv.at',

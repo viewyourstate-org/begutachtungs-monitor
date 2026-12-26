@@ -387,9 +387,9 @@ export function buildRssFeed(
   // Parliament's half only when the RIS records joined it, and a channel
   // description that names one half is the same wrong claim the homepage
   // heading carried. So a Land whose Gesetzesentwürfe are not read (Tirol,
-  // 26.12.2026) is said to send its Verordnungsentwürfe alone.
+  // 26.12.2026) is said to send its Verordnungsentwürfe alone, which name no Frist.
   const description = land
-    ? `Neue Begutachtungen des Landes ${LAND_NAME[land.code]} zu ${LAND_LAW_DRAFTS_CLOSED.includes(land.code) ? '' : 'Gesetzes- und '}Verordnungsentwürfen: Fristen und was daraus wurde.${land.gap ? ` ${land.gap}` : ''}`
+    ? `Neue Begutachtungen des Landes ${LAND_NAME[land.code]} zu ${LAND_LAW_DRAFTS_CLOSED.includes(land.code) ? 'Verordnungsentwürfen' : 'Gesetzes- und Verordnungsentwürfen: Fristen'} und was daraus wurde.${land.gap ? ` ${land.gap}` : ''}`
     : 'Neue Begutachtungsverfahren zu Gesetzes- und Verordnungsentwürfen des Bundes: Fristen, Stellungnahmen und was daraus wurde.'
   return renderRss(siteUrl, { title: channelTitle, description, selfUrl }, [
     ...items.map((i) => draftEntry(siteUrl, i)),

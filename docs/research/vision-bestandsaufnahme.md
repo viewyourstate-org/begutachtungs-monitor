@@ -44,7 +44,7 @@ Frage für alles vor dem Gesetzblatt. `tests/vision.test.ts` vergleicht jede
 Zeile unten mit den Worten in `app/utils/visionBestand.ts` und prüft, dass
 jede Antwort auf der Seite steht.
 
-250 Prüfungen, keine offen: 125 ja, 3 ja bis auf Einzelfälle, 2 ja an ein bis zwei Fällen, 86 Lücken, 34 gesperrt.
+250 Prüfungen, keine offen: 126 ja, 3 ja bis auf Einzelfälle, 2 ja an ein bis zwei Fällen, 85 Lücken, 34 gesperrt.
 
 ## 2. Wo gesucht wurde
 
@@ -223,12 +223,12 @@ nicht, wenn das Land die Website öffnet.
 | Entwurf | Was ist an der Station passiert? | ja | Beginn und Ende bei 93 von 94 Gesetzesentwürfen (Zählung vom 14.12.2026, `shared/data/datenlage.json`); beim 94. lädt die Seite nicht (siehe Begutachtung) |
 | Entwurf | Was steht im Text? | ja | PDF bei allen 12 gelesenen Gesetzen |
 | Entwurf | Womit hängt die Station zusammen? | ja | eigener Abschnitt V bei 26 von 30 Gesetzesentwürfen seit Oktober 2024; alle 7, die eine Richtlinie umsetzen, nennen sie (Messung vom 04.11.2026) |
-| Entwurf | Darf ich die Daten weiterverwenden? | Lücke belegt | das Land erlaubt die Weiterverwendung seiner Seiten mit Quelle, und das System des Landtags verlinkt diese Bedingungen; Rechte Dritter nehmen sie aus, nach unserer Lesart also auch die an Stellungnahmen (`landtagsregister.md`, Nachtrag vom 26.12.2026) |
+| Entwurf | Darf ich die Daten weiterverwenden? | ja | das Land erlaubt die Weiterverwendung seiner Seiten mit Quelle, und das System des Landtags verlinkt diese Bedingungen (`landtagsregister.md`, Nachtrag vom 26.12.2026) |
 | Begutachtung | Bleibt alles auffindbar? | ja | Fristende bei allen 91 abgeschlossenen Gesetzesentwürfen seit 2020 (Zählung vom 14.12.2026, `shared/data/datenlage.json`), die Stellungnahmen auf derselben Seite. Bei einem, der Oö. Umweltschutzgesetz-Novelle 2021 (2021/16032), meldet die verlinkte Seite des Landtags „FEHLER: Informationen zur Landtagsbeilage konnten nicht geladen werden“, am 14. und am 23.12.2026: ein Fehler der Website, darum keine Lücke |
 | Begutachtung | Was ist an der Station passiert? | ja | Beginn und Ende bei 93 von 94 Gesetzesentwürfen (dieselbe Zählung); beim 94. lädt die Seite nicht (siehe oben) |
 | Begutachtung | Womit hängt die Station zusammen? | ja | Frist und Stellungnahmen auf der Seite des Entwurfs, bei allen 12 gelesenen Gesetzen |
 | Begutachtung | Wie kann ich mitreden? | ja | die Liste des Landes nennt den Link „Stellungnahme abgeben“ am Ende jedes Gesetzesentwurfs (gespeicherte Seite vom 22.10.2026), Stellungnahmen ab der Vorlage bei allen 12 gelesenen Gesetzen |
-| Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | wie beim Entwurf: erlaubt, bis auf die Rechte Dritter an Stellungnahmen |
+| Begutachtung | Darf ich die Daten weiterverwenden? | Lücke belegt | erlaubt wie beim Entwurf, ausgenommen Rechte Dritter, nach unserer Lesart also auch die an Stellungnahmen |
 | Regierungsvorlage | Wo finde ich die Dokumente? | ja | beim Entwurf im System des Landtags, bei allen 12 gelesenen Gesetzen |
 | Regierungsvorlage | Bleibt alles auffindbar? | ja | dieselben 12 Gesetze seit 2020 gelesen. Das Register selbst nennt die „vollständige Abfrage ab der XXV. Gesetzgebungsperiode (Beilage 1/1997 vom 31. Oktober 1997) möglich“ (`landtagsregister.md`) |
 | Regierungsvorlage | Was ist an der Station passiert? | ja | „Einlangen“ mit Tag bei allen 12 gelesenen Gesetzen |

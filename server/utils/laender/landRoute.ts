@@ -30,6 +30,7 @@ import { LAND_ADDRESSES } from '#shared/utils/quellenAdressen'
 import { lawParams } from './landLawParams'
 import { readLandLawPage } from './landLawsService'
 import { isLandNumber, readLandDraft } from './sources'
+import { TIROL_NUMBER_RE, tirolRecordUrl } from './tirol'
 
 const NO_DRAFT = 'Entwurf nicht gefunden'
 const NO_LAW = 'Gesetz nicht gefunden'
@@ -53,7 +54,13 @@ export function landDraftParams(event: H3Event): { land: LandCode; number: strin
  */
 export function refuseUnreadDraft(land: LandCode, number: string): void {
   if (!isLandDraftClosed(land, number)) return
-  const data: SourceClosedData = { closed: 'entwuerfe', land, sourceUrl: LAND_ADDRESSES[land].drafts.href }
+  const evidenz = land === 't' ? TIROL_NUMBER_RE.exec(number) : null
+  const data: SourceClosedData = {
+    closed: 'entwuerfe',
+    land,
+    sourceUrl: LAND_ADDRESSES[land].drafts.href,
+    ...(evidenz ? { recordUrl: tirolRecordUrl(evidenz[1]!, evidenz[2]!) } : {}),
+  }
   throw createError({ statusCode: 404, statusMessage: 'Quelle des Landes wird nicht gelesen', data })
 }
 

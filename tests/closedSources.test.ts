@@ -340,7 +340,8 @@ describe('Kärnten, whose drafts are not read', () => {
 
   it('is left out by name where the pages speak of the Länder together', () => {
     expect([laenderReadDe('gen'), laenderReadDe('dat')]).toEqual(['der Länder außer Kärnten und Tirol', 'den Ländern außer Kärnten und Tirol'])
-    expect(LAENDER_LIST_DE.lede).toContain('der Länder außer Kärnten und Tirol')
+    // The list itself holds Tirol's Verordnungsentwürfe.
+    for (const says of [LAENDER_LIST_DE.lede, LAENDER_LIST_DE.description]) expect(says).toContain('der Länder außer Kärnten, aus Tirol nur die Verordnungsentwürfe')
     expect(landListLedeDe('ktn')).toBe('Die Gesetze des Landes Kärnten eines Zeitraums, aus dem Rechtsinformationssystem des Bundes. Entwürfe des Landes zeigt der Monitor nicht.')
   })
 
@@ -412,12 +413,16 @@ describe('Tirol, whose Gesetzesentwürfe are not read', () => {
     for (const ask of [() => withLandDraft('t', '2026-981', '', run), () => withLandDraft('t', '1999-1', 'Vergleich', run), () => fristRoute({ __params: { land: 'tirol', id: '2026-981' } })]) {
       const refusal = await ask().catch((e: unknown) => e)
       expect(refusal).toMatchObject({ statusCode: 404 })
-      expect(sourceClosedOf(refusal)).toEqual({ closed: 'entwuerfe', land: 't', sourceUrl: LIST })
+      expect(sourceClosedOf(refusal)).toMatchObject({ closed: 'entwuerfe', land: 't', sourceUrl: LIST })
     }
+    // The way to a draft the Land no longer lists, where its number leads to the Landtag's record.
+    const recordOf = async (number: string) => sourceClosedOf(await withLandDraft('t', number, '', run).catch((e: unknown) => e))?.recordUrl
+    expect(await recordOf('2026-981')).toBe('https://lte.tirol.gv.at/public/ggs/risLink.xhtml?gn=981&gj=2026')
+    expect(await recordOf('1999-1')).toBeUndefined()
     await expect(readLandDraft('t', '2026-981')).rejects.toMatchObject({ name: 'LandNotReadError' })
     expect([run.mock.calls.length, asked.length]).toEqual([0, 0])
     expect(SOURCE_CLOSED_DE.entwuerfe.title('t')).toBe('Gesetzesentwürfe aus Tirol zeigt der Monitor nicht')
-    expect(SOURCE_CLOSED_DE.entwuerfe.text('t')).toBe(`${SENTENCE} Die Entwürfe stehen auf der Website des Landes.`)
+    expect(SOURCE_CLOSED_DE.entwuerfe.text('t')).toBe(`${SENTENCE} Auf der Website des Landes steht ein Entwurf nur einige Wochen, danach in der Landtagsevidenz, dem Register des Landtags.`)
     expect((await readLandDraft('t', `v${VO_ID}`))!.draft).toMatchObject({ id: `t-v${VO_ID}`, kind: 'verordnung' })
     expect(asked.filter((url) => isClosedUrl(url))).toEqual([])
   })
@@ -425,7 +430,7 @@ describe('Tirol, whose Gesetzesentwürfe are not read', () => {
   it('has a feed with its Verordnungsentwürfe and a calendar, both with the reason', async () => {
     const rss = await landRssItems('t', 'XXVIII')
     expect({ ids: rss.items.map((d) => d.id), gap: rss.gap }).toEqual({ ids: [`t-v${VO_ID}`], gap: SENTENCE })
-    expect(buildRssFeed('https://example.org', [], undefined, [], { code: 't', ...rss })).toContain(`Neue Begutachtungen des Landes Tirol zu Verordnungsentwürfen: Fristen und was daraus wurde. ${SENTENCE}`)
+    expect(buildRssFeed('https://example.org', [], undefined, [], { code: 't', ...rss })).toContain(`Neue Begutachtungen des Landes Tirol zu Verordnungsentwürfen und was daraus wurde. ${SENTENCE}`)
     expect((await landFeedItems('t', 'XXVIII')).gap).toBe(SENTENCE)
   })
 
@@ -461,6 +466,34 @@ describe('Tirol, whose Gesetzesentwürfe are not read', () => {
       expect(gaps.join('\n').split('Gesetzesentwürfe aus Tirol'), state).toHaveLength(2)
       expect(gaps.join('\n').split(REASON), state).toHaveLength(2)
     }
+  })
+
+  it('is missing nothing under „Verordnungen", and there says of the running ones that the Land names no Frist', () => {
+    const FRIST = 'Nicht veröffentlicht: die Begutachtungsfrist der Verordnungsentwürfe aus Tirol. Welche davon gerade offen sind, kann der Monitor deshalb nicht sagen.'
+    const draft = { id: `t-v${VO_ID}`, land: 't', kind: 'verordnung', title: 'Verordnung', startedAt: '2026-11-03', deadline: null, fristUnknown: 'notPublished', url: LIST, documents: [], active: false }
+    const listOf = (query: Record<string, string>, state: string, items: object[], laender: LandCode[] = ['t']) => {
+      const filters = listFiltersOfQuery(query, { bund: false, laender })
+      const requests = listRequestsOf(filters, { bund: false, laender })
+      const answers = Object.fromEntries((Object.keys(LIST_REQUEST_URLS) as (keyof ListRequestSet)[]).map((name): [string, ListAnswer<unknown>] => {
+        if (!requests[name].wanted) return [name, { state: 'off' }]
+        const a = answerOf(LIST_REQUEST_URLS[name], JSON.parse(JSON.stringify(requests[name].query)) as Record<string, unknown>, 'ok', null)
+        if (a.kind !== 'data') return [name, { state: 'failed' }]
+        const value = structuredClone(a.data)
+        if (name === 'laender') Object.assign(value as LaenderResponse, { items, sources: laender.map((land) => ({ land, state, listUrl: null })) })
+        return [name, { state: 'ok', value }]
+      })) as unknown as ListRowsData
+      const rows = listRowsOf(filters, { bund: false, laender }, answers)
+      const notes = listNotesOf(rows, filters, { bund: false, laender }, answers)
+      return { rows: rows.rows.length, gaps: notes.gaps.map((g) => g.text), nothingRead: notes.nothingRead, words: notes.nothingReadDe }
+    }
+    expect(listOf({ norm: 'verordnung' }, 'ok', [draft])).toMatchObject({ rows: 1, gaps: [], nothingRead: false })
+    expect(listOf({ norm: 'verordnung', status: 'open' }, 'outOfScope', [])).toMatchObject({ rows: 0, gaps: [FRIST], nothingRead: true, words: 'Begutachtungsfrist: nicht veröffentlicht' })
+    expect(listOf({ status: 'open' }, 'outOfScope', [])).toMatchObject({ rows: 0, gaps: [expect.stringContaining(REASON)], nothingRead: true, words: 'Gesetzesentwürfe: nicht im Monitor' })
+    // Kärnten beside it is not read at all.
+    expect(listOf({ status: 'open' }, 'outOfScope', [], ['ktn', 't'])).toMatchObject({ nothingRead: true, words: 'Entwürfe: nicht im Monitor' })
+  })
+
+  it('has a lede of its own', () => {
     expect(landListLedeDe('t')).toBe('Die Verordnungsentwürfe des Landes Tirol eines Zeitraums und die Landesgesetze aus dem Rechtsinformationssystem des Bundes. Gesetzesentwürfe des Landes zeigt der Monitor nicht.')
   })
 })

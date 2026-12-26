@@ -217,6 +217,8 @@ export interface SourceClosedData {
   closed: 'antraege' | 'entwuerfe'
   land: LandCode
   sourceUrl: string
+  /** The item's own page in a register, where its number leads there: Tirol's Gesetzesentwürfe, which leave the Land's list after some weeks. */
+  recordUrl?: string
 }
 
 /**

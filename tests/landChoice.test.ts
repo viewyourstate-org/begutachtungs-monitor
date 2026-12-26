@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { LaenderResponse, LandCode, LandSourceState } from '../shared/types'
 import { LAND_CODES } from '../shared/utils/laender'
 import { draftFiltersFromQuery, draftUrlQuery, SPAN_CLEARED } from '../app/utils/draftFilters'
-import { LAND_CHOICE_DE, landChoiceAnswerOf, landChoiceLinks, landChoiceNotes, landOpenRows, openDraftsDe, unreadLaender, type LandChoiceAnswer } from '../app/utils/landChoice'
+import { LAND_CHOICE_DE, landChoiceAnswerOf, landChoiceLinks, landChoiceNotes, landOpenRows, landsNamedBelow, openDraftsDe, unreadLaender, type LandChoiceAnswer } from '../app/utils/landChoice'
 
 /** An answer of `/api/laender` without parameters, as the choice keeps it: the running drafts by Land, every source as given or ok. */
 function answer(open: Partial<Record<LandCode, number>>, states: Partial<Record<LandCode, LandSourceState['state']>> = {}): LandChoiceAnswer {
@@ -137,6 +137,20 @@ describe('landChoiceLinks', () => {
     // The list below the choice names it already: not twice on one page.
     expect(landChoiceNotes(rows, read, ['ktn'])).toEqual([])
     expect(landChoiceNotes(rows, read, ['sbg'])).toHaveLength(1)
+  })
+
+  /* 26.12.2026: the list under „Verordnungen" misses nothing of Tirol and says nothing, and the chip still has no number. */
+  it('says itself, over a list of Verordnungen, whose Gesetzesentwürfe are not read', () => {
+    const read = answer({ sbg: 3 }, { ktn: 'outOfScope', t: 'outOfScope' })
+    const rows = landOpenRows('ready', read)
+    const landsOf = (current: LandCode | null, norm?: string) => landChoiceNotes(rows, read, landsNamedBelow(current, draftUrlQuery(draftFiltersFromQuery({ norm })))).map((n) => n.text)
+    expect(landsOf(null)).toEqual([])
+    expect(landsOf(null, 'gesetz')).toEqual([])
+    for (const current of [null, 't'] as const) {
+      const text = landsOf(current, 'verordnung').join(' ')
+      expect(text).toContain('Gesetzesentwürfe aus Tirol')
+      expect(text.includes('Kärnten')).toBe(current === 't')
+    }
   })
 
   /* 23.12.2026: a running entry Tirol's list named without its Landtag number is in no count, and the line under the choice says so. */

@@ -703,6 +703,11 @@ export function unreadLaenderGaps(lands: readonly UnreadLand[], lead: UnreadLead
   return mergeListGaps([...failed, ...closed])
 }
 
+/** The running Verordnungsentwürfe of Länder that name no Frist for them, where a list asks for nothing else: after „Nicht veröffentlicht". */
+export function verordnungenWithoutFristDe(lands: readonly LandCode[]): string {
+  return `die Begutachtungsfrist der Verordnungsentwürfe aus ${listDe(lands.map((land) => LAND_NAME[land]))}. Welche davon gerade offen sind, kann der Monitor deshalb nicht sagen.`
+}
+
 /** The Länder's drafts whose further way could not be read, under a station tab. */
 export function unreadStageDe(n: number): string {
   return `der weitere Weg bei ${formatNumberDe(n)} Länder-${n === 1 ? 'Entwurf' : 'Entwürfen'}, ${n === 1 ? 'der' : 'die'} hier deshalb unter keiner Station ${n === 1 ? 'steht' : 'stehen'}.`

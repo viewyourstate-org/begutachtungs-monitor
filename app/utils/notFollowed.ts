@@ -80,7 +80,7 @@ export function notFollowedOf(err: unknown): NotFollowed | null {
 }
 
 /** The words where a page's source is not read: the list's own sentence, and where the items stand. */
-export const SOURCE_CLOSED_DE: Readonly<Record<SourceClosedData['closed'], { title: (land: LandCode) => string; text: (land: LandCode) => string; link: string }>> = {
+export const SOURCE_CLOSED_DE: Readonly<Record<SourceClosedData['closed'], { title: (land: LandCode) => string; text: (land: LandCode) => string; link: string; recordLink?: string }>> = {
   antraege: {
     title: () => 'Anträge aus diesem Landtag zeigt der Monitor nicht',
     text: (land) => gapDe('outOfScope', `${LAND_ANTRAG_DE.many} ${landtageDe([land])}. ${landRegisterClosedDe(1)} Die Anträge stehen im Register des Landtags.`),
@@ -88,8 +88,11 @@ export const SOURCE_CLOSED_DE: Readonly<Record<SourceClosedData['closed'], { tit
   },
   entwuerfe: {
     title: (land) => `${LAND_LAW_DRAFTS_CLOSED.includes(land) ? 'Gesetzesentwürfe' : 'Entwürfe'} aus ${LAND_NAME[land]} zeigt der Monitor nicht`,
-    text: (land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}. Die Entwürfe stehen auf der Website des Landes.`),
+    text: (land) => gapDe('outOfScope', `${landDraftsClosedDe(land)}. ${LAND_LAW_DRAFTS_CLOSED.includes(land)
+      ? 'Auf der Website des Landes steht ein Entwurf nur einige Wochen, danach in der Landtagsevidenz, dem Register des Landtags.'
+      : 'Die Entwürfe stehen auf der Website des Landes.'}`),
     link: 'Zur Liste des Landes',
+    recordLink: 'Zu dieser Nummer in der Landtagsevidenz',
   },
 }
 
@@ -100,5 +103,6 @@ export function sourceClosedOf(err: unknown): SourceClosedData | null {
   const closed = d?.closed
   const sourceUrl = d?.sourceUrl
   if (!land || (closed !== 'antraege' && closed !== 'entwuerfe') || typeof sourceUrl !== 'string' || !isSafeLinkHref(sourceUrl)) return null
-  return { closed, land, sourceUrl }
+  const recordUrl = typeof d?.recordUrl === 'string' && isSafeLinkHref(d.recordUrl) ? d.recordUrl : null
+  return { closed, land, sourceUrl, ...(recordUrl ? { recordUrl } : {}) }
 }

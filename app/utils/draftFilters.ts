@@ -228,7 +228,8 @@ export function unionMinistries(
  *
  *  - `laufend` (the open list, „Stellung nehmen zu einem Entwurf"): the drafts a Land lists while
  *    their Begutachtung runs — every Land lists its running
- *    Gesetzesentwürfe, so only the Verordnungsentwürfe decide. `partial`
+ *    Gesetzesentwürfe, so only the Verordnungsentwürfe decide. (One whose
+ *    list of them is not read has its own sentence, `landDraftsClosedDe`.) `partial`
  *    counts as whole HERE: both partial cells (Oberösterreich „kein
  *    Beginn", Tirol „ohne Fristfeld") lack a date, not a running draft,
  *    which stands as long as it is listed (`withLandActiveOn`).

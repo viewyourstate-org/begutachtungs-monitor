@@ -39,7 +39,7 @@ import type { LaenderResponse, LandCode, LandSourceState } from '#shared/types'
 import { landLookUpParts, type ListGap, listGapOf, mergeListGaps, type UnreadLandState, unreadLaenderGaps } from '#shared/utils/draftList/notes'
 import { countLabelDe } from '#shared/utils/format'
 import { gapLabelDe } from '#shared/utils/gaps'
-import { LAND_CODES, LAND_NAME, unansweredLandState } from '#shared/utils/laender'
+import { LAND_CODES, LAND_LAW_DRAFTS_CLOSED, LAND_NAME, unansweredLandState } from '#shared/utils/laender'
 import { withoutNumberChoiceDe, withoutNumberCounts } from '#shared/utils/landWithoutNumber'
 import { LAENDER_DRAFTS_PATH, landListPath } from '#shared/utils/levelPaths'
 import type { ChipLink } from './chipLinks'
@@ -200,19 +200,30 @@ export function unreadLaender(rows: readonly LandOpenRow[]): { land: LandCode; g
 }
 
 /**
+ * The Länder whose missing drafts the list below the choice names
+ * (`listNotesOf`): each of its Länder, but under „Verordnungen" not one
+ * whose Gesetzesentwürfe alone are not read. There none is missing from the
+ * list, and the choice, whose numbers count both kinds, says it itself
+ * (26.12.2026).
+ */
+export function landsNamedBelow(current: LandCode | null, carried: LocationQueryRaw): readonly LandCode[] {
+  const lands = current ? [current] : LAND_CODES
+  return carried.norm === 'verordnung' ? lands.filter((land) => !LAND_LAW_DRAFTS_CLOSED.includes(land)) : lands
+}
+
+/**
  * The sentences under the choice, once its answer is there: the Länder
  * that were not read (`unreadLaender`), then each Land whose list names
  * running entries without the Landtag's number, which its count leaves
  * out. Each with the way to the Land's own list where the answer gives
  * one, and each lead word once (`mergeListGaps`, 25.12.2026).
- * `listed`: the Länder of the list below the choice. One of them whose
- * drafts are not read is named there for good, in the same words, and not
- * twice on one page (`listNotesOf`).
+ * `named`: the Länder whose missing drafts the list below names for good,
+ * in the same words (`landsNamedBelow`); not twice on one page.
  */
-export function landChoiceNotes(rows: readonly LandOpenRow[], answer: LandChoiceAnswer | null | undefined, listed: readonly LandCode[] = []): ListGap[] {
+export function landChoiceNotes(rows: readonly LandOpenRow[], answer: LandChoiceAnswer | null | undefined, named: readonly LandCode[] = []): ListGap[] {
   const read = new Set(rows.flatMap((r) => (r.status.kind === 'open' || r.status.kind === 'none' ? [r.land] : [])))
   const unread = unreadLaender(rows)
-    .filter((s) => s.gap !== 'outOfScope' || !listed.includes(s.land))
+    .filter((s) => s.gap !== 'outOfScope' || !named.includes(s.land))
     .map((s) => ({ land: s.land, state: s.gap, listUrl: s.listUrl }))
   return mergeListGaps([
     ...unreadLaenderGaps(unread, LAND_CHOICE_DE.gapLead),

@@ -439,6 +439,7 @@ export function useDraftList(filters: DraftFilters, sources: {
   const landWithoutNumberGaps = note('landWithoutNumberGaps')
   const nothingReadable = note('nothingReadable')
   const nothingRead = note('nothingRead')
+  const nothingReadDe = note('nothingReadDe')
   const ohneSilentLaender = note('ohneSilentLaender')
   const landLawsBeyondReach = note('landLawsBeyondReach')
   const landLawsRead = note('landLawsRead')
@@ -576,6 +577,7 @@ export function useDraftList(filters: DraftFilters, sources: {
     unreadStageCount,
     nothingReadable,
     nothingRead,
+    nothingReadDe,
     laenderFailed,
     laenderRetrying,
     unreadGaps,

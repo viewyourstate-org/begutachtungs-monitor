@@ -514,7 +514,7 @@ describe('at a glance', () => {
     const r: GenauigkeitRecord = structuredClone(GENAUIGKEIT)
     r.laender.tgu = { ...r.laender.tgu, shown: 20, strict: { held: 17, differs: 2, unchecked: 3, onlyStruck: 1, noWordCompared: 2, markedHeld: 2 } }
     // Held with no new word is nothing held word for word (23.11.2026).
-    expect(genauigkeitKurz(r).check[4]!.text).toContain('sind 75,0\u00a0% der gezeigten Paragraphen Wort für Wort am Entwurf geprüft, der alte Text nur teilweise. Die Textgegenüberstellungen von Burgenland und Niederösterreich liest der Monitor noch nicht. Die der Steiermark liest er seit Dezember 2026, gemessen sind sie noch nicht. Die Entwürfe aus Kärnten liest er nicht mehr.')
+    expect(genauigkeitKurz(r).check[4]!.text).toContain('sind 75,0\u00a0% der gezeigten Paragraphen Wort für Wort am Entwurf geprüft, der alte Text nur teilweise. Die Textgegenüberstellungen von Burgenland und Niederösterreich liest der Monitor noch nicht. Die der Steiermark liest er seit Dezember 2026, gemessen sind sie noch nicht. Die Entwürfe aus Kärnten und die Gesetzesentwürfe aus Tirol liest er nicht mehr.')
   })
 
   it('opens with the instruction, then gives each mark its own line and what to do (24.11.2026)', () => {
@@ -592,7 +592,9 @@ describe('the Länder and the rules, named (24.11.2026)', () => {
     expect(land.gap).toBe('Nicht im Monitor: Die Textgegenüberstellungen von Burgenland und Niederösterreich liest der Monitor noch nicht. Die der Steiermark liest er seit Dezember 2026, gemessen sind sie noch nicht.')
     // Read since the round and without a figure: named so until a round has measured it, then it leaves by itself.
     expect(landsUnmeasured()).toEqual(['stmk'])
-    expect(land.rule).toContain('Salzburg, Steiermark, Tirol')
+    // Tirol's are read no more (26.12.2026); the round's figures hold them, and the section says so.
+    expect(land.rule).toContain('bei Oberösterreich, Salzburg, Steiermark, Vorarlberg und Wien.')
+    expect(land.result.at(-1)).toBe('Die Zahlen enthalten auch Tirol. Seit 26.12.2026 liest der Monitor die Gesetzesentwürfe des Landes nicht mehr.')
     r.laender.tgu.lands = [...r.laender.tgu.lands, 'stmk']
     expect(landsUnmeasured(r)).toEqual([])
     expect(genauigkeitArten(r).find((a) => a.id === 'land-gegenueberstellung')!.gap).toBe('Nicht im Monitor: Die Textgegenüberstellungen von Niederösterreich liest der Monitor noch nicht.')

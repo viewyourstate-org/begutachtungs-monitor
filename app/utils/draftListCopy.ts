@@ -16,7 +16,7 @@
  */
 import type { LandCode } from '#shared/types'
 import { gapDe } from '#shared/utils/gaps'
-import { LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, LAND_NAME, laenderReadDe } from '#shared/utils/laender'
+import { LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, LAND_NAME, laenderListedDe } from '#shared/utils/laender'
 import { LAND_ANTRAEGE_READ, landtageDe } from '#shared/utils/landAntraege'
 import { landListNameDe } from '#shared/utils/levelPaths'
 
@@ -34,9 +34,9 @@ export const LAENDER_LIST_DE = {
    * alle Entwürfe eines Zeitraums.": the table of the nine Länder above the
    * list, and the list. The table went; the list is every Land's, and the
    * choice „Land" says what runs where (`LandChoice`). */
-  lede: `${DEFINITION_DE} In den Ländern kommt er meist von der Landesregierung. Je Zeitraum alle Entwürfe ${laenderReadDe('gen')} – in Begutachtung und abgeschlossen –, die Initiativanträge ${landtageDe(LAND_ANTRAEGE_READ)}, die einen Gesetzesentwurf tragen, und die Landesgesetze ohne zugeordneten Entwurf.`,
+  lede: `${DEFINITION_DE} In den Ländern kommt er meist von der Landesregierung. Je Zeitraum alle Entwürfe ${laenderListedDe()} – in Begutachtung und abgeschlossen –, die Initiativanträge ${landtageDe(LAND_ANTRAEGE_READ)}, die einen Gesetzesentwurf tragen, und die Landesgesetze ohne zugeordneten Entwurf.`,
   description:
-    `Die Gesetzes- und Verordnungsentwürfe ${laenderReadDe('gen')}: wo gerade eine Begutachtung läuft, und je Land alle Entwürfe, in Begutachtung und abgeschlossen, und die Initiativanträge ${landtageDe(LAND_ANTRAEGE_READ)} – filterbar nach Station, Zeitraum, wer es eingebracht hat, und EU-Bezug.`,
+    `Die Gesetzes- und Verordnungsentwürfe ${laenderListedDe()}: wo gerade eine Begutachtung läuft, und je Land alle Entwürfe, in Begutachtung und abgeschlossen, und die Initiativanträge ${landtageDe(LAND_ANTRAEGE_READ)} – filterbar nach Station, Zeitraum, wer es eingebracht hat, und EU-Bezug.`,
 } as const
 
 /**

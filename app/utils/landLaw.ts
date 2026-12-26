@@ -10,7 +10,7 @@
  * ordinary, ink station.
  */
 import { gapDe, gapLabelDe } from '#shared/utils/gaps'
-import { LAND_CONSOLIDATION_DAYS, LAND_DRAFTS_MISSING } from '#shared/utils/laender'
+import { LAND_CONSOLIDATION_DAYS, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED } from '#shared/utils/laender'
 import type { BgblLawsResponse, LandCode, LandLaw } from '#shared/types'
 import { fassungFacts, type FassungFact } from './geltendeFassung'
 import { UNZUGEORDNET_VIEW, viewAdmitsLandLaw } from './draftFilters'
@@ -53,7 +53,7 @@ export function landLawBegutachtungFacts(law: Pick<LandLaw, 'land' | 'route' | '
       switch (b.reason) {
         case 'unsupported':
         case 'register-reach':
-          if (LAND_DRAFTS_MISSING.includes(law.land)) return unknown(gapLabelDe('Entwürfe des Landes', 'outOfScope'))
+          if (LAND_DRAFTS_MISSING.includes(law.land)) return unknown(gapLabelDe(LAND_LAW_DRAFTS_CLOSED.includes(law.land) ? 'Gesetzesentwürfe des Landes' : 'Entwürfe des Landes', 'outOfScope'))
           if (law.registerCovers === null) return unknown(gapLabelDe('Register des Landes', 'unavailable'))
           return law.registerCovers ? unknown('kein Entwurf im Register des Landes zugeordnet') : beyondReach()
         case 'budget':

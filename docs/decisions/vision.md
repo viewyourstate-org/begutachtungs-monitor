@@ -96,8 +96,8 @@ table. What an entry holds, and the other areas: `docs/decisions.md`.
   to do what, the third part's question, before the page had explained an
   entry or the RIS. Who has to do what stands on the third part: the two
   agreements with who they take, the RIS first because it closes the most
-  gaps, and at each list how many boxes that one can fill alone. The sum of
-  114 is in the memo only. That it can be done is said where the proof is,
+  gaps, and at each list how many boxes that one can fill alone. The sum
+  is in the memo only. That it can be done is said where the proof is,
   under the two pictures of the data structure („Bei den fertigen Gesetzen
   ist es schon so"), and the RIS is spelled out where the first part first
   names it. The third part's lead keeps the two things, in plain words,

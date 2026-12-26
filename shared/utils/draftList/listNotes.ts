@@ -52,6 +52,7 @@ import {
   type UnreadLand,
   unreadLaenderGaps,
   unreadStageDe,
+  verordnungenWithoutFristDe,
   withoutDraftGapDe,
 } from './notes'
 import { noSourceReadable } from './readableSources'
@@ -59,7 +60,7 @@ import { landUnavailableOf, type ListSources, OHNE_LANDS } from './requests'
 import type { ListAnswer, ListRows, ListRowsData, ListRowsFilters } from './rows'
 import { TOPIC_DE, TOPIC_SCOPE_DE, topicScopeApplies, topicUnknownDe, topicUntaggedDe } from './topics'
 import { ANTRAG_KINDS, UNZUGEORDNET_VIEW, viewAdmitsLandLaw } from './view'
-import { RETRY_INLINE_DE } from '../gaps'
+import { gapLabelDe, RETRY_INLINE_DE } from '../gaps'
 import { LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, unansweredLandState } from '../laender'
 import { landAntraegeGapNotesDe, type LandAntraegeState } from '../landAntraege'
 import { withoutNumberListParts } from '../landWithoutNumber'
@@ -125,8 +126,10 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
   const listedUnreadableLaender = halfStates.laender === 'failed' ? unreadableLaender.filter((s) => s.state === 'outOfScope') : unreadableLaender
   /* A Land whose Gesetzesentwürfe alone are not read (26.12.2026) answers
    * with its Verordnungen, or fails to: either way the list says what it
-   * never has. Not twice where the answer itself says so (the running drafts). */
-  const lawDraftsClosedLaender: UnreadLand[] = !landsApply || halfStates.laender === 'loading' || halfStates.laender === 'off'
+   * never has. Not twice where the answer itself says so (the running
+   * drafts), and not under „Verordnungen", where none is missing. */
+  const verordnungen = appliedView.norm === 'verordnung'
+  const lawDraftsClosedLaender: UnreadLand[] = verordnungen || !landsApply || halfStates.laender === 'loading' || halfStates.laender === 'off'
     ? []
     : chosenLaender
         .filter((land) => LAND_LAW_DRAFTS_CLOSED.includes(land) && !listedUnreadableLaender.some((s) => s.land === land && s.state === 'outOfScope'))
@@ -136,6 +139,13 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
   const noDraftsRead = noSourceReadable(bund, chosenLaender, unreadableLaender)
   const nothingReadable = noDraftsRead && unreadableLaender.some((s) => s.state !== 'outOfScope')
   const nothingRead = noDraftsRead && !nothingReadable
+  /* Its running Verordnungsentwürfe: they are read and name no Frist, so
+   * nobody can say which are open. Under „Verordnungen" that is the gap. */
+  const withoutFrist = verordnungen ? listedUnreadableLaender.filter((s) => s.state === 'outOfScope' && LAND_LAW_DRAFTS_CLOSED.includes(s.land)).map((s) => s.land) : []
+  /** The words in the rows' place where nothing is read (`nothingRead`), by what of the chosen Länder is missing. */
+  const nothingReadDe = !unreadableLaender.every((s) => LAND_LAW_DRAFTS_CLOSED.includes(s.land))
+    ? gapLabelDe('Entwürfe', 'outOfScope')
+    : verordnungen ? gapLabelDe('Begutachtungsfrist', 'notPublished') : gapLabelDe('Gesetzesentwürfe', 'outOfScope')
 
   /* The chosen Länder whose sources cannot answer „Ohne Entwurf": their
    * laws step back, and the list names them. */
@@ -206,8 +216,10 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     : []
   const lawsGaps: ListGap[] = lawsUnreadable ? [listGapOf('lawsUnreadable', 'unavailable', [LAWS_UNREADABLE_DE])] : []
   // Its laws or motions can stand beside it: a bare name would not say what of the Land is missing.
-  const landGaps = unreadLaenderGaps([...listedUnreadableLaender, ...lawDraftsClosedLaender], { one: (land) => laenderFailedTerm([land]), many: 'die Entwürfe der Länder ' })
+  const landGaps = unreadLaenderGaps([...listedUnreadableLaender.filter((s) => !withoutFrist.includes(s.land)), ...lawDraftsClosedLaender], { one: (land) => laenderFailedTerm([land]), many: 'die Entwürfe der Länder ' })
+  const fristGaps: ListGap[] = withoutFrist.length ? [listGapOf('verordnungenOhneFrist', 'notPublished', [verordnungenWithoutFristDe(withoutFrist)])] : []
   const sourceGaps: ListGap[] = [
+    ...fristGaps,
     ...lawsGaps,
     ...(lawsReachNote ? [listGapOfText('lawsReach', lawsReachNote)] : []),
     ...landLawsGaps,
@@ -354,9 +366,10 @@ export function listNotesOf(list: ListRows, filters: ListRowsFilters, sources: L
     laenderFailed,
     landWithoutNumberGaps,
     /* What was not read, for `/suche`, which shows of the list's sentences these alone. */
-    unreadGaps: mergeListGaps([...lawsGaps, ...landLawsGaps, ...landGaps, ...landWithoutNumberGaps]),
+    unreadGaps: mergeListGaps([...fristGaps, ...lawsGaps, ...landLawsGaps, ...landGaps, ...landWithoutNumberGaps]),
     nothingReadable,
     nothingRead,
+    nothingReadDe,
     ohneSilentLaender,
     landLawsBeyondReach,
     landLawsRead,

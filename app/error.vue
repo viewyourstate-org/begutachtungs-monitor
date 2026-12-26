@@ -87,6 +87,9 @@ function retry() {
           <p class="mt-3">
             <ExternalLink :href="sourceClosed.sourceUrl" class="link-nav">{{ closedDe.link }}</ExternalLink>
           </p>
+          <p v-if="sourceClosed.recordUrl && closedDe.recordLink" class="mt-3">
+            <ExternalLink :href="sourceClosed.recordUrl" class="link-nav">{{ closedDe.recordLink }}</ExternalLink>
+          </p>
         </template>
         <p v-else class="mt-3 leading-relaxed text-ink-secondary">
           {{ description }}

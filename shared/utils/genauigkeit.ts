@@ -27,7 +27,7 @@ import data from '../data/genauigkeit.json'
 import type { ConsolidatedNotRun, ConsolidatedWithheldCause, GenauigkeitFault, GenauigkeitPaths, GenauigkeitRecord, LandCode, LawDiffSegment } from '../types'
 import { formatDateDe, formatNumberDe } from './format'
 import { gapDe } from './gaps'
-import { LAND_DRAFTS_CLOSED, LAND_NAME } from './laender'
+import { LAND_DRAFTS_CLOSED, LAND_DRAFTS_MISSING, LAND_LAW_DRAFTS_CLOSED, LAND_NAME } from './laender'
 import { draftPath } from './procedureRoot'
 
 export const GENAUIGKEIT: GenauigkeitRecord = data
@@ -601,6 +601,8 @@ function landsMissingDe(r: GenauigkeitRecord): string {
  * stand in the past while its figures stay those of the round.
  */
 const KAERNTEN_PAST = LAND_DRAFTS_CLOSED.includes(LAND_UNCHECKED)
+/** The same of Tirol's Gesetzesentwürfe, not read since 26.12.2026: its Verordnungsentwürfe bring no Textgegenüberstellung. */
+const TIROL_PAST = LAND_LAW_DRAFTS_CLOSED.includes('t')
 
 /** „Oberösterreich, Salzburg, Tirol und Wien". */
 export function landList(codes: readonly string[]): string {
@@ -712,7 +714,7 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
   const landMarked = tgu.strict.unchecked + tgu.strict.markedHeld
   const landClean = tgu.shown - landMarked
   const landNames = landList(tgu.lands)
-  const landsRead = (Object.keys(LAND_NAME) as LandCode[]).filter((c) => tgu.lands.includes(c) || landsUnmeasured(r).includes(c))
+  const landsRead = (Object.keys(LAND_NAME) as LandCode[]).filter((c) => (tgu.lands.includes(c) && !LAND_DRAFTS_MISSING.includes(c)) || landsUnmeasured(r).includes(c))
 
   return [
     {
@@ -804,6 +806,7 @@ export function genauigkeitArten(r: GenauigkeitRecord = GENAUIGKEIT): Genauigkei
         KAERNTEN_PAST
           ? `In Kärnten gab es diese Prüfung nicht. Dort trugen alle ${n(tgu.kaernten.shown)} geänderten oder neuen Paragraphen den Vermerk „nicht geprüft“. Seit 24.12.2026 liest der Monitor die Entwürfe des Landes nicht mehr.`
           : `In Kärnten gibt es diese Prüfung nicht. Dort tragen alle ${n(tgu.kaernten.shown)} geänderten oder neuen Paragraphen den Vermerk „nicht geprüft“.`,
+        ...(TIROL_PAST && tgu.lands.includes('t') ? ['Die Zahlen enthalten auch Tirol. Seit 26.12.2026 liest der Monitor die Gesetzesentwürfe des Landes nicht mehr.'] : []),
       ],
       split: {
         caption: `Von ${n(tgu.shown + tgu.withheldAll)} Paragraphen bei ${landNames}`,
@@ -963,7 +966,7 @@ export function genauigkeitKurz(r: GenauigkeitRecord = GENAUIGKEIT): { kacheln: 
       { lead: '„nicht bestätigt“:', text: 'Eine der Prüfungen ging nicht auf. Den Wortlaut im verlinkten Entwurf nachsehen.' },
       { lead: '„nicht geprüft“:', text: 'Es gab nichts, woran der Monitor den Text prüfen konnte. Den Wortlaut im verlinkten Entwurf nachsehen.' },
       { lead: 'Kein Vermerk:', text: 'Die Prüfungen haben nichts gefunden. Das heißt nicht, dass der Text sicher stimmt.' },
-      { lead: 'Bundesländer:', text: `Bei ${landList(tgu.lands)} sind ${partDe(landHeld, tgu.shown)}\u00a0% der gezeigten Paragraphen Wort für Wort am Entwurf geprüft, der alte Text nur teilweise. ${KAERNTEN_PAST ? '' : 'In Kärnten gibt es diese Prüfung nicht. '}${landsMissingDe(r)}${KAERNTEN_PAST ? ' Die Entwürfe aus Kärnten liest er nicht mehr.' : ''} Wer den alten Wortlaut zitiert, sieht im verlinkten Dokument des Landes nach.` },
+      { lead: 'Bundesländer:', text: `Bei ${landList(tgu.lands)} sind ${partDe(landHeld, tgu.shown)}\u00a0% der gezeigten Paragraphen Wort für Wort am Entwurf geprüft, der alte Text nur teilweise. ${KAERNTEN_PAST ? '' : 'In Kärnten gibt es diese Prüfung nicht. '}${landsMissingDe(r)}${KAERNTEN_PAST ? ` Die Entwürfe aus Kärnten${TIROL_PAST ? ' und die Gesetzesentwürfe aus Tirol' : ''} liest er nicht mehr.` : ''} Wer den alten Wortlaut zitiert, sieht im verlinkten Dokument des Landes nach.` },
     ],
   }
 }

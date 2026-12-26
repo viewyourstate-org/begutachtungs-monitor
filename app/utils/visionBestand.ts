@@ -253,7 +253,7 @@ export const VISION_BESTAND: Readonly<Record<VisionStelle, VisionBestand>> = {
         mitreden: ['fehlt', AEUSSERN],
       },
     },
-    lizenz: ['fehlt', 'Das Land erlaubt die Weiterverwendung, wenn man die Quelle nennt, und das Register des Landtags verlinkt diese Bedingungen. Rechte Dritter nehmen sie aus, nach unserer Lesart also auch die an Stellungnahmen.'],
+    lizenz: ['fehlt', 'Das Land erlaubt die Weiterverwendung, wenn man die Quelle nennt, und das Register des Landtags verlinkt diese Bedingungen. Ausgenommen sind Rechte Dritter, nach unserer Lesart also auch die an Stellungnahmen.'],
   },
   sbg: {
     stationen: {

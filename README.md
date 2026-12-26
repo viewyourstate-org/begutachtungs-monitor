@@ -8,7 +8,7 @@ Before a draft law reaches Parliament, the ministry publishes it for consultatio
 
 ## What the monitor does today
 
-- **Drafts and laws**, [of the federal level](https://gesetzgebungsmonitor.at/bund/entwuerfe) and [of the nine states (Länder)](https://gesetzgebungsmonitor.at/laender/alle): every draft of a legislative period, in consultation and closed, laws and regulations, with its deadline and the number of statements. Also the laws for which no consulted draft is known. Of Carinthia (Kärnten) only the laws: the state's website excludes programs, so its drafts are not read.
+- **Drafts and laws**, [of the federal level](https://gesetzgebungsmonitor.at/bund/entwuerfe) and [of the nine states (Länder)](https://gesetzgebungsmonitor.at/laender/alle): every draft of a legislative period, in consultation and closed, laws and regulations, with its deadline and the number of statements. Also the laws for which no consulted draft is known. Of Carinthia (Kärnten) only the laws: the state's website excludes programs, so its drafts are not read. Of Tyrol (Tirol) only the draft regulations and the laws: the state wants an application before its website may be reused, so its draft laws are not read until it agrees.
 - **What happened afterwards**: for each draft, the way through the government bill (Regierungsvorlage) and Parliament's decision to the Federal Law Gazette, and section by section what changed between the draft and the government bill.
 - **How the law would read**: the consolidated text of the changed sections, shown only where the ministry's own comparison document (Textgegenüberstellung) confirms it.
 - **[EU proposals](https://gesetzgebungsmonitor.at/eu/vorhaben)**: what the European Commission is taking feedback on now.
