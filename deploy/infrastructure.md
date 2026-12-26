@@ -1,7 +1,7 @@
 # Infrastructure
 
 What exists, where it lives, and what it costs. The how-to-rebuild runbook
-is [README.md](README.md). Last verified: 2026-08-26.
+is [README.md](README.md).
 
 ## Overview
 
@@ -11,7 +11,7 @@ is [README.md](README.md). Last verified: 2026-08-26.
 | Server | netcup ([customercontrolpanel.de](https://www.customercontrolpanel.de)) | VPS pico G11s 12M, Nuremberg (DE) | €1.85/month (incl. 20% AT VAT), 12-month term |
 | E-mail | INWX | a mailbox: `kontakt@gesetzgebungsmonitor.at` (since 25.12.2026); the former domain's address is a forwarding ("Mail Easy") | the forwarding €0.29/month, 12-month term; the mailbox: INWX panel |
 | TLS | Let's Encrypt via Caddy | auto-issued, auto-renewed | free |
-| Uptime monitoring | GitHub Actions (`.github/workflows/uptime.yml`) | probes `/` from GitHub's runners, by the schedule twice an hour and in practice about three times a day ("Timing" under "Uptime: current state" below), for HTTP 200 + keyword "Begutachtung", then the data canary: `/bund/entwuerfe/XXVIII/8` must still name the Österreichischer Rechtsanwaltskammertag among its Stellungnahmen — the silent failure where every submitter degrades to "Privatperson" (since 2026-09-15). On failure opens one issue labelled `downtime` and @mentions the handle in the repository variable `ALERT_MENTION` (fallback: the repository owner, which notifies nobody when that is an organisation) — GitHub mails it —, closes it on recovery. Two further canaries open issues of their own: `land-quelle` where a Land's source cannot be read (since 2026-10-22; one issue per Land since 2026-11-29; its closed drafts, asked once a day, as an issue „<land>-archiv" since 2026-12-26, live once pushed), `eu-quelle` where the Commission's portal or the register of the European Citizens' Initiative cannot (since 2026-11-23, live once pushed), `volksbegehren-wortlaut` where the reader refused a Volksbegehren's demand in its Beilage (since 2026-12-08, live once deployed). No account, no server component | free (public repo) |
+| Uptime monitoring | GitHub Actions (`.github/workflows/uptime.yml`) | probes `/` from GitHub's runners, by the schedule twice an hour and in practice about three times a day ("Timing" under "Uptime: current state" below), for HTTP 200 + keyword "Begutachtung", then the data canary: `/bund/entwuerfe/XXVIII/8` must still name the Österreichischer Rechtsanwaltskammertag among its Stellungnahmen — the silent failure where every submitter degrades to "Privatperson". On failure opens one issue labelled `downtime` and @mentions the handle in the repository variable `ALERT_MENTION` (fallback: the repository owner, which notifies nobody when that is an organisation) — GitHub mails it —, closes it on recovery. Three further canaries open issues of their own: `land-quelle` where a Land's source cannot be read (one issue per Land), `eu-quelle` where the Commission's portal or the register of the European Citizens' Initiative cannot, `volksbegehren-wortlaut` where the reader refused a Volksbegehren's demand in its Beilage. No account, no server component | free (public repo) |
 | **Total** | | | **≈ €41/year**, plus the present domain and its mailbox |
 
 Both providers are EU-owned — INWX (Berlin, DE); netcup (Karlsruhe, DE,
@@ -71,17 +71,15 @@ together.
 ## What runs on it
 
 Everything below is created by [bootstrap.sh](bootstrap.sh), which is
-idempotent and safe to re-run. What is marked 2026-10-04 reaches the live
-box only through the retrofit in [README.md](README.md) ("Retrofit
-2026-10-04"):
+idempotent and safe to re-run ([README.md](README.md), "Re-running the
+bootstrap on the live box"):
 
 - **Node 22** (NodeSource apt repo) — runs the self-contained Nitro bundle.
 - **systemd service `begutachtungs-monitor`** — dedicated `app` system
   user, app dir `/srv/begutachtungs-monitor` (owned by root, read-only for
   `app`; the deployed commit is in its `REVISION` file), binds
-  `127.0.0.1:3000`, restarts on crash and on reboot. Sandboxed since
-  2026-10-04 (`ProtectSystem=strict` and friends — writable only
-  `/var/lib/begutachtungs-monitor`), `MemoryMax=704M` (512M until 14.11.2026, see the drop-in `memory.conf`) and `MemorySwapMax=0` with a 384 MB V8 heap (320 MB from 27.10. to 30.11.2026, reasons in the same drop-in; swap allowed until 27.10.2026). After the prewarm of the deploy of 23.11.2026: process peak 516 MB, cgroup 666 MB with file cache, no OOM event, no restart.
+  `127.0.0.1:3000`, restarts on crash and on reboot. Sandboxed (`ProtectSystem=strict` and friends — writable only
+  `/var/lib/begutachtungs-monitor`), `MemoryMax=704M` and `MemorySwapMax=0` with a 384 MB V8 heap (reasons in the drop-in `memory.conf`). For comparison, after the prewarm of 23.11.2026: process peak 516 MB, cgroup 666 MB with file cache, no OOM event, no restart.
 - **Caddy** (official apt repo) — TLS termination + reverse proxy in front
   of the app; Let's Encrypt certificates renew automatically. Sets the
   security headers (HSTS, nosniff, Referrer-Policy, frame denial), drops
@@ -91,14 +89,14 @@ box only through the retrofit in [README.md](README.md) ("Retrofit
   name a visitor whose connection broke off, are dropped) — the privacy
   statement (`/datenschutz`) says so and cites the Caddyfile. The page-view
   count (below) is the app's and keeps sums, not lines.
-- **ufw** — default deny inbound; only 22/80/443 open (443 over TCP and UDP — UDP for HTTP/3; on the live box since the one-line retrofit in README.md "Notes").
+- **ufw** — default deny inbound; only 22/80/443 open (443 over TCP and UDP — UDP for HTTP/3).
 - **SSH hardening** — key-only logins (`/etc/ssh/sshd_config.d/00-hardening.conf`,
   checked against `sshd -T` by the bootstrap).
 - **unattended-upgrades** — automatic security patches from Ubuntu, and
-  since 2026-10-04 every update from the NodeSource (22.x) and Caddy repos.
+  every update from the NodeSource (22.x) and Caddy repos.
 - **1 GB swapfile** — headroom next to the 1 GB RAM.
-- **Journal capped at 500 MB** (`/etc/systemd/journald.conf.d/00-size.conf`,
-  since 02.11.2026) — the default 10 % of the disk had grown to 2.5 GB.
+- **Journal capped at 500 MB** (`/etc/systemd/journald.conf.d/00-size.conf`)
+  — the default is 10 % of the disk.
 
 Four systemd timers come with [deploy.sh](deploy.sh) rather than with
 bootstrap.sh, because their unit files live in git
@@ -122,9 +120,8 @@ bootstrap.sh, because their unit files live in git
   `SIGUSR2`), then restarts the app and starts the prewarm. It does not judge
   in the first ten minutes after a start or while the prewarm runs, ignores
   HTTP errors (a restart does not help when Parliament is down), and stops
-  after three restarts in 24 hours — then its unit fails. Added after the
-  hang of 29.09.2026; `deploy/bin/watchdog.sh` has the
-  reasoning.
+  after three restarts in 24 hours — then its unit fails.
+  `deploy/bin/watchdog.sh` has the reasoning.
 - **`begutachtungs-monitor-laender-archive.timer`** — daily 05:40 UTC, keeps
   the app's `/api/laender?status=all` as one gzipped file a day and every
   document it names, except those the Land keeps in an archive of its own
@@ -134,24 +131,18 @@ bootstrap.sh, because their unit files live in git
   them. Started 02.11.2026, no planned end; `deploy/bin/laender-archive.mjs`
   has the layout and the reasoning.
 
-Since 12.11.2026 one cache is on disk: `documents/`, the published
+One cache is on disk: `documents/`, the published
 documents that never change — law texts and Erläuterungen as Parliament and
 RIS published them, RIS § versions, the pages of closed Bundesgesetzblatt
 years (`server/utils/cache/documentDriver.ts`). Upstream payloads only, kept
 30 days and deleted after 32 by the prewarm unit; never a Stellungnahme,
-never a list. Losing it costs the next readers the document fetches a
-deploy used to cost them — requests more than time: a draft's comparisons
-waited on RIS's query answers, which were never on the disk (95/ME: 7,6 s
-cold before it, 8,2 s after a restart with its documents on it, 12.11.2026).
-Expect a few hundred MB: the
-dev copy of the same caches held 174 MB of entries younger than a month on
-12.11.2026.
+never a list. Losing it costs requests more than time. Expect a few hundred
+MB.
 
 Almost nothing else the site serves comes from disk. What does live in
 `/var/lib/begutachtungs-monitor` is the last-good Stellungnahmen fallback
 (`server/utils/parliament/lastgood.ts`, losing it costs a degraded page), the
-EU map's facts (`eu-recht/<GP>.json`, `server/utils/eu/euMapStore.ts`, since
-04.11.2026: losing it costs the next prewarm a cold read of every draft, about
+EU map's facts (`eu-recht/<GP>.json`, `server/utils/eu/euMapStore.ts`: losing it costs the next prewarm a cold read of every draft, about
 three minutes, and until then the lists say the map is not at hand), the
 Bund-zu-Land map's beside them (`bund-land/<GP>.json`,
 `server/utils/bund-land/bundLandStore.ts`, read in the same build), the
@@ -164,7 +155,7 @@ republished anywhere — the licence question is open). The Länder archive is
 the one thing there that cannot be recovered at all once a Land has deleted
 its draft — it has no backup yet.
 
-Since 30.10.2026 it also holds `zaehlung/`, the page-view count
+It also holds `zaehlung/`, the page-view count
 (`server/plugins/zaehlung.ts`): one JSON
 file per UTC day, `YYYY-MM-DD.json`, written by the app itself every five
 minutes and at shutdown — sums per page class, per Land and per referring
@@ -184,9 +175,9 @@ VPS (the scripts are provider-agnostic).
 | Read-only checks in one command | `SERVER=root@gesetzgebungsmonitor.at ./deploy/live.sh` — the deployed commit, the service state with its restarts, and memory, in one connection; `./deploy/live.sh -h` lists the single checks (`log`, `timers`, `disk`, `ls`, `feedback`). The script cannot write: each check is a fixed command, and a search pattern filters on this side. Of the feedback inbox it shows the count only, of the page-view day files their names, sizes and dates only. The rows below give the commands one by one |
 | What runs | `ssh root@gesetzgebungsmonitor.at cat /srv/begutachtungs-monitor/REVISION` |
 | Uptime: run the probe now | `gh workflow run uptime.yml --repo viewyourstate-org/begutachtungs-monitor` (or the "Run workflow" button in the Actions tab) |
-| Uptime: test the alarm mail | `gh workflow run uptime.yml --repo viewyourstate-org/begutachtungs-monitor -f simulate=down` — opens a `downtime` issue titled "Testalarm" with the @mention (= the e-mail an outage sends); the next run closes it: a scheduled one, which can be hours away ("Timing" below), or one started by hand (row above). First tested 08.09.2026 |
-| Uptime: current state | open issues with label `downtime`: `gh issue list --repo viewyourstate-org/begutachtungs-monitor --label downtime` — none means up at the last run. **Trap:** GitHub disables the schedule after 60 days without a commit and mails about it; re-enable in the Actions tab. **Timing:** GitHub's cron is best-effort, and here it skips most slots: after the workflow was first pushed (08.09.2026, 11:35 UTC) the first scheduled run came at 15:17 UTC, six slots later. Measured on 01.12.2026: 397 runs since then where the schedule gives about 4,000; the gap between two runs was 4.0 h at the median in September, 4.8 h in October and 7.0 h in November, 14.8 h at the longest. The weekly drift run and the nightly smoke test start 6 to 17 h after their time. Good enough to catch an outage of half a day, not one of an hour; to know now, run the probe by hand (row above). Accepted: `docs/decisions/foundations.md`, "Rejected alternatives" |
-| Alarms: who is mailed | the uptime and drift issues @mention the repository variable `ALERT_MENTION` (set to the maintainer's user handle since 27.11.2026, when the repository moved into the organisation `viewyourstate-org`): `gh variable list --repo viewyourstate-org/begutachtungs-monitor`, change with `gh variable set ALERT_MENTION --repo viewyourstate-org/begutachtungs-monitor --body <handle>`. A user handle survives the organisation's rename; a team handle does not |
+| Uptime: test the alarm mail | `gh workflow run uptime.yml --repo viewyourstate-org/begutachtungs-monitor -f simulate=down` — opens a `downtime` issue titled "Testalarm" with the @mention (= the e-mail an outage sends); the next run closes it: a scheduled one, which can be hours away ("Timing" below), or one started by hand (row above) |
+| Uptime: current state | open issues with label `downtime`: `gh issue list --repo viewyourstate-org/begutachtungs-monitor --label downtime` — none means up at the last run. **Trap:** GitHub disables the schedule after 60 days without a commit and mails about it; re-enable in the Actions tab. **Timing:** GitHub's cron is best-effort, and here it skips most slots. Measured on 01.12.2026 since 08.09.: 397 runs where the schedule gives about 4,000; the gap between two runs was 7.0 h at the median in November, 14.8 h at the longest. The weekly drift run and the nightly smoke test start 6 to 17 h after their time. Good enough to catch an outage of half a day, not one of an hour; to know now, run the probe by hand (row above). Accepted: `docs/decisions/foundations.md`, "Rejected alternatives" |
+| Alarms: who is mailed | the uptime and drift issues @mention the repository variable `ALERT_MENTION` (the maintainer's user handle): `gh variable list --repo viewyourstate-org/begutachtungs-monitor`, change with `gh variable set ALERT_MENTION --repo viewyourstate-org/begutachtungs-monitor --body <handle>`. A user handle survives the organisation's rename; a team handle does not |
 | App logs | `ssh root@gesetzgebungsmonitor.at journalctl -u begutachtungs-monitor -f` |
 | Timers: when do they fire | `ssh root@gesetzgebungsmonitor.at 'systemctl list-timers begutachtungs-monitor-*'` |
 | Länder archive: start it | after installing the timer on a fresh box, once: `ssh root@gesetzgebungsmonitor.at 'systemctl start --no-block begutachtungs-monitor-laender-archive.service'` |
