@@ -926,7 +926,7 @@ export interface LandAntrag {
   title: string
   /** Einbringung, ISO; '' where the register gives none. */
   date: string
-  /** The Klubs as the register names them, in German collation; null where it names none. Never a deputy. */
+  /** The Klubs the register names, each under the site's one name (`klubNameOf`), in German collation; null where it names none. Never a deputy. */
   clubs: string[] | null
   state: LandAntragState
   /** The register's word for the state, verbatim („angenommen", „Zuweisung an Ausschuss"), for the page. */
