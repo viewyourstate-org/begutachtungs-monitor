@@ -1,72 +1,51 @@
 #!/usr/bin/env node
-// The Länder archive (started 02.11.2026): what the monitor reads from the
-// nine Länder, kept on the server, because several of them take their
-// drafts offline — Wien after the Beschluss, Niederösterreich with the Frist,
-// as Tirol's list did after weeks (in the lists until 26.12.2026, below).
-// Vorarlberg's page of running Begutachtungen drops
-// a draft with the Frist; the Land keeps a page per Gesetzesvorhaben with its
-// documents, under „kürzlich abgeschlossen", and does not say for how long
-// (docs/research/datenlage-pruefung.md). Where a Land deletes, "was wurde
-// daraus" cannot be answered later from its site at all; every month without
-// a copy is history that is gone. The free slice of the persistence package.
-// Since 05.12.2026 the job keeps Vorarlberg's and Kärnten's lists but fetches
-// none of their documents: both hosts' robots.txt exclude them (below).
-// Since the app stopped reading Kärnten's drafts (24.12.2026,
-// `shared/utils/closedSources.ts`) the lists hold none of its rows, and
-// `sources` says `outOfScope`. Since it stopped reading Tirol's list of
-// Gesetzesentwürfe (26.12.2026) the lists hold Tirol's Verordnungsentwürfe
-// alone while `sources` says `ok`: a Gesetzesentwurf of Tirol missing from
-// such a list was not read, never „there was none".
+// The Länder archive (started 02.11.2026): our own copy of what a Land takes
+// offline again, and of nothing else (maintainer, 26.12.2026;
+// docs/decisions/foundations.md, „The server keeps a copy only of what its
+// publisher takes offline again"). Where a Land drops a draft, "was wurde
+// daraus" cannot be answered later from its lists at all; every day without a
+// copy is history that is gone. Which Länder are kept, and what of each:
+// `KEPT_LAENDER` below, the one place that says so.
 //
 // Two layers, in one directory `laender/` under the StateDirectory:
 //
 //   lists/YYYY-MM-DD.json.gz  the app's own `/api/laender?status=all`, once a
-//                             day, whole — every draft of the running period
-//                             AND which Land could not be read that day. The
+//                             day, cut to the kept Länder (`keptAnswer`):
+//                             every draft of the running period AND whether
+//                             each of them could be read that day. The
 //                             archive never hides a gap: a Land marked
 //                             `unavailable` is a day without its rows, said so
-//                             in the file, not a day on which it had none.
-//   docs/<sha256>.<ext>       every document those lists name, fetched ONCE
-//                             per URL, stored by content (two URLs with the
-//                             same PDF are one file).
+//                             in the file, not a day on which it had none. A
+//                             Land that `sources` does not name is not kept,
+//                             and the file says nothing about its drafts.
+//   docs/<sha256>.<ext>       the documents those lists name, for the Länder
+//                             whose documents are kept, fetched ONCE per URL,
+//                             stored by content (two URLs with the same PDF
+//                             are one file).
 //   docs/index.jsonl          one line per fetch: url → sha256, or the
 //                             404/410 that says the Land had already removed
 //                             it. Append-only; the last line per URL wins.
 //
-// Read from the app, not from the Länder: the nine readers, their gates and
+// Read from the app, not from the Länder: the readers, their gates and
 // the WAF pacing live there (server/utils/laender/), and the prewarm at 04:30
 // has just warmed exactly this answer — the list costs no upstream request.
-// The documents do: 803 on the first run (02.11.2026), a handful a day after.
+// The documents do, a handful a day.
 // They are fetched one after another, a second apart, and a host that answers
 // 403 or 429 is left alone for the rest of the run (Länder firewalls block
 // bursts, and asking on into a block prolongs it — `SitePacer` in
 // server/utils/laender/session.ts); what was not fetched is fetched tomorrow.
 //
-// Known gaps, the first three by choice:
-//   - Documents without an address of their own — the monitor's `#dok=` links
-//     (`documentLink` in server/utils/laender/session.ts; Steiermark's PALLAST,
-//     Tirol's Landtag) and Steiermark's `#beilage-` ones (`stmkBeilageOf`), a
-//     page's address both — are not fetched. Tirol's are the answer to a form
-//     postback, not to a GET; Steiermark's the app reads through PALLAST's
-//     interface since 07.12.2026, at a pace this script does not keep.
-//     Fetching PALLAST's documents got its firewall to answer 403 after twenty
-//     requests on 02.11.2026, and that firewall blocks by address — the app's
-//     own Steiermark reader with it. PALLAST keeps every period back to 2015
-//     online, so nothing is lost by waiting for a Land that deletes. Each
-//     day's list still names them.
-//   - The documents of a draft the app reads from the Land's own archive of
-//     closed drafts (`fromArchive`; Oberösterreich's Verordnungen since
-//     26.12.2026): the Land keeps them, 347 MB for 18 drafts (`selectWanted`).
-//     What was fetched while the draft was listed as running stays.
-//   - Undated archive drafts (`undated` in the answer; Kärnten's,
-//     Oberösterreich's) are counted there but have no rows, so their
-//     documents are not archived.
-//   - Rows the list carries without documents: Niederösterreich's
-//     (`parseNoeList`) and Oberösterreich's Gesetze (`parseOoeGesetze`), until
-//     26.12.2026 also Tirol's, name theirs only on the draft's own page,
-//     which this job does not read. Their lists are kept, their documents not.
-//   - Documents a host's robots.txt excludes (next section): today every one
-//     on `www.ktn.gv.at` and Vorarlberg's under `/documents/`.
+// Known gaps:
+//   - Tirol's Gesetzesentwürfe: the app has not read the Land's list since
+//     26.12.2026 (`shared/utils/closedSources.ts`), so from then on the lists
+//     hold its Verordnungsentwürfe alone while `sources` says `ok`. A
+//     Gesetzesentwurf missing from such a list was not read, never „there was
+//     none". The older lists have their rows, without documents.
+//   - A row of Tirol missing on a single day: the register's pages can shift
+//     while the app reads them, and then one draft stands twice in the
+//     answer and another not at all (25. and 26.12.2026). Only a row that
+//     stays away was taken off.
+//   - Documents a host's robots.txt excludes (next section).
 //
 // THE JOB OBEYS ROBOTS.TXT (maintainer, 05.12.2026). The app's readers keep
 // reading a host whose robots.txt excludes them while the Land is asked
@@ -85,25 +64,18 @@
 // alone for the run, as for a document; another 4xx means no file; a 5xx,
 // a timeout, a network error or a redirect off https means the file states
 // nothing, and nothing is excluded (foundations.md, „A file that does not
-// answer states no reservation" — not RFC 9309 § 2.3.1.4). Known on 05.12.2026:
-// `www.ktn.gv.at` excludes everything for `*` and allows only named search
-// engines and link previews; `vorarlberg.at` excludes `/documents/`, where
-// its drafts' documents lie. What was fetched from such paths between
-// 02.11. and 05.12.2026 does not stay in the store either (maintainer,
-// 05.12.2026): the prune below takes out what a host's file excludes on the
-// day it runs.
+// answer states no reservation" — not RFC 9309 § 2.3.1.4). What was stored
+// before a host excluded it does not stay either (maintainer, 05.12.2026):
+// the prune below takes out what a host's file excludes on the day it runs.
 //
 // LETTERS AND STELLUNGNAHMEN ARE NOT STORED (05.12.2026). Covering letters
 // and statement texts are linked, never fetched, and the rule binds every
 // script that reads documents in bulk (docs/decisions/legal.md, „Statement
 // texts and covering letters…" and „A Land's own letter…"): a letter names
 // officials and their direct lines, a Stellungnahme stays its author's work.
-// Some Länder list them among a draft's documents all the same — Kärnten's
-// cover letters of Verordnungsentwürfe, the Landtag president's letter of
-// Kärnten's Ausschuss-Begutachtung, Tirol's „Begutachtungsschreiben extern",
-// Steiermark's „Versendeschreiben" — and Salzburg files two of them as the
-// draft itself. A reply or forwarded mail („AW: …", „WG: …") is a letter
-// too. NOR IS A FILE WITHOUT A NAME (maintainer, 05.12.2026): an empty title
+// Tirol lists its letter among a draft's documents, as „Begutachtungsschreiben
+// extern". A reply or forwarded mail („AW: …", „WG: …") is a letter too.
+// NOR IS A FILE WITHOUT A NAME (maintainer, 05.12.2026): an empty title
 // or the readers' placeholder „Dokument" says nothing of what the file is,
 // so nobody can tell it from a letter or a Stellungnahme — and this job keeps
 // what it takes. The app may open such a file to tell whether it is the
@@ -115,20 +87,19 @@
 // from before the rule, until the prune has run. A URL several drafts list
 // is judged over all its listings (`selectWanted`). What it cannot see: a
 // letter or Stellungnahme a Land files under a title no rule names, as the
-// draft or an annex, other than the two in `MISFILED`. Those are stored
-// until a rule names them.
+// draft or an annex. Those are stored until a rule names them.
 //
 // What the store holds against these rules is removed by hand (maintainer,
-// 05.12.2026): the letters, Stellungnahmen and unnamed files, and what a
-// host's robots.txt excludes on the day the prune runs. Two commands, and a
-// plan between them:
+// 05.12.2026): the documents of a Land whose documents are not kept, the
+// letters, Stellungnahmen and unnamed files, and what a host's robots.txt
+// excludes on the day the prune runs. Two commands, and a plan between them:
 //
 //   node laender-archive.mjs --prune               lists what would go, writes it as the plan
 //   node laender-archive.mjs --prune --apply <id>  removes exactly that plan
 //
 // Run as the app user, on the server. `--prune`, the dry run (`prunePlan`),
 // reads docs/index.jsonl, then the robots.txt of each host whose stored
-// documents the title rules keep, once and a second apart; a host whose file
+// documents our own rules keep, once and a second apart; a host whose file
 // is not readable or states nothing loses nothing. It lists each URL that
 // would go, ends with a table by Land and reason and the bytes, and writes
 // what it listed to `prune-plan.json` in the archive's directory: an id taken
@@ -152,7 +123,7 @@
 // a daily run is at work (below). It holds
 // each entry against the index as it is then (the daily run may have
 // appended since): it skips, and names, a URL whose last line no longer
-// holds the planned content and one a title rule no longer withholds. Per
+// holds the planned content and one our own rules no longer withhold. Per
 // URL it removes, it first appends a `removed` line with what the index
 // says of the URL at that moment (Land, draft, title), after making sure the
 // index ends with a newline, and then deletes the stored file, only where no
@@ -165,12 +136,24 @@
 // Land lifts the rule. Then it removes the plan, so the same plan cannot be
 // applied twice. Neither command fetches a document or touches lists/.
 //
-// NEVER AUTOMATIC: not part of the daily run, not of a deploy, and nothing
-// removed that the maintainer has not read in a dry run. Among the unnamed
-// files are drafts a Land has since taken offline, and a rule widened by
-// mistake would delete what cannot be fetched again. Run it again, by hand,
-// after a rule here is widened. Nor does either command run beside the
-// daily run (since 05.12.2026 the script holds to that itself): the removal
+// The rows of a Land that is no longer kept leave the stored lists by a pair
+// of their own, since a list is a file to rewrite and not one to delete:
+//
+//   node laender-archive.mjs --prune-lists               counts what would go, by Land, and names an id
+//   node laender-archive.mjs --prune-lists --apply <id>  rewrites the lists, if they still give that id
+//
+// Both read lists/ and nothing else, and ask no host (`staleLists`). There is
+// no plan file: the id is taken from the content of every list that would
+// change, so the second command reads them again and refuses where anything
+// differs. What a list holds afterwards is what the daily run writes today
+// (`keptAnswer`).
+//
+// NEVER AUTOMATIC: no removal is part of the daily run or of a deploy, and
+// nothing is removed that the maintainer has not read in a dry run. Among
+// the unnamed files are drafts a Land has since taken offline, and a rule
+// widened by mistake would delete what cannot be fetched again. Run it again,
+// by hand, after a rule here is widened or a Land leaves `KEPT_LAENDER`. Nor
+// does `--prune`, with or without `--apply`, run beside the daily run (since 05.12.2026 the script holds to that itself): the removal
 // and the daily run read and append to the same index, and a removal that
 // started on an older reading could delete a file that a URL the daily run
 // has just stored, with the same content, still points to — the index would
@@ -194,16 +177,15 @@
 // is over — within the plan's 24 hours. These are checks, not a lock: they
 // rest on the removal not being held for seconds between a look and its
 // next step, against the daily run's second at least from its marker to its
-// first document.
+// first document. `--prune-lists` needs none of this: the daily run writes
+// the list of its own day and reads no other.
 //
-// IT STAYS ON THE SERVER, like the list-81 series: these are copies of the
-// Länder's publications, kept as evidence; serving them again is a separate
-// decision (licence). Pull it to look at it:
+// IT STAYS ON THE SERVER: these are copies of the Länder's publications, kept
+// as evidence; serving them again is a separate decision (licence). Pull it to look at it:
 //
 //   rsync -az root@<SERVER_IP>:/var/lib/begutachtungs-monitor/laender/ .cache/laender/
 //
-// Sizes at the start: the list is 355 KB a day, ~40 KB gzipped; the documents
-// are the weight — budgeted at 1–2 GB a year, on a disk with 24 GB free.
+// Size: 109 documents, 24 MB, after its first eight weeks (26.12.2026).
 import { createHash } from 'node:crypto'
 import { createWriteStream, existsSync, realpathSync } from 'node:fs'
 import { appendFile, mkdir, readdir, readFile, rename, rm, statfs, writeFile } from 'node:fs/promises'
@@ -211,7 +193,7 @@ import { join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
-import { gzipSync } from 'node:zlib'
+import { gunzipSync, gzipSync } from 'node:zlib'
 
 const STATE = process.env.STATE_DIRECTORY?.split(':')[0] || '/var/lib/begutachtungs-monitor'
 const DIR = join(STATE, 'laender')
@@ -232,11 +214,11 @@ const ROBOTS_TIMEOUT_MS = 30_000
 const ROBOTS_MAX_BYTES = 512 * 1024
 // A reader that suddenly yields new URLs for everything (a session token in a
 // link, a relaunch) would otherwise download the whole period every day.
-// 1.000 covers the first run with room; above it, the run stops and says so.
+// Above this many, the run stops and says so.
 const MAX_FETCHES = 1000
-// Streamed, so not a memory bound but a sanity one: Salzburg's largest drafts
-// are 64 and 78 MB (34471, 34472 — measured 02.11.2026); four times that is
-// not a document.
+// Streamed, so not a memory bound but a sanity one: the largest drafts any
+// Land lists are 64 and 78 MB (Salzburg, measured 02.11.2026); three times
+// that is not a document.
 const MAX_BYTES = 200 * 1024 * 1024
 // The disk is the app's and the journal's too. A run stores at most this
 // much, and none starts a fetch with less than MIN_FREE_BYTES left on it.
@@ -253,48 +235,73 @@ const GONE = new Set([404, 410])
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
+ * The Länder this job keeps, and no other (maintainer, 26.12.2026): those
+ * whose drafts leave the list the monitor reads. Seen in the daily lists of
+ * 02.11. to 26.12.2026, on the days each Land could be read. In the same
+ * lists no draft of Burgenland, Oberösterreich, Salzburg or Steiermark was
+ * taken off by its Land (Kärnten's are not read): they keep closed drafts
+ * online for years, and a second copy is a second thing to maintain and to
+ * answer for, in data protection and in licences. One fact does go: Salzburg
+ * shows a draft's Frist only while it runs, and the row loses it the day
+ * after (22 of 22 that ended in that time).
+ *
+ * `documents: false` keeps a Land's rows alone, whatever its list names. A
+ * Land is added, or its documents are, only when it drops them and nothing
+ * of its own terms stands against a copy; `/datenschutz` („Hosting") names
+ * the Länder and changes with this list.
+ * @type {Record<string, { documents: boolean }>}
+ */
+export const KEPT_LAENDER = {
+  // 13 of 19 drafts gone, 12 of them the day after the Frist. Rows alone: the
+  // Land demands a written permission, was asked for it, and has not answered.
+  noe: { documents: false },
+  // 7 of 22 Verordnungsentwürfe gone from its register on data.gv.at and not
+  // back, six of them some four weeks after they entered it; the others stay,
+  // one since October 2025. Of 13 Gesetzesentwürfe on the Land's list 10 went.
+  t: { documents: true },
+  // 4 of 6 gone from the page of running Begutachtungen within two weeks of
+  // the Frist. The Land keeps a page per Gesetzesvorhaben for the recently
+  // closed ones and does not say for how long. Rows alone: its robots.txt
+  // excludes the documents, and what it allowed the readers ends where it
+  // replaces a version (docs/decisions/foundations.md, „Vorarlberg's documents…").
+  vbg: { documents: false },
+  // 2 of 8 gone. Wien says so itself: online „bis zum Beschluss des Landtages
+  // bzw. maximal 1 Jahr".
+  w: { documents: true },
+}
+/** @param {string} land */
+const isKept = (land) => Object.hasOwn(KEPT_LAENDER, land)
+/** @param {string} land */
+const keepsDocuments = (land) => isKept(land) && KEPT_LAENDER[land].documents
+
+/**
+ * The app's answer cut to the kept Länder, everywhere it names one: the rows,
+ * the sources and the counts of undated drafts. The rest stays as it came.
+ * @param {any} body
+ */
+export function keptAnswer(body) {
+  return {
+    ...body,
+    items: body.items.filter((item) => isKept(item.land)),
+    sources: body.sources.filter((source) => isKept(source.land)),
+    ...(body.undated ? { undated: Object.fromEntries(Object.entries(body.undated).filter(([land]) => isKept(land))) } : {}),
+  }
+}
+
+/**
  * @typedef {{ title?: string, url: string }} ArchiveDocument
- * @typedef {{ land: string, id: string, url?: string, runBy?: string }} ArchiveDraft
  * @typedef {'letter' | 'stellungnahme' | 'unnamed'} WithheldReason
  */
 
 /*
  * The letters a Land lists among a draft's documents, by the words it titles
  * them with — each a word of its own, so a law's „Ausschreibung",
- * „Vorschreibung" or „Rundschreiben" is none:
- *   Anschreiben            Kärnten, Verordnungsentwürfe (tile 1615), as
- *                          `VO_LETTER_RE` in server/utils/laender/kaernten.ts
- *   Begleitschreiben       Kärnten, the same pattern; Tirol's Landtag
- *                          record lists one (not among the documents today)
- *   Versendeschreiben      Steiermark (`parseStmkDraft`)
- *   Begutachtungsschreiben Tirol, Verordnungsentwürfe in the
- *                          Informationsregister: „Begutachtungsschreiben
- *                          extern" (`tirolVoOf`)
+ * „Vorschreibung" or „Rundschreiben" is none. Tirol writes
+ * „Begutachtungsschreiben extern" (`tirolVoOf`); the other words are those of
+ * the server's rule (`COMPANION_RE` in server/utils/laender/texts/read.ts,
+ * held in step by tests/laenderTitleRules.test.ts).
  */
 const LETTER_WORD_RE = /(?<!\p{L})(?:An|Begleit|Versende|Begutachtungs)schreiben(?!\p{L})/iu
-
-/*
- * Kärnten's Verordnungsentwürfe: the department's cover letter, as the
- * reader finds it (`VO_LETTER_RE`, kaernten.ts — keep the two in step). Read
- * there for its date and span only (`ktnVoLetter`). On the fixtures of
- * 23.10.2026 „Anschreiben" (1615), „Begutachtung - Akt" (1369) and
- * „Begutachtungsverfahren Europaschutzgebiet Turnersee" (1631). Only for
- * these drafts (`ktn-v…`): elsewhere „Begutachtungsverfahren …" may be a
- * draft's own name.
- */
-const KTN_VO_LETTER_RE = /Anschreiben|Begleitschreiben|^Begutachtungsverfahren\b|^Begutachtung - Akt$/i
-
-/*
- * Kärnten's Ausschuss-Begutachtung (`runBy: 'landtag'`): its one document,
- * „Selbständiger Antrag samt Gesetz und Erläuterungen", is the Landtag
- * president's letter with the Antrag behind it (kaernten.ts, `LANDTAG_MARK_RE`),
- * and the reader reads it as the letter at the draft's own address
- * (`ktnLandtagLetterOf(entry.draft.url)` in sources.ts). The letter and the
- * Antrag are one file, so the Antrag's text is not stored either; Kärnten
- * keeps its archive pages online since 2021. The title is the fallback for
- * the index, which carries neither `runBy` nor the draft's address.
- */
-const KTN_LANDTAG_LETTER_RE = /^Selbständiger Antrag\b/i
 
 /*
  * A reply or a forwarded mail, by the mark its title opens with: Tirol's
@@ -325,49 +332,13 @@ const UNNAMED_RE = /^(?:Dokument)?$/i
 const STATEMENT_WORD_RE = /(?<!\p{L})(?:Stel+\p{L}*(?:nahm|ahm|nam)\p{L}{0,3}|St\p{L}?el+ung\p{L}{2,6})(?!\p{L})/iu
 
 /**
- * What a Land lists as a draft's document and evidently is none, which no
- * title can show: recorded where the monitor reads it by content
- * (`notADraft`, server/utils/laender/texts/read.ts, and
- * tests/laenderDraftPdf.test.ts). The address is Salzburg's for its document
- * number (`documentNumber`, salzburg.ts): a draft's id is the number of
- * the document filed as its „Entwurf" (`salzburgDrafts`).
- * @type {readonly { url: string, land: string, draft: string, reason: WithheldReason, what: string, since: string }[]}
- */
-export const MISFILED = [
-  {
-    url: 'https://service.salzburg.gv.at/pub/get/23088',
-    land: 'sbg',
-    draft: 'sbg-23088',
-    reason: 'stellungnahme',
-    what: 'filed as the „Entwurf" of 23088: the Stellungnahme of the Gemeindeverband',
-    since: '05.12.2026',
-  },
-  {
-    url: 'https://service.salzburg.gv.at/pub/get/7365',
-    land: 'sbg',
-    draft: 'sbg-7365',
-    reason: 'letter',
-    what: 'filed as the „Entwurf" of 7365: the Land\'s own covering letter',
-    since: '05.12.2026',
-  },
-]
-
-/**
- * Why a document of the list is not stored, or null where it is. From what
- * both the list and the index carry — the Land, the draft's id, the title,
- * the address — and, from the list only, `runBy` and the draft's address.
+ * Why a document is not stored, by its title, or null where it is.
  * @param {ArchiveDocument} doc
- * @param {ArchiveDraft} draft
  * @returns {WithheldReason | null}
  */
-export function withheldReason(doc, draft) {
+export function withheldReason(doc) {
   const title = (doc.title ?? '').replace(/\s+/g, ' ').trim()
-  const misfiled = MISFILED.find((m) => m.url === doc.url)
-  if (misfiled) return misfiled.reason
   if (LETTER_WORD_RE.test(title)) return 'letter'
-  if (draft.land === 'ktn' && draft.id?.startsWith('ktn-v') && KTN_VO_LETTER_RE.test(title)) return 'letter'
-  if (draft.land === 'ktn' && draft.runBy === 'landtag' && draft.url === doc.url) return 'letter'
-  if (draft.land === 'ktn' && KTN_LANDTAG_LETTER_RE.test(title)) return 'letter'
   if (MAIL_MARK_RE.test(title)) return 'letter'
   if (STATEMENT_WORD_RE.test(title)) return 'stellungnahme'
   if (UNNAMED_RE.test(title)) return 'unnamed'
@@ -386,17 +357,18 @@ async function writeAtomic(path, data) {
   }
 }
 
+/** The app's answer of today, cut to the kept Länder. */
 async function readList(app, fetchImpl) {
   const res = await fetchImpl(`${app}/api/laender?status=all`, { signal: AbortSignal.timeout(300_000) })
   if (!res.ok) throw new Error(`/api/laender answered ${res.status}`)
-  const text = await res.text()
-  const body = JSON.parse(text)
+  const body = await res.json()
   // The shape we read, checked before anything is written: a list without
-  // its sources would be a day that cannot say which Land was missing.
-  if (!Array.isArray(body.items) || !Array.isArray(body.sources) || body.sources.length === 0) {
-    throw new Error('/api/laender: no items or sources in the answer')
-  }
-  return { text, body }
+  // the source of a Land we keep would be a day that cannot say whether the
+  // Land was missing.
+  if (!Array.isArray(body.items) || !Array.isArray(body.sources)) throw new Error('/api/laender: no items or sources in the answer')
+  const unnamed = Object.keys(KEPT_LAENDER).filter((land) => !body.sources.some((s) => s.land === land))
+  if (unnamed.length) throw new Error(`/api/laender: no source for ${unnamed.join(', ')} in the answer`)
+  return keptAnswer(body)
 }
 
 /** Whether a read failed because there is nothing there yet (a fresh box's first run). */
@@ -432,9 +404,11 @@ export async function readIndex(path) {
 
 /**
  * The documents of today's list still to fetch, and the counts the summary
- * line gives. A letter, a Stellungnahme or an unnamed file (`withheldReason`) is skipped before
- * the index is asked: a URL the prune took out of the index has no `sha256`
- * there any more and would otherwise be wanted again.
+ * line gives, for the Länder whose documents are kept (`KEPT_LAENDER`); the
+ * others' are neither wanted nor counted. A letter, a Stellungnahme or an
+ * unnamed file (`withheldReason`) is skipped before the index is asked: a URL
+ * the prune took out of the index has no `sha256` there any more and would
+ * otherwise be wanted again.
  *
  * A URL two drafts list is judged over all its listings, not by the first:
  * one listing that calls it a letter or a Stellungnahme withholds it, and it
@@ -442,34 +416,24 @@ export async function readIndex(path) {
  * first listing with a name. `withheld` counts URLs, as `seen` does;
  * `withheldStored` counts those of them the index still holds with a
  * `sha256` — stored before the rule and not yet pruned.
- *
- * A draft from the Land's own archive (`fromArchive`) wants nothing: this
- * store is for what the Länder take offline, and the Land keeps these. The
- * 18 of Oberösterreich in the running period alone name 123 files, 347 MB
- * (26.12.2026). `keptByLand` counts their URLs that no other draft lists.
  * @param {readonly any[]} items
  * @param {Map<string, any>} known
  */
 export function selectWanted(items, known) {
   /** @type {Map<string, { doc: ArchiveDocument, item: any, reason: WithheldReason | null }[]>} */
   const listings = new Map()
-  /** @type {Set<string>} */
-  const archived = new Set()
   for (const item of items) {
+    if (!keepsDocuments(item.land)) continue
     for (const doc of item.documents ?? []) {
-      if (item.fromArchive) {
-        archived.add(doc.url)
-        continue
-      }
       const of = listings.get(doc.url) ?? []
-      of.push({ doc, item, reason: withheldReason(doc, item) })
+      of.push({ doc, item, reason: withheldReason(doc) })
       listings.set(doc.url, of)
     }
   }
   const wanted = []
   const seen = new Set(listings.keys())
   const hosts = new Set()
-  let postbackOnly = 0, malformed = 0, withheld = 0, withheldStored = 0
+  let malformed = 0, withheld = 0, withheldStored = 0
   for (const [url, of] of listings) {
     const entry = known.get(url)
     const named = of.find((l) => l.reason === null)
@@ -487,12 +451,10 @@ export function selectWanted(items, known) {
       continue
     }
     if (at.protocol !== 'https:') { malformed++; continue }
-    if (/^#(?:dok=|beilage-)/.test(at.hash)) { postbackOnly++; continue }
     hosts.add(at.host)
     wanted.push({ url, host: at.host, land: named.item.land, draft: named.item.id, title: named.doc.title })
   }
-  const keptByLand = [...archived].filter((url) => !listings.has(url)).length
-  return { wanted, seen, hosts, postbackOnly, malformed, withheld, withheldStored, keptByLand }
+  return { wanted, seen, hosts, malformed, withheld, withheldStored }
 }
 
 /*
@@ -707,7 +669,7 @@ export async function readRobotsOf(hosts, { fetchImpl = fetch, pace = async () =
 }
 
 /** The reasons the prune names, in the order of its table. */
-const PRUNE_REASONS = /** @type {const} */ (['letter', 'stellungnahme', 'unnamed', 'robots'])
+const PRUNE_REASONS = /** @type {const} */ (['not-kept', 'letter', 'stellungnahme', 'unnamed', 'robots'])
 /** The dry run's plan, in the archive's directory beside docs/ and lists/. */
 const PLAN_FILE = 'prune-plan.json'
 // The rule is that the prune takes out what a host's file excludes on the
@@ -866,8 +828,13 @@ async function readStore(dir) {
   return { docsDir, indexPath, known, files }
 }
 
-/** Why the title rules withhold an index line, from what the index carries. */
-const titleReasonOf = (entry) => withheldReason({ title: entry.title, url: entry.url }, { land: entry.land, id: entry.draft })
+/**
+ * Why our own rules withhold an index line, from what the index carries: its
+ * Land's documents are not kept, or its title says what it is.
+ * @param {any} entry
+ * @returns {Exclude<PruneReason, 'robots'> | null}
+ */
+const ruleReasonOf = (entry) => keepsDocuments(entry.land) ? withheldReason(entry) : 'not-kept'
 
 /**
  * A plan's id: the first 12 hex digits of the sha256 over one line per
@@ -939,8 +906,9 @@ function logReasonTable(entries, log) {
 }
 
 /**
- * The dry run (see the head): what `withheldReason` withholds by its title,
- * then, of what stays, what the host's robots.txt excludes today (reason
+ * The dry run (see the head): the documents of a Land whose documents are not
+ * kept (`not-kept`), what `withheldReason` withholds by its title, then, of
+ * what stays, what the host's robots.txt excludes today (reason
  * `robots`). Each host's file is read once, through `readRobotsOf`, with the
  * run's pause between requests; a host whose file is not readable (403, 429)
  * or states nothing loses nothing, and the log says so. An entry whose
@@ -978,7 +946,7 @@ export async function prunePlan(dir, { log = console.log, now = () => new Date()
   const staying = []
   for (const entry of known.values()) {
     if (!entry.sha256) continue
-    const reason = titleReasonOf(entry)
+    const reason = ruleReasonOf(entry)
     if (reason) { out.push(planned(entry, reason)); continue }
     let at = null
     try {
@@ -989,7 +957,7 @@ export async function prunePlan(dir, { log = console.log, now = () => new Date()
     staying.push({ entry, at: at?.protocol === 'https:' ? at : null })
   }
 
-  // robots.txt: each host of what the titles keep, once.
+  // robots.txt: each host of what our own rules keep, once.
   const hostCounts = new Map()
   for (const { at } of staying) if (at) hostCounts.set(at.host, (hostCounts.get(at.host) ?? 0) + 1)
   let requests = 0
@@ -1063,7 +1031,7 @@ async function readPlan(planPath, id, at) {
 
 /**
  * Why a planned entry is not removed after all, from the URL's last index
- * line now, or null where it goes. A title reason must still be today's
+ * line now, or null where it goes. A reason of our own must still be today's
  * verdict on that line; a `robots` entry stands as planned, since robots.txt
  * is not asked again.
  * @param {PlanEntry} entry
@@ -1073,7 +1041,7 @@ function skipReasonOf(entry, current) {
   if (!current) return 'no longer in the index'
   if (current.removed) return `already removed (${current.removed})`
   if (current.sha256 !== entry.sha256) return current.sha256 ? 'fetched again under another content since the plan' : 'no longer stored under the planned content'
-  if (entry.reason !== 'robots' && titleReasonOf(current) !== entry.reason) return `today's rules no longer withhold it as ${entry.reason}`
+  if (entry.reason !== 'robots' && ruleReasonOf(current) !== entry.reason) return `today's rules no longer withhold it as ${entry.reason}`
   return null
 }
 
@@ -1231,6 +1199,66 @@ export async function pruneApply(dir, id, { log = console.log, now = () => new D
   return { removed: removed.length, finished, skipped, files: deleted.size, bytes: [...deletedBytes.values()].reduce((a, b) => a + b, 0), shared: keptShared.size }
 }
 
+/** A daily list's file name, its day in front. */
+const LIST_FILE_RE = /^\d{4}-\d{2}-\d{2}\.json\.gz$/
+
+/**
+ * The stored lists that still hold something of a Land that is not kept (a
+ * row, its source, its count of undated drafts), each with what the daily
+ * run would write of it today, and the id of the whole change: the first 12
+ * hex digits of the sha256 over each such file's name and content. A list
+ * that cannot be read stops the command: skipped, it would keep its rows
+ * while the count says nothing is left.
+ * @param {string} dir the archive's directory, holding lists/
+ */
+async function staleLists(dir) {
+  const listsDir = join(dir, 'lists')
+  const names = (await readdir(listsDir)).filter((name) => LIST_FILE_RE.test(name)).sort()
+  const stale = []
+  const hash = createHash('sha256')
+  for (const name of names) {
+    const path = join(listsDir, name)
+    const body = JSON.parse(gunzipSync(await readFile(path)).toString('utf8'))
+    const before = JSON.stringify(body)
+    const after = JSON.stringify(keptAnswer(body))
+    if (after === before) continue
+    hash.update(`${name}\n${before}\n`)
+    stale.push({ path, after, going: body.items.map((item) => item.land).filter((land) => !isKept(land)), staying: body.items.length })
+  }
+  return { lists: names.length, stale, id: stale.length ? hash.digest('hex').slice(0, 12) : null }
+}
+
+/**
+ * The rows of Länder that are not kept leave the stored lists (see the
+ * head). Without an id the dry run: the rows by Land, and the id. With the
+ * id it named, the lists are rewritten, one after another and each at once
+ * (`writeAtomic`); cut in between, what is left gives another id and is
+ * counted again. Another id than today's lists give is refused, and nothing
+ * is changed.
+ * @param {string} dir
+ * @param {string | null} [applyId]
+ * @param {{ log?: (line: string) => void }} [options]
+ */
+export async function pruneLists(dir, applyId = null, { log = console.log } = {}) {
+  const { lists, stale, id } = await staleLists(dir)
+  if (applyId !== null && applyId !== id) {
+    throw new Error(`prune-lists --apply: the lists give ${id ?? 'no id, there is nothing to remove'}, not ${applyId}; nothing was changed. Run --prune-lists again and read its count`)
+  }
+  const rows = stale.flatMap((list) => list.going)
+  for (const land of [...new Set(rows)].sort()) {
+    log(`prune-lists: ${land} ${rows.filter((l) => l === land).length} rows in ${stale.filter((list) => list.going.includes(land)).length} lists`)
+  }
+  const staying = stale.reduce((sum, list) => sum + list.staying, 0) - rows.length
+  const words = `${rows.length} rows from ${stale.length} of ${lists} lists; ${staying} rows of kept Länder stay in them`
+  if (applyId === null) {
+    log(id ? `prune-lists: would remove ${words}; dry run, no list changed. Remove exactly this with --prune-lists --apply ${id}` : `prune-lists: nothing to remove from ${lists} lists`)
+  } else {
+    for (const { path, after } of stale) await writeAtomic(path, gzipSync(after))
+    log(`prune-lists: removed ${words}`)
+  }
+  return { id, lists: stale.length, rows: rows.length }
+}
+
 function extensionOf(url, contentType) {
   const fromPath = /\.([a-z0-9]{2,5})$/i.exec(new URL(url).pathname)?.[1]?.toLowerCase()
   if (fromPath) return fromPath
@@ -1354,15 +1382,16 @@ async function dailyRun({ dir, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS,
   await mkdir(listsDir, { recursive: true })
   await mkdir(docsDir, { recursive: true })
 
-  const { text, body } = await readList(app, fetchImpl)
+  const body = await readList(app, fetchImpl)
   const listFile = join(listsDir, `${day}.json.gz`)
-  await writeAtomic(listFile, gzipSync(text))
+  await writeAtomic(listFile, gzipSync(JSON.stringify(body)))
   const unavailable = body.sources.filter((s) => s.state !== 'ok' && s.state !== 'outOfScope').map((s) => s.land)
   log(`list: ${body.items.length} drafts → ${listFile}` + (unavailable.length ? `; not readable today: ${unavailable.join(', ')}` : ''))
 
   const indexPath = join(docsDir, 'index.jsonl')
   const known = await readIndex(indexPath)
-  const { wanted, seen, hosts, postbackOnly, malformed, withheld, withheldStored, keptByLand } = selectWanted(body.items, known)
+  const { wanted, seen, hosts, malformed, withheld, withheldStored } = selectWanted(body.items, known)
+  const notKeptStored = [...known.values()].filter((entry) => entry.sha256 && !keepsDocuments(entry.land)).length
 
   // One pause between any two requests to the Länder, robots.txt and documents alike.
   let requests = 0
@@ -1422,48 +1451,51 @@ async function dailyRun({ dir, app = APP, fetchImpl = fetch, pauseMs = PAUSE_MS,
       if (result.status === 403 || result.status === 429) blockedHosts.add(result.host ?? host)
     }
   }
-  log(`documents: ${seen.size} named, ${wanted.length} new, ${postbackOnly} by postback only (not fetched), ${malformed} not an https URL, ${withheld} letters, Stellungnahmen or unnamed files ` +
+  log(`documents: ${seen.size} named, ${wanted.length} new, ${malformed} not an https URL, ${withheld} letters, Stellungnahmen or unnamed files ` +
     // Not fetched is not gone: until the prune has run, what was taken before the rule is still in the store.
     `(not fetched${withheldStored ? `; ${withheldStored} of them still in the store from before the rule, which the prune removes: --prune, then --prune --apply <id> with the id it names` : ''}), ` +
-    (keptByLand ? `${keptByLand} kept by the Land in an archive of its own (not fetched), ` : '') +
     `${excludedCount} excluded by robots.txt` +
     (excludedCount ? ` (${[...excluded].map(([h, n]) => `${h} ${n}`).join(', ')})` : '') +
-    `; stored ${stored}, gone ${gone}, failed ${failed}, left for tomorrow ${skipped}` + (blockedHosts.size ? ` (blocked: ${[...blockedHosts].join(', ')})` : ''))
+    `; stored ${stored}, gone ${gone}, failed ${failed}, left for tomorrow ${skipped}` + (blockedHosts.size ? ` (blocked: ${[...blockedHosts].join(', ')})` : '') +
+    (notKeptStored ? `; ${notKeptStored} documents of Länder whose documents are not kept still in the store: --prune` : ''))
 }
 
 /**
- * The command line, read: nothing is the daily run, `--prune` the dry run,
- * `--prune --apply <id>` (or `--apply=<id>`) the removal of that plan.
- * Everything else is a usage error, a bare `--apply` and `--apply` without
- * `--prune` included: no removal without the id of a plan that was read.
+ * The command line, read: nothing is the daily run, `--prune` and
+ * `--prune-lists` a dry run each, and with `--apply <id>` (or `--apply=<id>`)
+ * the removal it named. Everything else is a usage error, a bare `--apply`
+ * and `--apply` on its own included: no removal without the id of what was
+ * read.
  * @param {readonly string[]} args
- * @returns {{ job: 'daily' } | { job: 'prune' } | { job: 'apply', id: string } | { job: 'usage', message: string }}
+ * @returns {{ job: 'daily' } | { job: 'prune' | 'prune-lists', apply: string | null } | { job: 'usage', message: string }}
  */
 export function parseArgs(args) {
-  const usage = /** @type {const} */ ({ job: 'usage', message: `usage: laender-archive.mjs [--prune [--apply <plan id>]]; not understood: ${args.join(' ')}` })
-  let pruning = false
+  const usage = /** @type {const} */ ({ job: 'usage', message: `usage: laender-archive.mjs [--prune | --prune-lists [--apply <id>]]; not understood: ${args.join(' ')}` })
+  /** @type {'prune' | 'prune-lists' | null} */
+  let job = null
   /** @type {string | null} */
-  let id = null
+  let apply = null
   for (let i = 0; i < args.length; i++) {
     const arg = /** @type {string} */ (args[i])
     const next = args[i + 1]
-    if (arg === '--prune' && !pruning) pruning = true
-    else if (arg === '--apply' && id === null && next && !next.startsWith('-')) {
-      id = next
+    if ((arg === '--prune' || arg === '--prune-lists') && !job) job = arg === '--prune' ? 'prune' : 'prune-lists'
+    else if (arg === '--apply' && apply === null && next && !next.startsWith('-')) {
+      apply = next
       i++
-    } else if (arg.startsWith('--apply=') && id === null && arg.length > '--apply='.length) id = arg.slice('--apply='.length)
+    } else if (arg.startsWith('--apply=') && apply === null && arg.length > '--apply='.length) apply = arg.slice('--apply='.length)
     else return usage
   }
-  if (id !== null) return pruning ? { job: 'apply', id } : usage
-  return pruning ? { job: 'prune' } : { job: 'daily' }
+  if (job) return { job, apply }
+  return apply === null ? { job: 'daily' } : usage
 }
 
-/** The command line: the daily run, the prune's dry run or its removal (see the head). */
+/** The command line: the daily run, a prune's dry run or its removal (see the head). */
 async function run(args) {
   const command = parseArgs(args)
   if (command.job === 'usage') throw new Error(command.message)
-  if (command.job === 'prune') await prunePlan(DIR)
-  else if (command.job === 'apply') await pruneApply(DIR, command.id)
+  if (command.job === 'prune-lists') await pruneLists(DIR, command.apply)
+  else if (command.job === 'prune' && command.apply !== null) await pruneApply(DIR, command.apply)
+  else if (command.job === 'prune') await prunePlan(DIR)
   else await main()
 }
 

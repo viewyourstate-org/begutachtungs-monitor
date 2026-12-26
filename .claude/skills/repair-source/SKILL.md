@@ -100,8 +100,10 @@ These decide most cases:
    `--since` to the hour before the issue opened instead of widening it.
    Where the journal holds no line or leaves the cause open, the next two
    steps answer it.
-4. **The Land's history, on the server.** The server keeps every day's
-   Länder lists as gzipped JSON (`deploy/live.sh ls laender/lists`; a
+4. **The Land's history, on the server,** for the Länder that take drafts
+   offline (`KEPT_LAENDER` in `deploy/bin/laender-archive.mjs`); for the
+   others go on to the next step. The server keeps their rows of every day
+   as gzipped JSON (`deploy/live.sh ls laender/lists`; a
    file's keys are `items`, `sources`, `undated`). Read them over the
    connection the row „Länder archive" in `deploy/infrastructure.md` uses,
    one day with `zcat <day>.json.gz | jq '.sources[] | select(.land=="t")'`

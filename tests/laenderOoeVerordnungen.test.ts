@@ -42,7 +42,6 @@ describe('a year of the archive', () => {
     const [mitFrist, ohneFrist] = draftsOf(2018)
     expect([mitFrist!.draft.id, mitFrist!.draft.deadline, titles(mitFrist!)]).toEqual(['ooe-v201747', '2018-07-03', ['Entwurf', 'Erläuterungen', 'Plan']])
     expect([ohneFrist!.draft.id, ohneFrist!.draft.deadline, ohneFrist!.draft.startedAt, titles(ohneFrist!)]).toEqual(['ooe-v199795', null, null, ['Entwurf', 'Erläuterungen']])
-    expect(ohneFrist!.draft.fromArchive).toBe(true)
     expect(ohneFrist!.page).toBe(urlOf(2018))
   })
 
@@ -156,7 +155,7 @@ describe('an address that holds another draft’s file today', () => {
   })
 
   it('lists a draft that stands in both places once, as the running list has it', () => {
-    const [draft] = ooeVerordnungDrafts([...listed, { ...listed[0]!, archived: true }]).filter((v) => v.draft.id === 'ooe-v552070')
-    expect(draft!.draft.fromArchive).toBeUndefined()
+    const drafts = ooeVerordnungDrafts([...listed, { ...listed[0]!, page: urlOf(2026) }]).filter((v) => v.draft.id === 'ooe-v552070')
+    expect(drafts.map((v) => v.page)).toEqual([OOE_VERORDNUNGEN])
   })
 })

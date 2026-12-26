@@ -103,10 +103,18 @@ Land is read from: the head of its file in `server/utils/laender/`.
     document only when the draft's own answer, fetched in the same run, links
     it, never from a list or from an earlier run's answer.
   - Whether the content may be reused the answer leaves open.
+- **The server keeps a copy only of what its publisher takes offline again**
+  (maintainer; `KEPT_LAENDER` in `deploy/bin/laender-archive.mjs`). A copy of
+  what stays online is a second thing to maintain and to answer for, in data
+  protection and in licences. So the archive job keeps the Länder whose drafts
+  leave their lists, with documents only where nothing the Land states stands
+  against it, and no other list is copied by the day, not even to measure it.
+  What the app holds to spare a source requests is a cache, not such a copy.
 - **The archive job obeys `robots.txt`, whatever a reader may do**
   (maintainer; `deploy/bin/laender-archive.mjs`). It is a robot beyond
   argument: scheduled, in bulk, storing copies. Vorarlberg's yes does not
-  change this, since old versions are what its condition is about. A host
+  change this, since old versions are what its condition is about: of its
+  drafts only the rows are kept. A host
   that answers 403 or 429 is left alone for the run. What the store holds
   against a rule leaves it only by hand, after the maintainer has read the
   list (`deploy/README.md`, „The Länder archive is cleaned by hand"): among

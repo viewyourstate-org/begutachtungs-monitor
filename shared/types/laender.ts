@@ -93,13 +93,6 @@ export interface LandConsultation {
    * closed draft without a Frist is the Land's gap.
    */
   fristGap?: 'outOfScope' | 'firstLaw'
-  /**
-   * Read from the Land's own archive of closed drafts and from nowhere else
-   * (Oberösterreich's Verordnungen, 26.12.2026). The Land keeps its
-   * documents, so our own copy of what the Länder take offline leaves them
-   * out (`deploy/bin/laender-archive.mjs`).
-   */
-  fromArchive?: true
   /** Where the draft is read: the Land's own page, or its first document. */
   url: string
   /**

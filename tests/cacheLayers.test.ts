@@ -102,8 +102,8 @@ const FETCHED: Record<string, string> = {
  *    knew the act — none, or a partial one — would stand for a month, and no
  *    restart would clear it;
  *  - `bgbl-jahrgang-seite-laufend`: the running year still grows;
- *  - the Länder's pages: their documents are archived on their own
- *    (`deploy/bin/laender-archive.mjs`); not in this round;
+ *  - the Länder's pages: they move within a day; what a Land takes offline
+ *    is kept apart (`deploy/bin/laender-archive.mjs`);
  *  - anything from list 142 or of a Stellungnahme — never, see the last test.
  */
 const DOCUMENTS = [

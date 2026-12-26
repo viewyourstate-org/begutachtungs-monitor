@@ -82,13 +82,11 @@ const HAND_TITLES = [
 ]
 
 const TITLES = [...new Set([...HAND_TITLES, ...fixtureTitles()])]
-/** A draft no Land's own rule applies to, and an address no rule knows. */
-const NEUTRAL = { land: 'w', id: 'w-1' }
-const reasonOf = (title: string) => withheldReason({ title, url: 'https://example.org/a' }, NEUTRAL)
+const reasonOf = (title: string) => withheldReason({ title, url: 'https://example.org/a' })
 /*
  * Whether a title carries one of the archive's letter words, by the archive's
  * own rule: in front of anything, a mail mark no longer opens the title, so
- * only a letter word makes it a letter for a neutral draft.
+ * only a letter word makes it a letter.
  */
 const carriesLetterWord = (title: string) => reasonOf(`x ${title}`) === 'letter'
 
@@ -136,9 +134,9 @@ describe('Tirol\'s Verordnungsentwürfe: what the reader files as a Stellungnahm
   it('withholds every Stellungnahme of the reader, and finds none among its documents', () => {
     const vo = tirolVoOf(datasetOf(TITLES))!
     const titleAt = new Map(datasetOf(TITLES).distributions.map((d) => [d.access_url[0]!, d.title.de]))
-    const statementReasons = vo.statements.map((s) => [titleAt.get(s.url)!, withheldReason({ title: titleAt.get(s.url)!, url: s.url }, vo.draft)])
+    const statementReasons = vo.statements.map((s) => [titleAt.get(s.url)!, withheldReason({ title: titleAt.get(s.url)!, url: s.url })])
     expect(statementReasons.filter(([, reason]) => reason !== 'stellungnahme' && reason !== 'letter')).toEqual([])
-    expect(vo.draft.documents.filter((d) => withheldReason(d, vo.draft) === 'stellungnahme').map((d) => d.title)).toEqual([])
+    expect(vo.draft.documents.filter((d) => withheldReason(d) === 'stellungnahme').map((d) => d.title)).toEqual([])
     // Not empty by accident: the table holds Stellungnahmen and documents both.
     expect(vo.statements.length).toBeGreaterThan(5)
     expect(vo.draft.documents.length).toBeGreaterThan(50)
@@ -154,7 +152,7 @@ describe('Tirol\'s Verordnungsentwürfe: what the reader files as a Stellungnahm
     const wordy = TITLES.filter((title) => reasonOf(title) === 'stellungnahme')
     const vo = tirolVoOf(datasetOf(wordy, []))!
     expect(vo.draft.documents.length).toBeGreaterThan(0)
-    expect(vo.draft.documents.every((d) => withheldReason(d, vo.draft) === 'stellungnahme')).toBe(true)
+    expect(vo.draft.documents.every((d) => withheldReason(d) === 'stellungnahme')).toBe(true)
     expect(vo.draft.documents.some((d) => OPENS_WITH_IT_RE.test(d.title))).toBe(false)
     expect(draftCandidates(vo.draft.documents)).toEqual([])
     // Each such title alone: none where it opens with the word, else its one document and no candidate.

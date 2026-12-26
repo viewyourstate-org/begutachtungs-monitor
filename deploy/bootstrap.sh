@@ -95,8 +95,8 @@ fi
 # --- journal cap (500 MB) ----------------------------------------------------
 # journald's default is 10 % of the filesystem, capped at 4 GB — 2.8 GB on the
 # pico's 28 GB, and the journal sat at that ceiling with 2.5 GB (02.11.2026).
-# The disk is now also the Länder archive's (deploy/bin/laender-archive.mjs),
-# which grows for years; 500 MB still holds months of the app's log.
+# The disk is also that of the app's own files (deploy/infrastructure.md);
+# 500 MB still holds months of the app's log.
 mkdir -p /etc/systemd/journald.conf.d
 cat > /etc/systemd/journald.conf.d/00-size.conf <<'JOURNALD'
 [Journal]

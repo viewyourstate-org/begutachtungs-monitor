@@ -50,7 +50,6 @@ export interface OoeVerordnungEntry {
   files: OoeFile[]
   /** The page that lists it. */
   page: string
-  archived: boolean
 }
 
 export interface OoeVerordnung {
@@ -148,7 +147,6 @@ function entriesOf(html: string, page: string, archived: boolean): OoeVerordnung
       note,
       files: [...own, ...revised.flatMap((r) => files(r, REVISED_DE)).filter((f) => !urls.has(f.url) && !!urls.add(f.url))],
       page,
-      archived,
     })
   }
   for (const item of items) {
@@ -256,7 +254,6 @@ export function ooeVerordnungDrafts(entries: readonly OoeVerordnungEntry[]): Ooe
         url: isReplaced(e.files[0]!) ? e.page : e.files[0]!.url,
         documents,
         active: false,
-        ...(e.archived ? { fromArchive: true as const } : {}),
       },
       note: e.note,
       replaced,

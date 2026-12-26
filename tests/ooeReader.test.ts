@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { OOE_GESETZE, OOE_GESETZE_ARCHIV } from '../server/utils/laender/oberoesterreich'
-import { OOE_VERORDNUNGEN, OOE_VERORDNUNGEN_ARCHIV, parseOoeArchivYears } from '../server/utils/laender/ooeVerordnungen'
+import { OOE_VERORDNUNGEN, OOE_VERORDNUNGEN_ARCHIV, ooeVerordnungDrafts, parseOoeArchivYears, parseOoeVerordnungen } from '../server/utils/laender/ooeVerordnungen'
 
 vi.mock('../server/utils/laender/lgblIndex', () => ({
   fetchLgblIndex: vi.fn(async () => [{ nr: 'LGBl. Nr. 1/2015', typ: 'Verordnung', titel: 'Verordnung über etwas anderes', datum: '2015-01-02', url: null }]),
@@ -63,6 +63,9 @@ const LISTS = new Map([
     : `<h1>${year}</h1><p>Archiv der Begutachtungsentwürfe von Landesverordnungen im Jahr ${year}</p>`] as const),
 ])
 const RECORD = fixture('ooe-detail-16121')
+const RUNNING_LIST = new Set(ooeVerordnungDrafts(parseOoeVerordnungen(fixture('ooe-verordnungen'))).map((v) => v.draft.id))
+/** Whether a Verordnungsentwurf stands in the archive alone. */
+const inArchive = (draft: { id: string }) => !RUNNING_LIST.has(draft.id)
 
 type Answer = (signal: AbortSignal | null | undefined) => Promise<Response>
 /** Reads that hang, to be let go after the test: `AbortSignal.timeout` runs on the real clock, and they hold the host's slots. */
@@ -155,7 +158,7 @@ describe('Oberösterreich\'s list and the Landtag\'s pages behind it', () => {
   it('stands without the Verordnungen\'s archive where that fails, and names it', async () => {
     const before = await readList()
     expect(before).toMatchObject({ state: 'ok', unread: undefined })
-    const listed = before.verordnungen.filter((d) => !d.fromArchive)
+    const listed = before.verordnungen.filter((d) => !inArchive(d))
     expect(listed.length).toBeGreaterThan(0)
     broken.set(OOE_VERORDNUNGEN_ARCHIV, maintenance)
     expect(await readList('open')).toMatchObject({ state: 'ok', unread: undefined })
@@ -170,7 +173,7 @@ describe('Oberösterreich\'s list and the Landtag\'s pages behind it', () => {
     const list = await readList()
     expect(list).toMatchObject({ state: 'ok', unread: archiveUnread('unavailable') })
     expect(list.gesetze).toHaveLength(91)
-    expect(list.verordnungen.filter((d) => d.fromArchive)).toEqual([])
+    expect(list.verordnungen.filter(inArchive)).toEqual([])
   })
 
   it('keeps each law\'s join to its draft without the archive', async () => {
@@ -205,7 +208,7 @@ describe('Oberösterreich\'s list and the Landtag\'s pages behind it', () => {
 /* The search still stands when the archive drops out of the list (the prewarm reads the list anew, not the search). */
 it('keeps the page\'s decisions about the finds for minutes where the archive was missing from the list', async () => {
   const { verordnungen } = await readList()
-  const closed = verordnungen.find((d) => !d.active && !d.fromArchive)!
+  const closed = verordnungen.find((d) => !d.active && !inArchive(d))!
   vi.mocked(fetchLgblIndex).mockResolvedValueOnce([{ nr: 'LGBl. Nr. 91/2026', typ: 'Verordnung', titel: closed.title, datum: '2026-10-15', url: null }] as never)
   const decided = () => kept.get('land-verdicts')!
   const found = await readList()
@@ -220,11 +223,11 @@ it('keeps the page\'s decisions about the finds for minutes where the archive wa
 })
 
 describe('the archive of its Verordnungsentwürfe', () => {
-  it('is part of the whole list, marked, with the drafts no period holds counted', async () => {
+  it('is part of the whole list, with the drafts no period holds counted', async () => {
     const { verordnungen, undated } = await readList()
-    const archived = verordnungen.filter((d) => d.fromArchive).map((d) => d.id)
+    const archived = verordnungen.filter(inArchive).map((d) => d.id)
     expect(archived).toEqual(expect.arrayContaining(['ooe-v526873', 'ooe-v201747', 'ooe-v276206', 'ooe-v192052']))
-    expect(verordnungen.find((d) => d.id === 'ooe-v552070')).not.toHaveProperty('fromArchive')
+    expect(verordnungen.filter((d) => d.id === 'ooe-v552070')).toHaveLength(1)
     // ooe-v199795 of 2018 has no Frist: no period holds it, and the list says how many there are.
     expect(archived).not.toContain('ooe-v199795')
     expect(undated).toEqual({ ooe: 1 })
@@ -237,7 +240,7 @@ describe('the archive of its Verordnungsentwürfe', () => {
 
   it('gives a closed draft its page, with what the Land adds and what its addresses no longer hold', async () => {
     const { value: replaced } = await readPage('v526873')
-    expect(replaced).toMatchObject({ documentsReplaced: ['Entwurf'], listUrl: YEARS.find((y) => y.year === 2024)!.url, draft: { fromArchive: true, active: false, deadline: '2024-03-01', lgblSearch: 'nicht-gefunden' } })
+    expect(replaced).toMatchObject({ documentsReplaced: ['Entwurf'], listUrl: YEARS.find((y) => y.year === 2024)!.url, draft: { active: false, deadline: '2024-03-01', lgblSearch: 'nicht-gefunden' } })
     expect((await readPage('v201747')).value).toMatchObject({ landNote: 'Das Naturschutzgebiet Bürstlingsrasen Kammerschlag wurde nicht realisiert.' })
     expect((await readPage('v253688')).value).toMatchObject({ revision: 'beside' })
   })

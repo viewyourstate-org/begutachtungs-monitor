@@ -141,16 +141,15 @@ ssh $S 'diff /root/Caddyfile.bak /etc/caddy/Caddyfile
   re-enable `uptime.yml` in the Actions tab ([infrastructure.md](infrastructure.md),
   "Uptime: current state").
 - **The Länder archive is cleaned by hand, after a look.** The daily job
-  (`deploy/bin/laender-archive.mjs`) stores no covering letter, no
-  Stellungnahme, no file a Land gives no name, nothing a host's
-  `robots.txt` excludes and, since 26.12.2026, no document from
-  Oberösterreich's archive of Verordnungsentwürfe, which the Land keeps
-  itself; `/datenschutz` („Hosting") says so. What the
-  store already holds against one of these rules (taken before the rule
-  existed, or before it was widened) the daily run leaves alone; its summary
-  line in the journal says how many such files there are. After a deploy
-  that adds or widens a rule, list what would go, read it, then remove
-  exactly what was listed:
+  (`deploy/bin/laender-archive.mjs`) keeps only the Länder that take their
+  drafts offline, and which of them with documents (`KEPT_LAENDER`); of
+  those it stores no covering letter, no Stellungnahme, no file a Land gives
+  no name and nothing a host's `robots.txt` excludes. `/datenschutz`
+  („Hosting") says so. What the store already holds against one of these
+  rules (taken before the rule existed, or before it was widened) the daily
+  run leaves alone; its summary line in the journal says how many such files
+  there are. After a deploy that adds or widens a rule, list what would go,
+  read it, then remove exactly what was listed:
 
   ```sh
   ssh root@<SERVER_IP> 'runuser -u app -- node /usr/local/lib/begutachtungs-monitor/laender-archive.mjs --prune'
@@ -174,6 +173,15 @@ ssh $S 'diff /root/Caddyfile.bak /etc/caddy/Caddyfile
   apply the same id again, which also finishes what a stopped removal left.
   The id holds for a day from its dry run; after that, run the first
   command again.
+
+  After a deploy that takes a Land out of `KEPT_LAENDER`, its rows leave the
+  daily lists stored so far in the same two steps, by commands of their own.
+  Neither asks a host, and the daily job need not be waited for:
+
+  ```sh
+  ssh root@<SERVER_IP> 'runuser -u app -- node /usr/local/lib/begutachtungs-monitor/laender-archive.mjs --prune-lists'
+  ssh root@<SERVER_IP> 'runuser -u app -- node /usr/local/lib/begutachtungs-monitor/laender-archive.mjs --prune-lists --apply <id>'
+  ```
 - **RIS prewarm:** the units in `deploy/systemd/` are installed into
   `/etc/systemd/system/` and enabled on every deploy. The timer curls
   `/api/ris-map/aktuell` nightly at 04:30, and `deploy.sh` **waits for** the
