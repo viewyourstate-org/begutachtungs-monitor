@@ -8,20 +8,6 @@
       "where": "/laender/oberoesterreich"
     },
     {
-      "id": "abstimmung-im-ausschuss",
-      "day": "2026-12-26",
-      "title": "Abstimmung im Ausschuss",
-      "text": "Bei Entwürfen, Regierungsvorlagen, Staatsverträgen und Initiativanträgen kam dazu, wie die Klubs im Ausschuss des Nationalrates abgestimmt haben. Bei Staatsverträgen und abgelehnten Anträgen steht auch die Abstimmung im Nationalrat dabei, die bis dahin fehlte.",
-      "where": "/bund/entwuerfe"
-    },
-    {
-      "id": "burgenland-beschluss-und-landesgesetzblatt",
-      "day": "2026-12-26",
-      "title": "Burgenland: Beschluss und Landesgesetzblatt",
-      "text": "Bei abgeschlossenen Entwürfen aus dem Burgenland kam dazu, wer sie wann beschlossen hat und welches Landesgesetzblatt daraus wurde, bis ins Jahr 2007 zurück. Welches Landesgesetzblatt zu einem Entwurf gehört, nennt meist das Land selbst; sonst sucht es der Monitor im RIS.",
-      "where": "/laender/burgenland"
-    },
-    {
       "id": "gesetzgebungsmonitor",
       "day": "2026-12-25",
       "title": "Umbenennung in Gesetzgebungsmonitor",
