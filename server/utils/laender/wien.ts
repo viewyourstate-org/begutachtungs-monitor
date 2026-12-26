@@ -39,8 +39,8 @@
 import type { LandConsultation, LandDocument, LandDraftKind, LandStatement } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
-import { classifySubmitter } from '../parliament/privacy'
 import { LandEntryError, LandSourceError } from './gate'
+import { landStatement, namedSubmitter } from './statements'
 
 export const WIEN_LIST = 'https://www.wien.gv.at/recht/landesgesetze-entwuerfe'
 export const WIEN_STATEMENTS = 'https://www.wien.gv.at/recht/landesgesetze-entwuerfe-stellungnahmen'
@@ -156,8 +156,7 @@ export function parseWienStatements(html: string, number: string): LandStatement
     const url = safeExternalUrl(new URL(decodeEntities(href!), WIEN_STATEMENTS).href)
     if (!url) continue
     const raw = text(label!).replace(/^>\s*/, '').replace(/_/g, ' ')
-    const c = classifySubmitter(raw)
-    out.push({ name: c.kind === 'organisation' ? c.name : null, url })
+    out.push(landStatement(namedSubmitter(raw), url, WIEN_STATEMENTS, out.length + 1))
   }
   return out
 }

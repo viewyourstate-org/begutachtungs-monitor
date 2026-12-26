@@ -440,7 +440,7 @@ const oberoesterreich: LandReader = {
      * date on the Landtag's page — a garnish here, so under a budget. */
     const started = await withinBudget(Promise.all(items
       .filter((d) => d.active && d.kind === 'gesetz')
-      .map(async (d) => [d.id, parseOoeDetail(await fetchLandRecord(d.url))?.startedAt ?? null] as const)), GARNISH_BUDGET_MS)
+      .map(async (d) => [d.id, parseOoeDetail(await fetchLandRecord(d.url), d.url)?.startedAt ?? null] as const)), GARNISH_BUDGET_MS)
     const byId = new Map(started ?? [])
     return items.map((d) => ({ ...d, startedAt: byId.get(d.id) ?? d.startedAt }))
   },
@@ -467,7 +467,7 @@ const oberoesterreich: LandReader = {
       if (d.kind !== 'gesetz') return d
       const left = until - Date.now()
       if (left <= 0) return { ...d, stage: 'unknown' as const }
-      const read = await withinBudget(fetchLandRecord(d.url).then(parseOoeDetail), left)
+      const read = await withinBudget(fetchLandRecord(d.url).then((html) => parseOoeDetail(html, d.url)), left)
       return { ...d, stage: read ? ooeStageOf(read.procedure) : ('unknown' as const), startedAt: read?.startedAt ?? d.startedAt }
     })
   },
@@ -500,7 +500,7 @@ const oberoesterreich: LandReader = {
      * the current list or, once closed, on the archive. A page whose Frist
      * neither knows is still the draft — it then shows without one. */
     const [detail, listed] = await Promise.all([
-      fetchLandStatementsPage(url).then(parseOoeDetail),
+      fetchLandStatementsPage(url).then((html) => parseOoeDetail(html, url)),
       Promise.all([
         fetchLandPage(OOE_GESETZE).then((h) => parseOoeGesetze(h, OOE_GESETZE_HEADING)).catch(() => []),
         fetchLandPage(OOE_GESETZE_ARCHIV).then((h) => parseOoeGesetze(h, OOE_ARCHIV_HEADING)).catch(() => []),

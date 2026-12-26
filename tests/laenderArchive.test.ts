@@ -25,6 +25,8 @@ import { parseTirolRecord, tirolVoOf } from '../server/utils/laender/tirol'
 import { parseVbgList } from '../server/utils/laender/vorarlberg'
 import { parseWienList } from '../server/utils/laender/wien'
 
+const OOE_PAGE = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Beilage.jsp'
+
 /** A string as a RegExp that matches exactly it. */
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}`, import.meta.url), 'utf8')
@@ -52,7 +54,7 @@ function fixtureDrafts(): Draft[] {
     ...ktnVo,
     asDraft('noe', 'noe-NOe_KJHG_Aenderung1', parseNoeDraftPage(fixture('niederoesterreich-NOe_KJHG_Aenderung1-2026-10-30.html'), noeDraftUrl('NOe_KJHG_Aenderung1'))!.documents),
     ...parseOoeVerordnungen(fixture('ooe-verordnungen-2026-10-22.html')),
-    ...['16121', '16124'].map((n) => asDraft('ooe', `ooe-2025-${n}`, parseOoeDetail(fixture(`ooe-detail-${n}-2026-10-22.html`))!.documents)),
+    ...['16121', '16124'].map((n) => asDraft('ooe', `ooe-2025-${n}`, parseOoeDetail(fixture(`ooe-detail-${n}-2026-10-22.html`), OOE_PAGE)!.documents)),
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-gesetze-2026-10-22.html'), sbgList), 'gesetz'),
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-verordnungen-2026-10-22.html'), sbgList), 'verordnung'),
     ...salzburgDrafts(parseSalzburgRegister(fixture('salzburg-register-gesetze-2026-10-22.html'), sbgRegister), 'gesetz'),
@@ -115,7 +117,7 @@ describe('withheldReason — the letters the Länder list as documents', () => {
       distributions: [
         { title: { de: 'Begutachtungsschreiben extern' }, access_url: ['https://dokumente.tirol.gv.at/get/aaa'] },
         { title: { de: 'Verordnungsentwurf' }, access_url: ['https://dokumente.tirol.gv.at/get/bbb'] },
-        { title: { de: 'Stellungnahmen gesammelt' }, access_url: ['https://dokumente.tirol.gv.at/get/ccc'] },
+        { title: { de: 'Stellungnahmen gesammelt' }, access_url: ['https://dokumente.tirol.gv.at/get/1a57645b-6c76-4550-a4a3-89947f36db57'] },
       ],
     })!
     expect(vo.draft.documents.map((d) => [d.title, withheldReason(d, vo.draft)])).toEqual([
@@ -123,8 +125,8 @@ describe('withheldReason — the letters the Länder list as documents', () => {
       ['Verordnungsentwurf', null],
     ])
     // The reader keeps such a file among the statements since 05.12.2026; the archive would hold it back all the same.
-    expect(vo.statements.map((s) => s.url)).toEqual(['https://dokumente.tirol.gv.at/get/ccc'])
-    expect(withheldReason({ title: 'Stellungnahmen gesammelt', url: 'https://dokumente.tirol.gv.at/get/ccc' }, vo.draft)).toBe('stellungnahme')
+    expect(vo.statements.map((s) => s.url)).toEqual(['https://dokumente.tirol.gv.at/get/1a57645b-6c76-4550-a4a3-89947f36db57'])
+    expect(withheldReason({ title: 'Stellungnahmen gesammelt', url: 'https://dokumente.tirol.gv.at/get/1a57645b-6c76-4550-a4a3-89947f36db57' }, vo.draft)).toBe('stellungnahme')
   })
 
   it('takes the letter words wherever a Land uses them, and a Stellungnahme by its word', () => {

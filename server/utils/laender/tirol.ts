@@ -31,7 +31,7 @@
  * `tirolDocumentBytes` read it from there: a fresh session, the row whose
  * label is that name (rows move as the Vorlage's documents are added above
  * them), the post, the servlet. A Stellungnahme's label names its submitter, so its link is
- * numbered instead (`statementLink`) — none is read through it.
+ * numbered instead (`landStatement`) — none is read through it.
  *
  * THE GATE. The list is held to its heading, every entry to a title and a
  * Frist, and the entries read to the Fristen the page states: one in a
@@ -68,9 +68,8 @@ import type { LandConsultation, LandDocument, LandEntryWithoutNumber, LandLandta
 import { lgblEliUrl } from '#shared/utils/citations'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
-import { classifySubmitter } from '../parliament/privacy'
 import { LandEntryError, LandSourceError } from './gate'
-import { statementLink } from './session'
+import { STATEMENT_WORD_RE, landStatement, namedSubmitter, submitterOfLabel } from './statements'
 
 export const TIROL_LIST = 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/'
 const LTE = 'https://lte.tirol.gv.at'
@@ -381,10 +380,7 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
     const label = labels.find((l) => re.test(l))
     if (label) documents.push({ title, url: docUrl(label) })
   }
-  const statements: LandStatement[] = labels.filter((l) => /^Stellungnahme\s+\S/.test(l)).map((l, i) => {
-    const c = classifySubmitter(l.replace(/^Stellungnahme\s+/, ''))
-    return { name: c.kind === 'organisation' ? c.name : null, url: statementLink(recordUrl, i + 1) }
-  })
+  const statements: LandStatement[] = labels.filter((l) => /^Stellungnahme\s+\S/.test(l)).map((l, i) => landStatement(namedSubmitter(submitterOfLabel(l)), null, recordUrl, i + 1))
 
   const type = f.get('Typ') ?? ''
   const filedAt = dottedDate(f.get('Einbringerdatum'))
@@ -525,12 +521,9 @@ export function parseTirolVoSearch(json: any): { count: number; results: any[] }
   return { count: result.count, results: result.results }
 }
 
-/** The word, not „Stellungnahmefrist" (`tirolVoOf`). */
-const STATEMENT_WORD_RE = /(?<!\p{L})Stellungnahmen?(?!\p{L})/iu
-
 /** „Stellungnahme Arbeiterkammer Tirol,   Änderung der …" → „Arbeiterkammer Tirol". */
 function submitterOf(title: string): string {
-  return title.replace(/^Stellungnahme\s+(?:de[rs]\s+)?/i, '').split(/\s*,\s*|\s+zu[rm]?\s+/)[0]!.trim()
+  return submitterOfLabel(title).split(/\s*,\s*|\s+zu[rm]?\s+/)[0]!.trim()
 }
 
 /**
@@ -564,14 +557,17 @@ export function tirolVoOf(x: any): TirolVoDraft | null {
    * (`COMPANION_RE` in texts/read.ts holds the word, so it is no candidate);
    * the archive job withholds it by its own rule either way. */
   const byWord = files.some((f) => !STATEMENT_WORD_RE.test(f.title))
-  const isStatement = (title: string) => (byWord ? STATEMENT_WORD_RE : /^Stellungnahme\b/i).test(title)
+  // The singular, in any of its spellings: „Stellungnahmen der Gemeinden" names no one submitter.
+  const opensWithIt = (title: string) => {
+    const word = STATEMENT_WORD_RE.exec(title)
+    return word?.index === 0 && !/n$/i.test(word[0])
+  }
+  const isStatement = (title: string) => (byWord ? STATEMENT_WORD_RE.test(title) : opensWithIt(title))
   const documents: LandDocument[] = files.filter((f) => !isStatement(f.title))
   if (!documents.length) return null
-  const statements: LandStatement[] = files.filter((f) => isStatement(f.title)).map((f) => {
-    if (!/^Stellungnahme\b/i.test(f.title)) return { name: null, url: f.url }
-    const c = classifySubmitter(submitterOf(f.title))
-    return { name: c.kind === 'organisation' ? c.name : null, url: f.url }
-  })
+  const page = `https://www.data.gv.at/katalog/datasets/${x.id}`
+  const statements: LandStatement[] = files.filter((f) => isStatement(f.title)).map((f, i) =>
+    landStatement(opensWithIt(f.title) ? namedSubmitter(submitterOf(f.title)) : null, f.url, page, i + 1))
   const raw = typeof x.title?.de === 'string' ? x.title.de.replace(/\s+/g, ' ').trim() : ''
   const title = raw.replace(/^Begutachtung\s+/i, '').replace(/[,;]?\s*(?:–\s*)?Begutachtung(?:sverfahren)?\s*$/i, '').trim() || raw
   const issued = /^(\d{4}-\d{2}-\d{2})/.exec(String(x.catalog_record?.issued ?? x.issued ?? ''))?.[1] ?? null
@@ -586,7 +582,7 @@ export function tirolVoOf(x: any): TirolVoDraft | null {
       startedAt: issued,
       deadline: null,
       fristUnknown: 'notPublished',
-      url: `https://www.data.gv.at/katalog/datasets/${x.id}`,
+      url: page,
       documents,
       active: false,
     },

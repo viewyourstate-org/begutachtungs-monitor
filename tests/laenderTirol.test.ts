@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolCommitteeVote, tirolDecisionText, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolVoOf } from '../server/utils/laender/tirol'
-import { statementLink } from '../server/utils/laender/session'
 import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
 import { draftCandidates } from '../server/utils/laender/texts/read'
 import { LAND_COMMITTEE_TEXT } from '../shared/utils/laender'
+
+/** A document's address in the register: a UUID, here ending in `id`. */
+const fileUrl = (id: string) => `https://dokumente.tirol.gv.at/get/1a57645b-6c76-4550-a4a3-89947f36db5${id}`
 
 // The Landesgesetzblatt's index is a cached Nitro function; no Kundmachung is read here.
 vi.mock('../server/utils/laender/lgblIndex', () => ({ lgblXmlUrl: vi.fn() }))
@@ -213,7 +215,7 @@ describe('Tirol — the Landtag\'s record of one Gegenstand', () => {
     for (const [html, n] of [[VORLAGE, '573'], [KUNDGEMACHT, '135']] as const) {
       const r = parseTirolRecord(html, url(n))
       expect(r.statements.length).toBeGreaterThan(0)
-      expect(r.statements.map((s) => s.url)).toEqual(r.statements.map((_, i) => statementLink(url(n), i + 1)))
+      expect(r.statements.map((s) => s.url)).toEqual(r.statements.map((_, i) => `${url(n)}#stellungnahme-${i + 1}`))
       expect(r.statements.some((s) => isTirolDocumentUrl(s.url) || s.url.includes('%20'))).toBe(false)
     }
   })
@@ -310,7 +312,7 @@ describe('Tirol — Verordnungen from the IFG-Informationsregister (24.10.2026)'
 
   // 05.12.2026: „AK Tirol Stellungnahme" and „Gemeindeverband Tirol; Stellungnahme" stood among the documents (b2f33043…, read 23.11.2026).
   it('takes a Stellungnahme by its word anywhere in the title, and names only one that opens with it', () => {
-    const file = (title: string, id: string) => ({ title: { de: title }, access_url: [`https://dokumente.tirol.gv.at/get/${id}`] })
+    const file = (title: string, id: string) => ({ title: { de: title }, access_url: [fileUrl(id)] })
     const vo = tirolVoOf(dataset({ distributions: [
       file('Verordnungsentwurf', 'a'),
       file('Verordnung über die Stellungnahmefrist', 'b'),
@@ -320,21 +322,21 @@ describe('Tirol — Verordnungen from the IFG-Informationsregister (24.10.2026)'
     ] }))!
     expect(vo.draft.documents.map((d) => d.title)).toEqual(['Verordnungsentwurf', 'Verordnung über die Stellungnahmefrist'])
     expect(vo.statements).toEqual([
-      { name: 'AK Tirol', url: 'https://dokumente.tirol.gv.at/get/c' },
-      { name: null, url: 'https://dokumente.tirol.gv.at/get/d' },
-      { name: null, url: 'https://dokumente.tirol.gv.at/get/e' },
+      { name: 'AK Tirol', url: fileUrl('c') },
+      { name: null, url: fileUrl('d') },
+      { name: null, url: fileUrl('e') },
     ])
   })
 
   // The wider rule must not take a draft off the list that was listed before
   // it (05.12.2026): where it would leave no document, the rule before it reads the dataset.
   describe('a dataset the word rule would empty', () => {
-    const file = (title: string, id: string) => ({ title: { de: title }, access_url: [`https://dokumente.tirol.gv.at/get/${id}`] })
+    const file = (title: string, id: string) => ({ title: { de: title }, access_url: [fileUrl(id)] })
 
     it('is kept by the rule before, with a file that merely carries the word as its document, never opened', () => {
       const vo = tirolVoOf(dataset({ distributions: [file('Verordnungsentwurf zur Stellungnahme', 'a')] }))!
       expect(vo).not.toBeNull()
-      expect(vo.draft.documents).toEqual([{ title: 'Verordnungsentwurf zur Stellungnahme', url: 'https://dokumente.tirol.gv.at/get/a' }])
+      expect(vo.draft.documents).toEqual([{ title: 'Verordnungsentwurf zur Stellungnahme', url: fileUrl('a') }])
       expect(vo.statements).toEqual([])
       expect(draftCandidates(vo.draft.documents)).toEqual([])
     })
@@ -350,14 +352,14 @@ describe('Tirol — Verordnungen from the IFG-Informationsregister (24.10.2026)'
     it('reads the dataset exactly as before, „Stellungnahmen …" included', () => {
       const vo = tirolVoOf(dataset({ distributions: [file('Stellungnahme AK Tirol', 'a'), file('Stellungnahmen der Gemeinden', 'b')] }))!
       expect(vo.draft.documents.map((d) => d.title)).toEqual(['Stellungnahmen der Gemeinden'])
-      expect(vo.statements).toEqual([{ name: 'AK Tirol', url: 'https://dokumente.tirol.gv.at/get/a' }])
+      expect(vo.statements).toEqual([{ name: 'AK Tirol', url: fileUrl('a') }])
       expect(draftCandidates(vo.draft.documents)).toEqual([])
     })
 
     it('leaves a dataset with a document of its own to the word rule', () => {
       const vo = tirolVoOf(dataset({ distributions: [file('Verordnungsentwurf', 'a'), file('AK Tirol Stellungnahme', 'b')] }))!
       expect(vo.draft.documents.map((d) => d.title)).toEqual(['Verordnungsentwurf'])
-      expect(vo.statements).toEqual([{ name: null, url: 'https://dokumente.tirol.gv.at/get/b' }])
+      expect(vo.statements).toEqual([{ name: null, url: fileUrl('b') }])
     })
   })
 

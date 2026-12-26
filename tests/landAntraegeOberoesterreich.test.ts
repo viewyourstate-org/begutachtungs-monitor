@@ -22,6 +22,8 @@ import {
 } from '../server/utils/laender/antraege/oberoesterreich'
 import { parseOoeDetail } from '../server/utils/laender/oberoesterreich'
 
+const OOE_PAGE = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Beilage.jsp'
+
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/landtag-antraege/ooe/${name}-2026-12-19.html`, import.meta.url), 'utf8')
 const LIS = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/'
 const NO_LAW = { decidedAt: '', date: '' }
@@ -122,7 +124,7 @@ describe('Oberösterreich: a motion\'s page and its state', () => {
     expect(() => parseOoeAntragPage(fixture('fehlerseite'), '', { nummer: '1502', jahr: '2026' })).toThrow(LandSourceError)
   })
   it('reads the state from the law\'s record', () => {
-    const state = (name: string) => ooeRecordState(parseOoeDetail(fixture(name))!.procedure)
+    const state = (name: string) => ooeRecordState(parseOoeDetail(fixture(name), OOE_PAGE)!.procedure)
     expect(state('verfahren-986-2024')).toEqual({ state: 'promulgated', stateLabel: 'Kundmachung im Landesgesetzblatt LGBl. Nr. 14/2025', stateDate: '2025-02-13', lgbl: { number: 14, year: 2025 } })
     expect(state('verfahren-1225-2025')).toMatchObject({ state: 'promulgated', stateDate: '2025-12-18', lgbl: { number: 99, year: 2025 } })
     expect(state('verfahren-271-2022')).toMatchObject({ state: 'promulgated', lgbl: { number: 69, year: 2022 } })
@@ -131,7 +133,7 @@ describe('Oberösterreich: a motion\'s page and its state', () => {
   })
   it('takes a Zusatzantrag\'s outcome for its own, never the motion\'s', () => {
     // 1225/2025's record up to „Antrag angenommen", and a Zusatzantrag turned down after it.
-    const steps = parseOoeDetail(fixture('verfahren-1225-2025'))!.procedure
+    const steps = parseOoeDetail(fixture('verfahren-1225-2025'), OOE_PAGE)!.procedure
     const passed = steps.findIndex((s) => /^Antrag angenommen\b/.test(s.label))
     expect(passed).toBeGreaterThan(0)
     const record = [...steps.slice(0, passed + 1), { label: 'Zusatzantrag abgelehnt', date: steps[passed]!.date, url: null }]

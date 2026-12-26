@@ -29,9 +29,9 @@
 import type { LandConsultation, LandDocument, LandDraftKind, LandStatement } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
-import { classifySubmitter } from '../parliament/privacy'
 import { LandEntryError, LandSourceError } from './gate'
 import { lgblWords } from './lgblSearch'
+import { landStatement, namedSubmitter } from './statements'
 
 const BASE = 'https://service.salzburg.gv.at/pub/'
 
@@ -363,8 +363,7 @@ export function parseSalzburgStatements(html: string, pageUrl: string): LandStat
   for (const [, href, label] of html.matchAll(ATTACHMENT_RE)) {
     const url = safeExternalUrl(new URL(href!, pageUrl).href)
     if (!url) continue
-    const c = classifySubmitter(submitterOfFile(text(label!)))
-    out.push({ name: c.kind === 'organisation' ? c.name : null, url })
+    out.push(landStatement(namedSubmitter(submitterOfFile(text(label!))), url, pageUrl, out.length + 1))
   }
   return out
 }

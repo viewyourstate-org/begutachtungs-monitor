@@ -366,7 +366,7 @@ export const ooeAntragReader: LandAntragReader = {
       let committee: string | null = null
       let lgbl: LandAntragRead['lgbl'] = null
       if (page.recordUrl) {
-        const record = parseOoeDetail(await fetch.text(page.recordUrl))
+        const record = parseOoeDetail(await fetch.text(page.recordUrl), page.recordUrl)
         if (!record) throw new LandEntryError('ooe', `Initiativantrag ${row.nummer}/${row.jahr}: Verfahren nicht geladen`)
         const recordState = ooeRecordState(record.procedure)
         if (recordState.stateLabel) {

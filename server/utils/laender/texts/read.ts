@@ -12,6 +12,7 @@ import { UpstreamRefusedError, upstreamBytes, upstreamText, type UpstreamPolicy 
 import { landDraftUnits, lgblUnits } from '../landLawDiff'
 import { isStmkDocumentUrl, stmkDocumentBytes } from '../steiermark'
 import { documentLinkParts } from '../session'
+import { STATEMENT_WORD_RE } from '../statements'
 import { withoutSignatureStamp } from './signatureStamp'
 import { styledPages, type StyledPages } from './styledPages'
 import { withPdf } from '../../text/pdfDocument'
@@ -497,7 +498,7 @@ export function isMailTitle(title: string): boolean {
 
 /** Every document that may be the draft's own text, in the order `draftDocument` takes them: titled „Entwurf" first. */
 export function draftCandidates(documents: readonly LandDocument[]): LandDocument[] {
-  const candidates = documents.filter((d) => !NOT_THE_DRAFT_RE.test(d.title.trim()) && !isMailTitle(d.title) && (!COMPANION_RE.test(d.title) || isDraftWithExplanations(d.title)))
+  const candidates = documents.filter((d) => !NOT_THE_DRAFT_RE.test(d.title.trim()) && !isMailTitle(d.title) && !STATEMENT_WORD_RE.test(d.title) && (!COMPANION_RE.test(d.title) || isDraftWithExplanations(d.title)))
   return [...candidates.filter((d) => /entwurf/i.test(d.title)), ...candidates.filter((d) => !/entwurf/i.test(d.title))]
 }
 

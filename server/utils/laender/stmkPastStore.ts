@@ -32,7 +32,7 @@ import type { StmkBeschluss, StmkEntwurf, StmkLandtagRow, StmkVorlage } from './
  * kind (`draftKindOfTitle`), its documents and their links
  * (`documentLink`), what counts as a Stellungnahme, the id.
  */
-export const STMK_PAST_READER_VERSION = 1
+export const STMK_PAST_READER_VERSION = 2 // 26.12.2026: no submitter's name among the documents (`stmkBeilageOf`)
 
 const DAY_MS = 24 * 60 * 60 * 1000
 

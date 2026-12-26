@@ -30,10 +30,10 @@
 import type { LandConsultation, LandDocument, LandDraftKind, LandEnacted, LandStatement } from '#shared/types'
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
-import { classifySubmitter } from '../parliament/privacy'
 import { draftKindOfTitle, landDate } from './draftKind'
 import { LandEntryError, LandSourceError } from './gate'
-import { attr, hiddenInputs, pageForms, statementLink } from './session'
+import { attr, hiddenInputs, pageForms } from './session'
+import { landStatement, namedSubmitter } from './statements'
 
 export const BGLD_ORIGIN = 'https://apps.bgld.gv.at'
 const BASE = `${BGLD_ORIGIN}/web/landesrecht.nsf`
@@ -165,8 +165,7 @@ const BGLD_SUBMITTERS: Readonly<Record<string, string>> = {
 /** A Stellungnahme's label → whom the monitor names: an organisation, certainly, or nobody. */
 export function bgldSubmitter(label: string): string | null {
   const rest = label.replace(/^Stellungnahmen?\s+(?:der\s+|des\s+|von\s+)?/i, '').trim()
-  const c = classifySubmitter(BGLD_SUBMITTERS[rest] ?? rest)
-  return c.kind === 'organisation' ? c.name : null
+  return namedSubmitter(BGLD_SUBMITTERS[rest] ?? rest)
 }
 
 /**
@@ -248,10 +247,7 @@ export function parseBgldPage(html: string, pageUrl: string, kind?: LandDraftKin
     const unid = UNID_RE.exec(documents[0]?.url ?? '')?.[1]?.toLowerCase()
     // A draft without a document has nothing to read and no number; the Land lists none such.
     if (!unid) continue
-    const statements: LandStatement[] = links(statementsUl ?? '').map(({ title: label, url }, i) => {
-      const name = bgldSubmitter(label)
-      return { name, url: name ? url : statementLink(pageUrl, i + 1) }
-    })
+    const statements: LandStatement[] = links(statementsUl ?? '').map(({ title: label, url }, i) => landStatement(bgldSubmitter(label), url, pageUrl, i + 1))
     out.push({
       draft: {
         id: `bgld-${unid}`,

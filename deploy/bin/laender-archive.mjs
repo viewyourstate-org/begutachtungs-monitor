@@ -309,9 +309,10 @@ const UNNAMED_RE = /^(?:Dokument)?$/i
  * 05.12.2026: `^Stellungnahme\b`, which a title „Stellungnahmen …" or „AK
  * Tirol – Stellungnahme" passes; Steiermark's and Burgenland's labels); this
  * catches the word anywhere, as a word of its own — „Stellungnahmefrist" is
- * none.
+ * none — and as the Länder mistype it („Stellungahme", „Stellungname",
+ * „Stellungnahme_…"; the server's rule, `laender/statements.ts`).
  */
-const STATEMENT_WORD_RE = /(?<!\p{L})Stellungnahmen?(?!\p{L})/iu
+const STATEMENT_WORD_RE = /(?<!\p{L})Stel+\p{L}*(?:nahm|ahm|nam)\p{L}{0,3}(?!\p{L})/iu
 
 /**
  * What a Land lists as a draft's document and evidently is none, which no

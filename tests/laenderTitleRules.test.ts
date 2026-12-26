@@ -3,7 +3,7 @@
  * `deploy/bin/laender-archive.mjs` is plain JavaScript and cannot import
  * TypeScript, so it carries copies: the mail marks (`MAIL_MARK_RE`, the
  * server's `isMailTitle` in server/utils/laender/texts/read.ts), the word
- * Stellungnahme (`STATEMENT_WORD_RE`, the server's in tirol.ts) and the
+ * Stellungnahme (`STATEMENT_WORD_RE`, the server's in statements.ts) and the
  * letter words (`LETTER_WORD_RE`, the server's in read.ts's `COMPANION_RE`).
  * Both say „keep the two in step"; this holds them so, over one table of
  * titles — the hand cases of both sides, near-misses included — and over
@@ -28,6 +28,8 @@ import { parseTirolRecord, tirolVoOf } from '../server/utils/laender/tirol'
 import { parseVbgList } from '../server/utils/laender/vorarlberg'
 import { parseWienList } from '../server/utils/laender/wien'
 
+const OOE_PAGE = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Beilage.jsp'
+
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}`, import.meta.url), 'utf8')
 
 /** Every document title the recorded pages of the nine Länder yield. */
@@ -47,7 +49,7 @@ function fixtureTitles(): string[] {
     ...ktnVo,
     ...parseNoeDraftPage(fixture('niederoesterreich-NOe_KJHG_Aenderung1-2026-10-30.html'), noeDraftUrl('NOe_KJHG_Aenderung1'))!.documents,
     ...parseOoeVerordnungen(fixture('ooe-verordnungen-2026-10-22.html')).flatMap((d) => d.documents),
-    ...['16121', '16124'].flatMap((n) => parseOoeDetail(fixture(`ooe-detail-${n}-2026-10-22.html`))!.documents),
+    ...['16121', '16124'].flatMap((n) => parseOoeDetail(fixture(`ooe-detail-${n}-2026-10-22.html`), OOE_PAGE)!.documents),
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-gesetze-2026-10-22.html'), sbgList), 'gesetz').flatMap((d) => d.documents),
     ...salzburgDrafts(parseSalzburgList(fixture('salzburg-verordnungen-2026-10-22.html'), sbgList), 'verordnung').flatMap((d) => d.documents),
     ...salzburgDrafts(parseSalzburgRegister(fixture('salzburg-register-gesetze-2026-10-22.html'), sbgRegister), 'gesetz').flatMap((d) => d.documents),
@@ -70,6 +72,7 @@ const HAND_TITLES = [
   // Stellungnahmen, by the word anywhere.
   'Stellungnahme AK Tirol', 'Stellungnahme Bundeskanzleramt zur Änderung der Verordnung', 'AK Tirol – Stellungnahme', 'AK Tirol Stellungnahme',
   'Gemeindeverband Tirol; Stellungnahme', 'Stellungnahmen', 'Stellungnahmen gesammelt', 'Stellungnahmen der Gemeinden', 'Verordnungsentwurf zur Stellungnahme',
+  'Stellungahme AK Tirol', 'Stellungname der Gemeinden', 'Stellungnahme_AK Tirol', 'AK Tirol Stellnungnahme',
   // Near-misses: laws and drafts whose title merely holds such letters or words.
   'AWG-Novelle', 'AWG-Novelle 2026', 'WG-Sanierungsverordnung', 'Fwd-Test', 'Antwortschreiben-Verordnung', 'Reform der Tiroler Bauordnung',
   'Stellungnahmefrist', 'Verordnung über die Stellungnahmefrist', 'Ausschreibung', 'Rundschreiben', 'Rundschreiben-Verordnung, Textgegenüberstellung',
@@ -115,6 +118,9 @@ describe('the archive\'s title rules and the server\'s say the same', () => {
   })
 })
 
+/** The word in the singular at the start, in any of its spellings: one submitter's Stellungnahme. */
+const OPENS_WITH_IT_RE = /^Stel+\p{L}*(?:nahm|ahm|nam)e(?!\p{L})/iu
+
 describe('Tirol\'s Verordnungsentwürfe: what the reader files as a Stellungnahme, the archive withholds', () => {
   const datasetOf = (titles: readonly string[], draft: readonly string[] = ['Verordnungsentwurf']) => ({
     id: 'cecc1dab0a0a805aec901b31be976527',
@@ -148,12 +154,12 @@ describe('Tirol\'s Verordnungsentwürfe: what the reader files as a Stellungnahm
     const vo = tirolVoOf(datasetOf(wordy, []))!
     expect(vo.draft.documents.length).toBeGreaterThan(0)
     expect(vo.draft.documents.every((d) => withheldReason(d, vo.draft) === 'stellungnahme')).toBe(true)
-    expect(vo.draft.documents.some((d) => /^Stellungnahme\b/i.test(d.title))).toBe(false)
+    expect(vo.draft.documents.some((d) => OPENS_WITH_IT_RE.test(d.title))).toBe(false)
     expect(draftCandidates(vo.draft.documents)).toEqual([])
     // Each such title alone: none where it opens with the word, else its one document and no candidate.
     for (const title of wordy) {
       const alone = tirolVoOf(datasetOf([title], []))
-      if (/^Stellungnahme\b/i.test(title)) expect(alone, title).toBeNull()
+      if (OPENS_WITH_IT_RE.test(title)) expect(alone, title).toBeNull()
       else expect([alone?.draft.documents.map((d) => d.title), draftCandidates(alone?.draft.documents ?? [])], title).toEqual([[title], []])
     }
   })

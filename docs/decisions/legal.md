@@ -218,14 +218,27 @@ an entry holds, and the other areas: `docs/decisions.md`.
   `/datenschutz#names` names them beside the titles. That holds on an
   Anliegen too, where a heading could name the Erstunterzeichner of a
   Bürgerinitiative as a title already could.
-- **A withheld name is withheld from the link as well** (Tirol and
-  Steiermark 25.10.2026, Kärnten and Burgenland 26.12.2026,
-  `statementLink`). A Land often names the file of a Stellungnahme after
-  its submitter („Stellungnahme Mustermann.pdf"), so under a row that says
-  „Ohne Namen" the file's address would say the name. The row then links
-  the Land's page that lists the Stellungnahme. Where the address holds a
-  number only (Salzburg, Wien, Oberösterreich, Tirol's open data), it links
-  the file. A new source's addresses are read for this before it ships.
+- **A withheld name is withheld everywhere, not only in its row**
+  (26.12.2026, `server/utils/laender/statements.ts`, which every Land's
+  reader goes through). A Land tells who wrote a Stellungnahme in two more
+  places:
+  - **The file's address.** Kärnten, Burgenland and Vorarlberg name the file
+    after the submitter. A row „Ohne Namen" links the file only where its
+    address is a number or an id (Salzburg, Wien, Oberösterreich, Tirol's
+    open data); else it leads to the Land's page and says „Beim Land". In
+    Burgenland that page is the year's list, ten drafts at a time, so the
+    draft has to be looked up there: the Land has no address per draft.
+  - **A document's title.** Steiermark and Tirol file Stellungnahmen among
+    the draft's documents, told apart by the title alone. The Land mistypes
+    the word („Stellungahme", „Stellungname", „Stellungnahme_…"), and until
+    26.12.2026 such a file stood in the document list with its title. In
+    Steiermark, 23 of the 676 documents of the closed periods were none, nine
+    of them with a private person's name. The word is now known in all these
+    spellings, and in Steiermark a file counts as a document only where its
+    label names an official paper (`stmkBeilageOf`); any other keeps its
+    title to the Land's page. The archive job uses the same word rule.
+  Rejected: more spellings alone, because two submitters stood there without
+  the word Stellungnahme at all.
 - **List 142's institution flag can withhold a name but never publish one on
   its own.** It records how the submitter registered and also marks persons
   and law firms under a lawyer's name (§12.14). `P` hides a name, `I` alone

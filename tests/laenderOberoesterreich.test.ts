@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { ooeFristOf, ooeLandtagOf, ooeStageOf, ooeStationSteps, parseOoeDetail, parseOoeGesetze, parseOoeVerordnungen } from '../server/utils/laender/oberoesterreich'
 import { LandSourceError } from '../server/utils/laender/gate'
 
+const OOE_PAGE = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/Beilage.jsp'
+
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/laender/${name}-2026-10-22.html`, import.meta.url), 'utf8')
 const HEADING = /Begutachtungsentw(?:ü|&uuml;)rfe von Landesgesetzen/
 
@@ -44,7 +46,7 @@ describe('Oberösterreich — the lists, as served on 22.10.2026', () => {
 
 describe('Oberösterreich — the Landtag’s page of one draft', () => {
   it('reads the summary, the documents and that the form is open', () => {
-    const d = parseOoeDetail(fixture('ooe-detail-16124'))!
+    const d = parseOoeDetail(fixture('ooe-detail-16124'), OOE_PAGE)!
     expect(d.title).toBe('Landesgesetz, mit dem das Oö. Umweltschutzgesetz 1996 geändert wird (Oö. Umweltschutzgesetz-Novelle 2026)')
     expect(d.summary).toHaveLength(12)
     expect(d.startedAt).toBe('2026-10-09')
@@ -53,24 +55,24 @@ describe('Oberösterreich — the Landtag’s page of one draft', () => {
   })
 
   it('reads the Stellungnahmen dated, withholding a private person and linking the Beilage behind a stub', () => {
-    const d = parseOoeDetail(fixture('ooe-detail-16121'))!
+    const d = parseOoeDetail(fixture('ooe-detail-16121'), OOE_PAGE)!
     expect(d.statements).toHaveLength(11)
     expect(d.statements[0]).toMatchObject({ name: 'Bundesministerium für Inneres', date: '2026-07-09' })
-    // „Ekber Gercek", published with consent by the Land; not by the monitor.
+    // A person, published with consent by the Land, not by the monitor (a made-up name in the fixture).
     expect(d.statements[3]).toMatchObject({ name: null, date: '2026-07-20' })
     expect(d.statements.find((s) => s.name === 'Caritas Oberösterreich')!.url).toContain('id=23175')
     expect(d.formOpen).toBe(false)
   })
 
   it('reads the Landtag’s steps in its own words', () => {
-    const d = parseOoeDetail(fixture('ooe-detail-16121'))!
+    const d = parseOoeDetail(fixture('ooe-detail-16121'), OOE_PAGE)!
     expect(d.procedure[0]).toMatchObject({ date: '2026-09-28', label: 'Einlangen Regierungsvorlage Beilage 1454/2026' })
     expect(d.procedure.map((s) => s.label)).toContain('Zuweisung an Ausschuss für Gesundheit und Soziales')
   })
 
   it('says null for a number the Landtag cannot load, and refuses any other page', () => {
-    expect(parseOoeDetail('<p>FEHLER: Informationen zur Landtagsbeilage konnten nicht geladen werden.</p>')).toBeNull()
-    expect(() => parseOoeDetail('<html>Wartung</html>')).toThrow(LandSourceError)
+    expect(parseOoeDetail('<p>FEHLER: Informationen zur Landtagsbeilage konnten nicht geladen werden.</p>', OOE_PAGE)).toBeNull()
+    expect(() => parseOoeDetail('<html>Wartung</html>', OOE_PAGE)).toThrow(LandSourceError)
   })
 })
 
@@ -101,7 +103,7 @@ describe('Oberösterreich — what the Landtag did', () => {
   })
 
   it('links only the end where the record links only the end', () => {
-    const d = parseOoeDetail(fixture('ooe-detail-16121'))!
+    const d = parseOoeDetail(fixture('ooe-detail-16121'), OOE_PAGE)!
     const eingang = d.procedure.find((s) => s.label.startsWith('Eingang in der'))!
     expect(eingang.linkText).toBe('Wortprotokolle des Oö. Landtags')
     expect(eingang.label.endsWith('Wortprotokolle des Oö. Landtags')).toBe(true)
@@ -110,7 +112,7 @@ describe('Oberösterreich — what the Landtag did', () => {
   it('says „Antrag angenommen" once where the record typed it twice', () => {
     const html = `<div id="uebersicht">Langtitel:<div class="col-sm-10">Oö. Testgesetz</div></div>
       <ul id="verfahren"><li><span class="col-sm-3 datum">11.06.2026</span><span>Antrag angenommen - Antrag angenommen - Art VII mehrstimmig - Dafür: ÖVP</span></li></ul>`
-    const d = parseOoeDetail(html)!
+    const d = parseOoeDetail(html, OOE_PAGE)!
     expect(d.procedure[0]!.label).toBe('Antrag angenommen - Art VII mehrstimmig - Dafür: ÖVP')
     expect(ooeLandtagOf(d.procedure)!.decision!.vote).toBe('Art VII mehrstimmig - Dafür: ÖVP')
   })
@@ -145,12 +147,12 @@ describe('Oberösterreich — the station a draft reached', () => {
       step('Antrag angenommen - mehrstimmig'),
     ]
     expect(ooeStationSteps(steps)).toEqual({ rv: 0, parlament: 3 })
-    const d = parseOoeDetail(fixture('ooe-detail-16121'))!
+    const d = parseOoeDetail(fixture('ooe-detail-16121'), OOE_PAGE)!
     expect(d.procedure.filter((s) => s.station).map((s) => [s.station, s.label]))
       .toEqual([['rv', 'Einlangen Regierungsvorlage Beilage 1454/2026']])
   })
 
   it('reads the July draft as waiting in the Landtag’s committee: a Regierungsvorlage', () => {
-    expect(ooeStageOf(parseOoeDetail(fixture('ooe-detail-16121'))!.procedure)!.station).toBe('rv')
+    expect(ooeStageOf(parseOoeDetail(fixture('ooe-detail-16121'), OOE_PAGE)!.procedure)!.station).toBe('rv')
   })
 })

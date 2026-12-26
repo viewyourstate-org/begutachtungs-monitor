@@ -29,8 +29,8 @@ import type { LandConsultation, LandDocument, LandLandtag, LandProcedureStep, La
 import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { lgblEliUrl } from '#shared/utils/citations'
 import { decodeEntities } from '../parliament/htmlText'
-import { classifySubmitter } from '../parliament/privacy'
 import { LandEntryError, LandSourceError } from './gate'
+import { landStatement, namedSubmitter } from './statements'
 
 const SITE = 'https://www.land-oberoesterreich.gv.at/'
 const LIS = 'https://www2.land-oberoesterreich.gv.at/internetltgbeilagen/'
@@ -159,7 +159,7 @@ function lisUrl(href: string): string | null {
 const NOT_LOADED_RE = /Informationen zur Landtagsbeilage konnten nicht geladen werden/
 
 /** The Landtag's page of one Gesetz draft; null when it says it could not load it. */
-export function parseOoeDetail(html: string): OoeDetail | null {
+export function parseOoeDetail(html: string, pageUrl: string): OoeDetail | null {
   if (NOT_LOADED_RE.test(html)) return null
   if (!html.includes('id="uebersicht"') || !/Langtitel:/.test(html)) {
     throw new LandSourceError('ooe', 'Landtagsseite ohne Übersicht')
@@ -197,8 +197,7 @@ export function parseOoeDetail(html: string): OoeDetail | null {
       const target = first?.stub ? (e.links[1] ?? first) : first
       if (!first || !target?.url) continue
       // The submitter is the first link's text; the second is only „Beilage 1".
-      const c = classifySubmitter(first.label)
-      statements.push({ name: c.kind === 'organisation' ? c.name : null, url: target.url, date: e.date })
+      statements.push({ ...landStatement(namedSubmitter(first.label), target.url, pageUrl, statements.length + 1), date: e.date })
     } else {
       for (const l of e.links) if (l.url) documents.push({ title: l.label || 'Dokument', url: l.url, date: e.date })
     }

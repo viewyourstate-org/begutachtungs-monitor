@@ -27,8 +27,8 @@ import {
  * Names only of organisations (`classifySubmitter`); a Land publishes a
  * private person's file only with consent, and the row then stands without
  * the name — as „Ohne Namen", the panel's word for a row the classifier
- * does not name. It links the file, or the Land's page where the file's
- * address could say the name (`statementLink`).
+ * does not name. Where the file has no address, or one that could say the
+ * name, the row leads to the Land's page and says so (`landStatement`).
  */
 const props = defineProps<{
   /** Null when the Land's page could not be read. */
@@ -56,7 +56,7 @@ const props = defineProps<{
    name after them. */
 const rows = computed(() => {
   const all = props.statements ?? []
-  const row = (s: LandStatement) => ({ key: s.url, label: s.name ?? 'Ohne Namen', submitter: s.name, date: s.date ?? null, url: s.url })
+  const row = (s: LandStatement) => ({ key: s.url, label: s.name ?? 'Ohne Namen', submitter: s.name, date: s.date ?? null, file: { href: s.url, onPage: s.onPage } })
   return [...all.filter((s) => s.name).map(row), ...all.filter((s) => !s.name).map(row)]
 })
 
@@ -166,7 +166,7 @@ const shownAs = computed<StatementsShown>(() => {
             :date="row.date"
             :label="row.label"
             :submitter="row.submitter"
-            :files="[row.url]"
+            :file="row.file"
           />
         </ul>
         <ListMore

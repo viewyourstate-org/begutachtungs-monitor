@@ -65,7 +65,7 @@
  * server reads the bytes through the interface. A Stellungnahme is linked
  * by its place on the page, never by its name, which would carry the name
  * of a submitter the monitor shows „Ohne Namen" into the link
- * (`statementLink`), and its bytes are never fetched.
+ * (`landStatement`), and its bytes are never fetched.
  *
  * THE NUMBER is the UUID, for a closed period with the period's number
  * before it: `18-2bfe7e22-…` (`stmkNumber`).
@@ -77,13 +77,13 @@
 import type { LandConsultation, LandDocument, LandStatement } from '#shared/types'
 import { heldReads } from '../cache/held'
 import { UPSTREAM_LIST_TTL_S } from '../cache/ttl'
-import { classifySubmitter } from '../parliament/privacy'
 import { isPdf, isZip } from '../text/docxText'
 import { UpstreamHttpError, UpstreamUnreachableError, upstreamText, type UpstreamPolicy } from '../upstream/fetch'
 import { draftKindOfTitle, landDate } from './draftKind'
 import { LandSourceError } from './gate'
 import { pauseFile } from './pauseFile'
-import { SitePacer, documentLink, documentLinkParts, statementLink } from './session'
+import { SitePacer, documentLink, documentLinkParts } from './session'
+import { STATEMENT_WORD_RE, landStatement, namedSubmitter, submitterOfLabel } from './statements'
 
 export const STMK_ORIGIN = 'https://pallast2.stmk.gv.at'
 
@@ -295,16 +295,41 @@ export interface StmkDraft {
   bundles: number
 }
 
-const STATEMENT_RE = /^Stellungnahmen?\b\s*(?:der\s+|des\s+|von\s+)?/i
 /**
  * A Beilage that bundles Stellungnahmen, its label nothing but that: „Stellungnahmen
  * Teil 1" to „Teil 8" as zip files on the Zweites Deregulierungsgesetz
  * (14.12.2026), and the same with „Stellungnahme Teil", a bare number or a range
  * („Stellungnahmen 1-20"). Read as one submitter each until then, every one
  * counted as a private person without a name. Anything after the part — a
- * name — leaves the label to `classifySubmitter`, as a single Stellungnahme.
+ * name — leaves the label to `namedSubmitter`, as a single Stellungnahme.
  */
 const BUNDLE_RE = /^Stellungnahmen?\s+Teil\s*\d+\s*$|^Stellungnahmen(?:\s+\d+(?:\s*[-–]\s*\d+)?)?\s*$/i
+
+/**
+ * What a Beilage is, by its label alone — PALLAST files all of them in one
+ * list and says of none what it is.
+ *
+ * A document is only what its label names as an official paper. Until
+ * 26.12.2026 it was everything the word Stellungnahme did not open, and 23 of
+ * the 676 documents of the closed periods were none, nine of them with a
+ * private person's name: a mistyped or joined word („Stellungahme von …",
+ * „Stellungnahme_…"), „… - Unterschriftenliste", or the submitter alone. A
+ * label no rule knows is in doubt a submitter's, so the row does not repeat
+ * it (`unnamed`).
+ */
+const OFFICIAL_RE = /entwurf|gesetz|verordnung|gegenüberstellung|erläuterung|vorblatt|^anlagen?(?:\s+\d|$)|(?:begleit|versende?|verlängerungs|begutachtungs)schreiben|(?:ausschuss|abänderungs)antrag/iu
+
+/** Kept from the row: the Land's page has the title. */
+const UNNAMED_BEILAGE_DE = 'Weitere Beilage (Titel auf der Seite des Landes)'
+
+type StmkBeilage = 'bundle' | 'statement' | 'document' | 'unnamed'
+
+export function stmkBeilageOf(label: string): StmkBeilage {
+  if (BUNDLE_RE.test(label)) return 'bundle'
+  // „Beilage zur Stellungnahme …" belongs to a Stellungnahme and is not another one.
+  if (STATEMENT_WORD_RE.test(label)) return /^Beilage/i.test(label) ? 'unnamed' : 'statement'
+  return OFFICIAL_RE.test(label) ? 'document' : 'unnamed'
+}
 
 interface StmkAttachment {
   uuid: string
@@ -351,15 +376,12 @@ export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = 
   const documents: LandDocument[] = []
   const statements: LandStatement[] = []
   let bundles = 0
-  for (const { label } of attachmentsOf(json)) {
-    if (BUNDLE_RE.test(label)) {
-      bundles++
-    } else if (STATEMENT_RE.test(label)) {
-      const c = classifySubmitter(label.replace(STATEMENT_RE, ''))
-      statements.push({ name: c.kind === 'organisation' ? c.name : null, url: statementLink(url, statements.length + 1) })
-    } else {
-      documents.push({ title: label, url: documentLink(url, label) })
-    }
+  for (const [i, { label }] of attachmentsOf(json).entries()) {
+    const what = stmkBeilageOf(label)
+    if (what === 'bundle') bundles++
+    else if (what === 'statement') statements.push(landStatement(namedSubmitter(submitterOfLabel(label)), null, url, statements.length + 1))
+    else if (what === 'document') documents.push({ title: label, url: documentLink(url, label) })
+    else documents.push({ title: UNNAMED_BEILAGE_DE, url: `${url}#beilage-${i + 1}` })
   }
   return {
     draft: {
@@ -442,7 +464,7 @@ export function holdStmkAnswer(url: string, answer: unknown): void {
 export async function stmkDocumentBytes(url: string): Promise<Uint8Array> {
   const parts = documentParts(url)
   if (!parts) throw new Error('Steiermark: keine Dokumentadresse')
-  if (STATEMENT_RE.test(parts.label)) throw new Error('Steiermark: eine Stellungnahme wird nicht gelesen')
+  if (STATEMENT_WORD_RE.test(parts.label)) throw new Error('Steiermark: eine Stellungnahme wird nicht gelesen')
   const detailUrl = stmkDetailUrl(parts.ref, parts.period)
   const draft = await answersHeld.of(detailUrl, () => stmkJson(detailUrl))
   const attachment = isRecord(draft) ? attachmentsOf(draft).find((a) => a.label === parts.label) ?? stmkUnlabelledAttachment(draft, parts.label) : undefined

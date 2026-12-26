@@ -194,22 +194,6 @@ export function documentLink(pageUrl: string, label: string): string {
   return `${pageUrl}#dok=${encodeURIComponent(label)}`
 }
 
-/**
- * The link of a Stellungnahme whose own address may not be given out: the
- * Land's page that lists it, numbered in the Land's order. The page opens
- * there, and the reader finds it as any other.
- *
- * A Land often names a Stellungnahme after its submitter, in the label
- * (Tirol, Steiermark) or in the file's name (Kärnten, Burgenland,
- * Vorarlberg). Where the monitor says „Ohne Namen", such an address would
- * say the name in the link and in the API's answer (25.10.2026; the file
- * names since 26.12.2026). The addresses of Salzburg, Wien, Oberösterreich
- * and Tirol's open data hold a number only and stay.
- */
-export function statementLink(pageUrl: string, n: number): string {
-  return `${pageUrl}#stellungnahme-${n}`
-}
-
 /** The page and the label of a `documentLink`, or null for any other URL. */
 export function documentLinkParts(url: string): { page: string; label: string } | null {
   let u: URL

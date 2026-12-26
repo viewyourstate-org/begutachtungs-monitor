@@ -13,6 +13,7 @@ import { LandEntryError, LandSourceError, landSourceStateOf } from '../server/ut
 import { noeDraftUrl, parseNoeDraftPage, parseNoeList } from '../server/utils/laender/niederoesterreich'
 import { LandSiteBlockedError, LandSiteBusyError, SitePacer, documentLink, documentLinkParts } from '../server/utils/laender/session'
 import { STMK_PERIODS, isStmkDocumentUrl, parseStmkDraft, parseStmkRows, stmkAttachmentBytes, stmkDocumentBytes, stmkPartsOf, stmkSearchBody, droppedConnection, stmkRowsOf } from '../server/utils/laender/steiermark'
+import { draftCandidates } from '../server/utils/laender/texts/read'
 import { UpstreamHttpError, UpstreamUnreachableError } from '../server/utils/upstream/fetch'
 import { parseVbgFormUrl, parseVbgList } from '../server/utils/laender/vorarlberg'
 
@@ -82,7 +83,7 @@ describe('Burgenland', () => {
     const page = 'https://apps.bgld.gv.at/x'
     const [organisation, person] = parseBgldPage(changed, page, 'gesetz')[2]!.statements
     expect(organisation!.url).toMatch(/Stellungnahme(?:%20|\+)AK\.pdf$/)
-    expect(person).toEqual({ name: null, url: `${page}#stellungnahme-2` })
+    expect(person).toEqual({ name: null, url: `${page}#stellungnahme-2`, onPage: true })
   })
 
   it('finds the pager postback for the next page of a view', () => {
@@ -252,13 +253,13 @@ describe('Steiermark', () => {
     expect(parsed?.draft.documents).toEqual(['Versendeschreiben', 'Stmk. Seveso-Betriebe Gesetz 2017 Entwurf', 'Vorblatt und Erläuterungen', 'Textgegenüberstellung']
       .map((title) => ({ title, url: `${page}#dok=${encodeURIComponent(title)}` })))
     expect(parsed?.draft.documents.every((d) => isStmkDocumentUrl(d.url))).toBe(true)
-    expect(parsed?.statements).toEqual([{ name: 'Industriellenvereinigung Steiermark', url: `${page}#stellungnahme-1` }])
+    expect(parsed?.statements).toEqual([{ name: 'Industriellenvereinigung Steiermark', url: `${page}#stellungnahme-1`, onPage: true }])
   })
 
   it('names a private person\'s Stellungnahme not at all, and links it by its place', () => {
     const other = '94033248-0d80-41f9-a9e5-708aa66e43c7'
     const draft = parseStmkDraft(json('steiermark-api-94033248-2026-12-07.json'), other)!
-    expect(draft.statements).toEqual([{ name: null, url: `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${other}#stellungnahme-1` }])
+    expect(draft.statements).toEqual([{ name: null, url: `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${other}#stellungnahme-1`, onPage: true }])
     expect(JSON.stringify(draft)).not.toContain('Muster')
     expect(draft.draft.documents.map((d) => d.title)).toContain('Anlage 2 zu § 34 Stmk. Tourismusgesetz 1992')
   })
@@ -334,7 +335,7 @@ describe('Steiermark', () => {
     const other = '94033248-0d80-41f9-a9e5-708aa66e43c7'
     const draft = parseStmkDraft(json('steiermark-api-94033248-2026-12-14.json'), other)!
     // Read off the answer: one „Stellungnahme DI …" and „Stellungnahmen Teil 1" to „Teil 8", zip files.
-    expect(draft.statements).toEqual([{ name: null, url: `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${other}#stellungnahme-1` }])
+    expect(draft.statements).toEqual([{ name: null, url: `https://pallast2.stmk.gv.at/pallast-p/pub/document?ref=${other}#stellungnahme-1`, onPage: true }])
     expect(draft.bundles).toBe(8)
     // A bundle is no document of the draft either: never fetched through the document route.
     expect(draft.draft.documents.map((d) => d.title)).not.toContain('Stellungnahmen Teil 1')
@@ -349,8 +350,32 @@ describe('Steiermark', () => {
     }
     const named = parseStmkDraft(relabel('Stellungnahmen Teil 2 Maria Muster'), other)!
     expect(named.bundles).toBe(0)
-    expect(named.statements).toEqual([{ name: null, url: expect.any(String) }])
+    expect(named.statements).toEqual([{ name: null, url: expect.any(String), onPage: true }])
     expect(JSON.stringify(named)).not.toContain('Muster')
+  })
+
+  it('lists as a document only what its label names as an official paper, and lets no submitter\'s name out (26.12.2026)', () => {
+    const doc = json('steiermark-api-94033248-2026-12-14.json') as { attachments: { label: string }[] }
+    const other = '94033248-0d80-41f9-a9e5-708aa66e43c7'
+    const read = (label: string) => parseStmkDraft({ ...doc, attachments: [{ ...doc.attachments[0]!, label }] }, other)!
+    // The ways the Land has typed the word, each with a made-up name.
+    for (const label of ['Stellungahme von Maria Muster', 'Stellungnahmne von Maria Muster', 'Stelllungnahme Maria Muster', 'Stellnungnahme Maria Muster', 'Stellungname Maria Muster', 'Stellungnahme_Maria_Muster', 'Stellungnahme_Ergänzung Maria Muster', 'Ergänzende Stellungnahme Maria Muster']) {
+      const { statements, draft } = read(label)
+      expect(statements, label).toEqual([{ name: null, url: expect.stringMatching(/#stellungnahme-1$/), onPage: true }])
+      expect(draft.documents, label).toEqual([])
+    }
+    // No Stellungnahme of its own, or in doubt: listed, its title left to the Land's page, and never opened.
+    for (const label of ['Maria Muster - Unterschriftenliste', 'Beilage zur Stellungnahme Maria Muster', 'Maria Muster']) {
+      const { statements, draft } = read(label)
+      expect(statements, label).toEqual([])
+      expect(draft.documents, label).toEqual([{ title: 'Weitere Beilage (Titel auf der Seite des Landes)', url: expect.stringMatching(/#beilage-1$/) }])
+      expect(draftCandidates(draft.documents), label).toEqual([])
+    }
+    expect(read('Stellungnahme_Gemeinde_Leoben').statements[0]!.name).toBe('Gemeinde Leoben')
+    expect(read('Stellungahme der Arbeiterkammer').statements[0]!.name).toBe('Arbeiterkammer')
+    for (const label of ['Stmk. Seveso-Betriebe Gesetz 2017 Entwurf', 'Rettungsdienstgestz 2015, Entwurf', 'Gesetzestext', 'Textgegenüberstellung StKJHG', 'Vorblatt_Erläuterungen', 'Anlagen 1-3', 'Anlage 2 zu § 34 Stmk. Tourismusgesetz 1992', 'Versendschreiben', 'Begleitschreiben Abteilung 3', 'Selbst. Ausschussantrag', 'Abänderungsantrag']) {
+      expect(read(label).draft.documents.map((d) => d.title), label).toEqual([label])
+    }
   })
 
   it('reads a Beilage\'s bytes from the list of signed numbers PALLAST sends, and never fetches a Stellungnahme', async () => {

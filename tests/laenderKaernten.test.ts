@@ -87,7 +87,7 @@ describe('Kärnten — the archive', () => {
 
   it('links an unnamed one by the Land\'s page: the file\'s name can say who wrote it', () => {
     const changed = STATEMENTS.replace('%5fBMI%2epdf', '%5fMaria%20Mustermann%2epdf').replace('Bundesministerium für Inneres', 'Maria Mustermann')
-    expect(parseKtnStatements(changed, STATEMENTS_PAGE)[0]).toEqual({ name: null, url: `${STATEMENTS_PAGE}#stellungnahme-1` })
+    expect(parseKtnStatements(changed, STATEMENTS_PAGE)[0]).toEqual({ name: null, url: `${STATEMENTS_PAGE}#stellungnahme-1`, onPage: true })
   })
 })
 
