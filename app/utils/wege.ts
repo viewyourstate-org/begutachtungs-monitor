@@ -1518,7 +1518,7 @@ export const LAENDER_ANLIEGEN_MATRIX: WegMatrix = {
       label: 'Petition an den Landtag',
       note: 'in acht Ländern; in Wien nur an den Gemeinderat',
       noteLink: null,
-      notFollowed: 'in vier Ländern lesbar, noch nicht aufgenommen',
+      notFollowed: 'in drei Ländern lesbar, noch nicht aufgenommen',
       cells: laenderAnliegenCells('durch', 'stellungnahme-teils', 'teils'),
       href: null,
       takePart: 'Unterstützung',
