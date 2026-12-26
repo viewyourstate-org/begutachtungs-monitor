@@ -703,13 +703,14 @@ const kaernten: LandReader = {
     if (!found) return null
     const { entry, draft, chain } = found
     // The running list publishes no Stellungnahmen; the archive links their page.
-    const statements: LandStatement[] | null = entry.statementsUrl
-      ? await fetchLandStatementsPage(entry.statementsUrl).then(parseKtnStatements).catch(() => null)
+    const { statementsUrl } = entry
+    const statements: LandStatement[] | null = statementsUrl
+      ? await fetchLandStatementsPage(statementsUrl).then((html) => parseKtnStatements(html, statementsUrl)).catch(() => null)
       : []
     return {
       draft: withLandActiveOn([{ ...draft, documents: [...draft.documents, ...chain.documents] }])[0]!,
       statements,
-      statementsUrl: entry.statementsUrl,
+      statementsUrl,
       statementsGap: null,
       filing: { kind: 'email', address: KTN_FILING_EMAIL, recipient: 'Verfassungsdienst' },
       summary: null,

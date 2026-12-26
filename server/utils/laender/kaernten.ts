@@ -44,6 +44,7 @@ import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
 import { LandEntryError, LandSourceError } from './gate'
 import { lgblWords, type LgblEntry } from './lgblSearch'
+import { statementLink } from './session'
 
 const SITE = 'https://www.ktn.gv.at'
 const BASE = `${SITE}/Verwaltung/Amt-der-Kaerntner-Landesregierung/Verfassungsdienst/Landesgesetzgebung/`
@@ -246,12 +247,12 @@ export function parseKtnList(html: string, { requireFrist }: { requireFrist: boo
   return out
 }
 
-/** A draft's page of Stellungnahmen → one per linked PDF, named only where an organisation. */
-export function parseKtnStatements(html: string): LandStatement[] {
+/** A draft's page of Stellungnahmen → one per linked PDF, named and linked by its file only where an organisation. */
+export function parseKtnStatements(html: string, pageUrl: string): LandStatement[] {
   if (!/Stellungnahmen:/.test(html)) throw new LandSourceError('ktn', 'Stellungnahmenseite ohne ihre Überschrift')
-  return linksOf(contentOf(html)).filter((l) => isPdf(l.url)).map((l) => {
+  return linksOf(contentOf(html)).filter((l) => isPdf(l.url)).map((l, i) => {
     const c = classifySubmitter(l.label)
-    return { name: c.kind === 'organisation' ? c.name : null, url: l.url }
+    return c.kind === 'organisation' ? { name: c.name, url: l.url } : { name: null, url: statementLink(pageUrl, i + 1) }
   })
 }
 

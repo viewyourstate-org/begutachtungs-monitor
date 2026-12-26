@@ -31,7 +31,7 @@
  * `tirolDocumentBytes` read it from there: a fresh session, the row whose
  * label is that name (rows move as the Vorlage's documents are added above
  * them), the post, the servlet. A Stellungnahme's label names its submitter, so its link is
- * numbered instead (`tirolStatementUrl`) — none is read through it.
+ * numbered instead (`statementLink`) — none is read through it.
  *
  * THE GATE. The list is held to its heading, every entry to a title and a
  * Frist, and the entries read to the Fristen the page states: one in a
@@ -70,6 +70,7 @@ import { safeExternalUrl } from '#shared/utils/safeExternalUrl'
 import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
 import { LandEntryError, LandSourceError } from './gate'
+import { statementLink } from './session'
 
 export const TIROL_LIST = 'https://www.tirol.gv.at/buergerservice/landesgesetze-verordnungen-und-richtlinien/gesetzentwuerfe-in-begutachtung/'
 const LTE = 'https://lte.tirol.gv.at'
@@ -262,19 +263,6 @@ export function tirolDocumentUrl(recordUrl: string, label: string): string {
   return `${recordUrl}#dok=${encodeURIComponent(label)}`
 }
 
-/**
- * A Stellungnahme of the Gegenstand: its page, numbered in the Landtag's
- * order — never by its name (25.10.2026). The Landtag labels it
- * „Stellungnahme <Einbringer>", and a fragment carrying the label put the
- * name of every submitter the page shows „Ohne Namen" into the API's answer
- * and the link. Nothing reads a Stellungnahme through the fragment (nor, since
- * 15.12.2026, a document through its own); the reader lands on
- * the page and opens it there, as with any of them.
- */
-export function tirolStatementUrl(recordUrl: string, n: number): string {
-  return `${recordUrl}#stellungnahme-${n}`
-}
-
 /* „mehrheit-lich", „Gemeindeangelegenhei-ten": the column's line-break hyphen, never one with a space beside it („Rechts- und", „Abs. 6 - 9"). */
 const unhyphenate = (s: string) => s.replace(/(\p{Ll})-(\p{Ll})/gu, '$1$2')
 
@@ -395,7 +383,7 @@ export function parseTirolRecord(html: string, recordUrl: string): TirolRecord {
   }
   const statements: LandStatement[] = labels.filter((l) => /^Stellungnahme\s+\S/.test(l)).map((l, i) => {
     const c = classifySubmitter(l.replace(/^Stellungnahme\s+/, ''))
-    return { name: c.kind === 'organisation' ? c.name : null, url: tirolStatementUrl(recordUrl, i + 1) }
+    return { name: c.kind === 'organisation' ? c.name : null, url: statementLink(recordUrl, i + 1) }
   })
 
   const type = f.get('Typ') ?? ''

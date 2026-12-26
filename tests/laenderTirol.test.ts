@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolCommitteeVote, tirolDecisionText, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolStatementUrl, tirolVoOf } from '../server/utils/laender/tirol'
+import { isTirolDocumentUrl, parseTirolList, parseTirolRecord, parseTirolVoSearch, tirolCommitteeVote, tirolDecisionText, tirolDocumentUrl, tirolFilingEmail, tirolRecordUrl, tirolVoOf } from '../server/utils/laender/tirol'
+import { statementLink } from '../server/utils/laender/session'
 import { LandEntryError, LandSourceError } from '../server/utils/laender/gate'
 import { draftCandidates } from '../server/utils/laender/texts/read'
 import { LAND_COMMITTEE_TEXT } from '../shared/utils/laender'
@@ -212,7 +213,7 @@ describe('Tirol — the Landtag\'s record of one Gegenstand', () => {
     for (const [html, n] of [[VORLAGE, '573'], [KUNDGEMACHT, '135']] as const) {
       const r = parseTirolRecord(html, url(n))
       expect(r.statements.length).toBeGreaterThan(0)
-      expect(r.statements.map((s) => s.url)).toEqual(r.statements.map((_, i) => tirolStatementUrl(url(n), i + 1)))
+      expect(r.statements.map((s) => s.url)).toEqual(r.statements.map((_, i) => statementLink(url(n), i + 1)))
       expect(r.statements.some((s) => isTirolDocumentUrl(s.url) || s.url.includes('%20'))).toBe(false)
     }
   })

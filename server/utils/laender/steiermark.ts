@@ -65,7 +65,7 @@
  * server reads the bytes through the interface. A Stellungnahme is linked
  * by its place on the page, never by its name, which would carry the name
  * of a submitter the monitor shows „Ohne Namen" into the link
- * (`tirolStatementUrl`, 25.10.2026), and its bytes are never fetched.
+ * (`statementLink`), and its bytes are never fetched.
  *
  * THE NUMBER is the UUID, for a closed period with the period's number
  * before it: `18-2bfe7e22-…` (`stmkNumber`).
@@ -83,7 +83,7 @@ import { UpstreamHttpError, UpstreamUnreachableError, upstreamText, type Upstrea
 import { draftKindOfTitle, landDate } from './draftKind'
 import { LandSourceError } from './gate'
 import { pauseFile } from './pauseFile'
-import { SitePacer, documentLink, documentLinkParts } from './session'
+import { SitePacer, documentLink, documentLinkParts, statementLink } from './session'
 
 export const STMK_ORIGIN = 'https://pallast2.stmk.gv.at'
 
@@ -356,7 +356,7 @@ export function parseStmkDraft(json: unknown, ref: string, period: StmkPeriod = 
       bundles++
     } else if (STATEMENT_RE.test(label)) {
       const c = classifySubmitter(label.replace(STATEMENT_RE, ''))
-      statements.push({ name: c.kind === 'organisation' ? c.name : null, url: `${url}#stellungnahme-${statements.length + 1}` })
+      statements.push({ name: c.kind === 'organisation' ? c.name : null, url: statementLink(url, statements.length + 1) })
     } else {
       documents.push({ title: label, url: documentLink(url, label) })
     }

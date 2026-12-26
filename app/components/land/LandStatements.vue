@@ -25,9 +25,10 @@ import {
  * sort by, so that column is not drawn either.
  *
  * Names only of organisations (`classifySubmitter`); a Land publishes a
- * private person's file only with consent, and the row then carries the
- * file without the name — as „Ohne Namen", the panel's word for a row the
- * classifier does not name.
+ * private person's file only with consent, and the row then stands without
+ * the name — as „Ohne Namen", the panel's word for a row the classifier
+ * does not name. It links the file, or the Land's page where the file's
+ * address could say the name (`statementLink`).
  */
 const props = defineProps<{
   /** Null when the Land's page could not be read. */

@@ -33,7 +33,7 @@ import { decodeEntities } from '../parliament/htmlText'
 import { classifySubmitter } from '../parliament/privacy'
 import { draftKindOfTitle, landDate } from './draftKind'
 import { LandEntryError, LandSourceError } from './gate'
-import { attr, hiddenInputs, pageForms } from './session'
+import { attr, hiddenInputs, pageForms, statementLink } from './session'
 
 export const BGLD_ORIGIN = 'https://apps.bgld.gv.at'
 const BASE = `${BGLD_ORIGIN}/web/landesrecht.nsf`
@@ -248,7 +248,10 @@ export function parseBgldPage(html: string, pageUrl: string, kind?: LandDraftKin
     const unid = UNID_RE.exec(documents[0]?.url ?? '')?.[1]?.toLowerCase()
     // A draft without a document has nothing to read and no number; the Land lists none such.
     if (!unid) continue
-    const statements: LandStatement[] = links(statementsUl ?? '').map(({ title: label, url }) => ({ name: bgldSubmitter(label), url }))
+    const statements: LandStatement[] = links(statementsUl ?? '').map(({ title: label, url }, i) => {
+      const name = bgldSubmitter(label)
+      return { name, url: name ? url : statementLink(pageUrl, i + 1) }
+    })
     out.push({
       draft: {
         id: `bgld-${unid}`,

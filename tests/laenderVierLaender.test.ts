@@ -75,10 +75,14 @@ describe('Burgenland', () => {
     expect(bgldSubmitter('Stellungnahme BGM Oberwart')).toBeNull()
   })
 
-  it('names no private person from a Stellungnahme label', () => {
-    const panel = (label: string) => archiveHtml.replace(/Stellungnahme Seniorenrat/g, label)
-    const named = parseBgldPage(panel('Stellungnahme Maria Mustermann'), 'https://apps.bgld.gv.at/x', 'gesetz')
-    expect(named.flatMap((e) => e.statements).map((s) => s.name)).not.toContain('Maria Mustermann')
+  it('says no private person\'s name, in the row or in its link', () => {
+    // The Land names the file as it labels it, so the address says the name too.
+    const changed = archiveHtml.replace(/Stellungnahme( |%20|\+)Seniorenrat/g, 'Stellungnahme$1Mustermann')
+    expect(changed).toMatch(/href="[^"]*Mustermann[^"]*\.pdf/)
+    const page = 'https://apps.bgld.gv.at/x'
+    const [organisation, person] = parseBgldPage(changed, page, 'gesetz')[2]!.statements
+    expect(organisation!.url).toMatch(/Stellungnahme(?:%20|\+)AK\.pdf$/)
+    expect(person).toEqual({ name: null, url: `${page}#stellungnahme-2` })
   })
 
   it('finds the pager postback for the next page of a view', () => {

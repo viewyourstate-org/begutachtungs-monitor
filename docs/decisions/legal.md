@@ -218,6 +218,14 @@ an entry holds, and the other areas: `docs/decisions.md`.
   `/datenschutz#names` names them beside the titles. That holds on an
   Anliegen too, where a heading could name the Erstunterzeichner of a
   Bürgerinitiative as a title already could.
+- **A withheld name is withheld from the link as well** (Tirol and
+  Steiermark 25.10.2026, Kärnten and Burgenland 26.12.2026,
+  `statementLink`). A Land often names the file of a Stellungnahme after
+  its submitter („Stellungnahme Mustermann.pdf"), so under a row that says
+  „Ohne Namen" the file's address would say the name. The row then links
+  the Land's page that lists the Stellungnahme. Where the address holds a
+  number only (Salzburg, Wien, Oberösterreich, Tirol's open data), it links
+  the file. A new source's addresses are read for this before it ships.
 - **List 142's institution flag can withhold a name but never publish one on
   its own.** It records how the submitter registered and also marks persons
   and law firms under a lawyer's name (§12.14). `P` hides a name, `I` alone

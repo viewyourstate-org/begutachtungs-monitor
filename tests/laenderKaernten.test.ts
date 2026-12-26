@@ -29,6 +29,7 @@ const VORLAGEN_2026 = fixture('kaernten-vorlagen-2026-2026-10-23.html')
 const BESCHLUESSE_2026 = fixture('kaernten-beschluesse-2026-2026-10-23.html')
 const BESCHLUESSE_2021 = fixture('kaernten-beschluesse-2021-2026-10-23.html')
 const STATEMENTS = fixture('kaernten-stellungnahmen-57687-2026-10-23.html')
+const STATEMENTS_PAGE = 'https://www.ktn.gv.at/stellungnahmen'
 const ARCHIVE_2025 = fixture('kaernten-abgeschlossen-2025-2026-10-30.html')
 const ARCHIVE_2023 = fixture('kaernten-abgeschlossen-2023-2026-10-30.html')
 
@@ -78,9 +79,15 @@ describe('Kärnten — the archive', () => {
   })
 
   it('names only organisations among the Stellungnahmen', () => {
-    const statements = parseKtnStatements(STATEMENTS)
+    const statements = parseKtnStatements(STATEMENTS, STATEMENTS_PAGE)
     expect(statements).toHaveLength(6)
     expect(statements[0]!.name).toBe('Bundesministerium für Inneres')
+    expect(statements[0]!.url).toContain('BMI')
+  })
+
+  it('links an unnamed one by the Land\'s page: the file\'s name can say who wrote it', () => {
+    const changed = STATEMENTS.replace('%5fBMI%2epdf', '%5fMaria%20Mustermann%2epdf').replace('Bundesministerium für Inneres', 'Maria Mustermann')
+    expect(parseKtnStatements(changed, STATEMENTS_PAGE)[0]).toEqual({ name: null, url: `${STATEMENTS_PAGE}#stellungnahme-1` })
   })
 })
 

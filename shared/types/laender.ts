@@ -277,6 +277,7 @@ export interface LandStatement {
   /** The organisation, as the Land names it; null where that is not
    *  certainly an organisation. */
   name: string | null
+  /** The file, or the Land's page where the file's address could say a name the monitor withholds (`statementLink`). */
   url: string
   /** ISO date, where the Land dates it (OÖ). */
   date?: string | null
