@@ -70,8 +70,11 @@ the other areas: `docs/decisions.md`.
   page says what was read there before it closed („Steht in der
   Landtagsevidenz"), and of the rest only that programs may not look: „steht
   allenfalls" sounded as if nothing might be published.
-- **On licences the words say what stands where, never what is allowed:** a
-  legal reading belongs to `/quellen`.
+- **On licences the words say what stands where. What we take from it is
+  called our reading** (maintainer): „nach unserer Lesart", „Das ist unsere
+  Lesart, keine Rechtsauskunft". Without those words a sentence on what is
+  allowed reads as advice someone may rely on. What applies to the monitor's
+  own use stands on `/quellen`.
 - **A tick or a remark comes by e-mail, with a public address as proof**
   (maintainer; `VisionMitmachen`). A box changes when we have seen it there
   ourselves, whoever wrote, and who wrote is not shown. No form: it would need
@@ -165,9 +168,11 @@ the other areas: `docs/decisions.md`.
 
 - **„Was kann ich tun?" ends every part, on blue, with a link to it under the
   lead** (maintainer; `VisionRahmen`). At the top it asked for something before
-  the page had said what the trouble is. Every answer leads to the common
-  structure too, because ten complete lists are still ten. No body's address
-  is printed: those of the nineteen are not checked.
+  the page had said what the trouble is. After it stand only the sources and,
+  on the third part, „Fragen und Einwände", which only some want to read, and
+  the way back. Every answer leads to the common structure too, because ten
+  complete lists are still ten. No body's address is printed: those of the
+  nineteen are not checked.
 - **No page gives orders to an assistant.** A good one treats a page's text as
   content, because that is how fraud works. So the person copies a prompt in
   their own voice (maintainer; `visionAssistentText`, `visionPrompt.ts`): one
