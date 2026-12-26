@@ -101,7 +101,6 @@ const R = {
   // reads Vorarlberg's since 13.12.2026, both of Steiermark's since 23.12.2026.
   oneTextColoured: 'ein Text in einer Spalte, die Änderungen farbig markiert',
   prose: 'meist im Fließtext',
-  lawsByLandtag: 'für Gesetze vom Landtag genannt, für Verordnungen nicht',
   vbgProject: 'auf der Seite des Gesetzesvorhabens',
   notCounted: 'nicht gezählt',
   ownHeading: 'unter eigener Überschrift',
@@ -221,8 +220,8 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     statements: ['partialNone', 'sie stehen auf der Website des Landtags; welche Vorlage dort zu welchem Entwurf gehört, sagt das Land nicht, und jede Weiterverwendung braucht nach dem Impressum des Landtags seine schriftliche Genehmigung'],
   },
   ooe: {
-    // „Teilweise": 8 of 8 running Verordnungsentwürfe name no start (14. and 26.12.2026).
-    verordnungen: ['partial', R.noStart],
+    // The running list whole, 8 Verordnungsentwürfe on 26.12.2026; that none names a start is the Frist's cell, as Burgenland's.
+    verordnungen: ['published'],
     // Gesetzesentwürfe: 89 in the archive, the oldest with its Frist on 27.04.2020 (14.12.2026).
     // Verordnungsentwürfe: 148 in an archive of their own (190602.htm, a page per year), the
     // oldest with its Frist on 18.01.2017, read since 26.12.2026.
@@ -235,8 +234,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // Landtag, 2 at the Vorlage.
     way: ['published'],
     // Gesetze: 83 of 91 closed from the Landtag's record (14.12.2026); Verordnungen: none
-    // named, 112 of the 134 archived with a Frist found by their title (26.12.2026).
-    kundmachung: ['partial', R.lawsByLandtag],
+    // named, 112 of the 134 archived with a Frist found by their title (26.12.2026): `derived`
+    // beside it, as Burgenland's.
+    kundmachung: ['partial', 'für Gesetze vom Landtag genannt, für Verordnungen nicht; der Monitor sucht es dort über den Titel', 'derived'],
     // The rule of 14.12.2026 (vision.md): of the 61 amending Gesetzesentwürfe the monitor holds, 55
     // carry one; 6 do not, among them the Feuerwehrgesetz-Novelle 2023 (ooe-2023-16039, four
     // pages, none inside either). The figure beside the cell counts every Gesetzesentwurf.
@@ -245,8 +245,9 @@ const LAND_STATE: Record<LandCode, Record<CoverageRow, StateAndText>> = {
     // texts each a document of the Landtag's page.
     texts: ['published', 'Vorlage, Ausschuss, Gesetz'],
     // 2025-16101: 13 dated Stellungnahmen after the Vorlage; 2026-16124, its Frist over and no
-    // Vorlage yet, none so far (14.12.2026), as the Land's own rule has it.
-    statements: ['published', 'ab der Vorlage'],
+    // Vorlage yet, none so far (14.12.2026), as the Land's own rule has it. Under none of the 156
+    // Verordnungsentwürfe on its list and in its archive is one published (26.12.2026).
+    statements: ['partial', 'zu Gesetzesentwürfen ab der Vorlage, zu Verordnungsentwürfen nicht'],
   },
   sbg: {
     // The register of Verordnungsentwürfe: 1.553 rows since 19.07.2004 (14.12.2026).

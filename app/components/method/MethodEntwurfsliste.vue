@@ -189,6 +189,7 @@ const registersRead = listDe(LAND_ANTRAEGE_READ.map((land) => LAND_NAME[land]))
           ein Initiativantrag im Landtag in dem seiner Einbringung<template v-if="bund">;
             beim Bund zählt die Gesetzgebungsperiode, der das Parlament oder das RIS
             einen Entwurf oder ein Gesetz zuordnet</template>.
+          Nennt ein Land den Beginn nicht, zählt das Ende der Frist.
         </template>
         <template v-else>
           Es zählt die Gesetzgebungsperiode, der das Parlament oder das RIS
@@ -204,7 +205,8 @@ const registersRead = listDe(LAND_ANTRAEGE_READ.map((land) => LAND_NAME[land]))
         Für jeden Entwurf zählt der Tag, an dem seine Begutachtung begann, für
         ein Gesetz ohne Entwurf der Tag seiner Kundmachung<template v-if="laenderListed">,
           für einen Initiativantrag im Landtag der Tag seiner Einbringung, nach
-          der Kundmachung deren Tag</template>. Wann ein Entwurf
+          der Kundmachung deren Tag</template>.<template v-if="laenderListed">
+          Nennt ein Land den Beginn nicht, zählt das Ende der Frist.</template> Wann ein Entwurf
         online ging, kennt der Monitor nicht: Meist ist es derselbe
         Tag<template v-if="laenderListed">, ein Land kann einen Entwurf aber auch später
           einstellen</template>.

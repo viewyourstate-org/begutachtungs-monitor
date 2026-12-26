@@ -230,9 +230,9 @@ export function unionMinistries(
  *    their Begutachtung runs — every Land lists its running
  *    Gesetzesentwürfe, so only the Verordnungsentwürfe decide. (One whose
  *    list of them is not read has its own sentence, `landDraftsClosedDe`.) `partial`
- *    counts as whole HERE: both partial cells (Oberösterreich „kein
- *    Beginn", Tirol „ohne Fristfeld") lack a date, not a running draft,
- *    which stands as long as it is listed (`withLandActiveOn`).
+ *    counts as whole HERE: the partial cell (Tirol „ohne Fristfeld") lacks
+ *    a date, not a running draft, which stands as long as it is listed
+ *    (`withLandActiveOn`).
  *  - `kundgemacht` („Zuletzt Gesetz geworden"): drafts of either kind that
  *    became law — Verordnungsentwürfe read, the draft still held, the
  *    Kundmachung found (`kundmachung`; `derived` is our finding, and counts).

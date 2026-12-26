@@ -1263,9 +1263,9 @@ describe('the list\'s Land notes (14.11.2026)', () => {
     // the Steiermark's are not read, Vorarlberg does not list any. A Land
     // that drops a draft at its Frist (Niederösterreich, Wien) is whole here.
     expect(landsIncompleteFor([...LAND_CODES], 'laufend')).toEqual(['stmk', 'vbg'])
-    // Kundgemacht: Verordnungen read, the draft held, the Kundmachung found.
+    // Kundgemacht: Verordnungen read, the draft held, the Kundmachung found (Oberösterreich's since its archive is read, 26.12.2026).
     // Kärnten and Tirol, whose drafts or Gesetzesentwürfe are not read, have their own sentences (24. and 26.12.2026).
-    expect(landsIncompleteFor(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'w'], 'kundgemacht')).toEqual(['ooe', 'stmk', 'w'])
+    expect(landsIncompleteFor(['bgld', 'ktn', 'ooe', 'sbg', 'stmk', 't', 'w'], 'kundgemacht')).toEqual(['stmk', 'w'])
     const text = (parts: ReturnType<typeof landCoverageNote>) => parts!.map((p) => p.text).join('')
     expect(text(landCoverageNote(['noe', 'stmk', 't'], 'laufend'))).toBe('Nicht vollständig in dieser Liste: Steiermark.')
     expect(landCoverageNote(['noe', 'w'], 'laufend')).toBeNull()

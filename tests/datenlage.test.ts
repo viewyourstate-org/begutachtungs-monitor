@@ -140,8 +140,10 @@ describe('datenlage', () => {
     // 15.12.2026: the Landtag's naming stands only in the Landtagsevidenz, shut to programs; the monitor's title search.
     expect(datenlageCellMark(cell('t', 'kundmachung'))).toBe('derived')
     expect(datenlageCellMark(cell('ooe', 'frist'))).toBe('partial')
-    // Its archive of Verordnungsentwürfe is read since 26.12.2026.
-    expect(datenlageCellMark(cell('ooe', 'archive'))).toBe('published')
+    // Its archive of Verordnungsentwürfe is read since 26.12.2026; Stellungnahmen it publishes to laws alone.
+    for (const step of ['verordnungen', 'archive']) expect(datenlageCellMark(cell('ooe', step)), `ooe/${step}`).toBe('published')
+    expect(datenlageCellMark(cell('ooe', 'statements'))).toBe('partial')
+    expect(cell('ooe', 'kundmachung')).toMatchObject({ source: 'partial', monitor: 'all', derived: true })
     // 15.12.2026: Tirol's Textgegenüberstellung is shut to programs; Oberösterreich's stays partial.
     expect(datenlageCellMark(cell('t', 'tgu'))).toBe('closed')
     expect(datenlageCellMark(cell('ooe', 'tgu'))).toBe('partial')
