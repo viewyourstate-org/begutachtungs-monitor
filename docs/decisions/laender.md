@@ -518,7 +518,10 @@ What an entry holds, and the other areas: `docs/decisions.md`.
 - **Oberösterreich's Verordnungsentwürfe come from its list and its archive,
   and one Landesgesetzblatt carries out one of them** (26.12.2026,
   `ooeVerordnungen.ts`; the figures below). The Land keeps the closed ones
-  on a page per year since 2017, built like its running list.
+  on a page per year since 2017, built like its running list. Not every
+  one: the draft of the Oö. Fischereiverordnung with the Frist 16.04.2024
+  (`v528628`) stood on the running list on 22.10.2026 and stands on none of
+  its pages on 26.12.2026.
   - **A draft is told by the nesting, not by its Frist.** The entry with the
     draft's PDF is the draft, the entries inside it are its documents. 18 of
     151 entries name no Frist; the reader before it took them for documents
@@ -531,17 +534,35 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     („Überarbeitete Version der nachstehend angeführten Verordnung") and the
     two titles agree: its files stand among the original's, marked so. One
     whose original the page does not list is a draft of its own, with the
-    Frist its own remark names.
+    Frist its own remark names. The page says either (`revision`): a row
+    after the Frist, that the two texts are not compared; or, in the
+    Entwurf's place, that the text that was in Begutachtung is not
+    published. No day is given for the revision, since the Land names none.
+  - **Only what the Land opens with „Hinweis:" is its remark.** It is shown
+    as „Hinweis des Landes", quoted. Any other grey text is left out and
+    logged with the entry's id alone (none so far but two short titles in
+    brackets).
   - **A file belongs to the latest entry that links it.** The Land files a
     new draft's PDF under a name already in use, and the older draft's link
     then opens the newer one's text. Of two drafts with different Fristen
     that link one address as Entwurf or Erläuterungen, the higher link id
-    (it rises with each upload) keeps it, and the other's page says that the
-    address holds another draft's document. Right for both addresses read.
-    Not seen: a file overwritten by a draft no page lists any more.
-  - **A Stellungnahme among the documents is counted, never listed by its
-    title** (`statements.ts`): one of 148 drafts has one, „Fachliche
-    Stellungnahme" (Frist 10.11.2017), without a name.
+    (it rises with each new entry) keeps it, and the other's page says that
+    the address holds another draft's document; the reading for the EU act
+    and the Bundesrecht goes on without that text and says so
+    (`landReplaced.ts`). Only a shared Frist counts as sharing on purpose,
+    never two missing ones. Right for both addresses read. Not seen: a file
+    overwritten by a draft no page lists any more, and one replaced under an
+    older entry. The Land does change an entry in place: 276206 (Frist
+    10.05.2022) has a lower link id than 276224 and 277100, whose Fristen
+    are earlier. A shared address where the lower id holds the newer file
+    would name the wrong one of the two; the rule stays, since the page
+    holds nothing better to tell them by.
+  - **No Stellungnahme is published under a Verordnungsentwurf**, and the
+    page of a running one says so. One would be counted and never listed by
+    its title (`statements.ts`). „Fachliche Stellungnahme" (`v194074`) is
+    none: its link id lies in the unbroken run of the draft's own files, so
+    it was filed with the draft. It names nobody and stands among the
+    documents; only that bare label is taken so.
   - **One Landesgesetzblatt, one draft** (`ONE_DRAFT_PER_LGBL`), for
     Oberösterreich alone. The Land names no Kundmachung under a Verordnung,
     so nothing on its pages contradicts a wrong find. Of two claims the
@@ -554,12 +575,24 @@ What an entry holds, and the other areas: `docs/decisions.md`.
     since 2017 none did, since the search does not reach the first draft
     (six undated, one more than two years before the Kundmachung). As a rule
     for every Land it stays rejected (head of `lgblSearch.ts`).
-  - **What it costs:** eleven pages cold, one after the other; years past
-    held a week, the year just past and the running one for hours. The tab
-    „Frist läuft" and the running lists do not wait for the archive
-    (`open`), and a listed draft's page waits for it only as long as for any
-    other extra. Our own copy of the Länder's documents leaves the archive's
-    out (`fromArchive`, `deploy/bin/laender-archive.mjs`): the Land keeps them.
+  - **What it costs:** eleven pages cold, one after the other, under one
+    deadline for all of them (31 seconds, `readDeadlineOf`). Past it the
+    archive counts as not read, and the pages under way fill their caches
+    for the next request. A settled year is held a week, the year just past
+    and the running one for two hours.
+  - **Who waits for it.** The tab „Frist läuft" and the running lists never
+    ask it (`open`). A listed draft's page gives it 1.5 seconds, as any
+    other extra; the whole list and an archived draft's page wait up to the
+    deadline. The search for the Landesgesetzblatt, which needs the whole
+    list, is asked only where it can answer: not for the running tab, not
+    for a running draft, not for one without any date. A closed draft's page
+    waits for it 31 seconds at most, then says „Gerade nicht abrufbar", and
+    the search goes on behind.
+  - **Either place may fail alone.** A draft's page needs the one that holds
+    it; a draft neither answer holds is „gerade nicht abrufbar" while one of
+    them is missing, and gone only where both were read.
+  - Our own copy of the Länder's documents leaves the archive's out
+    (`fromArchive`, `deploy/bin/laender-archive.mjs`): the Land keeps them.
 - **Steiermark is read through PALLAST's REST interface, with its Frist
   since 14.12.2026 at the latest** (07.12.2026, `steiermark.ts`). The web
   pages answer the monitor with 403 since 25.11.2026; the operator named

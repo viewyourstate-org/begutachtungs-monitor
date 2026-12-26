@@ -147,8 +147,23 @@ Stand 26.12.2026: Aus dem Archiv seit 2017 findet die Titelsuche für 112 der
 134 Entwürfe mit Frist das Landesgesetzblatt; es wird gezeigt, aber weiter
 nicht verglichen.
 
-**Ziel:** Beginn der Begutachtung und, nach der Kundmachung, das
-Landesgesetzblatt im Registereintrag.
+Was im Archiv sonst fehlt (gelesen am 26.12.2026):
+
+- **14 der 148 Entwürfe nennen auch keine Frist** (2017 und 2018). Sie stehen
+  in keinem Zeitraum, und nach ihrem Landesgesetzblatt kann der Monitor nicht
+  suchen.
+- **Überschriebene Dateien:** Das Land legt ein neues Dokument unter einem
+  schon vergebenen Dateinamen ab. Bei drei Entwürfen öffnet der Link deshalb
+  heute ein Dokument zu einem anderen Entwurf; einmal ist es der Entwurf
+  selbst, zweimal sind es die Erläuterungen. Der frühere Text ist beim Land
+  nicht mehr zu bekommen.
+- **Nicht jeder abgeschlossene Entwurf kommt ins Archiv:** Der Entwurf der
+  Oö. Fischereiverordnung (Frist 16.04.2024) stand am 22.10.2026 auf der
+  Liste der laufenden und steht heute weder dort noch im Archiv.
+
+**Ziel:** Beginn und Frist bei jedem Entwurf, nach der Kundmachung das
+Landesgesetzblatt im Registereintrag, und für jedes Dokument eine Adresse, die
+ihm bleibt.
 
 ### 6. Stellungnahmen
 

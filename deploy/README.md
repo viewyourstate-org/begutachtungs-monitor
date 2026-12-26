@@ -246,7 +246,9 @@ the two backups in `/root` for a week.
 - **The Länder archive is cleaned by hand, after a look.** The daily job
   (`deploy/bin/laender-archive.mjs`) stores no covering letter, no
   Stellungnahme, no file a Land gives no name and nothing a host's
-  `robots.txt` excludes, and `/datenschutz` („Hosting") says so. What the
+  `robots.txt` excludes, and `/datenschutz` („Hosting") says so. Since
+  26.12.2026 it leaves out the documents of Oberösterreich's archive of
+  Verordnungsentwürfe too, which the Land keeps itself. What the
   store already holds against one of these rules (taken before the rule
   existed, or before it was widened) the daily run leaves alone; its summary
   line in the journal says how many such files there are. After a deploy

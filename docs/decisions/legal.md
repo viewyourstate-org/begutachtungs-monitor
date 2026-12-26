@@ -223,9 +223,11 @@ an entry holds, and the other areas: `docs/decisions.md`.
   reader goes through). A Land tells who wrote a Stellungnahme in two more
   places:
   - **The file's address.** Kärnten, Burgenland and Vorarlberg name the file
-    after the submitter. A row „Ohne Namen" links the file only where its
-    address is a number or an id (Salzburg, Wien, Oberösterreich, Tirol's
-    open data); else it leads to the Land's page and says „Beim Land". In
+    after the submitter, and the files of Oberösterreich's
+    Verordnungsentwürfe carry a name in words too. A row „Ohne Namen" links
+    the file only where its address is a number or an id (Salzburg, Wien,
+    Oberösterreich's Landtag, Tirol's open data); else it leads to the
+    Land's page and says „Beim Land". In
     Burgenland that page is the year's list, ten drafts at a time, so the
     draft has to be looked up there: the Land has no address per draft.
   - **A document's title.** Steiermark and Tirol file Stellungnahmen among
