@@ -1,6 +1,12 @@
 {
   "changes": [
     {
+      "id": "burgenland-beschluss-und-landesgesetzblatt",
+      "day": "2026-12-26",
+      "text": "Bei abgeschlossenen Entwürfen aus dem Burgenland kam dazu, wer sie wann beschlossen hat und welches Landesgesetzblatt daraus wurde, bis ins Jahr 2007 zurück. Die Angabe stammt vom Land, sofern es sie beim Entwurf macht.",
+      "where": "/laender/burgenland"
+    },
+    {
       "id": "gesetzgebungsmonitor",
       "day": "2026-12-25",
       "text": "Aus dem Begutachtungs-Monitor wurde der Gesetzgebungsmonitor, erreichbar unter gesetzgebungsmonitor.at. Auch die Seiten der einzelnen Entwürfe, Gesetze und Anliegen bekamen neue Adressen, die mit Bund, Land oder EU beginnen; frühere Links führen weiter ans Ziel. „Gelesen“-Markierungen im Browser gingen dabei nicht mit.",
