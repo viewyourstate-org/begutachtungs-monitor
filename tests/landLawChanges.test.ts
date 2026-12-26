@@ -1,6 +1,7 @@
 /** What a Landesgesetz changed, § by § (`landLawChanges.ts`): every doubt is a § not compared. */
 import { describe, expect, it } from 'vitest'
-import { diffLandDraft, lgblUnits } from '../server/utils/laender/landLawDiff'
+import { diffLandDraft } from '../server/utils/laender/landLawDiff'
+import { lgblUnits } from '../server/utils/laender/lgblUnits'
 import { instructionLawFor, instructionLawsOf, lautetMissing, lgblArticleClauses, lgblInstructedParagraphs, isNamed, konsKey, konsUnit, lgblNamedParagraphs, lgblRenumberedParagraphs, lgblRepealedLaws, namesAsLast, pairOf, repealedBy, subInstructionHeads, type LandKonsVersion } from '../server/utils/laender/landLawChanges'
 
 const v = (over: Partial<LandKonsVersion>): LandKonsVersion => ({ gesetzesnummer: '20001217', law: 'Salzburger Kinderbildungs- und -betreuungsgesetz 2019', key: '§5', from: null, to: null, organ: '', xmlUrl: 'x', stammnorm: '57/2019', abbreviation: null, ...over })

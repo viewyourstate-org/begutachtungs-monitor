@@ -122,7 +122,7 @@ const { fetchLgblIndex, lgblIndexRecords, lgblRecord } = await import('../../ser
 const { isLawEntry } = await import('../../server/utils/laender/landLaws')
 const { konsRefsOfLgbl, lgblNummer } = await import('../../server/utils/laender/landKonsLaws')
 const { instructionLawsOf, konsVersionOf, lautetMissing, lgblNamedParagraphs, lgblRenumbered, namesAsLast, repealedBy, subInstructionHeads } = await import('../../server/utils/laender/landLawChanges')
-const { lgblUnits } = await import('../../server/utils/laender/landLawDiff')
+const { lgblUnits } = await import('../../server/utils/laender/lgblUnits')
 const { upstreamText } = await import('../../server/utils/upstream/fetch')
 const { TEXT_POLICY } = await import('../../server/utils/laender/texts/read')
 

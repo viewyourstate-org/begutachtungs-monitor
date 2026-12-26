@@ -11,7 +11,8 @@
  */
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { diffLandDraft, landDraftUnits, lgblUnits } from '../../server/utils/laender/landLawDiff'
+import { diffLandDraft, landDraftUnits } from '../../server/utils/laender/landLawDiff'
+import { lgblUnits } from '../../server/utils/laender/lgblUnits'
 import { summarizeDiff } from '../../server/utils/diff/lawDiff'
 import { getBytes } from '../lib/http'
 

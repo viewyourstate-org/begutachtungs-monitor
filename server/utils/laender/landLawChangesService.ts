@@ -24,7 +24,7 @@ import type { LawUnit } from '../lawtext/lawUnits'
 import { mapWithConcurrency } from '../pool'
 import { upstreamText } from '../upstream/fetch'
 import { konsParagraphHistory, konsRefsOfLgbl, lgblNummer } from './landKonsLaws'
-import { comparedText, lgblUnits } from './landLawDiff'
+import { comparedText } from './landLawDiff'
 import {
   instructionLawsOf,
   lgblInstructedParagraphs,
@@ -40,6 +40,7 @@ import {
   shiftedRecord,
   type LandKonsVersion,
 } from './landLawChanges'
+import { lgblUnits } from './lgblUnits'
 import { TEXT_POLICY } from './texts/read'
 
 const MAX_PARAGRAPHS = 150
