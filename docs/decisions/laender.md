@@ -1009,10 +1009,12 @@ What an entry holds, and the other areas: `docs/decisions.md`.
   Oberösterreich, Wien and sometimes Salzburg set it as paragraphs, a list's
   end, a table or headings, and the law's last § ended in it. Only the last
   run of lines counts, at the end of the document or right before its
-  Anlagen, and a line only by its whole text: an office that signs with its
-  colon, or names, no more of them than offices. Any other word, a digit or
-  a quotation mark stops it, so a short provision, an Anlage's heading and a
-  signature a Novelle quotes stay. Read over the 775 cached
+  Anlagen, and a line only by its whole text: an office that signs, with its
+  colon or below the end of a sentence, or names, no more of them than
+  offices. Any other word, a digit or a quotation mark stops it, so a short
+  provision, an Anlage's heading and a signature a Novelle quotes stay. The
+  offices are those RIS's own signatures name, exported for the draft's side
+  (`SIGNING_OFFICE`). Read over the 775 cached
   Landesgesetzblätter: 32 distinct texts go, each one a signature. The two
   rules before it knew a form each, and the one for tables took any table
   naming a Präsident: eleven with the pay of the Landtag's presidents were

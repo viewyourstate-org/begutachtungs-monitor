@@ -11,17 +11,14 @@
  * read as one it renamed 105 units of federal drafts (245 cached RIS
  * documents, 22.10.2026, `scripts/corpus/artMapping.ts`).
  */
-import { decodeEntities } from '../parliament/htmlText'
 import { parseLawUnitsFromRis, type LawUnit } from '../lawtext/lawUnits'
-import { stripMarkup } from '../lawtext/normalize'
 import { withoutSignature } from './lgblSignature'
+import { openQuotes, risPlainText } from './lgblXml'
 import { raisedPowers } from './raisedPowers'
 
 const HEADING_RE = /<ueberschrift typ="([^"]+)"([^>]*)>([\s\S]*?)<\/ueberschrift>/g
 /** An instruction of a Novelle, as RIS types it. */
 const INSTRUCTION_RE = /<absatz typ="novao[12]"/
-
-const plainText = (xml: string): string => decodeEntities(stripMarkup(xml.replace(/<nbsp\s*\/>/g, ' '))).replace(/\s+/g, ' ').trim()
 
 interface Heading {
   typ: string
@@ -36,7 +33,7 @@ interface Heading {
 /** Each heading of the document through `change`, which answers its new element or null for as it is. */
 function mapHeadings(xml: string, change: (heading: Heading) => string | null): string {
   return xml.replace(HEADING_RE, (element: string, typ: string, attrs: string, inner: string, at: number) =>
-    change({ typ, attrs, inner, text: plainText(inner), at, below: xml.slice(at + element.length, at + element.length + 200) }) ?? element)
+    change({ typ, attrs, inner, text: risPlainText(inner), at, below: xml.slice(at + element.length, at + element.length + 200) }) ?? element)
 }
 
 /** Without the running head and foot RIS prints on every page: they stand between the law and its Anlagen. The parser drops them as well. */
@@ -71,8 +68,6 @@ function articleCount(text: string): number | null {
 
 /** The types RIS gives an Artikel's heading, and a division's: which one it is, its text says. */
 const DIVISION_TYPES: ReadonlySet<string> = new Set(['art', 'g1', 'g1min', 'g2'])
-
-const openQuotes = (xml: string): number => (xml.match(/„/g)?.length ?? 0) - (xml.match(/[“”]/g)?.length ?? 0)
 
 /**
  * The Landesgesetzblatt's own Artikel as `g1`, which the parser reads as
@@ -164,8 +159,8 @@ const LINE_BREAK_RE = /<br\b[^>]*>/
 /** The number of a § heading and the title it holds above or below it (Salzburg LGBl. Nr. 108/2024: „Anwesenheitspflicht<br />§ 8"); null for any other heading. */
 function paragraphHeading(inner: string): { number: string; title: string } | null {
   const lines = inner.split(LINE_BREAK_RE)
-  const at = [0, lines.length - 1].find((i) => PARAGRAPH_NUMBER_RE.test(plainText(lines[i]!)))
-  return at === undefined ? null : { number: plainText(lines[at]!).replace(/\.?$/, '.'), title: lines.filter((_, i) => i !== at).join('<br />') }
+  const at = [0, lines.length - 1].find((i) => PARAGRAPH_NUMBER_RE.test(risPlainText(lines[i]!)))
+  return at === undefined ? null : { number: risPlainText(lines[at]!).replace(/\.?$/, '.'), title: lines.filter((_, i) => i !== at).join('<br />') }
 }
 
 /**
@@ -234,7 +229,7 @@ const INSTRUCTION_LINE_RE = /^\d+[a-z]?\.\s*(?:Im|In)\s.*\slaute[tn]\s[^:]*:$/
  */
 function mistypedInstructions(xml: string): string {
   const instruction = (inner: string): string | null =>
-    (INSTRUCTION_LINE_RE.test(plainText(inner)) ? `<absatz typ="novao1">${inner}</absatz>` : null)
+    (INSTRUCTION_LINE_RE.test(risPlainText(inner)) ? `<absatz typ="novao1">${inner}</absatz>` : null)
   return mapHeadings(xml, ({ typ, inner }) => (DIVISION_TYPES.has(typ) ? instruction(inner) : null))
     .replace(/<liste>\s*<aufzaehlung\b[^>]*>\s*<listelem>((?:(?!<\/?(?:listelem|liste)\b)[\s\S])*)<\/listelem>\s*<\/aufzaehlung>\s*<\/liste>/g, (list: string, inner: string) => instruction(inner) ?? list)
 }
@@ -259,7 +254,7 @@ export function lgblByArticle(xml: string): string[] {
 const atArticles = (xml: string): string[] => xml.split(/(?=<ueberschrift typ="g1"[^>]*>\s*(?:<[^>]+>\s*)*Artikel\b)/)
 
 /** Whether anything but headings stands in it, in an element of whatever name. */
-const holdsText = (xml: string): boolean => plainText(xml.replace(HEADING_RE, '')) !== ''
+const holdsText = (xml: string): boolean => risPlainText(xml.replace(HEADING_RE, '')) !== ''
 
 /**
  * What the headings of a Landesgesetzblatt name, read off RIS's XML as it
@@ -272,7 +267,7 @@ const holdsText = (xml: string): boolean => plainText(xml.replace(HEADING_RE, ''
 export function namedInHeadings(xml: string): { article: string | null; paragraphs: string[] }[] {
   return atArticles(ownArticles(withoutSignature(withoutPageFrame(xml)))).flatMap((part) => {
     const instruction = part.search(INSTRUCTION_RE)
-    const headings = [...part.matchAll(HEADING_RE)].map((m) => ({ lines: m[3]!.split(LINE_BREAK_RE).map(plainText), at: m.index }))
+    const headings = [...part.matchAll(HEADING_RE)].map((m) => ({ lines: m[3]!.split(LINE_BREAK_RE).map(risPlainText), at: m.index }))
     const numbered = headings.flatMap(({ lines, at }) => {
       const number = /^§\s*(\d+[a-z]*)/.exec(lines.find((line) => PARAGRAPH_NUMBER_RE.test(line)) ?? lines[0]!)?.[1]
       return number && (instruction < 0 || at < instruction) ? [{ id: `§${number}`, at }] : []
